@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import { getTransaction, type Transaction } from '@cadran/api-client';
 import { useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -5,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { Modal } from '@/components/ui/modal/Modal';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { formatAmount, formatCalendarDay } from '@/lib/decimal';
 import {
   transactionErrorDetail,
@@ -33,14 +33,11 @@ export function TransactionInspection({
     gcTime: 0,
     queryFn: async ({ signal }) => {
       const result = await getTransaction({
-        ...authApiOptions(),
         path: { id: transactionId },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
-    retry: false,
   });
   return (
     <Modal intent="detail" close={close} title={t('transactions.workflow.details')}>

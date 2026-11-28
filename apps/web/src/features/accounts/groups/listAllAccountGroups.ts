@@ -1,5 +1,5 @@
+import { unwrap } from '@/lib/apiRequest';
 import { listAccountGroups, type AccountGroup } from '@cadran/api-client';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { groupRequestError } from '@/features/accounts/groups/groupError';
 
 const PAGE_SIZE = 100;
@@ -14,7 +14,6 @@ export async function listAllAccountGroups(
   let totalPages = 1;
   for (let page = 1; page <= totalPages; page += 1) {
     const result = await listAccountGroups({
-      ...authApiOptions(),
       query: {
         includeArchived,
         page,
@@ -23,13 +22,11 @@ export async function listAllAccountGroups(
       },
       ...(signal ? { signal } : {}),
     });
-    if (!result.response?.ok || !result.data) {
-      throw groupRequestError(result);
-    }
+    const data = unwrap(result, groupRequestError);
     if (page === 1) {
-      totalPages = Math.ceil(result.data.total / result.data.pageSize);
+      totalPages = Math.ceil(data.total / data.pageSize);
     }
-    items.push(...result.data.items);
+    items.push(...data.items);
   }
 
   return items;

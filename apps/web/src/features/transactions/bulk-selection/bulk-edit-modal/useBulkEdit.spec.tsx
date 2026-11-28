@@ -104,7 +104,7 @@ describe('useBulkEdit', () => {
 
     const call = api.bulkEditTransactions.mock.calls[0]?.[0];
     expect(call.body).toEqual({ ...body, preview: true });
-    expect(call.headers['Idempotency-Key']).toBeUndefined();
+    expect(call.headers).toBeUndefined();
   });
 
   it('classifies an insufficient balance and keeps its first negative day', async () => {

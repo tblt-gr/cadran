@@ -1,9 +1,9 @@
+import { ProblemError } from '@/lib/apiRequest';
 import type { ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { useLifeInsuranceSummary } from '@/features/portfolio/life-insurance/useLifeInsuranceSummary';
-import { OperationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 import type { Summary } from '@/features/portfolio/life-insurance/overview/summaryPresentation';
 import styles from './LifeInsuranceSummaryPanel.module.css';
 export type InsuranceReportProps = {
@@ -27,7 +27,7 @@ export function LifeInsuranceSummaryPanel({
 }) {
   const { t } = useTranslation();
   const query = useLifeInsuranceSummary(accountId, asOf, !frozen);
-  const error = query.error instanceof OperationRequestError ? query.error : null;
+  const error = query.error instanceof ProblemError ? query.error : null;
   const href = `/portfolios/${accountId}?${new URLSearchParams({ tab: 'contract', asOf })}`;
   return (
     <div className={styles.panel} aria-busy={query.isPending}>

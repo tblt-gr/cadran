@@ -259,11 +259,16 @@ describe('CategoryLifecycleDialog', () => {
     renderDialog(
       'MERGE',
       vi.fn(),
-      new CategoryRequestError(
-        422,
-        { type: '/problems/category-operation-refused', title: 'x', status: 422, detail: 'y' },
-        ['ALREADY_REDIRECTED'],
-      ),
+      new CategoryRequestError({
+        response: new Response(null, { status: 422 }),
+        error: {
+          type: '/problems/category-operation-refused',
+          title: 'x',
+          status: 422,
+          detail: 'y',
+          blockers: ['ALREADY_REDIRECTED'],
+        },
+      }),
     );
 
     expect(

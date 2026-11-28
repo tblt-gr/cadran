@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -32,7 +33,7 @@ it('books a genuinely new reviewed movement through the existing reconciliation 
   });
   const onSaved = vi.fn(async () => {});
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <PendingReconciliation transactionId="review" close={vi.fn()} onSaved={onSaved} />
     </QueryClientProvider>,
   );

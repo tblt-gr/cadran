@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   archiveAccount,
   createAccount,
@@ -10,10 +11,9 @@ import {
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateAccountBalances } from './invalidateAccountBalances';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { navigateFromPage } from '@/hooks/use-client-navigation';
-import { accountRequestError, AccountRequestError, requestFailed } from './accountError';
+import { accountRequestError, AccountRequestError } from './accountError';
 
 type Editor = Account | 'create' | null;
 
@@ -64,19 +64,13 @@ export function useAccountsPageMutations({
         editor && editor !== 'create'
           ? await withCsrfRetry(() =>
               updateAccount({
-                ...authApiOptions(),
                 path: { id: editor.id },
                 body: body as UpdateAccountRequest,
               }),
             )
-          : await withCsrfRetry(() =>
-              createAccount({ ...authApiOptions(), body: body as CreateAccountRequest }),
-            );
+          : await withCsrfRetry(() => createAccount({ body: body as CreateAccountRequest }));
 
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: async (account) => {
@@ -94,15 +88,11 @@ export function useAccountsPageMutations({
     mutationFn: async (account: Account) => {
       const result = await withCsrfRetry(() =>
         archiveAccount({
-          ...authApiOptions(),
           path: { id: account.id },
           body: { version: account.version },
         }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: async () => {
@@ -121,12 +111,9 @@ export function useAccountsPageMutations({
       body: RecordAccountBalanceRequest;
     }) => {
       const result = await withCsrfRetry(() =>
-        recordAccountBalance({ ...authApiOptions(), path: { id: account.id }, body }),
+        recordAccountBalance({ path: { id: account.id }, body }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: async () => {

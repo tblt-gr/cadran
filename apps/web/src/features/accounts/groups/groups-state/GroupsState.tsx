@@ -1,5 +1,5 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import { useTranslation } from 'react-i18next';
-import styles from './GroupsState.module.css';
 
 interface GroupsStateProps {
   includeArchived: boolean;
@@ -13,47 +13,39 @@ export function GroupsState({ includeArchived, kind, onCreate, onRetry }: Groups
 
   if (kind === 'error' || kind === 'unauthorized') {
     return (
-      <section className={`card ${styles.state}`} role="alert">
-        <h2>
-          {t(
-            kind === 'unauthorized'
-              ? 'accountGroups.unauthorized.title'
-              : 'accountGroups.error.title',
-          )}
-        </h2>
-        <p>
-          {t(
-            kind === 'unauthorized'
-              ? 'accountGroups.unauthorized.description'
-              : 'accountGroups.error.description',
-          )}
-        </p>
-        {kind === 'error' ? (
-          <button className="secondary-action" onClick={onRetry} type="button">
-            {t('foundation.retry')}
-          </button>
-        ) : null}
-      </section>
+      <QueryState
+        kind={kind}
+        title={t(
+          kind === 'unauthorized'
+            ? 'accountGroups.unauthorized.title'
+            : 'accountGroups.error.title',
+        )}
+        description={t(
+          kind === 'unauthorized'
+            ? 'accountGroups.unauthorized.description'
+            : 'accountGroups.error.description',
+        )}
+        onRetry={onRetry}
+      />
     );
   }
 
   return (
-    <section className={`card ${styles.state}`}>
-      <h2>
-        {t(includeArchived ? 'accountGroups.emptyArchived.title' : 'accountGroups.empty.title')}
-      </h2>
-      <p>
-        {t(
-          includeArchived
-            ? 'accountGroups.emptyArchived.description'
-            : 'accountGroups.empty.description',
-        )}
-      </p>
-      {!includeArchived ? (
-        <button className="primary-action" onClick={onCreate} type="button">
-          {t('accountGroups.addFirst')}
-        </button>
-      ) : null}
-    </section>
+    <QueryState
+      kind="empty"
+      title={t(includeArchived ? 'accountGroups.emptyArchived.title' : 'accountGroups.empty.title')}
+      description={t(
+        includeArchived
+          ? 'accountGroups.emptyArchived.description'
+          : 'accountGroups.empty.description',
+      )}
+      action={
+        !includeArchived ? (
+          <button className="primary-action" onClick={onCreate} type="button">
+            {t('accountGroups.addFirst')}
+          </button>
+        ) : null
+      }
+    />
   );
 }

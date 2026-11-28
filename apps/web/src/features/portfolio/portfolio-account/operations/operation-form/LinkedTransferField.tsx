@@ -1,10 +1,10 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import {
   listPortfolioTransferCandidates,
   type PortfolioTransferCandidate,
 } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { formatAmount, formatCalendarNumericDay } from '@/lib/decimal';
 import { OperationField } from './OperationField';
 
@@ -27,15 +27,13 @@ export function LinkedTransferField({
     queryKey: ['portfolio-transfer-candidates', accountId, direction],
     queryFn: async ({ signal }) => {
       const result = await listPortfolioTransferCandidates({
-        ...authApiOptions(),
         path: { accountId },
         query: { direction },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw new Error('Transfer candidates failed');
-      return result.data.items;
+      const data = unwrap(result, problemError);
+      return data.items;
     },
-    retry: false,
   });
   const items = candidates.data ?? [];
 

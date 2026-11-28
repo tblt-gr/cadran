@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Account } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider, type InfiniteData } from '@tanstack/react-query';
+import { QueryClientProvider, type InfiniteData } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,7 +11,7 @@ afterEach(cleanup);
 const stale = { id: 'a1', version: 1 } as Account;
 
 function setup() {
-  const queryClient = new QueryClient();
+  const queryClient = createQueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );

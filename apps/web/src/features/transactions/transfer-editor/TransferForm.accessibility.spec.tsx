@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Account } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -129,7 +130,7 @@ it('associates the empty locked transfer destination with its validation message
     { id: 'bank', label: 'Banque', assetCode: 'EUR', status: 'ACTIVE', isPrimary: true },
   ] as Account[];
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <TransferForm
         accounts={accounts}
         defaults={{ lockedSourceAccountId: 'bank' }}

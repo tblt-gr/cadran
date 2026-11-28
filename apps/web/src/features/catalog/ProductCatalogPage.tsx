@@ -1,28 +1,19 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import { listProducts } from '@cadran/api-client';
 import { useIncrementalList } from '@/hooks/incremental-list/useIncrementalList';
 import { IncrementalList } from '@/components/ui/incremental-list/IncrementalList';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { SettingsTabs } from '@/components/layout/settings-tabs/SettingsTabs';
 import { CatalogFilters } from './catalog-filters/CatalogFilters';
 import { ProductCatalogTable } from './product-catalog-table/ProductCatalogTable';
 import { ProductCatalogPageSkeleton } from './ProductCatalogPageSkeleton';
-import { classifyProblem, type CommonProblemKind } from '@/lib/apiProblem';
+import { ProductRequestError, productRequestError } from './catalogError';
 import { todayInBrowser } from '@/lib/businessDay';
 import { formatCalendarDay } from '@/lib/decimal';
 import styles from './ProductCatalogPage.module.css';
 
 const PAGE_SIZE = 25;
-
-class ProductRequestError extends Error {
-  readonly kind: CommonProblemKind;
-
-  constructor(status: number) {
-    super(`Product catalogue request failed with status ${status}.`);
-    this.kind = classifyProblem<never>(status, undefined, {});
-  }
-}
 
 /**
  * The system product catalogue, read on a business date.
@@ -41,14 +32,13 @@ export function ProductCatalogPage() {
     queryKey: ['products', asOf],
     request: async ({ signal, page, revision }) => {
       const result = await listProducts({
-        ...authApiOptions(),
         headers: { 'X-List-Revision': revision },
         query: { asOf, page, pageSize: PAGE_SIZE },
         signal,
       });
       return result;
     },
-    requestError: (result) => new ProductRequestError(result.response?.status ?? 0),
+    requestError: productRequestError,
   });
 
   const unauthorized =
@@ -71,26 +61,20 @@ export function ProductCatalogPage() {
       {catalogue.isPending && catalogue.data === undefined ? (
         <ProductCatalogPageSkeleton asOf={asOf} status={t('catalog.loading')} />
       ) : catalogue.isError && !catalogue.data ? (
-        <section className={`card ${styles.state}`} role="alert">
-          <h2>{t(unauthorized ? 'catalog.unauthorized.title' : 'catalog.error.title')}</h2>
-          <p>
-            {t(unauthorized ? 'catalog.unauthorized.description' : 'catalog.error.description')}
-          </p>
-          {!unauthorized ? (
-            <button
-              className="secondary-action"
-              onClick={() => void catalogue.refetch()}
-              type="button"
-            >
-              {t('foundation.retry')}
-            </button>
-          ) : null}
-        </section>
+        <QueryState
+          kind={unauthorized ? 'unauthorized' : 'error'}
+          title={t(unauthorized ? 'catalog.unauthorized.title' : 'catalog.error.title')}
+          description={t(
+            unauthorized ? 'catalog.unauthorized.description' : 'catalog.error.description',
+          )}
+          onRetry={() => void catalogue.refetch()}
+        />
       ) : items.length === 0 ? (
-        <section className={`card ${styles.state}`}>
-          <h2>{t('catalog.empty.title')}</h2>
-          <p>{t('catalog.empty.description')}</p>
-        </section>
+        <QueryState
+          kind="empty"
+          title={t('catalog.empty.title')}
+          description={t('catalog.empty.description')}
+        />
       ) : (
         <>
           <p className={styles.resolved} role="status">

@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { AnnualReport } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
@@ -237,7 +238,7 @@ describe('ContinuousDetailedReport year rows', () => {
     const { rerender } = render(<ContinuousDetailedReport {...props} showChanges={false} />);
     expect(screen.queryByText(/\+2\s?000,00\s?€/)).toBeNull();
     rerender(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <ContinuousDetailedReport {...props} showChanges />
       </QueryClientProvider>,
     );

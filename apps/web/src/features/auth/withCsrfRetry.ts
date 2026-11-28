@@ -1,5 +1,4 @@
 import { getSession } from '@cadran/api-client';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 const CSRF_PROBLEM_TYPE = '/problems/csrf-token';
 
@@ -31,7 +30,7 @@ export async function withCsrfRetry<T extends MutationResult>(call: () => Promis
     return first;
   }
 
-  await getSession({ ...authApiOptions(), throwOnError: false });
+  await getSession({ throwOnError: false });
 
   return call();
 }

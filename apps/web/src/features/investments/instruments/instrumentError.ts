@@ -1,22 +1,21 @@
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import type { ParseKeys } from 'i18next';
 import type { TFunction } from 'i18next';
 import type { InstrumentCandidate, InstrumentProblem, Problem } from '@cadran/api-client';
 
-export class InstrumentRequestError extends Error {
-  readonly code?: string;
+export class InstrumentRequestError extends ProblemError {
   readonly candidates: InstrumentCandidate[];
   readonly existingId?: string | null;
 
-  constructor(result: { error?: unknown; response?: Response }) {
-    super('Instrument request failed.');
-    const problem = result.error as InstrumentProblem | Problem | undefined;
-    this.code = problem && 'code' in problem ? problem.code : undefined;
+  constructor(result: FailedResult) {
+    super(result, 'Instrument');
+    const problem = this.problem as InstrumentProblem | Problem | undefined;
     this.candidates = problem && 'candidates' in problem ? (problem.candidates ?? []) : [];
     this.existingId = problem && 'existingId' in problem ? problem.existingId : undefined;
   }
 }
 
-export function instrumentRequestError(result: { error?: unknown; response?: Response }) {
+export function instrumentRequestError(result: FailedResult) {
   return new InstrumentRequestError(result);
 }
 

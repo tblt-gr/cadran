@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   getTransfer,
   updateTransfer,
@@ -9,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 import { TransferUpdateForm } from '@/features/transactions/transaction-workflow/transfer-update-form/TransferUpdateForm';
 import { Modal } from '@/components/ui/modal/Modal';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
   transactionErrorDetail,
@@ -33,21 +33,18 @@ export function TransferWorkflow({
     queryKey: ['transfer-workflow', id],
     gcTime: 0,
     queryFn: async ({ signal }) => {
-      const result = await getTransfer({ ...authApiOptions(), path: { id }, signal });
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      const result = await getTransfer({ path: { id }, signal });
+      return unwrap(result, transactionRequestError);
     },
-    retry: false,
   });
   const mutation = useMutation({
     mutationFn: async (body: UpdateTransferRequest) => {
       const result = await withCsrfRetry(() =>
         voiding
-          ? voidTransfer({ ...authApiOptions(), path: { id }, body: { version: body.version } })
-          : updateTransfer({ ...authApiOptions(), path: { id }, body }),
+          ? voidTransfer({ path: { id }, body: { version: body.version } })
+          : updateTransfer({ path: { id }, body }),
       );
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       await onSaved();

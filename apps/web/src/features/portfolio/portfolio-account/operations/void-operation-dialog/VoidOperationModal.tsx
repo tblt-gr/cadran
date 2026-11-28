@@ -1,8 +1,8 @@
+import { unwrap } from '@/lib/apiRequest';
 import { voidPortfolioOperation, type PortfolioOperation } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
   isStaleOperationError,
@@ -46,13 +46,11 @@ export function VoidOperationModal({
     mutationFn: async (reason: string) => {
       const result = await withCsrfRetry(() =>
         voidPortfolioOperation({
-          ...authApiOptions(),
           path: { id: operation.id },
           body: { version: operation.version, reason },
         }),
       );
-      if (!result.response?.ok || !result.data) throw operationRequestError(result);
-      return result.data;
+      return unwrap(result, operationRequestError);
     },
     onSuccess: async () => {
       onClose();

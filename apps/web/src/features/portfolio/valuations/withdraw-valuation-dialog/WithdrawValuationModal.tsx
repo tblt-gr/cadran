@@ -1,8 +1,8 @@
+import { assertOk } from '@/lib/apiRequest';
 import { withdrawPortfolioValuation, type PortfolioValuationSummary } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { formatCalendarNumericDay } from '@/lib/decimal';
 import {
@@ -29,12 +29,11 @@ export function WithdrawValuationModal({
     mutationFn: async () => {
       const result = await withCsrfRetry(() =>
         withdrawPortfolioValuation({
-          ...authApiOptions(),
           path: { id: valuation.id },
           body: { version: valuation.version },
         }),
       );
-      if (!result.response?.ok) throw valuationRequestError(result);
+      assertOk(result, valuationRequestError);
       return result.data;
     },
     onSuccess: async () => {

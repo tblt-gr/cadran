@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   readMonthlyRecap,
   readMonthlyRecapPreferences,
@@ -5,7 +6,6 @@ import {
   type MonthlyRecapPreferencesInput,
 } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { budgetRequestError } from '@/features/budget/budgetError';
 import { useIncludeUpcoming } from '@/features/settings/interface/useIncludeUpcoming';
@@ -21,14 +21,11 @@ export function useMonthlyRecap(month: string, includeUpcomingOverride?: boolean
     queryKey: ['monthly-recap', month, includeUpcoming],
     queryFn: async ({ signal }) => {
       const result = await readMonthlyRecap({
-        ...authApiOptions(),
         query: { month, includeUpcoming },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw budgetRequestError(result);
-      return result.data;
+      return unwrap(result, budgetRequestError);
     },
-    retry: false,
   });
 }
 
@@ -36,11 +33,9 @@ export function useRecapPreferences() {
   return useQuery({
     queryKey: RECAP_PREFERENCES_QUERY_KEY,
     queryFn: async ({ signal }) => {
-      const result = await readMonthlyRecapPreferences({ ...authApiOptions(), signal });
-      if (!result.response?.ok || !result.data) throw budgetRequestError(result);
-      return result.data;
+      const result = await readMonthlyRecapPreferences({ signal });
+      return unwrap(result, budgetRequestError);
     },
-    retry: false,
   });
 }
 
@@ -55,11 +50,8 @@ export function useSaveRecapPreferences() {
 
   return useMutation({
     mutationFn: async (input: MonthlyRecapPreferencesInput) => {
-      const result = await withCsrfRetry(() =>
-        saveMonthlyRecapPreferences({ ...authApiOptions(), body: input }),
-      );
-      if (!result.response?.ok || !result.data) throw budgetRequestError(result);
-      return result.data;
+      const result = await withCsrfRetry(() => saveMonthlyRecapPreferences({ body: input }));
+      return unwrap(result, budgetRequestError);
     },
     onError: () => {
       void queryClient.invalidateQueries({ queryKey: RECAP_PREFERENCES_QUERY_KEY });

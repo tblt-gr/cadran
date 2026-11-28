@@ -1,9 +1,9 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readPeriodStatus, type Account, type Transaction } from '@cadran/api-client';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toast } from '@/components/ui/toast/Toast';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
 import { TransactionModals } from '@/features/transactions/transaction-modals/TransactionModals';
 import type { Editor, Saved } from '@/features/transactions/transactionEditorState';
@@ -40,11 +40,9 @@ export function TransactionWorkflow({
       queryKey: ['period-status', period],
       staleTime: 60_000,
       queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        const result = await readPeriodStatus({ ...authApiOptions(), path: { period }, signal });
-        if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-        return result.data;
+        const result = await readPeriodStatus({ path: { period }, signal });
+        return unwrap(result, transactionRequestError);
       },
-      retry: false,
     })),
   });
   const closedMonths = new Set(months.filter((_, index) => periods[index]?.data?.closed));

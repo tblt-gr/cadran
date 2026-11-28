@@ -1,3 +1,4 @@
+import { assertOk } from '@/lib/apiRequest';
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { stopGoal, type GoalSummary } from '@cadran/api-client';
 import { useMutation } from '@tanstack/react-query';
@@ -5,7 +6,6 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { goalErrorKind, goalRequestError } from '@/features/goals/goalError';
 import styles from './GoalPanel.module.css';
@@ -31,12 +31,11 @@ export function StopGoalDialog({ goal, defaultLastPeriod, close, onStopped }: Pr
     mutationFn: async () => {
       const result = await withCsrfRetry(() =>
         stopGoal({
-          ...authApiOptions(),
           path: { id: goal.id },
           body: { expectedVersion: goal.version, lastPeriod },
         }),
       );
-      if (!result.response?.ok) throw goalRequestError(result);
+      assertOk(result, goalRequestError);
     },
     onSuccess: async () => {
       await refresh();

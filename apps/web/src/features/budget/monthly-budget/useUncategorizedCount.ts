@@ -1,6 +1,6 @@
+import { unwrap } from '@/lib/apiRequest';
 import { countTransactions } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import {
   DEFAULT_FILTERS,
   toListTransactionsQuery,
@@ -23,12 +23,11 @@ export function useUncategorizedCount(month: string | null): number | null {
         { ...DEFAULT_FILTERS, period: 'month', month: month!, categorization: 'NONE' },
         new Date(),
       );
-      const result = await countTransactions({ ...authApiOptions(), query, signal });
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data.count;
+      const result = await countTransactions({ query, signal });
+      const data = unwrap(result, transactionRequestError);
+      return data.count;
     },
     enabled: month !== null,
-    retry: false,
   });
 
   return count.data ?? null;

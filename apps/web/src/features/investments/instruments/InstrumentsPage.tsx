@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HeaderActions } from '@/components/layout/header/HeaderActionsContext';
 import { Icon } from '@/components/ui/icon/Icon';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { InvestmentsHeader } from '@/features/investments/InvestmentsHeader';
 import {
   InstrumentFilters,
@@ -62,7 +61,6 @@ export function InstrumentsPage() {
     queryKey: ['instruments', status, query],
     request: async ({ signal, page, revision }) => {
       const result = await listInstruments({
-        ...authApiOptions(),
         headers: { 'X-List-Revision': revision },
         query: { status, q: query || undefined, page, pageSize: PER_PAGE },
         signal,

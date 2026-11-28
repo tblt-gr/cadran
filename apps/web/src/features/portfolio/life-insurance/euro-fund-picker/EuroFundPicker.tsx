@@ -1,9 +1,9 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { listInstruments } from '@cadran/api-client';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { SkeletonField, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import styles from '@/features/portfolio/life-insurance/contract-form/ContractForm.module.css';
 export function EuroFundPicker({
@@ -22,15 +22,12 @@ export function EuroFundPicker({
   const [page, setPage] = useState(1);
   const query = useQuery({
     queryKey: ['euro-fund-picker', assetCode, q, page],
-    retry: false,
     queryFn: async ({ signal }) => {
       const result = await listInstruments({
-        ...authApiOptions(),
         query: { currencyCode: assetCode, q: q || undefined, status: 'all', pageSize: 50, page },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw new Error('Euro fund search failed');
-      return result.data;
+      return unwrap(result, problemError);
     },
   });
   const funds = query.data?.items.filter((i) => i.instrumentType === 'EURO_FUND') ?? [];

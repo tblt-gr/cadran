@@ -23,7 +23,6 @@ export function useFilterChipLabels({ accounts, filters }: UseFilterChipLabelsOp
     queryKey: ['accounts', { identities: true }],
     enabled: needsAccountLookup,
     queryFn: ({ signal }) => listAllAccounts(signal),
-    retry: false,
     staleTime: 60_000,
   });
   const categoryLookup = useCategoryIdentities(filters.categoryId.length > 0);

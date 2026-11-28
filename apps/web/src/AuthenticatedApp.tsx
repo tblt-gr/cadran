@@ -51,7 +51,6 @@ export function AuthenticatedApp() {
 
       return response.data;
     },
-    retry: false,
   });
 
   const runningVersion = status.isError ? null : status.data?.version;

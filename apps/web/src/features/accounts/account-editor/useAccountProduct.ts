@@ -1,6 +1,6 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { readProduct, type Product } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 export interface AccountProductQuery {
   product: Product | null;
@@ -22,17 +22,12 @@ export function useAccountProduct(code: string | null, asOf: string): AccountPro
     queryKey: ['product', code, asOf],
     queryFn: async ({ signal }) => {
       const result = await readProduct({
-        ...authApiOptions(),
         path: { code: code as string },
         query: { asOf },
         signal,
       });
-      if (!result.response?.ok || !result.data) {
-        throw new Error('Unable to load the account product.');
-      }
-      return result.data;
+      return unwrap(result, problemError);
     },
-    retry: false,
   });
 
   if (code === null) {

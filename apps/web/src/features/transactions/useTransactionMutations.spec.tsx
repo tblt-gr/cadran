@@ -71,7 +71,7 @@ describe('useTransactionMutations idempotency', () => {
     document.cookie = 'csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   });
 
-  it('sends a key with the auth headers on a transaction create and on a transfer create', async () => {
+  it('sends a key, and no per-call auth option, on a transaction create and on a transfer create', async () => {
     document.cookie = 'csrf_token=tok';
     api.createTransaction.mockImplementation(() => ok(saved));
     api.createTransfer.mockImplementation(() => ok(saved));
@@ -83,8 +83,9 @@ describe('useTransactionMutations idempotency', () => {
     for (const mock of [api.createTransaction, api.createTransfer]) {
       const call = mock.mock.calls[0]?.[0];
       expect(call.headers['Idempotency-Key']).toMatch(/^[0-9a-f-]{36}$/);
-      expect(call.headers['X-CSRF-TOKEN']).toBe('tok');
-      expect(call.credentials).toBe('include');
+      // The client interceptor adds the token and the cookie mode, see configureApiClient.
+      expect(call.headers['X-CSRF-TOKEN']).toBeUndefined();
+      expect(call.credentials).toBeUndefined();
     }
   });
 
@@ -135,11 +136,18 @@ describe('useTransactionMutations idempotency', () => {
     expect(keyOf(api.createTransfer, 1)).not.toBe(keyOf(api.createTransfer, 0));
   });
 
-  it('keeps the key across a CSRF refresh and re-reads the token for the retried call', async () => {
+  it('keeps the key across a CSRF refresh and retries once the token is replanted', async () => {
     document.cookie = 'csrf_token=stale';
+    const sentWith: string[] = [];
     api.createTransfer
-      .mockImplementationOnce(() => refused(403, { type: '/problems/csrf-token' }))
-      .mockImplementationOnce(() => ok(saved));
+      .mockImplementationOnce(() => {
+        sentWith.push(document.cookie);
+        return refused(403, { type: '/problems/csrf-token' });
+      })
+      .mockImplementationOnce(() => {
+        sentWith.push(document.cookie);
+        return ok(saved);
+      });
     api.getSession.mockImplementation(() => {
       document.cookie = 'csrf_token=fresh';
       return ok({});
@@ -150,8 +158,7 @@ describe('useTransactionMutations idempotency', () => {
 
     expect(api.createTransfer).toHaveBeenCalledTimes(2);
     expect(keyOf(api.createTransfer, 1)).toBe(keyOf(api.createTransfer, 0));
-    expect(api.createTransfer.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBe('stale');
-    expect(api.createTransfer.mock.calls[1]?.[0].headers['X-CSRF-TOKEN']).toBe('fresh');
+    expect(sentWith).toEqual(['csrf_token=stale', 'csrf_token=fresh']);
   });
 
   it('does not report a committed create as failed when a follow-up read fails', async () => {
@@ -181,7 +188,7 @@ describe('useTransactionMutations idempotency', () => {
     await act(() => result.current.duplicate.mutateAsync(saved));
 
     for (const mock of [api.updateTransaction, api.voidTransaction, api.duplicateTransaction]) {
-      expect(mock.mock.calls[0]?.[0].headers['Idempotency-Key']).toBeUndefined();
+      expect(mock.mock.calls[0]?.[0].headers).toBeUndefined();
     }
     expect(api.createTransaction).not.toHaveBeenCalled();
   });

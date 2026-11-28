@@ -1,7 +1,6 @@
 import { addLifeInsuranceFeeTerms, type LifeInsuranceFeeTermsInput } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { FeeTermsForm } from '@/features/portfolio/life-insurance/fee-terms-form/FeeTermsForm';
 import {
   useLifeInsuranceMutation,
@@ -21,8 +20,7 @@ export function FeeTermsModal({
   const { t } = useTranslation();
   const save = useLifeInsuranceMutation(
     accountId,
-    (body: LifeInsuranceFeeTermsInput) =>
-      addLifeInsuranceFeeTerms({ ...authApiOptions(), path: { accountId }, body }),
+    (body: LifeInsuranceFeeTermsInput) => addLifeInsuranceFeeTerms({ path: { accountId }, body }),
     onClose,
   );
   return (

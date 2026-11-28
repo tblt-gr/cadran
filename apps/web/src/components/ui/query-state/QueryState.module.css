@@ -10,8 +10,13 @@
 }
 
 .state h2,
+.state h3,
 .state p {
   margin: var(--spacing-none);
+}
+
+.state h3 {
+  font-size: var(--font-size-card-title);
 }
 
 .state p {
@@ -20,7 +25,7 @@
   line-height: var(--line-height-body);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 42rem) {
   .state {
     padding: var(--spacing-6);
   }

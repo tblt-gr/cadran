@@ -1,5 +1,5 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import { useTranslation } from 'react-i18next';
-import styles from './AccountsState.module.css';
 
 type AccountsStateKind = 'error' | 'unauthorized' | 'empty';
 
@@ -19,27 +19,29 @@ export function AccountsState({ kind, onCreate, onRetry }: AccountsStateProps) {
 
   if (kind === 'empty') {
     return (
-      <section className={`card ${styles.state}`}>
-        <h2>{t('accounts.empty.title')}</h2>
-        <p>{t('accounts.empty.description')}</p>
-        <button className="primary-action" onClick={onCreate} type="button">
-          {t('accounts.addFirst')}
-        </button>
-      </section>
+      <QueryState
+        kind="empty"
+        title={t('accounts.empty.title')}
+        description={t('accounts.empty.description')}
+        action={
+          <button className="primary-action" onClick={onCreate} type="button">
+            {t('accounts.addFirst')}
+          </button>
+        }
+      />
     );
   }
 
   const unauthorized = kind === 'unauthorized';
 
   return (
-    <section className={`card ${styles.state}`} role="alert">
-      <h2>{t(unauthorized ? 'accounts.unauthorized.title' : 'accounts.error.title')}</h2>
-      <p>{t(unauthorized ? 'accounts.unauthorized.description' : 'accounts.error.description')}</p>
-      {!unauthorized ? (
-        <button className="secondary-action" onClick={onRetry} type="button">
-          {t('foundation.retry')}
-        </button>
-      ) : null}
-    </section>
+    <QueryState
+      kind={kind}
+      title={t(unauthorized ? 'accounts.unauthorized.title' : 'accounts.error.title')}
+      description={t(
+        unauthorized ? 'accounts.unauthorized.description' : 'accounts.error.description',
+      )}
+      onRetry={onRetry}
+    />
   );
 }

@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Account } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -31,7 +32,7 @@ function stubPhone(phone: boolean) {
 
 function renderHeader() {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <AppShell path="/portfolios/e1" setPath={vi.fn()}>
         <PortfolioAccountHeader
           account={account}

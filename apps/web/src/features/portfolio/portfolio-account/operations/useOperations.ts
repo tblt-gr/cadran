@@ -1,6 +1,5 @@
 import { listPortfolioOperations, type PortfolioOperationType } from '@cadran/api-client';
 import { useIncrementalList } from '@/hooks/incremental-list/useIncrementalList';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import type { OperationFilterValues } from './operation-filters/operationFilterValues';
 import { operationRequestError } from './operationError';
 
@@ -11,7 +10,6 @@ export function useOperations(accountId: string, filters: OperationFilterValues)
     queryKey: ['portfolio-operations', accountId, filters],
     request: async ({ signal, page, revision }) => {
       const result = await listPortfolioOperations({
-        ...authApiOptions(),
         headers: { 'X-List-Revision': revision },
         path: { accountId },
         query: {

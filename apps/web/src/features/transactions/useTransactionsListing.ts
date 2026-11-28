@@ -40,7 +40,6 @@ export function useTransactionsListing() {
   const accounts = useQuery({
     queryKey: ['accounts', { includeArchived: false, includeClosed: false, page: 1 }],
     queryFn: ({ signal }) => listActiveAccounts(signal),
-    retry: false,
   });
 
   const listing = useTransactionPages(bulkQuery, impossible);
@@ -50,7 +49,6 @@ export function useTransactionsListing() {
     queryKey: ['transaction-accounts', referencedAccountIds],
     queryFn: ({ signal }) => listReferencedAccounts(referencedAccountIds, signal),
     enabled: referencedAccountIds.length > 0,
-    retry: false,
   });
   const activeAccountOptions = accounts.data?.items ?? [];
   const accountOptions = mergeAccountOptions(activeAccountOptions, referencedAccounts.data ?? []);

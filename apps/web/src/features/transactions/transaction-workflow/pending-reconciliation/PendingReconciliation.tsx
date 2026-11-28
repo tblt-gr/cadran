@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { getTransaction, reconcileTransaction, type Transaction } from '@cadran/api-client';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -7,7 +8,6 @@ import { Modal } from '@/components/ui/modal/Modal';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { formatAmount, formatCalendarDay } from '@/lib/decimal';
 import {
@@ -33,9 +33,8 @@ export function PendingReconciliation({
     gcTime: 0,
     queryFn: async ({ signal }) => {
       async function read(id: string) {
-        const result = await getTransaction({ ...authApiOptions(), path: { id }, signal });
-        if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-        return result.data;
+        const result = await getTransaction({ path: { id }, signal });
+        return unwrap(result, transactionRequestError);
       }
       const transaction = await read(transactionId);
       const candidates = await Promise.all(transaction.reconciliationCandidateIds.map(read));
@@ -51,19 +50,16 @@ export function PendingReconciliation({
         ),
       };
     },
-    retry: false,
   });
   const mutation = useMutation({
     mutationFn: async (transaction: Transaction) => {
       const result = await withCsrfRetry(() =>
         reconcileTransaction({
-          ...authApiOptions(),
           path: { id: transaction.id },
           body: { version: transaction.version, matchedTransactionId: matchedId || null },
         }),
       );
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       await onSaved();

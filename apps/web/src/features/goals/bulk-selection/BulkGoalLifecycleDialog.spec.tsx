@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { GoalSummary } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -107,7 +108,7 @@ describe('bulk goal lifecycle request', () => {
       response: new Response('{}', { status: 404 }),
       error: { code: 'goal_not_found', goalId: 'foreign', label: 'Secret goal' },
     });
-    const client = new QueryClient();
+    const client = createQueryClient();
     render(
       <QueryClientProvider client={client}>
         <BulkGoalLifecycleDialog

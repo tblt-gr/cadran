@@ -10,6 +10,5 @@ export function useActiveBudgetAccounts(enabled: boolean) {
       const result = await listActiveAccounts(signal);
       return result.items.filter((account) => account.status === 'ACTIVE');
     },
-    retry: false,
   });
 }

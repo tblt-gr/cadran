@@ -1,7 +1,7 @@
+import { unwrap } from '@/lib/apiRequest';
 import { archiveCategorizationRule, type CategorizationRule } from '@cadran/api-client';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { categorizationRuleRequestError } from '@/features/categories/rules/categorizationRuleError';
 import { useRefreshCategorizationData } from '@/features/categories/rules/refreshCategorizationData';
@@ -19,13 +19,11 @@ export function useRuleArchive(onArchived: () => void) {
     mutationFn: async (rule: CategorizationRule) => {
       const result = await withCsrfRetry(() =>
         archiveCategorizationRule({
-          ...authApiOptions(),
           path: { id: rule.id },
           body: { version: rule.version },
         }),
       );
-      if (!result.response?.ok || !result.data) throw categorizationRuleRequestError(result);
-      return result.data;
+      return unwrap(result, categorizationRuleRequestError);
     },
     onError: async () => refresh(),
     onSuccess: async () => {

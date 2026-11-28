@@ -1,7 +1,6 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { readPortfolioPerformance } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
-import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 
 export type PerformanceScope = 'MONTH' | 'YEAR' | 'INCEPTION';
 
@@ -15,16 +14,13 @@ export function usePortfolioPerformance(
   return useQuery({
     queryKey: ['portfolio-performance', accountId, scope, period],
     enabled,
-    retry: false,
     queryFn: async ({ signal }) => {
       const result = await readPortfolioPerformance({
-        ...authApiOptions(),
         path: { accountId },
         query: period === undefined ? { scope } : { scope, period },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw operationRequestError(result);
-      return result.data;
+      return unwrap(result, problemError);
     },
   });
 }

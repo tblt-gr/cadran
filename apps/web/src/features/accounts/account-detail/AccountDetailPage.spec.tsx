@@ -785,7 +785,7 @@ describe('AccountDetailPage', () => {
     expect(api.createTransfer.mock.calls[0]?.[0].headers['Idempotency-Key']).toMatch(
       /^[0-9a-f-]{36}$/,
     );
-    expect(api.createTransfer.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBeDefined();
+    expect(api.createTransfer.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBeUndefined();
     expect(api.recordPortfolioOperation).not.toHaveBeenCalled();
   });
 

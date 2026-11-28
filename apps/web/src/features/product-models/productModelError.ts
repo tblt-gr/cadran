@@ -1,5 +1,4 @@
-import type { Problem } from '@cadran/api-client';
-
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import { classifyProblem } from '@/lib/apiProblem';
 
 export type ProductModelErrorKind =
@@ -11,14 +10,12 @@ export type ProductModelErrorKind =
  * and ask the user for opposite things - pick another name, or reload and
  * reapply.
  */
-export class ProductModelRequestError extends Error {
-  readonly status: number;
+export class ProductModelRequestError extends ProblemError {
   readonly kind: ProductModelErrorKind;
 
-  constructor(status: number, problemType: string | undefined) {
-    super(`Product model request failed with status ${status}.`);
-    this.status = status;
-    this.kind = classifyProblem(status, problemType, PROBLEM_KINDS);
+  constructor(result: FailedResult) {
+    super(result, 'Product model');
+    this.kind = classifyProblem(this.status, this.type, PROBLEM_KINDS);
   }
 }
 
@@ -27,17 +24,8 @@ const PROBLEM_KINDS: Record<string, ProductModelErrorKind> = {
   '/problems/product-model-archived': 'archived',
 };
 
-export function requestFailed(result: { data?: unknown; response?: Response }): boolean {
-  return !result.response?.ok || !result.data;
-}
-
-export function productModelRequestError(result: {
-  error?: unknown;
-  response?: Response;
-}): ProductModelRequestError {
-  const problem = result.error as Problem | undefined;
-
-  return new ProductModelRequestError(result.response?.status ?? 0, problem?.type);
+export function productModelRequestError(result: FailedResult): ProductModelRequestError {
+  return new ProductModelRequestError(result);
 }
 
 export function productModelErrorKind(

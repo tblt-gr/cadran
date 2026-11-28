@@ -1,9 +1,9 @@
-import { QueryClient } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
 import { expect, it, vi } from 'vitest';
 import { invalidateAccountBalances } from './invalidateAccountBalances';
 
 it('refreshes the month bounds a movement write can move', async () => {
-  const client = new QueryClient();
+  const client = createQueryClient();
   const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue();
 
   await invalidateAccountBalances(client);
@@ -12,7 +12,7 @@ it('refreshes the month bounds a movement write can move', async () => {
 });
 
 it('refreshes the goal evaluations a transaction write can move', async () => {
-  const client = new QueryClient();
+  const client = createQueryClient();
   const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue();
 
   await invalidateAccountBalances(client);

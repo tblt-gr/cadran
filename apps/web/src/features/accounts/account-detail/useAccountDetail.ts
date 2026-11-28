@@ -1,7 +1,7 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readAccount, type Account } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { accountRequestError } from '@/features/accounts/accountError';
 
 /**
  * The single account this page is about, closed or archived included: the
@@ -17,15 +17,10 @@ export function useAccountDetail(accountId: string) {
     queryKey: ['account', accountId],
     queryFn: async ({ signal }) => {
       const result = await readAccount({
-        ...authApiOptions(),
         path: { id: accountId },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data as Account;
+      return unwrap(result, accountRequestError) as Account;
     },
-    retry: false,
   });
 }

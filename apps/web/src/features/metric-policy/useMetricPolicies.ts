@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   activateMetricPolicy,
   createMetricPolicy,
@@ -7,7 +8,6 @@ import {
   type MetricPolicyCatalog,
 } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { metricPolicyRequestError } from './metricPolicyError';
 
@@ -17,11 +17,9 @@ export function useMetricPolicies() {
   return useQuery<MetricPolicyCatalog>({
     queryKey: metricPoliciesQueryKey,
     queryFn: async ({ signal }) => {
-      const result = await listMetricPolicies({ ...authApiOptions(), signal });
-      if (!result.response?.ok || !result.data) throw metricPolicyRequestError(result);
-      return result.data;
+      const result = await listMetricPolicies({ signal });
+      return unwrap(result, metricPolicyRequestError);
     },
-    retry: false,
   });
 }
 
@@ -38,9 +36,8 @@ export function useCreateMetricPolicy(onDone: () => void) {
   const invalidate = useInvalidateAfterPolicyChange();
   return useMutation({
     mutationFn: async (body: CreateMetricPolicyRequest) => {
-      const result = await withCsrfRetry(() => createMetricPolicy({ ...authApiOptions(), body }));
-      if (!result.response?.ok || !result.data) throw metricPolicyRequestError(result);
-      return result.data;
+      const result = await withCsrfRetry(() => createMetricPolicy({ body }));
+      return unwrap(result, metricPolicyRequestError);
     },
     onSuccess: async () => {
       onDone();
@@ -54,9 +51,8 @@ export function useActivateMetricPolicy(onDone: () => void) {
   const invalidate = useInvalidateAfterPolicyChange();
   return useMutation({
     mutationFn: async (body: ActivateMetricPolicyRequest) => {
-      const result = await withCsrfRetry(() => activateMetricPolicy({ ...authApiOptions(), body }));
-      if (!result.response?.ok || !result.data) throw metricPolicyRequestError(result);
-      return result.data;
+      const result = await withCsrfRetry(() => activateMetricPolicy({ body }));
+      return unwrap(result, metricPolicyRequestError);
     },
     onSuccess: async () => {
       onDone();

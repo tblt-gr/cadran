@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   readAccountReconciliation,
   resolveAccountReconciliation,
@@ -8,13 +9,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import {
-  accountRequestError,
-  AccountRequestError,
-  requestFailed,
-} from '@/features/accounts/accountError';
+import { accountRequestError, AccountRequestError } from '@/features/accounts/accountError';
 import { PendingTransactionsTable } from './pending-transactions/PendingTransactionsTable';
 import { ReconciliationFigures } from './reconciliation-figures/ReconciliationFigures';
 import { ReconciliationPanelSkeleton } from './ReconciliationPanelSkeleton';
@@ -73,27 +69,19 @@ export function ReconciliationPanel({ account, onReconciled }: ReconciliationPan
     queryKey: ['account-reconciliation', account.id, snapshotId, periodStart],
     queryFn: async ({ signal }) => {
       const result = await readAccountReconciliation({
-        ...authApiOptions(),
         path: { accountId: account.id },
         query: { snapshotId: snapshotId ?? '', periodStart },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
-    retry: false,
   });
 
   const resolve = useMutation({
     mutationFn: async (resolution: AccountReconciliationResolution) => {
       const result = await withCsrfRetry(() =>
         resolveAccountReconciliation({
-          ...authApiOptions(),
           headers: {
-            ...authApiOptions().headers,
             // Stable per attempt: a retry after a lost response replays the first result.
             'Idempotency-Key': `reconcile:${snapshotId}:${snapshotVersion}:${periodStart}:${resolution}`,
           },
@@ -106,11 +94,7 @@ export function ReconciliationPanel({ account, onReconciled }: ReconciliationPan
           },
         }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     onError: async () => {
       await queryClient.invalidateQueries({ queryKey: ['accounts'] });
@@ -164,10 +148,6 @@ export function ReconciliationPanel({ account, onReconciled }: ReconciliationPan
               {t('accounts.reconciliation.retry')}
             </button>
           )}
-        </div>
-      ) : reading.data === undefined ? (
-        <div className={styles.alert} role="alert">
-          <p>{t(`accounts.reconciliation.errors.${failureKey(reading.error)}`)}</p>
         </div>
       ) : (
         <>

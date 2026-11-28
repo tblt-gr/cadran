@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   archiveAccountGroup,
   createAccountGroup,
@@ -7,7 +8,6 @@ import {
   type UpdateAccountGroupRequest,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { GroupRequestError, groupRequestError } from './groupError';
 
@@ -42,19 +42,15 @@ export function useAccountGroupWrites({ editor, onSaved, onArchived }: AccountGr
         editor && editor !== 'create'
           ? await withCsrfRetry(() =>
               updateAccountGroup({
-                ...authApiOptions(),
                 path: { id: editor.id },
                 body: body as UpdateAccountGroupRequest,
               }),
             )
           : await withCsrfRetry(() =>
-              createAccountGroup({ ...authApiOptions(), body: body as CreateAccountGroupRequest }),
+              createAccountGroup({ body: body as CreateAccountGroupRequest }),
             );
 
-      if (!result.response?.ok || !result.data) {
-        throw groupRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, groupRequestError);
     },
     onSuccess: async () => {
       onSaved();
@@ -69,15 +65,11 @@ export function useAccountGroupWrites({ editor, onSaved, onArchived }: AccountGr
     mutationFn: async (group: AccountGroup) => {
       const result = await withCsrfRetry(() =>
         archiveAccountGroup({
-          ...authApiOptions(),
           path: { id: group.id },
           body: { version: group.version },
         }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw groupRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, groupRequestError);
     },
     onSuccess: async () => {
       onArchived();

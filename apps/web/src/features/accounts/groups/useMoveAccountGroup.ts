@@ -1,6 +1,6 @@
+import { unwrap } from '@/lib/apiRequest';
 import { moveAccountGroup, type AccountGroup, type AccountGroupMove } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { groupRequestError } from '@/features/accounts/groups/groupError';
 
@@ -34,15 +34,11 @@ export function useMoveAccountGroup(
     mutationFn: async ({ group, beforeGroupId, expectedSiblingIds }: GroupMove) => {
       const result = await withCsrfRetry(() =>
         moveAccountGroup({
-          ...authApiOptions(),
           path: { id: group.id },
           body: { beforeGroupId, expectedSiblingIds },
         }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw groupRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, groupRequestError);
     },
     onSuccess: async (moved, variables) => {
       await Promise.all(

@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Account } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
@@ -151,7 +152,7 @@ describe('AccountIdentityCard', () => {
   });
 
   it('writes the same line on a portfolio page', async () => {
-    const queryClient = new QueryClient();
+    const queryClient = createQueryClient();
     render(
       <QueryClientProvider client={queryClient}>
         <AccountIdentityCard account={{ ...account, productCode: 'FR_LIVRET_A' }} portfolio />

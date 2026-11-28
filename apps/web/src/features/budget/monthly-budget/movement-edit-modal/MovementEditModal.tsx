@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   getTransaction,
   updateTransaction,
@@ -7,7 +8,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { useActiveBudgetAccounts } from '@/features/budget/monthly-budget/budget-creation-modals/useActiveBudgetAccounts';
 import { TransactionEditor } from '@/features/transactions/transaction-editor/TransactionEditor';
@@ -40,14 +40,11 @@ export function MovementEditModal({ close, onSaved, transactionId }: MovementEdi
     queryKey: ['monthly-budget-movement', transactionId],
     queryFn: async ({ signal }) => {
       const result = await getTransaction({
-        ...authApiOptions(),
         path: { id: transactionId },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
-    retry: false,
   });
   const activeAccounts = useActiveBudgetAccounts(true);
   const accountId = transaction.data?.accountId;
@@ -55,16 +52,14 @@ export function MovementEditModal({ close, onSaved, transactionId }: MovementEdi
     enabled: accountId !== undefined,
     queryKey: ['monthly-budget-movement-account', accountId],
     queryFn: ({ signal }) => listReferencedAccounts([accountId!], signal),
-    retry: false,
   });
 
   const save = useMutation({
     mutationFn: async (body: UpdateTransactionRequest) => {
       const result = await withCsrfRetry(() =>
-        updateTransaction({ ...authApiOptions(), path: { id: transactionId }, body }),
+        updateTransaction({ path: { id: transactionId }, body }),
       );
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       close();

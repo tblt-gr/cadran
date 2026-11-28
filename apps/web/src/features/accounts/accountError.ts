@@ -1,3 +1,4 @@
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import type { Problem } from '@cadran/api-client';
 
 import { classifyProblem } from '@/lib/apiProblem';
@@ -16,17 +17,16 @@ export type AccountErrorKind =
  * than by its status alone: a taken label and a stale version are both 409 and
  * ask the user for opposite things.
  */
-export class AccountRequestError extends Error {
-  readonly status: number;
+export class AccountRequestError extends ProblemError {
   readonly kind: AccountErrorKind;
   /** For an insufficient balance: the first day the account would be negative (ISO 8601). */
   readonly firstNegativeOn: string | undefined;
 
-  constructor(status: number, problemType: string | undefined, firstNegativeOn?: string) {
-    super(`Account request failed with status ${status}.`);
-    this.status = status;
-    this.kind = classifyProblem(status, problemType, PROBLEM_KINDS);
-    this.firstNegativeOn = firstNegativeOn;
+  constructor(result: FailedResult) {
+    super(result, 'Account');
+    this.kind = classifyProblem(this.status, this.type, PROBLEM_KINDS);
+    this.firstNegativeOn = (this.problem as (Problem & { firstNegativeOn?: string }) | undefined)
+      ?.firstNegativeOn;
   }
 }
 
@@ -42,21 +42,8 @@ const PROBLEM_KINDS: Record<string, AccountErrorKind> = {
   '/problems/account-balance-insufficient': 'insufficientBalance',
 };
 
-export function requestFailed(result: { data?: unknown; response?: Response }): boolean {
-  return !result.response?.ok || !result.data;
-}
-
-export function accountRequestError(result: {
-  error?: unknown;
-  response?: Response;
-}): AccountRequestError {
-  const problem = result.error as (Problem & { firstNegativeOn?: string }) | undefined;
-
-  return new AccountRequestError(
-    result.response?.status ?? 0,
-    problem?.type,
-    problem?.firstNegativeOn,
-  );
+export function accountRequestError(result: FailedResult): AccountRequestError {
+  return new AccountRequestError(result);
 }
 
 export function accountErrorKind(error: unknown, isError: boolean): AccountErrorKind | null {

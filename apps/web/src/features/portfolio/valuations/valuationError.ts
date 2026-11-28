@@ -1,28 +1,18 @@
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import i18n from '@/i18n';
 import type { ParseKeys } from 'i18next';
-import type { PortfolioValuationProblem } from '@cadran/api-client';
-
-type ResultLike = { error?: unknown; response?: Response };
 
 /** A refused valuation request, classified by the problem `code` of the API. */
-class ValuationRequestError extends Error {
-  readonly status: number;
-  readonly code?: string;
-  readonly type?: string;
+class ValuationRequestError extends ProblemError {
   /** JSON pointer of the offending member, such as `/prices/0/price`. */
-  readonly field?: string;
+  declare readonly field: string | undefined;
 
-  constructor(result: ResultLike) {
-    super('Portfolio valuation request failed.');
-    const problem = result.error as Partial<PortfolioValuationProblem> | undefined;
-    this.status = result.response?.status ?? 0;
-    this.code = problem?.code;
-    this.type = problem?.type;
-    this.field = problem?.field;
+  constructor(result: FailedResult) {
+    super(result, 'Portfolio valuation');
   }
 }
 
-export function valuationRequestError(result: ResultLike) {
+export function valuationRequestError(result: FailedResult) {
   return new ValuationRequestError(result);
 }
 

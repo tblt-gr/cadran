@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   createInstrument,
   updateInstrument,
@@ -8,7 +9,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import {
@@ -37,23 +38,18 @@ export function useInstrumentEditor(
       const result = instrument
         ? await withCsrfRetry(() =>
             updateInstrument({
-              ...authApiOptions(),
               path: { id: instrument.id },
               body: payload as UpdateInstrumentRequest,
             }),
           )
         : await withCsrfRetry(() =>
             createInstrument({
-              ...authApiOptions(),
-              headers: {
-                ...authApiOptions().headers,
-                'Idempotency-Key': submission.keyFor(payload),
-              },
+              ...idempotencyOptions(submission.keyFor(payload)),
               body: payload as CreateInstrumentRequest,
             }),
           );
-      if (!result.response?.ok || !result.data) throw instrumentRequestError(result);
-      const saved = result.data;
+      const data = unwrap(result, instrumentRequestError);
+      const saved = data;
       if (
         typeof saved.id !== 'string' ||
         !saved.id.trim() ||

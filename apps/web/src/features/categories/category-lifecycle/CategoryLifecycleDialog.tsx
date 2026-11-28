@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
@@ -9,7 +10,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { CategoryPicker } from '@/features/categories/category-picker/CategoryPicker';
 import {
   categoryErrorBlockers,
@@ -81,7 +81,6 @@ export function CategoryLifecycleDialog({
     enabled: operandReady,
     queryFn: async ({ signal }) => {
       const result = await previewCategoryImpact({
-        ...authApiOptions(),
         path: { id: category.id },
         query: {
           operation,
@@ -90,12 +89,8 @@ export function CategoryLifecycleDialog({
         },
         signal,
       });
-      if (!result.response?.ok || !result.data) {
-        throw categoryRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, categoryRequestError);
     },
-    retry: false,
   });
 
   const errorKind = categoryErrorKind(submitError, submitFailed);

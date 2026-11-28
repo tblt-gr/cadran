@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { InstrumentForm } from './InstrumentForm';
@@ -21,7 +22,7 @@ afterEach(cleanup);
 describe('InstrumentForm euro fund', () => {
   it('folds technical options away from the essential identifiers', () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <InstrumentForm pending={false} onSubmit={vi.fn()} />
       </QueryClientProvider>,
     );
@@ -34,7 +35,7 @@ describe('InstrumentForm euro fund', () => {
   it('hides identifiers, forces precisions and sends no identifiers after changing type', () => {
     const submit = vi.fn();
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <InstrumentForm pending={false} onSubmit={submit} />
       </QueryClientProvider>,
     );
@@ -65,7 +66,7 @@ describe('InstrumentForm euro fund', () => {
 
 it('prefills and locks the account currency and the required type', () => {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <InstrumentForm
         initial={{ name: 'Fonds euros', currencyCode: 'EUR', instrumentType: 'EURO_FUND' }}
         lock={{ currencyCode: true, instrumentType: true }}
@@ -83,7 +84,7 @@ it('prefills and locks the account currency and the required type', () => {
 it('keeps a locked foreign currency and forbids euro funds outside the workspace base currency', () => {
   const submit = vi.fn();
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <InstrumentForm
         initial={{ name: 'Foreign fund', isin: 'IE00BK5BQT80', currencyCode: 'USD' }}
         lock={{ currencyCode: true }}

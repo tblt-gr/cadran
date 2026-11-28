@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   listPortfolioValuations,
   readPortfolioValuation,
@@ -5,7 +6,6 @@ import {
 } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useIncrementalList } from '@/hooks/incremental-list/useIncrementalList';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { valuationRequestError } from './valuationError';
 
 const VALUATIONS_PER_PAGE = 24;
@@ -15,7 +15,6 @@ export function useValuations(accountId: string, asOf?: string) {
     queryKey: ['portfolio-valuations', accountId, asOf],
     request: async ({ signal, page, revision }) => {
       const result = await listPortfolioValuations({
-        ...authApiOptions(),
         headers: { 'X-List-Revision': revision },
         path: { accountId },
         query: { page, pageSize: VALUATIONS_PER_PAGE, to: asOf },
@@ -33,14 +32,11 @@ export function useValuation(id: string | null) {
     enabled: id !== null,
     queryFn: async ({ signal }) => {
       const result = await readPortfolioValuation({
-        ...authApiOptions(),
         path: { id: id! },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw valuationRequestError(result);
-      return result.data;
+      return unwrap(result, valuationRequestError);
     },
-    retry: false,
   });
 }
 
@@ -54,14 +50,11 @@ export function useValuationDraft(accountId: string, valuedOn: string | null) {
     refetchOnWindowFocus: false,
     queryFn: async ({ signal }) => {
       const result = await readPortfolioValuationDraft({
-        ...authApiOptions(),
         path: { accountId },
         query: { valuedOn: valuedOn! },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw valuationRequestError(result);
-      return result.data;
+      return unwrap(result, valuationRequestError);
     },
-    retry: false,
   });
 }

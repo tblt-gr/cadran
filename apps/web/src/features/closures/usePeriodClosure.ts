@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   closePeriod,
   readPeriodStatus,
@@ -6,7 +7,6 @@ import {
   type PeriodStatus,
 } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { periodClosureRequestError } from './periodClosureError';
 
@@ -19,11 +19,9 @@ export function usePeriodClosure(period: string, onDone: () => void) {
   const status = useQuery<PeriodStatus>({
     queryKey: statusKey(period),
     queryFn: async ({ signal }) => {
-      const result = await readPeriodStatus({ ...authApiOptions(), path: { period }, signal });
-      if (!result.response?.ok || !result.data) throw periodClosureRequestError(result);
-      return result.data;
+      const result = await readPeriodStatus({ path: { period }, signal });
+      return unwrap(result, periodClosureRequestError);
     },
-    retry: false,
   });
 
   async function refresh() {
@@ -35,11 +33,8 @@ export function usePeriodClosure(period: string, onDone: () => void) {
 
   const close = useMutation({
     mutationFn: async (body: ClosePeriodRequest) => {
-      const result = await withCsrfRetry(() =>
-        closePeriod({ ...authApiOptions(), path: { period }, body }),
-      );
-      if (!result.response?.ok || !result.data) throw periodClosureRequestError(result);
-      return result.data;
+      const result = await withCsrfRetry(() => closePeriod({ path: { period }, body }));
+      return unwrap(result, periodClosureRequestError);
     },
     onError: refresh,
     onSuccess: async () => {
@@ -50,11 +45,8 @@ export function usePeriodClosure(period: string, onDone: () => void) {
 
   const reopen = useMutation({
     mutationFn: async (body: { reason: string; version: number }) => {
-      const result = await withCsrfRetry(() =>
-        reopenPeriod({ ...authApiOptions(), path: { period }, body }),
-      );
-      if (!result.response?.ok || !result.data) throw periodClosureRequestError(result);
-      return result.data;
+      const result = await withCsrfRetry(() => reopenPeriod({ path: { period }, body }));
+      return unwrap(result, periodClosureRequestError);
     },
     onError: refresh,
     onSuccess: async () => {

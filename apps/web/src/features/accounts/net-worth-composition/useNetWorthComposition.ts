@@ -1,7 +1,7 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readAccountOverviewComposition } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { accountRequestError } from '@/features/accounts/accountError';
 
 /**
  * Server-calculated split of the whole net worth by account, read at the overview's valuation
@@ -12,15 +12,10 @@ export function useNetWorthComposition(asOf: string) {
     queryKey: ['accounts', 'overview', 'composition', asOf],
     queryFn: async ({ signal }) => {
       const result = await readAccountOverviewComposition({
-        ...authApiOptions(),
         query: { asOf },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data!;
+      return unwrap(result, accountRequestError);
     },
-    retry: false,
   });
 }

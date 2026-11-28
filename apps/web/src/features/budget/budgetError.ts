@@ -1,26 +1,21 @@
-import type { Problem } from '@cadran/api-client';
-
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import { classifyProblem } from '@/lib/apiProblem';
 
 export type BudgetErrorKind = 'conflict' | 'invalid' | 'network' | 'unauthorized';
 
-export class BudgetRequestError extends Error {
+export class BudgetRequestError extends ProblemError {
   readonly kind: BudgetErrorKind;
 
-  constructor(status: number) {
-    super(`Budget request failed with status ${status}.`);
-    const kind = classifyProblem<never>(status, undefined, {});
+  constructor(result: FailedResult) {
+    super(result, 'Budget');
+    const kind = classifyProblem<never>(this.status, undefined, {});
     // No problem type is read here, so a stale version is a plain conflict.
     this.kind = kind === 'stale' ? 'conflict' : kind;
   }
 }
 
-export function budgetRequestError(result: {
-  error?: unknown;
-  response?: Response;
-}): BudgetRequestError {
-  void (result.error as Problem | undefined);
-  return new BudgetRequestError(result.response?.status ?? 0);
+export function budgetRequestError(result: FailedResult): BudgetRequestError {
+  return new BudgetRequestError(result);
 }
 
 export function budgetErrorKind(error: unknown, failed: boolean): BudgetErrorKind | null {

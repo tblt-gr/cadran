@@ -1,8 +1,8 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readAccountOverviewRows } from '@cadran/api-client';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
-import { authApiOptions } from '@/features/auth/apiOptions';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
+import { accountRequestError } from '@/features/accounts/accountError';
 
 interface GroupRowsScope {
   asOf: string;
@@ -39,17 +39,12 @@ export function useGroupRows({
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam, signal }) => {
       const result = await readAccountOverviewRows({
-        ...authApiOptions(),
         path: { groupKey },
         query: { asOf, cursor: pageParam, grouping, includeArchived, includeClosed },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data!;
+      return unwrap(result, accountRequestError);
     },
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    retry: false,
   });
 }

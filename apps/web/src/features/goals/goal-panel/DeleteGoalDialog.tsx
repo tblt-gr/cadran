@@ -1,9 +1,9 @@
+import { assertOk } from '@/lib/apiRequest';
 import { deleteGoal, type GoalSummary } from '@cadran/api-client';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { goalErrorKind, goalRequestError } from '@/features/goals/goalError';
 import styles from './GoalPanel.module.css';
@@ -25,12 +25,11 @@ export function DeleteGoalDialog({ goal, close, onDeleted, onStopInstead }: Prop
     mutationFn: async () => {
       const result = await withCsrfRetry(() =>
         deleteGoal({
-          ...authApiOptions(),
-          headers: { ...authApiOptions().headers, 'If-Match': String(goal.version) },
+          headers: { 'If-Match': String(goal.version) },
           path: { id: goal.id },
         }),
       );
-      if (!result.response?.ok) throw goalRequestError(result);
+      assertOk(result, goalRequestError);
     },
     onSuccess: async () => {
       await refresh();

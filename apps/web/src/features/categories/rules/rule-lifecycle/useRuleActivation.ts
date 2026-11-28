@@ -1,7 +1,7 @@
+import { unwrap } from '@/lib/apiRequest';
 import { updateCategorizationRule, type CategorizationRule } from '@cadran/api-client';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { categorizationRuleRequestError } from '@/features/categories/rules/categorizationRuleError';
 import { useRefreshCategorizationData } from '@/features/categories/rules/refreshCategorizationData';
@@ -21,7 +21,6 @@ export function useRuleActivation(onToggled: () => void) {
       const { id, ...body } = rule;
       const result = await withCsrfRetry(() =>
         updateCategorizationRule({
-          ...authApiOptions(),
           path: { id },
           body: {
             accountScope: body.accountScope,
@@ -38,8 +37,7 @@ export function useRuleActivation(onToggled: () => void) {
           },
         }),
       );
-      if (!result.response?.ok || !result.data) throw categorizationRuleRequestError(result);
-      return result.data;
+      return unwrap(result, categorizationRuleRequestError);
     },
     onError: async () => refresh(),
     onSuccess: async () => {

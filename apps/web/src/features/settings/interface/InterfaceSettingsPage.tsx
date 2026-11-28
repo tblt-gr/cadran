@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsTabs } from '@/components/layout/settings-tabs/SettingsTabs';
@@ -23,17 +24,12 @@ export function InterfaceSettingsPage() {
     return (
       <div className={styles.page}>
         <SettingsTabs path="/parameters/interface" />
-        <section className={`card ${styles.state}`} role="alert">
-          <h2>{t('settings.interface.error.title')}</h2>
-          <p>{t('settings.interface.error.description')}</p>
-          <button
-            className="secondary-action"
-            onClick={() => void preferences.refetch()}
-            type="button"
-          >
-            {t('foundation.retry')}
-          </button>
-        </section>
+        <QueryState
+          kind="error"
+          title={t('settings.interface.error.title')}
+          description={t('settings.interface.error.description')}
+          onRetry={() => void preferences.refetch()}
+        />
       </div>
     );
   }

@@ -1,5 +1,5 @@
+import { unwrap } from '@/lib/apiRequest';
 import { listAccounts, type Account, type AccountPage } from '@cadran/api-client';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { transactionRequestError } from './transactionError';
 
 const PAGE_SIZE = 100;
@@ -11,13 +11,12 @@ export async function listActiveAccounts(signal?: AbortSignal): Promise<AccountP
 
   for (let page = 1; page <= MAX_PAGE; page += 1) {
     const result = await listAccounts({
-      ...authApiOptions(),
       query: { includeArchived: false, includeClosed: false, page, pageSize: PAGE_SIZE },
       signal,
     });
-    if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-    items.push(...result.data.items);
-    if (page * PAGE_SIZE >= result.data.total) return { ...result.data, items };
+    const data = unwrap(result, transactionRequestError);
+    items.push(...data.items);
+    if (page * PAGE_SIZE >= data.total) return { ...data, items };
   }
 
   throw new Error('The account option limit was exceeded.');
@@ -29,13 +28,12 @@ export async function listAllAccounts(signal?: AbortSignal): Promise<Account[]> 
 
   for (let page = 1; page <= MAX_PAGE; page += 1) {
     const result = await listAccounts({
-      ...authApiOptions(),
       query: { includeArchived: true, includeClosed: true, page, pageSize: PAGE_SIZE },
       signal,
     });
-    if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-    items.push(...result.data.items);
-    if (page * PAGE_SIZE >= result.data.total) return items;
+    const data = unwrap(result, transactionRequestError);
+    items.push(...data.items);
+    if (page * PAGE_SIZE >= data.total) return items;
   }
 
   throw new Error('The account option limit was exceeded.');
@@ -50,21 +48,18 @@ export async function listReferencedAccounts(
 
   for (let page = 1; unresolved.size > 0 && page <= MAX_PAGE; page += 1) {
     const result = await listAccounts({
-      ...authApiOptions(),
       query: { includeArchived: true, includeClosed: true, page, pageSize: PAGE_SIZE },
       signal,
     });
-    if (!result.response?.ok || !result.data) {
-      throw transactionRequestError(result);
-    }
+    const data = unwrap(result, transactionRequestError);
 
-    for (const account of result.data.items) {
+    for (const account of data.items) {
       if (unresolved.delete(account.id)) {
         resolved.push(account);
       }
     }
 
-    if (page * PAGE_SIZE >= result.data.total) {
+    if (page * PAGE_SIZE >= data.total) {
       break;
     }
   }

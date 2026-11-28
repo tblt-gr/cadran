@@ -1,3 +1,5 @@
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
+import { unwrap } from '@/lib/apiRequest';
 import {
   explainAnnualReportColumn,
   readAnnualReport,
@@ -7,7 +9,6 @@ import {
   type AnnualReportPreferences,
 } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { classifyProblem, type CommonProblemKind } from '@/lib/apiProblem';
 
@@ -20,19 +21,17 @@ const INCOMPLETE_MONTHS_INCLUDED = { incompleteMonths: 'include' } as const;
 
 const ANNUAL_PREFERENCES_QUERY_KEY = ['annual-report-preferences'];
 
-export class AnnualRequestError extends Error {
-  readonly status: number;
+export class AnnualRequestError extends ProblemError {
   readonly kind: CommonProblemKind;
 
-  constructor(status: number) {
-    super(String(status));
-    this.status = status;
-    this.kind = classifyProblem<never>(status, undefined, {});
+  constructor(result: FailedResult) {
+    super(result, 'Annual report');
+    this.kind = classifyProblem<never>(this.status, undefined, {});
   }
 }
 
-function requestError(result: { response?: Response }) {
-  return new AnnualRequestError(result.response?.status ?? 0);
+export function annualRequestError(result: FailedResult) {
+  return new AnnualRequestError(result);
 }
 
 export function annualReportQueryOptions(
@@ -43,15 +42,12 @@ export function annualReportQueryOptions(
     queryKey: ['annual-report', year, incompleteMonths],
     queryFn: async ({ signal }: { signal: AbortSignal }) => {
       const result = await readAnnualReport({
-        ...authApiOptions(),
         path: { year },
         query: { incompleteMonths },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw requestError(result);
-      return result.data;
+      return unwrap(result, annualRequestError);
     },
-    retry: false,
   };
 }
 
@@ -63,11 +59,9 @@ export function useAnnualReportPreferences() {
   return useQuery({
     queryKey: ANNUAL_PREFERENCES_QUERY_KEY,
     queryFn: async ({ signal }) => {
-      const result = await readAnnualReportPreferences({ ...authApiOptions(), signal });
-      if (!result.response?.ok || !result.data) throw requestError(result);
-      return result.data;
+      const result = await readAnnualReportPreferences({ signal });
+      return unwrap(result, annualRequestError);
     },
-    retry: false,
   });
 }
 
@@ -80,11 +74,8 @@ export function useSaveAnnualReportPreferences() {
 
   return useMutation({
     mutationFn: async (input: AnnualReportPreferencesInput) => {
-      const result = await withCsrfRetry(() =>
-        saveAnnualReportPreferences({ ...authApiOptions(), body: input }),
-      );
-      if (!result.response?.ok || !result.data) throw requestError(result);
-      return result.data;
+      const result = await withCsrfRetry(() => saveAnnualReportPreferences({ body: input }));
+      return unwrap(result, annualRequestError);
     },
     onError: () => {
       void queryClient.invalidateQueries({ queryKey: ANNUAL_PREFERENCES_QUERY_KEY });
@@ -116,14 +107,11 @@ export function useAnnualColumnExplanation(year: number, columnId: string | null
     queryKey: ['annual-report-explanation', year, columnId],
     queryFn: async ({ signal }) => {
       const result = await explainAnnualReportColumn({
-        ...authApiOptions(),
         path: { year, columnId: columnId! },
         query: INCOMPLETE_MONTHS_INCLUDED,
         signal,
       });
-      if (!result.response?.ok || !result.data) throw requestError(result);
-      return result.data;
+      return unwrap(result, annualRequestError);
     },
-    retry: false,
   });
 }

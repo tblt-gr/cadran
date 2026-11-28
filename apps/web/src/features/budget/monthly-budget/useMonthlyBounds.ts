@@ -1,6 +1,6 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { readMonthlyBounds } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 const MONTHLY_BOUNDS_KEY = 'monthly-bounds';
 
@@ -9,10 +9,8 @@ export function useMonthlyBounds() {
   return useQuery({
     queryKey: [MONTHLY_BOUNDS_KEY],
     queryFn: async ({ signal }) => {
-      const result = await readMonthlyBounds({ ...authApiOptions(), signal });
-      if (!result.response?.ok || !result.data) throw new Error(MONTHLY_BOUNDS_KEY);
-      return result.data;
+      const result = await readMonthlyBounds({ signal });
+      return unwrap(result, problemError);
     },
-    retry: false,
   });
 }

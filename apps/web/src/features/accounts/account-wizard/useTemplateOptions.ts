@@ -1,6 +1,6 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listProductModels, type ProductModel } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 const PAGE_SIZE = 100;
 
@@ -30,16 +30,11 @@ export function useTemplateOptions(): TemplateOptions {
     queryKey: ['product-models', 'account-wizard'],
     queryFn: async ({ signal }) => {
       const result = await listProductModels({
-        ...authApiOptions(),
         query: { includeArchived: false, page: 1, pageSize: PAGE_SIZE },
         signal,
       });
-      if (!result.response?.ok || !result.data) {
-        throw new Error('Unable to load the workspace product models.');
-      }
-      return result.data;
+      return unwrap(result, problemError);
     },
-    retry: false,
   });
 
   return {

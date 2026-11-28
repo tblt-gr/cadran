@@ -1,7 +1,6 @@
 import { openSession } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { leaveLoginPath } from '@/features/auth/authPath';
 import { FormField } from '@/features/auth/form-field/FormField';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
@@ -34,7 +33,7 @@ export function LoginForm({
 
     try {
       const { response } = await withCsrfRetry(() =>
-        openSession({ ...authApiOptions(), body: { email, password, remember } }),
+        openSession({ body: { email, password, remember } }),
       );
 
       if (!response) {

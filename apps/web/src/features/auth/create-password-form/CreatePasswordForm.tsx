@@ -1,7 +1,6 @@
 import { defineInitialPassword, type Problem } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { FormField } from '@/features/auth/form-field/FormField';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import styles from './CreatePasswordForm.module.css';
@@ -45,7 +44,7 @@ export function CreatePasswordForm({ onDone }: { onDone: () => void }) {
 
     try {
       const { error, response } = await withCsrfRetry(() =>
-        defineInitialPassword({ ...authApiOptions(), body: { password } }),
+        defineInitialPassword({ body: { password } }),
       );
 
       if (!response) {

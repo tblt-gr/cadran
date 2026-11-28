@@ -1,8 +1,8 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listAccounts, listCategories } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { orderGroupsDepthFirst } from '@/features/accounts/groups/groupPaths';
 import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 const PAGE_SIZE = 50;
 const MAX_PAGES = 20;
@@ -49,27 +49,25 @@ async function collect<T extends RawEntry>(
   let total = 0;
   for (let page = 1; page <= MAX_PAGES && (page === 1 || entries.length < total); page += 1) {
     const result = await fetchPage(page);
-    if (!result.response?.ok || !result.data) throw new Error('annual-catalogue');
-    total = result.data.total;
+    const data = unwrap(result, problemError);
+    total = data.total;
     entries.push(
-      ...result.data.items.map(
-        ({ id, institution, label, parentId, sortOrder, effectiveColor }) => ({
-          id,
-          label,
-          ...(institution ? { institution } : {}),
-          ...(withHierarchy
-            ? {
-                category: {
-                  parentId: parentId ?? null,
-                  sortOrder: sortOrder ?? 0,
-                  effectiveColor: effectiveColor ?? null,
-                },
-              }
-            : {}),
-        }),
-      ),
+      ...data.items.map(({ id, institution, label, parentId, sortOrder, effectiveColor }) => ({
+        id,
+        label,
+        ...(institution ? { institution } : {}),
+        ...(withHierarchy
+          ? {
+              category: {
+                parentId: parentId ?? null,
+                sortOrder: sortOrder ?? 0,
+                effectiveColor: effectiveColor ?? null,
+              },
+            }
+          : {}),
+      })),
     );
-    if (result.data.items.length === 0) break;
+    if (data.items.length === 0) break;
   }
 
   return entries;
@@ -85,7 +83,6 @@ export function useColumnCatalogue(enabled: boolean) {
         collect(
           (page) =>
             listCategories({
-              ...authApiOptions(),
               query: { includeArchived: true, page, pageSize: PAGE_SIZE },
             }),
           true,
@@ -100,7 +97,6 @@ export function useColumnCatalogue(enabled: boolean) {
         ),
         collect((page) =>
           listAccounts({
-            ...authApiOptions(),
             query: { includeArchived: true, includeClosed: true, page, pageSize: PAGE_SIZE },
           }),
         ),
@@ -108,6 +104,5 @@ export function useColumnCatalogue(enabled: boolean) {
 
       return { categories, groups, accounts };
     },
-    retry: false,
   });
 }

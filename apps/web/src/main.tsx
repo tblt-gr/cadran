@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { client } from '@cadran/api-client/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createRoot } from 'react-dom/client';
 import './styles/fonts.css';
 import './styles/variables.css';
@@ -9,7 +9,9 @@ import './styles/primitives.css';
 import App from './App.tsx';
 import { initI18n } from './i18n';
 import { preloadRoute } from './AuthenticatedApp.routes';
+import { configureApiClient } from './features/auth/configureApiClient';
 import { registerSessionExpiry } from './features/auth/sessionExpiry';
+import { createQueryClient } from './lib/queryClient';
 import { registerServiceWorker } from './sw/register';
 import { clearStaleChunkFlag, recoverFromStaleChunk } from './lib/staleChunkRecovery';
 
@@ -40,7 +42,9 @@ registerServiceWorker({
   onLoad: (listener) => window.addEventListener('load', listener),
 });
 
-const queryClient = new QueryClient();
+// Before the first render: no request may leave without the base URL and the CSRF header.
+configureApiClient(client);
+const queryClient = createQueryClient();
 registerSessionExpiry(client, queryClient);
 
 i18nReady

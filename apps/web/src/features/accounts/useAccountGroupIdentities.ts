@@ -8,6 +8,5 @@ export function useAccountGroupIdentities(enabled = true) {
     queryKey: ['account-groups', 'identities'],
     queryFn: async ({ signal }) =>
       new Map((await listAllAccountGroups(true, signal)).map((group) => [group.id, group])),
-    retry: false,
   });
 }

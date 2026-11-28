@@ -1,3 +1,4 @@
+import { type FailedResult, type ProblemBody, ProblemError } from '@/lib/apiRequest';
 import type { GoalProblem } from '@cadran/api-client';
 
 import { classifyProblem } from '@/lib/apiProblem';
@@ -53,13 +54,15 @@ const CODE_KINDS: Record<string, GoalErrorKind> = {
 };
 
 /** A refused goal request, classified by problem code before status. */
-export class GoalRequestError extends Error {
+export class GoalRequestError extends ProblemError {
   readonly kind: GoalErrorKind;
   readonly mismatch: GoalScheduleMismatch | null;
+  declare readonly problem: (ProblemBody & GoalProblem) | undefined;
 
-  constructor(status: number, problem?: GoalProblem) {
-    super(`Goal request failed with status ${status}.`);
-    const kind = classifyProblem(status, problem?.code, CODE_KINDS);
+  constructor(result: FailedResult) {
+    super(result, 'Goal');
+    const problem = this.problem;
+    const kind = classifyProblem(this.status, this.code, CODE_KINDS);
     // Goals are keyed by problem `code`, so the shared stale version type never
     // matches: a stale answer is a plain conflict here.
     this.kind = kind === 'stale' ? 'conflict' : kind;
@@ -72,14 +75,8 @@ export class GoalRequestError extends Error {
   }
 }
 
-export function goalRequestError(result: {
-  error?: unknown;
-  response?: Response;
-}): GoalRequestError {
-  return new GoalRequestError(
-    result.response?.status ?? 0,
-    result.error as GoalProblem | undefined,
-  );
+export function goalRequestError(result: FailedResult): GoalRequestError {
+  return new GoalRequestError(result);
 }
 
 export function goalErrorKind(error: unknown, failed: boolean): GoalErrorKind | null {

@@ -1,7 +1,7 @@
+import { isOk } from '@/lib/apiRequest';
 import { materializeRecurrences } from '@cadran/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 
 /** Everything a created or booked transaction moves: lists, balances, ledgers and reports. */
@@ -42,10 +42,8 @@ export function useMaterializeRecurrences(): void {
 
     void (async () => {
       try {
-        const result = await withCsrfRetry(() =>
-          materializeRecurrences({ ...authApiOptions(), body: {} }),
-        );
-        if (!result.response?.ok || !result.data) return;
+        const result = await withCsrfRetry(() => materializeRecurrences({ body: {} }));
+        if (!isOk(result)) return;
         if (result.data.transactionsCreated + result.data.transactionsBooked === 0) return;
 
         await Promise.all(

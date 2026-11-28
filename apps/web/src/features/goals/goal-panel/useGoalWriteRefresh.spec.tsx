@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +7,7 @@ import { useGoalWriteRefresh } from './useGoalEditor';
 
 describe('useGoalWriteRefresh', () => {
   it('invalidates the evaluations of every range and granularity, and the reports they mark', async () => {
-    const client = new QueryClient();
+    const client = createQueryClient();
     const keys = [
       ['goal-evaluations', '2026-01', '2026-12', 'BOTH'],
       ['goal-evaluations', '2024-01', '2026-12', 'YEAR'],

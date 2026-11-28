@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   readTransactionFacets,
   type ReadTransactionFacetsData,
@@ -5,7 +6,6 @@ import {
 } from '@cadran/api-client';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { transactionRequestError } from '@/features/transactions/transactionError';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
@@ -47,18 +47,13 @@ export function useTransactionFacets(
     queryKey: ['transactions', 'facets', settledQuery],
     queryFn: async ({ signal }) => {
       const result = await readTransactionFacets({
-        ...authApiOptions(),
         query: settledQuery,
         signal,
       });
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     enabled,
     placeholderData: keepPreviousData,
-    retry: false,
   });
 
   // A disabled query stays pending forever, and may still hold an answer for another filter set:

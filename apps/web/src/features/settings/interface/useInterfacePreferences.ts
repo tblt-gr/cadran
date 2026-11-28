@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   readInterfacePreferences,
   saveInterfacePreferences,
@@ -5,7 +6,6 @@ import {
   type InterfacePreferencesInput,
 } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { budgetRequestError } from '@/features/budget/budgetError';
 
@@ -28,11 +28,9 @@ export function useInterfacePreferences() {
   return useQuery<InterfacePreferences>({
     queryKey: interfacePreferencesQueryKey,
     queryFn: async ({ signal }) => {
-      const result = await readInterfacePreferences({ ...authApiOptions(), signal });
-      if (!result.response?.ok || !result.data) throw budgetRequestError(result);
-      return result.data;
+      const result = await readInterfacePreferences({ signal });
+      return unwrap(result, budgetRequestError);
     },
-    retry: false,
   });
 }
 
@@ -45,11 +43,8 @@ export function useSaveInterfacePreferences() {
 
   return useMutation({
     mutationFn: async (input: InterfacePreferencesInput) => {
-      const result = await withCsrfRetry(() =>
-        saveInterfacePreferences({ ...authApiOptions(), body: input }),
-      );
-      if (!result.response?.ok || !result.data) throw budgetRequestError(result);
-      return result.data;
+      const result = await withCsrfRetry(() => saveInterfacePreferences({ body: input }));
+      return unwrap(result, budgetRequestError);
     },
     onError: () => {
       void queryClient.invalidateQueries({ queryKey: interfacePreferencesQueryKey });

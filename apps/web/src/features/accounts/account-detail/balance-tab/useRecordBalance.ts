@@ -1,8 +1,8 @@
+import { unwrap } from '@/lib/apiRequest';
 import { recordAccountBalance, type RecordAccountBalanceRequest } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
+import { accountRequestError } from '@/features/accounts/accountError';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
 
 /** Records a manual balance from the detail page and refreshes every figure that reads it. */
@@ -11,12 +11,9 @@ export function useRecordBalance(accountId: string, onRecorded: () => void) {
   return useMutation({
     mutationFn: async (body: RecordAccountBalanceRequest) => {
       const result = await withCsrfRetry(() =>
-        recordAccountBalance({ ...authApiOptions(), path: { id: accountId }, body }),
+        recordAccountBalance({ path: { id: accountId }, body }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     // A stale replacement means the list on screen is out of date.
     onError: async () => {

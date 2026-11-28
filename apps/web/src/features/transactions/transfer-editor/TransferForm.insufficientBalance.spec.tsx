@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Account } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -20,7 +21,7 @@ const target = { ...source, id: 'target', label: 'Livret', kind: 'SAVINGS' } as 
 
 function renderForm(props: Partial<Parameters<typeof TransferForm>[0]> = {}) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <TransferForm
         accounts={[source, target]}
         defaults={{ lockedSourceAccountId: 'source' }}

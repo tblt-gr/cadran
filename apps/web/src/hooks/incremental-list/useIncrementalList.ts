@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
@@ -49,14 +50,13 @@ export function useIncrementalList<T>({
         String(result.error.type).endsWith('/lists.revision_stale')
       )
         throw new StaleList();
-      if (!result.response?.ok || !result.data) throw requestError(result);
-      return { ...result.data, revision: result.response.headers?.get('X-List-Revision') ?? null };
+      const data = unwrap(result, requestError);
+      return { ...data, revision: result.response?.headers?.get('X-List-Revision') ?? null };
     },
     getNextPageParam: (last) =>
       last.page * last.pageSize < last.total
         ? { page: last.page + 1, revision: last.revision ?? '' }
         : undefined,
-    retry: false,
     gcTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
