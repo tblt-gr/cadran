@@ -80,7 +80,7 @@
 }
 
 .toggleSpacer {
-  width: var(--icon-size-lg);
+  width: var(--icon-size);
 }
 
 .toggle svg {
@@ -103,7 +103,7 @@
 .skeletonIdentity {
   display: block;
   width: 9rem;
-  height: var(--icon-size-lg);
+  height: var(--icon-size);
 }
 
 .skeletonMeta {
@@ -115,8 +115,8 @@
 
 .skeletonAction {
   display: block;
-  width: var(--icon-size-lg);
-  height: var(--icon-size-lg);
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 
 /* On a phone the tree leaves the page gutter: rows run edge to edge and keep their own inner space. */

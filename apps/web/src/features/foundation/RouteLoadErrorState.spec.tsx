@@ -10,16 +10,16 @@ afterEach(() => {
 
 describe('RouteLoadErrorState', () => {
   it('keeps the route title as a heading and announces the failure', () => {
-    render(<RouteLoadErrorState titleKey="navigation.goals" />);
+    render(<RouteLoadErrorState titleKey="navigation.budget" />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Objectifs' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Budget' })).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('La page n’a pas pu être chargée');
   });
 
   it('reloads the page from the dedicated button', () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { ...window.location, reload });
-    render(<RouteLoadErrorState titleKey="navigation.goals" />);
+    render(<RouteLoadErrorState titleKey="navigation.budget" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Recharger la page' }));
 

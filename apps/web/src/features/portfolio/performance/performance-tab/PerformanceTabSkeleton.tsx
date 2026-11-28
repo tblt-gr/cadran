@@ -15,7 +15,7 @@ export function PerformanceTabSkeleton({
   accountId = '',
 }: {
   year: number;
-  selected?: string[];
+  selected?: readonly string[];
   accountId?: string;
 }) {
   const { t } = useTranslation();

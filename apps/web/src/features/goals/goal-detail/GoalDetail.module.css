@@ -40,7 +40,7 @@
 }
 
 .summary dd {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .evaluation[data-tone='positive'] .achieved,
@@ -53,7 +53,7 @@
 }
 
 .gap {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .calculation {
@@ -115,7 +115,7 @@
 .versionTitle {
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .appliedVersion,

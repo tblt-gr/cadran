@@ -18,24 +18,29 @@ function renderReview(code: string, count = 2, onClose = vi.fn()) {
 
 describe('ReconciliationReview', () => {
   it.each([
-    ['NEGATIVE_CASH', 'Espèces négatives (2 opérations)', 'un versement, un dividende', 'cash'],
+    [
+      'NEGATIVE_CASH',
+      'Espèces négatives (2 opérations)',
+      'un versement, un dividende',
+      'operations',
+    ],
     [
       'UNLINKED_TRANSFER_IN',
       'Virements reçus sans versement (2 virements)',
       'Créez le versement',
-      'cash',
+      'operations',
     ],
     [
       'UNLINKED_TRANSFER_OUT',
       'Virements sortis sans retrait (2 virements)',
       'Créez le retrait',
-      'cash',
+      'operations',
     ],
     [
       'LINKED_TRANSFER_CHANGED',
       'Versements différents de leur virement (2 opérations)',
       'La date, le montant ou le sens',
-      'cash',
+      'operations',
     ],
     [
       'NON_TRANSFER_TRANSACTION',

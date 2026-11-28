@@ -47,13 +47,7 @@ export function Breadcrumb({
                 <SkeletonBlock className={styles.accountPlaceholder} />
               </>
             ) : (
-              <span
-                aria-busy={item.pending || undefined}
-                aria-current="page"
-                aria-label={item.pending ? item.label : undefined}
-              >
-                {item.label}
-              </span>
+              <span aria-current="page">{item.label}</span>
             )}
           </li>
         ))}

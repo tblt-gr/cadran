@@ -31,7 +31,7 @@
   color: var(--text-primary);
   font-size: var(--font-size-kpi);
   font-variant-numeric: tabular-nums lining-nums;
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
 }
 .errorState {
   display: flex;

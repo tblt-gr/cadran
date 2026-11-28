@@ -30,7 +30,7 @@
   border-bottom: var(--border-none);
 }
 .account {
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
   text-decoration: none;
 }

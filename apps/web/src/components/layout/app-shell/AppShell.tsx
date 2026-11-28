@@ -21,10 +21,6 @@ import { RouteBreadcrumb } from '@/components/layout/breadcrumb/RouteBreadcrumb'
 interface AppShellProps {
   children: ReactNode;
   accountSlot?: ReactNode;
-  contextPanel?: ReactNode;
-  freshnessLabel?: string;
-  onFreshnessClick?: () => void;
-  headerDate?: string;
   /** A navigation is waiting for its page: the content region is busy, not frozen. */
   isNavigating?: boolean;
   /** The user shows interest in a destination (hover, focus), so the app can warm it up. */
@@ -48,10 +44,6 @@ export function AppShell(props: AppShellProps) {
 function AppShellContent({
   children,
   accountSlot,
-  contextPanel,
-  freshnessLabel,
-  onFreshnessClick,
-  headerDate,
   isNavigating = false,
   onNavigationIntent,
   path,
@@ -96,19 +88,15 @@ function AppShellContent({
           accountSlot={accountSlot}
           backLink={<RouteBackLink path={path} onNavigate={handleNavigate} />}
           breadcrumb={<RouteBreadcrumb path={path} onNavigate={handleNavigate} />}
-          freshnessLabel={freshnessLabel}
-          onFreshnessClick={onFreshnessClick}
-          headerDate={headerDate}
           title={title}
           titleRef={titleRef}
           subtitle={headerSubtitle}
         />
 
-        <div className={`${styles.body}${contextPanel ? ` ${styles.bodyWithPanel}` : ''}`}>
+        <div className={styles.body}>
           <main aria-busy={isNavigating || undefined} id="main-content" tabIndex={-1}>
             {children}
           </main>
-          {contextPanel}
         </div>
       </div>
 

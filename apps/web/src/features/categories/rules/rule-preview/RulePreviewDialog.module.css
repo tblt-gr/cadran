@@ -57,7 +57,7 @@
   margin: var(--spacing-1) var(--spacing-none) var(--spacing-none);
   color: var(--text-primary);
   font-size: var(--font-size-metric);
-  font-weight: var(--font-weight-heading);
+  font-weight: var(--font-weight-medium);
 }
 .samples {
   display: flex;

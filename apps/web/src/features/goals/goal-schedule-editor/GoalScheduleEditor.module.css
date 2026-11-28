@@ -15,7 +15,7 @@
   margin-bottom: var(--spacing-2);
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 .radios label {
   display: flex;
@@ -70,7 +70,7 @@
   background: var(--color-transparent);
   cursor: pointer;
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 .linkAction:hover:not(:disabled),
 .linkAction:focus-visible {

@@ -13,7 +13,7 @@
 }
 .review strong {
   color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 .review p {
   margin: var(--spacing-none);

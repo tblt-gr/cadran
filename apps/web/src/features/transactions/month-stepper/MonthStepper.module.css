@@ -10,6 +10,6 @@
   margin: var(--spacing-none);
   color: var(--text-primary);
   font-size: var(--font-size-brand);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   text-align: center;
 }

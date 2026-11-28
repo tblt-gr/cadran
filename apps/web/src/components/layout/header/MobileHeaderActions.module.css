@@ -2,10 +2,10 @@
    mouse, the touch minimum for a finger), whatever the height its text version had. */
 .iconOnly.iconOnly {
   display: inline-grid;
-  width: var(--icon-size-lg);
-  height: var(--icon-size-lg);
-  min-width: var(--icon-size-lg);
-  min-height: var(--icon-size-lg);
+  width: var(--icon-size);
+  height: var(--icon-size);
+  min-width: var(--icon-size);
+  min-height: var(--icon-size);
   padding: var(--spacing-none);
   place-items: center;
 }

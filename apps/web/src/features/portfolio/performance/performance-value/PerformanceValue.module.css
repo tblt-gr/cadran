@@ -23,7 +23,7 @@
   color: var(--text-primary);
   font-size: var(--font-size-kpi);
   font-variant-numeric: tabular-nums lining-nums;
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-kpi);
   line-height: var(--line-height-tight);
   overflow-wrap: anywhere;

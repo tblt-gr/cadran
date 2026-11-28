@@ -98,8 +98,8 @@
 
 .add {
   display: inline-flex;
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
+  width: var(--icon-size);
+  height: var(--icon-size);
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;

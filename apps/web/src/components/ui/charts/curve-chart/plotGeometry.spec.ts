@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { plotRuns, polylinePoints, smoothPath, stepAfterPath, type PlotArea } from './plotGeometry';
+import { plotRuns, smoothPath, stepAfterPath, type PlotArea } from './plotGeometry';
 
 const area: PlotArea = { height: 100, padding: 10, width: 300 };
 
@@ -8,7 +8,11 @@ describe('plotRuns', () => {
     const runs = plotRuns(['100', '200', '300'], area);
 
     expect(runs).toHaveLength(1);
-    expect(polylinePoints(runs[0])).toBe('0,90 150,50 300,10');
+    expect(runs[0].map((point) => [point.x, point.y])).toEqual([
+      [0, 90],
+      [150, 50],
+      [300, 10],
+    ]);
   });
 
   it('breaks the line on a month without a figure instead of drawing through zero', () => {
@@ -30,7 +34,11 @@ describe('plotRuns', () => {
   it('scales a series that crosses zero', () => {
     const runs = plotRuns(['-100', '0', '100'], area);
 
-    expect(polylinePoints(runs[0])).toBe('0,90 150,50 300,10');
+    expect(runs[0].map((point) => [point.x, point.y])).toEqual([
+      [0, 90],
+      [150, 50],
+      [300, 10],
+    ]);
   });
 });
 

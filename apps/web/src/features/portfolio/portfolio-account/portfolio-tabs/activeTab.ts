@@ -5,7 +5,6 @@ const known: readonly PortfolioTab[] = [
   'positions',
   'operations',
   'valuations',
-  'cash',
   'performance',
   'account',
   'contract',

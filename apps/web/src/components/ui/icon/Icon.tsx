@@ -44,7 +44,6 @@ type IconName =
   | 'reorder'
   | 'repeat'
   | 'replace'
-  | 'report'
   | 'rules'
   | 'search'
   | 'settings'
@@ -90,8 +89,6 @@ function IconPath({ name }: { name: IconName }) {
       return (
         <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-4h.01" />
       );
-    case 'report':
-      return <path d="M5 3.5h14v17H5zM9 17v-4m3 4V8m3 9v-6" />;
     case 'tax':
       return <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h6m-6 4h6" />;
     case 'settings':

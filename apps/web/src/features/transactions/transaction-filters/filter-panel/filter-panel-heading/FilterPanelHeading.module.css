@@ -9,5 +9,5 @@
   margin: var(--spacing-none);
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }

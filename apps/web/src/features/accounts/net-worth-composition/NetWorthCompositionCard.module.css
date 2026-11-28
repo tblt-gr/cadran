@@ -100,7 +100,7 @@
 .table tfoot td {
   border-top: var(--border-line-subtle);
   border-bottom: var(--border-none);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .table th > span,

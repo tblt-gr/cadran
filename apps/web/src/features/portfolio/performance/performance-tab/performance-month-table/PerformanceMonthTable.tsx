@@ -25,7 +25,7 @@ export function PerformanceMonthTable({
   onExplain,
   selected,
 }: {
-  selected?: string[];
+  selected?: readonly string[];
   annual: PortfolioAnnualPerformance | null;
   year?: number;
   onExplain: (target: ExplainTarget) => void;

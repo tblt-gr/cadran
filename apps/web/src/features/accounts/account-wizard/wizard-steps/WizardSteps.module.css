@@ -17,7 +17,7 @@
 
 .steps li[aria-current='step'] {
   color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .done {
@@ -26,8 +26,8 @@
 
 .rank {
   display: inline-flex;
-  width: var(--icon-size-lg);
-  height: var(--icon-size-lg);
+  width: var(--icon-size);
+  height: var(--icon-size);
   align-items: center;
   justify-content: center;
   border: var(--border-line-subtle);

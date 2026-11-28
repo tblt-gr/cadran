@@ -6,12 +6,7 @@ import { AppShell } from './AppShell';
 
 function renderShell() {
   return render(
-    <AppShell
-      freshnessLabel="Mis à jour il y a 4 jours"
-      headerDate="Samedi 29 août"
-      path="/"
-      setPath={vi.fn()}
-    >
+    <AppShell path="/" setPath={vi.fn()}>
       <p>Contenu</p>
     </AppShell>,
   );
@@ -93,15 +88,13 @@ describe('AppShell', () => {
     expect(screen.queryByRole('button', { name: 'Ajouter' })).toBeNull();
   });
 
-  it('hides dashboard-only context and global placeholders on feature routes', () => {
+  it('hides global placeholders on feature routes', () => {
     render(
       <AppShell path="/transactions/categories" setPath={vi.fn()}>
         <p>Catégories</p>
       </AppShell>,
     );
 
-    expect(screen.queryByText('Mis à jour il y a 4 jours')).toBeNull();
-    expect(screen.queryByText('Samedi 29 août')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Rechercher' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ajouter' })).toBeNull();
   });

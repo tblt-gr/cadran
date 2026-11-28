@@ -5,7 +5,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { positionsValuationFixture } from '@/features/portfolio/valuations/valuationFixtures';
-import { cashFixture } from '@/features/portfolio/cash/cashFixtures';
 import { operationFixture } from './operations/operations-table/operationFixtures';
 import { summaryFixture, allocationFixture } from './overviewFixtures';
 import { performanceFixture } from '@/features/portfolio/performance/performanceFixtures';
@@ -39,7 +38,6 @@ const api = vi.hoisted(() => ({
   listPortfolioTransferCandidates: vi.fn(),
   listPortfolioValuations: vi.fn(),
   listProducts: vi.fn(),
-  readPortfolioCash: vi.fn(),
   readPortfolioPositionLots: vi.fn(),
   readLifeInsuranceContract: vi.fn(),
   readLifeInsuranceSummary: vi.fn(),
@@ -411,7 +409,6 @@ describe('PortfolioAccountPage', () => {
 
   it('propagates the selected date to every read and keeps it when switching tabs', async () => {
     window.history.replaceState({}, '', `/portfolios/${accountId}?asOf=2026-03-10&tab=positions`);
-    api.readPortfolioCash.mockImplementation(() => ok(cashFixture()));
     api.listPortfolioValuations.mockImplementation(() =>
       ok({ items: [], page: 1, pageSize: 24, total: 0 }),
     );
@@ -729,7 +726,6 @@ describe('PortfolioAccountPage', () => {
 
   it('opens operations from a former cash link', async () => {
     window.history.replaceState({}, '', `/portfolios/${accountId}?tab=cash`);
-    api.readPortfolioCash.mockImplementation(() => ok(cashFixture()));
     renderPage();
 
     await loadedOperationsTable();

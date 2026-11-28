@@ -18,13 +18,12 @@
 }
 
 .actionsColumn {
-  width: calc(max(var(--icon-size-md), var(--control-height)) + var(--spacing-4) * 2);
+  width: calc(max(var(--icon-size), var(--control-height)) + var(--spacing-4) * 2);
 }
 
 .reordering .actionsColumn {
   width: calc(
-    max(var(--icon-size-md), var(--control-height)) * 3 + var(--spacing-2) * 2 + var(--spacing-4) *
-      2
+    max(var(--icon-size), var(--control-height)) * 3 + var(--spacing-2) * 2 + var(--spacing-4) * 2
   );
 }
 

@@ -107,15 +107,6 @@ export function SkeletonTableRows({ columns = 1, labels, rows = 3 }: SkeletonTab
   );
 }
 
-export function SkeletonKpiCard({ className }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={[styles.kpiCard, className].filter(Boolean).join(' ')}>
-      <SkeletonBlock className={styles.kpiLabel} />
-      <SkeletonBlock className={styles.kpiValue} />
-    </div>
-  );
-}
-
 export function SkeletonChartArea({ className }: { className?: string }) {
   return <SkeletonBlock className={[styles.chartArea, className].filter(Boolean).join(' ')} />;
 }

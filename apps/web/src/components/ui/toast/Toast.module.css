@@ -32,8 +32,8 @@
 
 .close {
   display: inline-grid;
-  width: var(--icon-size-sm);
-  height: var(--icon-size-sm);
+  width: var(--icon-size);
+  height: var(--icon-size);
   flex: 0 0 auto;
   padding: var(--spacing-none);
   border: var(--border-none);

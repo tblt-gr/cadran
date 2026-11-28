@@ -1,9 +1,9 @@
 /* Bare glyph: no fill, no outline. The element selector outweighs the shared .icon-button box. */
 button.button {
   flex: none;
-  width: var(--icon-size-sm);
-  min-height: var(--icon-size-sm);
-  height: var(--icon-size-sm);
+  width: var(--icon-size);
+  min-height: var(--icon-size);
+  height: var(--icon-size);
   border: none;
   color: var(--text-secondary);
   background: var(--color-transparent);

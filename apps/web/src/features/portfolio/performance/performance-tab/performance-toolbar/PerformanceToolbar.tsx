@@ -12,8 +12,8 @@ export function PerformanceToolbar({
   year: number;
   bounds: { from: number; to: number; years: number[] } | null;
   onYearChange: (year: number) => void;
-  selected: string[];
-  onColumnsChange: (selected: string[]) => void;
+  selected: readonly string[];
+  onColumnsChange: (selected: readonly string[]) => void;
 }) {
   return (
     <div className={styles.toolbar}>

@@ -43,7 +43,7 @@
   margin: var(--spacing-none);
   color: var(--text-primary);
   font-size: var(--font-size-page-title);
-  font-weight: var(--font-weight-heading);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-title);
 }
 

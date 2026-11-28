@@ -122,12 +122,14 @@ describe('QuickCategoryDialog', () => {
     expect(api.createCategory).not.toHaveBeenCalled();
   });
 
-  it('publishes the created category to list and picker caches before closing', async () => {
+  it('publishes the created category to the picker cache and only invalidates the lists', async () => {
     const queryClient = new QueryClient();
     const emptyPage: CategoryPage = { items: [], page: 1, pageSize: 50, total: 0 };
-    const listKey = ['categories', false, 1] as const;
+    const listKey = ['categories', false] as const;
+    const pagedKey = ['categories', false, 1] as const;
     const pickerKey = ['category-candidates', 'EXPENSE', false, 'Boulangerie'] as const;
     queryClient.setQueryData(listKey, emptyPage);
+    queryClient.setQueryData(pagedKey, emptyPage);
     queryClient.setQueryData(pickerKey, emptyPage);
     api.createCategory.mockImplementation(() => success(category, 201));
     const { close, onCreated } = renderDialog(queryClient);
@@ -135,7 +137,10 @@ describe('QuickCategoryDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Créer' }));
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(category));
-    expect(queryClient.getQueryData<CategoryPage>(listKey)?.items).toEqual([category]);
+    for (const key of [listKey, pagedKey]) {
+      expect(queryClient.getQueryData<CategoryPage>(key)).toBe(emptyPage);
+      expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+    }
     expect(queryClient.getQueryData<CategoryPage>(pickerKey)?.items).toEqual([category]);
     expect(close).toHaveBeenCalledOnce();
   });
