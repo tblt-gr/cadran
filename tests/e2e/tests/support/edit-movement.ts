@@ -31,7 +31,10 @@ export async function openMovementEditModal(
   await expect(rows).toHaveCount(isTransfer ? 2 : 1);
   await openActions(rows.first());
   if (kind === 'refund') {
-    await page.getByRole('button', { name: /^Créer un remboursement/ }).click();
+    await page
+      .getByRole('menuitem', { name: /^Créer un remboursement/ })
+      .or(page.getByRole('button', { name: /^Créer un remboursement/ }))
+      .click();
     await settled(page);
     const refund = page.getByRole('dialog');
     await selectAccount(
@@ -59,7 +62,11 @@ export async function openMovementEditModal(
     await settled(page);
     await openActions(movementRows(page, label));
   }
-  await page.getByRole('button', { name: /^Modifier/ }).click();
+  // A row menu holds menu items; a phone detail dialog holds buttons.
+  await page
+    .getByRole('menuitem', { name: /^Modifier/ })
+    .or(page.getByRole('button', { name: /^Modifier/ }))
+    .click();
   await settled(page);
   return page.getByRole('dialog', {
     name: isTransfer ? 'Modifier le virement' : 'Modifier la transaction',

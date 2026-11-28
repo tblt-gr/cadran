@@ -60,7 +60,7 @@ describe('PortfolioAccountHeader on the Compte tab', () => {
     expect(screen.queryByRole('button', { name: 'Autres actions de la page' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Gérer les instruments' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Actions du compte/ }));
-    expect(screen.getByRole('button', { name: /Gérer les instruments/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Gérer les instruments/ })).toBeTruthy();
   });
 
   it('keeps the instruments link beside the menu on desktop', () => {

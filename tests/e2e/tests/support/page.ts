@@ -52,8 +52,10 @@ export const accountOptionText = (name: string): RegExp => new RegExp(`^${name}(
  */
 export async function clickPageAction(page: Page, name: string): Promise<void> {
   const action = page.getByRole('button', { name, exact: true });
-  if (!(await action.isVisible())) {
-    await page.getByRole('button', { name: 'Autres actions de la page', exact: true }).click();
+  if (await action.isVisible()) {
+    await action.click();
+    return;
   }
-  await action.click();
+  await page.getByRole('button', { name: 'Autres actions de la page', exact: true }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
 }

@@ -8,32 +8,32 @@ describe('OperationTypeSelect', () => {
   it('offers insurance types without ordinary deposits, withdrawals or security transfers', () => {
     render(<OperationTypeSelect accountKind="INSURANCE_CONTRACT" onChange={vi.fn()} value={[]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Types d’opération Tous les types' }));
-    expect(screen.getByRole('option', { name: 'Versement' })).toBeTruthy();
-    expect(screen.getByRole('option', { name: 'Rachat total' })).toBeTruthy();
-    expect(screen.queryByRole('option', { name: 'Retrait' })).toBeNull();
-    expect(screen.queryByRole('option', { name: 'Transfert de titres entrant' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Versement' })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Rachat total' })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: 'Retrait' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Transfert de titres entrant' })).toBeNull();
   });
-  it('stays closed until the trigger opens the type list', () => {
+  it('stays closed until the trigger opens the type group', () => {
     render(<OperationTypeSelect onChange={vi.fn()} value={[]} />);
 
-    expect(screen.queryByRole('listbox', { name: 'Types d’opération' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Types d’opération' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Types d’opération Tous les types' }));
 
-    expect(screen.getByRole('option', { name: 'Achat' })).toBeTruthy();
-    expect(screen.getByRole('option', { name: 'Scission' })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Achat' })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Scission' })).toBeTruthy();
   });
 
-  it('adds and removes a type without closing the list', () => {
+  it('adds and removes a type without closing the group', () => {
     const onChange = vi.fn();
     const { rerender } = render(<OperationTypeSelect onChange={onChange} value={[]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Types d’opération Tous les types' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Achat' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Achat' }));
 
     expect(onChange).toHaveBeenCalledWith(['BUY']);
-    expect(screen.getByRole('listbox', { name: 'Types d’opération' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Types d’opération' })).toBeTruthy();
 
     rerender(<OperationTypeSelect onChange={onChange} value={['BUY']} />);
-    fireEvent.click(screen.getByRole('option', { name: 'Achat' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Achat' }));
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 

@@ -76,6 +76,8 @@ function handleKeyDown(event: KeyboardEvent) {
   if (!layer) return;
 
   if (event.key === 'Escape') {
+    // An inner widget already handled it, or it only cancels an IME composition.
+    if (event.defaultPrevented || event.isComposing) return;
     layer.close.current();
     return;
   }

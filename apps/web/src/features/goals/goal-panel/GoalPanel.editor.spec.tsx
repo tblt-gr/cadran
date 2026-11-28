@@ -294,7 +294,7 @@ describe('GoalPanel editor', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Actions de l’objectif « Épargne »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier l’objectif « Épargne »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier l’objectif « Épargne »' }));
     await waitFor(() => expect(screen.queryByTestId('goal-form-skeleton')).toBeNull());
     const note = await screen.findByText(
       /Revenu de référence.*10\/12 mois, septembre 2025 à août 2026/,
@@ -411,7 +411,7 @@ describe('GoalPanel editor', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Actions de l’objectif « Épargne »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier l’objectif « Épargne »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier l’objectif « Épargne »' }));
     await waitFor(() => expect(screen.queryByTestId('goal-form-skeleton')).toBeNull());
     const ratioInput = await screen.findByLabelText(/^Pourcentage/);
     expect((ratioInput as HTMLInputElement).value).toBe('30');
@@ -457,7 +457,7 @@ describe('GoalPanel editor', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Actions de l’objectif « Épargne »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier l’objectif « Épargne »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier l’objectif « Épargne »' }));
     await waitFor(() => expect(screen.queryByTestId('goal-form-skeleton')).toBeNull());
     const ratioInput = await screen.findByLabelText(/^Pourcentage/);
     expect((ratioInput as HTMLInputElement).value).toBe('40');
@@ -484,7 +484,7 @@ describe('GoalPanel editor', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Actions de l’objectif « Épargne »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier l’objectif « Épargne »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier l’objectif « Épargne »' }));
     await waitFor(() => expect(screen.queryByTestId('goal-form-skeleton')).toBeNull());
     fireEvent.change(await screen.findByLabelText('Libellé'), {
       target: { value: 'Projet 2027' },
@@ -522,7 +522,7 @@ describe('GoalPanel editor', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Actions de l’objectif « Épargne »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier l’objectif « Épargne »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier l’objectif « Épargne »' }));
     await waitFor(() => expect(screen.queryByTestId('goal-form-skeleton')).toBeNull());
     fireEvent.change(await screen.findByLabelText('Libellé'), {
       target: { value: 'Projet 2027' },
@@ -581,7 +581,7 @@ describe('GoalPanel editor', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Actions de l’objectif « Épargne »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier l’objectif « Épargne »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier l’objectif « Épargne »' }));
     await waitFor(() => expect(screen.queryByTestId('goal-form-skeleton')).toBeNull());
     fireEvent.change(await screen.findByLabelText('À partir de'), {
       target: { value: '2026-01' },
@@ -656,7 +656,7 @@ describe('GoalPanel editor', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Actions de l’objectif « Épargne »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier l’objectif « Épargne »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier l’objectif « Épargne »' }));
     await waitFor(() => expect(screen.queryByTestId('goal-form-skeleton')).toBeNull());
     fireEvent.change(await screen.findByLabelText('À partir de'), {
       target: { value: '2026-01' },

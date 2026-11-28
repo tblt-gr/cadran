@@ -1,6 +1,6 @@
 import { SeriesCursor } from './series-cursor/SeriesCursor';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { datePosition, plotRuns, smoothPath, stepAfterPath, type PlotPoint } from './plotGeometry';
 import { AREA, nearestByX, plotX, tickIndices, tooltipEdge, yLevels } from './plotLayout';
@@ -67,6 +67,7 @@ export function CurveChart({
   onSelect,
   selectedKey = null,
 }: CurveChartProps) {
+  const gradientId = `curve-area-${useId().replaceAll(':', '')}`;
   // A touch screen has no hover: the emulated mouse events are ignored and a tap pins the point.
   const noHover = useMediaQuery('(hover: none)');
   const [activeIndex, setActiveIndexState] = useState<number | null>(null);
@@ -173,7 +174,7 @@ export function CurveChart({
           viewBox={`0 0 ${AREA.width} ${AREA.height}`}
         >
           <defs>
-            <linearGradient id="wealth-chart-area" x1="0" x2="0" y1="0" y2="1">
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
               <stop className={styles.areaTop} offset="0" />
               <stop className={styles.areaBottom} offset="1" />
             </linearGradient>
@@ -190,6 +191,7 @@ export function CurveChart({
               <path
                 className={styles.area}
                 d={`${line} L${interpolation === 'step-after' && points[last.index + 1]?.geometryValue === null ? xAt(last.index + 1) : last.x},${AREA.height} L${first.x},${AREA.height} Z`}
+                fill={`url(#${gradientId})`}
                 key={`area-${first.index}`}
               />
             );

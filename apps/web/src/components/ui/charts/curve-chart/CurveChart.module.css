@@ -194,7 +194,6 @@
 }
 
 .area {
-  fill: var(--chart-area-fill);
   animation: reveal-area var(--duration-chart-draw) var(--ease-out) both;
 }
 

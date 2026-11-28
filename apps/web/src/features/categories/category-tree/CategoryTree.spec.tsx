@@ -97,7 +97,7 @@ describe('CategoryTree', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la catégorie « Vie courante »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
     expect(onEdit).toHaveBeenCalledWith(tree[0]);
   });
 

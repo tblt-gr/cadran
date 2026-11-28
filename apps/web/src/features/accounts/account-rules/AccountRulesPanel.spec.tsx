@@ -232,8 +232,8 @@ describe('AccountRulesPanel', () => {
     expect(screen.queryByText(/Historique/)).toBeNull();
     // Nothing is withdrawable on a rule that was never overridden.
     openActions('Plafond de dépôt');
-    expect(screen.getByRole('button', { name: 'Déroger : Plafond de dépôt' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Retirer la dérogation/ })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Déroger : Plafond de dépôt' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: /^Retirer la dérogation/ })).toBeNull();
     expect(screen.queryByLabelText('Situation au')).toBeNull();
   });
 
@@ -399,7 +399,7 @@ describe('AccountRulesPanel', () => {
     ).toBeTruthy();
     expect(screen.queryByText(/0\s?%/)).toBeNull();
     openActions('Taux minimum');
-    expect(screen.getByRole('button', { name: 'Déroger : Taux minimum' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Déroger : Taux minimum' })).toBeTruthy();
   });
 
   it('hands the rule and the kinds this account may state to the override form', async () => {
@@ -413,7 +413,7 @@ describe('AccountRulesPanel', () => {
     // and does not: a claim is exactly how that gap gets filled.
     expect(screen.getAllByRole('button', { name: /^Actions : / })).toHaveLength(3);
     openActions('Plafond de dépôt');
-    fireEvent.click(screen.getByRole('button', { name: 'Déroger : Plafond de dépôt' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Déroger : Plafond de dépôt' }));
 
     expect(onOverride).toHaveBeenCalledWith({
       kind: 'DEPOSIT_CEILING',
@@ -448,7 +448,7 @@ describe('AccountRulesPanel', () => {
     // The menu holds "Déroger" once and nothing to withdraw: that is the history's.
     openActions('Plafond de dépôt');
     expect(screen.getAllByText('Déroger')).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: /^Retirer/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Retirer/ })).toBeNull();
   });
 
   it('lists every claim of one rule, newest first, the one in force marked in words', async () => {

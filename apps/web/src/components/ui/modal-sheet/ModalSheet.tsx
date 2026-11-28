@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { useDialogOverlay } from '@/hooks/use-dialog-overlay';
+import { DialogSurface } from '@/components/ui/dialog-surface/DialogSurface';
 import styles from './ModalSheet.module.css';
 
 interface ModalSheetProps {
@@ -10,21 +9,14 @@ interface ModalSheetProps {
 }
 
 export function ModalSheet({ ariaLabel, children, close }: ModalSheetProps) {
-  const sheet = useDialogOverlay(close);
-
-  return createPortal(
-    <div className={styles.backdrop} onMouseDown={close}>
-      <section
-        aria-label={ariaLabel}
-        aria-modal="true"
-        className={styles.sheet}
-        onMouseDown={(event) => event.stopPropagation()}
-        ref={sheet}
-        role="dialog"
-      >
-        {children}
-      </section>
-    </div>,
-    document.body,
+  return (
+    <DialogSurface
+      ariaLabel={ariaLabel}
+      backdropClassName={styles.backdrop}
+      className={styles.sheet}
+      close={close}
+    >
+      {children}
+    </DialogSurface>
   );
 }

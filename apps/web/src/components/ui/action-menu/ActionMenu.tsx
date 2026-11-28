@@ -42,7 +42,6 @@ export function ActionMenu({
   triggerIcon = 'more',
   triggerVariant = 'ghost',
 }: ActionMenuProps) {
-  const checkable = items.some((item) => item.checked !== undefined);
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -75,7 +74,7 @@ export function ActionMenu({
     }
 
     place();
-    if (checkable) menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
 
     function onPointerDown(event: PointerEvent) {
       const target = event.target;
@@ -100,9 +99,12 @@ export function ActionMenu({
 
         return;
       }
-      if (checkable && event.key === 'Tab') {
+      // Not prevented: the browser's own Tab then moves on from the trigger.
+      if (event.key === 'Tab') {
         setOpen(false);
         trigger.current?.focus();
+
+        return;
       }
       if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
         const buttons = [
@@ -139,7 +141,7 @@ export function ActionMenu({
       window.removeEventListener('resize', onReposition);
       window.removeEventListener('scroll', onReposition, true);
     };
-  }, [open, checkable]);
+  }, [open]);
 
   return (
     <div className={styles.wrap}>
@@ -147,7 +149,7 @@ export function ActionMenu({
         disabled={disabled}
         aria-controls={open ? menuId : undefined}
         aria-expanded={open}
-        aria-haspopup={checkable ? 'menu' : true}
+        aria-haspopup="menu"
         aria-label={label}
         title={label}
         className={
@@ -174,8 +176,8 @@ export function ActionMenu({
               className={styles.menu}
               id={menuId}
               ref={menu}
-              role={checkable ? 'menu' : 'presentation'}
-              aria-label={checkable ? label : undefined}
+              role="menu"
+              aria-label={label}
               style={{
                 top: `${coords.top}px`,
                 right: `${coords.right}px`,
@@ -183,10 +185,11 @@ export function ActionMenu({
             >
               {items.map((item) => (
                 <button
+                  aria-describedby={item.hint ? `${menuId}-${item.id}-hint` : undefined}
                   aria-label={item.label}
-                  role={item.checked !== undefined ? 'menuitemcheckbox' : undefined}
+                  role={item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
                   aria-checked={item.checked}
-                  tabIndex={item.checked !== undefined ? -1 : undefined}
+                  tabIndex={-1}
                   className={styles.item}
                   disabled={item.disabled}
                   key={item.id}
@@ -212,7 +215,11 @@ export function ActionMenu({
                   )}
                   <span>
                     {item.text}
-                    {item.hint ? <small className={styles.hint}>{item.hint}</small> : null}
+                    {item.hint ? (
+                      <small className={styles.hint} id={`${menuId}-${item.id}-hint`}>
+                        {item.hint}
+                      </small>
+                    ) : null}
                   </span>
                 </button>
               ))}

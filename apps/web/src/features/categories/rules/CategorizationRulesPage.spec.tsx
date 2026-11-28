@@ -81,7 +81,7 @@ describe('CategorizationRulesPage', () => {
     );
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: /Actions de la règle/ }));
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${action}`) }));
+    fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(`^${action}`) }));
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -478,7 +478,7 @@ describe('CategorizationRulesPage', () => {
       true,
     );
     fireEvent.click(screen.getByRole('button', { name: /Actions de la règle/ }));
-    expect(screen.getByRole('button', { name: /^Modifier/ }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('menuitem', { name: /^Modifier/ }).hasAttribute('disabled')).toBe(true);
     expect(screen.queryByRole('dialog', { name: 'Nouvelle règle' })).toBeNull();
   });
   it('tells an unauthorized caller to reconnect before editing a rule', async () => {

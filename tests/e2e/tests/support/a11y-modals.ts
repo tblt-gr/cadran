@@ -101,13 +101,15 @@ export async function openAuditModal(page: Page, name: ModalCase, fixtures: Audi
             : /^Actions pour la valorisation/;
     await expect(button(actions).first()).toBeVisible();
     await button(actions).first().click();
-    await button(
-      name === 'valuation replace'
-        ? /^Remplacer/
-        : name === 'goal edit'
-          ? /^Modifier l’objectif «/
-          : /^Modifier/,
-    )
+    await page
+      .getByRole('menuitem', {
+        name:
+          name === 'valuation replace'
+            ? /^Remplacer/
+            : name === 'goal edit'
+              ? /^Modifier l’objectif «/
+              : /^Modifier/,
+      })
       .first()
       .click();
   } else if (name === 'bulk edit') {

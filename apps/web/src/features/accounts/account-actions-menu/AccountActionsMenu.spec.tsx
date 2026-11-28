@@ -88,7 +88,7 @@ describe('AccountActionsMenu', () => {
     } as unknown as Account);
     openMenu();
 
-    const item = screen.getByRole('button', { name: /^Rapprocher/ }) as HTMLButtonElement;
+    const item = screen.getByRole('menuitem', { name: /^Rapprocher/ }) as HTMLButtonElement;
     expect(item.disabled).toBe(true);
     expect(item.getAttribute('aria-label')).toMatch(/rien à rapprocher/i);
   });
@@ -108,11 +108,11 @@ describe('AccountActionsMenu', () => {
       /^Modifier/,
       /^Archiver/,
     ]) {
-      const item = screen.getByRole('button', { name }) as HTMLButtonElement;
+      const item = screen.getByRole('menuitem', { name }) as HTMLButtonElement;
       expect(item.disabled).toBe(true);
       expect(item.getAttribute('aria-label')).toMatch(/archivé/i);
     }
-    const rules = screen.getByRole('button', { name: 'Voir les règles' }) as HTMLButtonElement;
+    const rules = screen.getByRole('menuitem', { name: 'Voir les règles' }) as HTMLButtonElement;
     expect(rules.disabled).toBe(false);
     fireEvent.click(rules);
     expect(handlers.onRules).toHaveBeenCalledTimes(1);
@@ -121,20 +121,20 @@ describe('AccountActionsMenu', () => {
   it('calls the matching handler and closes on selection', () => {
     const handlers = setup(balanceAccount);
     openMenu();
-    fireEvent.click(screen.getByRole('button', { name: 'Nouveau virement' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Nouveau virement' }));
 
     expect(handlers.onAddTransfer).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: 'Nouveau virement' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Nouveau virement' })).toBeNull();
   });
 
   it('closes on Escape and returns focus to the trigger', () => {
     setup(balanceAccount);
     openMenu();
-    expect(screen.getByRole('button', { name: 'Voir les règles' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Voir les règles' })).toBeTruthy();
 
     fireEvent.keyDown(window, { key: 'Escape' });
 
-    expect(screen.queryByRole('button', { name: 'Voir les règles' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Voir les règles' })).toBeNull();
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Actions du compte Compte courant' }),
     );
@@ -143,12 +143,12 @@ describe('AccountActionsMenu', () => {
   it('opens the shared edit and archive modals', () => {
     setup(balanceAccount);
     openMenu();
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fermer' }));
 
     openMenu();
-    fireEvent.click(screen.getByRole('button', { name: /^Archiver/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Archiver/ }));
     expect(screen.getByRole('dialog', { name: /Archiver/ })).toBeTruthy();
   });
 

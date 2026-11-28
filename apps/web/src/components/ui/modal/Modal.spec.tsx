@@ -98,7 +98,7 @@ describe('Modal', () => {
     expect(button.classList.contains('icon-button')).toBe(false);
   });
 
-  it('closes on a backdrop press but not on a press inside the dialog', () => {
+  it('closes on a full backdrop click but not on a press inside the dialog', () => {
     const close = vi.fn();
     const { getByRole } = render(
       <Modal close={close} intent="create" title="Nouvelle catégorie">
@@ -108,9 +108,11 @@ describe('Modal', () => {
 
     const dialog = getByRole('dialog', { name: 'Nouvelle catégorie' });
     fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
+    fireEvent.mouseDown(dialog.parentElement as HTMLElement);
     expect(close).not.toHaveBeenCalled();
 
-    fireEvent.mouseDown(dialog.parentElement as HTMLElement);
+    fireEvent.click(dialog.parentElement as HTMLElement);
     expect(close).toHaveBeenCalledOnce();
   });
 
@@ -158,6 +160,7 @@ describe('Modal', () => {
     fireEvent.click(trigger);
     const childClosedByBackdrop = screen.getByRole('dialog', { name: 'Nouvelle catégorie' });
     fireEvent.mouseDown(childClosedByBackdrop.parentElement as HTMLElement);
+    fireEvent.click(childClosedByBackdrop.parentElement as HTMLElement);
     expect(screen.queryByRole('dialog', { name: 'Nouvelle catégorie' })).toBeNull();
     expect(screen.getByRole('dialog', { name: 'Transaction' })).toBeTruthy();
   });

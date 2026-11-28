@@ -146,7 +146,7 @@ describe('AccountGroupsPage', () => {
     renderPage();
     await loadedGroupsTree();
     openGroupActions('Épargne');
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier le groupe Épargne' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier le groupe Épargne' }));
     const color = screen.getByLabelText('Couleur du groupe');
     fireEvent.change(color, { target: { value: '#ffffff' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
@@ -177,7 +177,7 @@ describe('AccountGroupsPage', () => {
     renderPage();
     await loadedGroupsTree();
     openGroupActions('Épargne');
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier le groupe Épargne' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier le groupe Épargne' }));
     fireEvent.change(screen.getByLabelText('Couleur du groupe'), { target: { value: '#000000' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() =>
@@ -212,7 +212,7 @@ describe('AccountGroupsPage', () => {
     expect(document.querySelector('img')).toBeNull();
     expect(screen.getByText('Archivé')).toBeTruthy();
     openGroupActions('<img src=x onerror=alert(1)>');
-    expect(screen.getByRole('button', { name: /Modifier/ }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('menuitem', { name: /Modifier/ }).hasAttribute('disabled')).toBe(true);
   });
 
   it('separates a taken label from a stale version', async () => {
@@ -226,7 +226,7 @@ describe('AccountGroupsPage', () => {
 
     await screen.findByRole('button', { name: 'Actions du groupe Épargne' });
     openGroupActions('Épargne');
-    fireEvent.click(await screen.findByRole('button', { name: 'Modifier le groupe Épargne' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Modifier le groupe Épargne' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer' }));
     expect(
       await screen.findByText(
@@ -244,7 +244,7 @@ describe('AccountGroupsPage', () => {
 
     await screen.findByRole('button', { name: 'Actions du groupe Épargne' });
     openGroupActions('Épargne');
-    fireEvent.click(await screen.findByRole('button', { name: 'Modifier le groupe Épargne' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Modifier le groupe Épargne' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer' }));
     expect(
       await screen.findByText(
@@ -331,7 +331,7 @@ describe('AccountGroupsPage', () => {
     await loadedGroupsTree();
     fireEvent.click(await screen.findByRole('button', { name: /sous-groupes de « Épargne »/ }));
     openGroupActions('Livrets');
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier le groupe Livrets' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier le groupe Livrets' }));
     expect(screen.getByText('Nuance du groupe parent')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Utiliser la couleur du groupe parent' }));
 
@@ -515,13 +515,13 @@ describe('AccountGroupsPage mutations and failures', () => {
   async function openEdit() {
     await loadedGroupsTree();
     openGroupActions('Épargne');
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier le groupe Épargne' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier le groupe Épargne' }));
   }
 
   async function openArchive() {
     await loadedGroupsTree();
     openGroupActions('Épargne');
-    fireEvent.click(screen.getByRole('button', { name: 'Archiver le groupe Épargne' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Archiver le groupe Épargne' }));
   }
 
   it('explains a failed load and reloads the groups on retry', async () => {
@@ -709,7 +709,7 @@ describe('AccountGroupsPage mutations and failures', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     openGroupActions('Épargne');
-    fireEvent.click(screen.getByRole('button', { name: 'Archiver le groupe Épargne' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Archiver le groupe Épargne' }));
     expect(screen.queryByText(/Ce groupe a été modifié ailleurs/)).toBeNull();
   });
 });

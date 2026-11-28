@@ -50,7 +50,14 @@ export function keyboardJourneys() {
       const openEditor = async () => {
         await page.keyboard.press('Enter');
         if (inMenu) {
-          await tabTo(page, action);
+          // The menu takes the focus; Tab would leave it, the arrows move inside it.
+          const entry = page.getByRole('menuitem', { name: 'Nouveau virement', exact: true });
+          const entries = await page.getByRole('menuitem').count();
+          for (let step = 0; step < entries; step += 1) {
+            if (await entry.evaluate((element) => element === document.activeElement)) break;
+            await page.keyboard.press('ArrowDown');
+          }
+          await expect(entry).toBeFocused();
           await page.keyboard.press('Enter');
         }
         await settled(page);

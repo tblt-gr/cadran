@@ -131,7 +131,7 @@ describe('InstrumentSheetPage', () => {
     mount();
     await screen.findByText('Archivé');
     fireEvent.click(screen.getByRole('button', { name: /^Actions de l’instrument/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier' }));
     expect(screen.getByRole('dialog').textContent).toBe('Édition existante');
   });
   it('reuses the status dialog from the sheet', async () => {
@@ -139,7 +139,7 @@ describe('InstrumentSheetPage', () => {
     mount();
     await screen.findByRole('heading', { name: data.instrument.name });
     fireEvent.click(screen.getByRole('button', { name: /^Actions de l’instrument/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Archiver' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Archiver' }));
     expect(screen.getByRole('dialog').textContent).toBe('Statut existant');
   });
   it('explains null realized gains and oversized histories in words', async () => {

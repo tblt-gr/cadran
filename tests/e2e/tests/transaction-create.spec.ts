@@ -89,7 +89,11 @@ test.describe('transaction entry', () => {
     await settled(page);
 
     await openActions(movementRows(page, original).first());
-    await page.getByRole('button', { name: /^Créer un remboursement/ }).click();
+    // A row menu holds menu items; a phone detail dialog holds buttons.
+    await page
+      .getByRole('menuitem', { name: /^Créer un remboursement/ })
+      .or(page.getByRole('button', { name: /^Créer un remboursement/ }))
+      .click();
     await settled(page);
     const refund = page.getByRole('dialog');
     await selectAccount(

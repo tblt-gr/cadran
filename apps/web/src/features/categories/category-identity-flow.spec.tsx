@@ -161,7 +161,9 @@ describe('category identity flow', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la catégorie « Restaurants »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier la catégorie « Restaurants »' }));
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Modifier la catégorie « Restaurants »' }),
+    );
     const dialog = screen.getByRole('dialog', { name: 'Modifier la catégorie' });
     fireEvent.change(within(dialog).getByLabelText('Libellé'), { target: { value: 'Sorties' } });
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Tasse' }));

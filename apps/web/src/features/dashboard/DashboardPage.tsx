@@ -9,7 +9,6 @@ import {
   closeMissingValuations,
   useMissingValuationsOpen,
 } from './missing-valuations/missingValuationsDialog';
-import { MissingValuationsModal } from './missing-valuations/MissingValuationsModal';
 import { useNetWorthPeriod } from './net-worth-period/useNetWorthPeriod';
 import { NetWorthCard } from './net-worth-card/NetWorthCard';
 import { DashboardPageSkeleton } from './DashboardPageSkeleton';
@@ -21,6 +20,10 @@ import styles from './DashboardPage.module.css';
 const EmergencyFundCard = lazyComponent(
   () => import('@/features/goals/emergency-fund/EmergencyFundCard'),
   'EmergencyFundCard',
+);
+const MissingValuationsModal = lazyComponent(
+  () => import('./missing-valuations/MissingValuationsModal'),
+  'MissingValuationsModal',
 );
 
 export function DashboardPage({ apiVersion }: { apiVersion?: string }) {
@@ -70,10 +73,12 @@ export function DashboardPage({ apiVersion }: { apiVersion?: string }) {
       </div>
 
       {missingValuationsOpen && netWorth.data ? (
-        <MissingValuationsModal
-          close={closeMissingValuations}
-          contributions={netWorth.data.contributions}
-        />
+        <Suspense fallback={null}>
+          <MissingValuationsModal
+            close={closeMissingValuations}
+            contributions={netWorth.data.contributions}
+          />
+        </Suspense>
       ) : null}
 
       {apiVersion === undefined ? null : (

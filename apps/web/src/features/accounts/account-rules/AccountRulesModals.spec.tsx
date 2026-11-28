@@ -146,7 +146,7 @@ describe('AccountRulesModals', () => {
 
     await screen.findByRole('button', { name: 'Actions : Plafond de dépôt' });
     fireEvent.click(screen.getByRole('button', { name: 'Actions : Plafond de dépôt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Déroger : Plafond de dépôt' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Déroger : Plafond de dépôt' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer la dérogation' }));
 
     expect(
@@ -166,7 +166,7 @@ describe('AccountRulesModals', () => {
 
     await screen.findByRole('button', { name: 'Actions : Plafond de dépôt' });
     fireEvent.click(screen.getByRole('button', { name: 'Actions : Plafond de dépôt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Déroger : Plafond de dépôt' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Déroger : Plafond de dépôt' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Fermer' }));
 
     await screen.findByRole('button', { name: 'Actions : Plafond de dépôt' });

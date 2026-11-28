@@ -51,6 +51,29 @@ describe('CurveChart', () => {
     expect(screen.getByRole('group', { name: 'Valeurs' }).textContent).toContain('300 €');
   });
 
+  it('gives each chart its own gradient and fills its areas with it', () => {
+    const chart = (label: string) => (
+      <CurveChart label={label} points={points} timeAxisLabel="Mois" valueAxisLabel="Valeurs" />
+    );
+    render(
+      <>
+        {chart('Première')}
+        {chart('Seconde')}
+      </>,
+    );
+
+    const ids = ['Première', 'Seconde'].map((name) => {
+      const svg = screen.getByRole('img', { name });
+      const id = svg.querySelector('linearGradient')!.id;
+      expect(id).toMatch(/^curve-area-[^:]+$/);
+      const areas = svg.querySelectorAll('path[fill]');
+      expect(areas.length).toBeGreaterThan(0);
+      areas.forEach((area) => expect(area.getAttribute('fill')).toBe(`url(#${id})`));
+      return id;
+    });
+    expect(new Set(ids).size).toBe(2);
+  });
+
   it('gives a focus target only to computable points and shows the tooltip on focus', () => {
     renderChart();
 

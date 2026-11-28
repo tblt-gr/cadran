@@ -67,11 +67,11 @@ function problem(code: string, status = 409, extra: object = {}) {
 }
 async function openEdit(name = 'ETF Monde') {
   fireEvent.click(await screen.findByRole('button', { name: `Actions pour ${name}` }));
-  fireEvent.click(await screen.findByRole('button', { name: `Modifier ${name}` }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: `Modifier ${name}` }));
 }
 async function openStatus(verb = 'Archiver', name = 'ETF Monde') {
   fireEvent.click(await screen.findByRole('button', { name: `Actions pour ${name}` }));
-  fireEvent.click(await screen.findByRole('button', { name: `${verb} ${name}` }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: `${verb} ${name}` }));
 }
 function setup(items: Instrument[] = [instrument]) {
   api.listAssets.mockResolvedValue(
