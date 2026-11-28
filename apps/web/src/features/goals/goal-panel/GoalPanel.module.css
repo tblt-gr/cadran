@@ -93,7 +93,7 @@
   min-width: 0;
   margin: var(--spacing-none);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 
@@ -145,7 +145,7 @@
 }
 
 .achieved {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .row[data-tone='positive'] .achieved,

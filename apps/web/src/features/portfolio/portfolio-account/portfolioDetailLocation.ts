@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 /** Dismiss detail deep links in place, keeping the account context and browser history intact. */
-export function clearPortfolioDetailSelection(): URL {
+function clearPortfolioDetailSelection(): URL {
   const url = new URL(window.location.href);
   const selected = url.searchParams.has('operation') || url.searchParams.has('valuation');
   url.searchParams.delete('operation');

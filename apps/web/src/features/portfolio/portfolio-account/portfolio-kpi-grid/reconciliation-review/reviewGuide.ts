@@ -11,10 +11,10 @@ interface ReviewGuide {
 
 /** Whether the title carries the number of items behind the point. */
 const guides = {
-  NEGATIVE_CASH: { counted: true, tab: 'cash' },
-  UNLINKED_TRANSFER_IN: { counted: true, tab: 'cash' },
-  UNLINKED_TRANSFER_OUT: { counted: true, tab: 'cash' },
-  LINKED_TRANSFER_CHANGED: { counted: true, tab: 'cash' },
+  NEGATIVE_CASH: { counted: true, tab: 'operations' },
+  UNLINKED_TRANSFER_IN: { counted: true, tab: 'operations' },
+  UNLINKED_TRANSFER_OUT: { counted: true, tab: 'operations' },
+  LINKED_TRANSFER_CHANGED: { counted: true, tab: 'operations' },
   NON_TRANSFER_TRANSACTION: { counted: true, tab: 'account' },
   CASH_DIFFERENCE: { counted: false, tab: 'valuations' },
   OBSERVED_TOTAL_DIFFERENCE: { counted: false, tab: 'valuations' },
@@ -50,7 +50,7 @@ export function reviewGuide(t: TFunction, code: string, count: number): ReviewGu
 }
 
 export function tabLinkLabel(t: TFunction, tab: PortfolioTab): string | undefined {
-  return tab === 'cash' || tab === 'valuations' || tab === 'operations' || tab === 'account'
+  return tab === 'valuations' || tab === 'operations' || tab === 'account'
     ? t(`portfolio.account.review.links.${tab}`)
     : undefined;
 }

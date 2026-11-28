@@ -70,26 +70,6 @@
   border-radius: var(--radius-control);
 }
 
-.kpiCard {
-  display: grid;
-  min-height: var(--spacing-12);
-  gap: var(--spacing-3);
-  padding: var(--spacing-4);
-  border: var(--border-line-subtle);
-  border-radius: var(--radius-card);
-  background: var(--bg-surface-1);
-}
-
-.kpiLabel {
-  width: 54%;
-  height: var(--spacing-2);
-}
-
-.kpiValue {
-  width: 78%;
-  height: var(--spacing-6);
-}
-
 .chartArea {
   width: 100%;
   min-height: var(--chart-plot-height);

@@ -9,8 +9,8 @@
 /* An icon-only control is a hairline ring that fills on hover; the ghost variant drops the ring. */
 .icon-button {
   display: inline-grid;
-  width: var(--icon-size-lg);
-  height: var(--icon-size-lg);
+  width: var(--icon-size);
+  height: var(--icon-size);
   padding: var(--spacing-none);
   border: var(--border-line-subtle);
   border-radius: var(--radius-control);
@@ -54,8 +54,8 @@
 
 .icon-ghost {
   display: inline-grid;
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
+  width: var(--icon-size);
+  height: var(--icon-size);
   padding: var(--spacing-none);
   border: var(--border-none);
   border-radius: var(--radius-control);

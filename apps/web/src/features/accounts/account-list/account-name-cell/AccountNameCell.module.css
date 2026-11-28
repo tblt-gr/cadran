@@ -10,7 +10,7 @@
   min-width: var(--touch-target-min);
   max-width: 100%;
   color: inherit;
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   overflow-wrap: anywhere;
 }

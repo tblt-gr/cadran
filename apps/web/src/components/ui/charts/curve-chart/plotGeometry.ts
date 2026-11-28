@@ -101,10 +101,6 @@ export function plotRuns(
   return runs;
 }
 
-export function polylinePoints(run: readonly PlotPoint[]): string {
-  return run.map((point) => `${point.x},${point.y}`).join(' ');
-}
-
 /**
  * Catmull-Rom spline as cubic Bézier commands. Coordinates only - never a
  * published figure.

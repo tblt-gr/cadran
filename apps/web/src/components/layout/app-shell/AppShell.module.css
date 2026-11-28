@@ -52,18 +52,9 @@
   min-width: 0;
 }
 
-.bodyWithPanel {
-  grid-template-columns: minmax(0, 1fr) 17.5rem;
-  gap: var(--spacing-6);
-}
-
 @media (max-width: 1279px) {
   .shell {
     grid-template-columns: var(--sidebar-width-collapsed) minmax(0, 1fr);
-  }
-
-  .bodyWithPanel {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -89,8 +80,7 @@
     border-radius: var(--radius-none);
   }
 
-  .body,
-  .bodyWithPanel {
+  .body {
     display: block;
     padding: var(--spacing-5) var(--spacing-4) var(--spacing-8);
   }

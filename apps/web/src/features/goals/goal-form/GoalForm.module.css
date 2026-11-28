@@ -33,7 +33,7 @@
   margin-bottom: var(--spacing-2);
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 .form .radios label {
   flex-direction: row;
@@ -99,7 +99,7 @@
   margin: var(--spacing-none);
   color: var(--text-primary);
   font-size: var(--font-size-brand);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 .goalIdentity .metric {
@@ -124,7 +124,7 @@
 .amounts strong {
   color: var(--text-primary);
   font-size: var(--font-size-kpi);
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-kpi);
 }
 .separator,

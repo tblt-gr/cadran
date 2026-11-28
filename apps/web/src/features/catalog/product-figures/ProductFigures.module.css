@@ -34,7 +34,7 @@
 .value {
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
 }
 

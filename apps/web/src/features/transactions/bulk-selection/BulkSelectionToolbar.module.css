@@ -41,7 +41,7 @@
   color: var(--text-primary);
   background: var(--color-transparent);
   font-size: var(--font-size-label);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 

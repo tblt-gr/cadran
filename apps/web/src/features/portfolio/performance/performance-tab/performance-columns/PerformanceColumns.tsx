@@ -1,36 +1,19 @@
 import { ActionMenu } from '@/components/ui/action-menu/ActionMenu';
 import styles from './PerformanceColumns.module.css';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lineColumns } from '@/features/portfolio/performance/performance-tab/lineColumns';
+import { usePersistedSelection } from '@/hooks/use-persisted-selection';
+
+const columnIds = lineColumns.map((column) => column.id);
 
 export function usePerformanceColumns(accountId: string) {
-  const key = `cadran:performance-columns:v1:${accountId}`;
-  const [selected, setSelected] = useState<string[]>(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-      if (Array.isArray(stored)) {
-        const valid = lineColumns
-          .filter((column) => stored.includes(column.id))
-          .map((column) => column.id);
-        if (valid.length) return valid;
-      }
-    } catch {
-      /* Browser storage can be unavailable. */
-    }
-    return lineColumns.map((column) => column.id);
-  });
-  return {
-    selected,
-    change: (next: string[]) => {
-      setSelected(next);
-      try {
-        localStorage.setItem(key, JSON.stringify(next));
-      } catch {
-        /* Keep the selection for this session. */
-      }
-    },
-  };
+  const [selected, change] = usePersistedSelection(
+    `cadran:performance-columns:v1:${accountId}`,
+    columnIds,
+    columnIds,
+  );
+  // A table needs at least one column: an empty stored choice shows them all.
+  return { selected: selected.length ? selected : columnIds, change };
 }
 
 export function PerformanceColumns({
@@ -38,8 +21,8 @@ export function PerformanceColumns({
   onChange,
   disabled = false,
 }: {
-  selected: string[];
-  onChange: (next: string[]) => void;
+  selected: readonly string[];
+  onChange: (next: readonly string[]) => void;
   disabled?: boolean;
 }) {
   const { t } = useTranslation();

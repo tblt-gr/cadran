@@ -25,6 +25,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
   allocation labels in English.
 - Report an internal data inconsistency as a server error instead of an invalid request.
 - List every eligible parent group and use the local day for net worth and account rules.
+- Label the links of cash reconciliation warnings with the Operations tab they open.
 
 ### Security
 

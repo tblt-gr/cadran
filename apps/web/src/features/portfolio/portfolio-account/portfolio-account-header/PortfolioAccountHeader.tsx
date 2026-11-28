@@ -52,7 +52,7 @@ export function PortfolioAccountHeader({
   const writable =
     account !== undefined && account.status === 'ACTIVE' && valuedByPortfolio(account);
   const valuationPrimary = tab === 'valuations';
-  const showsOperation = tab === 'account' || tab === 'operations' || tab === 'cash';
+  const showsOperation = tab === 'account' || tab === 'operations';
   const showsPrimary = showsOperation || valuationPrimary;
   const showsInstruments =
     tab === 'account' || tab === 'operations' || tab === 'valuations' || tab === 'positions';

@@ -52,7 +52,7 @@
 }
 
 .activeName {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .tableWrap {
@@ -88,7 +88,7 @@
 
 .unresolved {
   color: var(--negative);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .skeletonName {

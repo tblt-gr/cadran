@@ -27,7 +27,7 @@
 .sectionHeading h3 {
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 /* One plate per section, its rows separated by hairlines. */
@@ -47,7 +47,7 @@
 
 .empty h4 {
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .undo {
@@ -66,7 +66,7 @@
   color: var(--warning);
   background: var(--warning-soft);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .skeletonLine {

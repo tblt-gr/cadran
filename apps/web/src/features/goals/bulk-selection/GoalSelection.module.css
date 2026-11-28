@@ -48,7 +48,7 @@
   color: var(--text-primary);
   background: var(--color-transparent);
   font-size: var(--font-size-label);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
 }
 .action:disabled {
@@ -57,8 +57,8 @@
 }
 /* The icon control size of the toolbar beside it; a coarse pointer gets 44 px from the primitive. */
 button.pen {
-  inline-size: var(--icon-size-md);
-  block-size: var(--icon-size-md);
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
   border-radius: var(--radius-control);
 }
 

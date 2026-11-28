@@ -40,7 +40,7 @@ function Card({
   context: LineContext;
   onExplain: (target: ExplainTarget) => void;
   target: (figure: NonNullable<(typeof lineColumns)[number]['figure']>) => ExplainTarget;
-  selected?: string[];
+  selected?: readonly string[];
   emptyLabel?: string;
 }) {
   const { t } = useTranslation();
@@ -131,7 +131,7 @@ export function PerformanceMonthCards({
   year,
   onExplain,
 }: {
-  selected?: string[];
+  selected?: readonly string[];
   annual: PortfolioAnnualPerformance | null;
   year?: number;
   onExplain: (target: ExplainTarget) => void;

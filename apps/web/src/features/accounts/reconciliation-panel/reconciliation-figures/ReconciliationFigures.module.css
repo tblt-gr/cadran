@@ -32,7 +32,7 @@
 }
 
 .discrepancy dd {
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
 }
 
 @media (max-width: 42rem) {

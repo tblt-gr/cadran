@@ -8,7 +8,6 @@ import { usePortfolioSourceReturnFocus } from './usePortfolioSourceReturnFocus';
 import { PortfolioAccountTabContent, type PortfolioCreation } from './PortfolioAccountTabContent';
 import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { workspaceToday } from '@/lib/workspaceTime';
-import { clearPortfolioDetailSelection } from './portfolioDetailLocation';
 import { MonthEndValuationBanner } from '@/features/portfolio/month-end/month-end-valuation-banner/MonthEndValuationBanner';
 import { ValueHistoryCard } from './value-history-card/ValueHistoryCard';
 import { PortfolioOverview } from './portfolio-overview/PortfolioOverview';
@@ -56,12 +55,6 @@ export function PortfolioAccountPage({ accountId }: { accountId: string }) {
   const [asOf, setAsOf] = useState(
     () => new URLSearchParams(window.location.search).get('asOf') || today,
   );
-  const changeDate = (date: string) => {
-    const url = clearPortfolioDetailSelection();
-    url.searchParams.set('asOf', date);
-    window.history.pushState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  };
   const [creating, setCreating] = useState<PortfolioCreation>(null);
   const [includeVoided, setIncludeVoided] = useState(false);
   const [includeClosed, setIncludeClosed] = useState(false);
@@ -197,7 +190,6 @@ export function PortfolioAccountPage({ accountId }: { accountId: string }) {
           contractRequired={operationBlocked}
           includeClosed={includeClosed}
           includeVoided={includeVoided}
-          onAsOfChange={changeDate}
           creating={creating}
           onCloseCreate={() => setCreating(null)}
           onCreate={openCreate}

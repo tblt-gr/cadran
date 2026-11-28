@@ -22,12 +22,12 @@
 .card h3 {
   color: var(--text-primary);
   font-size: var(--font-size-card-title);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-card);
 }
 .card h4 {
   font-size: var(--font-size-label);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 .card dl {
   display: grid;
@@ -109,7 +109,7 @@ button.explain:hover:not(:disabled) {
   margin: var(--spacing-none);
   color: var(--text-primary);
   font-size: var(--font-size-card-title);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-card);
 }
 

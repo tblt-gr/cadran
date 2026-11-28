@@ -50,7 +50,7 @@
   margin: var(--spacing-none);
   padding-top: var(--spacing-3);
   border-top: var(--border-line-subtle);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .institution {

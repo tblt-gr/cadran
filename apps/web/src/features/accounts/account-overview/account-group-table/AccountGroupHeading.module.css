@@ -21,7 +21,7 @@
   gap: var(--spacing-2);
   margin: var(--spacing-none);
   font-size: var(--font-size-brand);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-context);
 }
 

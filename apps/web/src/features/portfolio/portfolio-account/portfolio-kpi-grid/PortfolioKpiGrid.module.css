@@ -36,17 +36,17 @@
 }
 .sizeDisplay .value {
   font-size: var(--font-size-kpi);
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-kpi);
 }
 .sizeLead .value {
   font-size: var(--font-size-card-title);
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-card);
 }
 .sizeCompact .value {
   font-size: var(--font-size-card-title);
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-card);
 }
 .positive {
@@ -113,7 +113,7 @@
 
   .strip .value {
     font-size: var(--font-size-body);
-    font-weight: var(--font-weight-strong);
+    font-weight: var(--font-weight-medium);
     letter-spacing: var(--letter-spacing-card);
   }
 }

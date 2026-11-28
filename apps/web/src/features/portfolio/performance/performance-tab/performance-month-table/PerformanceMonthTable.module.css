@@ -33,7 +33,7 @@
 .table tfoot th,
 .table tfoot td {
   border-top: var(--border-line-subtle);
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-medium);
 }
 .table td > span {
   justify-content: flex-start;

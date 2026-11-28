@@ -3,7 +3,6 @@ import type { RefObject } from 'react';
 import { ContractTab } from '@/features/portfolio/life-insurance/contract-tab/ContractTab';
 import { LifeInsuranceSupportsTab } from '@/features/portfolio/life-insurance/report-tabs/LifeInsuranceSupportsTab';
 import { LifeInsuranceValuationsTab } from '@/features/portfolio/life-insurance/report-tabs/LifeInsuranceValuationsTab';
-import { CashTab } from '@/features/portfolio/cash/CashTab';
 import { ValuationsTab } from '@/features/portfolio/valuations/ValuationsTab';
 import { PerformanceTab } from '@/features/portfolio/performance/performance-tab/PerformanceTab';
 import { AccountTab } from './account-tab/AccountTab';
@@ -23,7 +22,6 @@ export function PortfolioAccountTabContent({
   contractRequired,
   includeClosed,
   includeVoided,
-  onAsOfChange,
   creating,
   onCloseCreate,
   onCreate,
@@ -37,7 +35,6 @@ export function PortfolioAccountTabContent({
   contractRequired: boolean;
   includeClosed: boolean;
   includeVoided: boolean;
-  onAsOfChange: (date: string) => void;
   creating: PortfolioCreation;
   onCloseCreate: () => void;
   onCreate: () => void;
@@ -84,8 +81,6 @@ export function PortfolioAccountTabContent({
       />
     );
   }
-  if (active === 'cash')
-    return <CashTab accountId={account.id} asOf={asOf} onAsOfChange={onAsOfChange} />;
   if (active === 'performance')
     return <PerformanceTab key={account.id} accountId={account.id} asOf={asOf} />;
   return (

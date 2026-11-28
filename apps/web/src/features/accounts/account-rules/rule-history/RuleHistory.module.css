@@ -34,7 +34,7 @@
   color: var(--text-primary);
   font-size: var(--font-size-label);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .list small {

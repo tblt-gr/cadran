@@ -16,7 +16,7 @@
 .kinds legend {
   padding: var(--spacing-none);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .kinds p {

@@ -18,7 +18,6 @@
     "loadingAccount": "Loading account"
   },
   "auth": {
-    "loading": "Checking session…",
     "logout": "Sign out",
     "error": {
       "title": "Session unavailable",
@@ -80,12 +79,9 @@
     }
   },
   "actions": {
-    "add": "Add",
     "backHome": "Back to summary",
     "cancel": "Cancel",
     "close": "Close",
-    "collapse": "Collapse",
-    "expand": "Expand",
     "morePageActions": "More page actions",
     "scrollLeft": "Scroll left",
     "scrollRight": "Scroll right",
@@ -99,12 +95,6 @@
   "foundation": {
     "readyWithVersion": "API {{version}}. The application foundation is ready.",
     "retry": "Try again"
-  },
-  "header": {
-    "currentFreshness": "Today's valuations",
-    "missingFreshness_one": "1 missing valuation",
-    "missingFreshness_other": "{{count}} missing valuations",
-    "staleFreshness": "Updated {{count}} days ago"
   },
   "allocation": {
     "title": "Allocation",
@@ -165,12 +155,10 @@
       "detail": "Details",
       "accountsToggle": "Details by account: {{name}}",
       "valuedOn": "Valued on {{date}}",
-      "sortBy": "Sort by {{column}}",
       "unknownCost": "Gain not calculable: original cost unknown",
       "missingPrice": "Value not calculable: price missing",
       "gainNotCalculable": "Gain not calculable",
-      "notCalculable": "Not calculable",
-      "accountsLabel": "Accounts holding {{name}}"
+      "notCalculable": "Not calculable"
     },
     "notComputable": {
       "explain": "Explain: {{label}} not calculable",
@@ -416,7 +404,6 @@
     "accountGroups": "Groups",
     "collapse": "Collapse navigation",
     "expand": "Expand navigation",
-    "goals": "Goals",
     "home": "Summary",
     "investments": "Investments",
     "mainLabel": "Main navigation",
@@ -451,7 +438,6 @@
     "error": "The report is unavailable",
     "unauthorized": "You are not authorized to view this report",
     "retry": "Try again",
-    "metric": "Indicator",
     "value": "Exact value",
     "quality": "Quality",
     "explainKpi": "Explain: {{kpi}}",
@@ -480,7 +466,6 @@
     },
     "annual": {
       "unknownReference": "Unknown reference",
-      "title": "Report",
       "caption": "{{year}} report",
       "month": "Month",
       "future": "Upcoming",
@@ -595,9 +580,7 @@
       "title": "Multi-year report",
       "caption": "Multi-year report {{from}}-{{to}}",
       "year": "Year",
-      "mixedPolicy": "Mixed",
       "snapshotAndLive": "{{snapshot}} closed months, {{live}} live",
-      "change": "Change over one year",
       "changeRatio": "Change in percentage",
       "empty": "No data for this workspace",
       "invalidRange": "This period is not available: it exceeds 15 years or the start year is after the end year.",
@@ -656,51 +639,20 @@
     }
   },
   "states": {
-    "empty": {
-      "description": "Reconciliations to review will appear here.",
-      "title": "Nothing to process"
-    },
     "error": {
       "description": "The API is currently unavailable. Make sure the local service is running, then try again.",
       "title": "Connection interrupted"
     },
-    "loading": {
-      "title": "Preparing your workspace"
-    },
     "notCalculable": {
-      "explanation": "A reason always accompanies a value that cannot be calculated.",
       "label": "Not calculable",
-      "reason": "Incomplete income for the period",
-      "title": "Value not available"
+      "reason": "Incomplete income for the period"
     },
     "placeholder": {
       "description": "This address does not match any Cadran page.",
       "title": "Page not found"
-    },
-    "stale": {
-      "description": "The latest known balance is from {{date}}.",
-      "label": "Outdated data",
-      "title": "Update required",
-      "unknown": "No valuation recorded yet."
     }
   },
   "accounts": {
-    "performance": {
-      "column": "Performance",
-      "notApplicable": "Not applicable",
-      "unavailable": "Performance unavailable",
-      "truncated": "Performance not shown: 50-account limit reached",
-      "retry": "Retry",
-      "notice": "Investment performance is unavailable.",
-      "sparkline": "Chained monthly return from {{from}} to {{to}}: {{rate}}",
-      "dueMonth": "End of {{month}} to enter",
-      "reasons": {
-        "NO_HISTORY": "12-month return: no history yet",
-        "TOO_MANY_OPERATIONS": "12-month return unavailable: history too large",
-        "MISSING_MONTH": "12-month return not computable: {{month}} has no valuation",
-        "NON_POSITIVE_GROWTH_FACTOR": "12-month return not computable: total loss in {{month}}"
-      }
-    },
     "tabs": {
       "label": "Accounts and groups",
       "accounts": "Accounts",
@@ -744,9 +696,6 @@
         "account": "Breakdown by account"
       },
       "columns": {
-        "label": "Item",
-        "amount": "Amount",
-        "share": "Share",
         "total": "Total"
       },
       "chartReasons": {
@@ -764,17 +713,10 @@
       "allCaption": "All accounts"
     },
     "grouping": {
-      "toggle": "Break down by subgroup",
-      "parent": "Parent group",
-      "primary": "Subgroup",
-      "direct": "Own accounts"
+      "toggle": "Break down by subgroup"
     },
     "add": "New account",
     "addFirst": "Create the first account",
-    "manageGroups": "Manage groups",
-    "actions": {
-      "groups": "Groups"
-    },
     "reorder": {
       "start": "Reorder accounts",
       "stop": "Finish reordering",
@@ -810,7 +752,6 @@
       "includeInEmergencyFund": "Count this account in the emergency fund",
       "openedOn": "Opening date",
       "closedOn": "Closing date",
-      "contribution": "Contribution",
       "balance": "Observed balance",
       "grouping": "Group",
       "primaryGroup": "Group (optional)",
@@ -845,8 +786,6 @@
       "ARCHIVED": "Archived"
     },
     "contribution": {
-      "asset": "Asset (+)",
-      "liability": "Liability (−)",
       "excluded": "Excluded from net worth"
     },
     "form": {
@@ -863,14 +802,12 @@
       "noGroup": "No group",
       "chooseGroup": "Choose a group",
       "noGroupWhenIncluded": "Create a group first: an account counted in net worth must belong to one.",
-      "groupsLoading": "Loading groups…",
       "groupsError": "Unable to load groups.",
       "primaryGroupHelp": "Choose the most specific subgroup: the account also counts in all its parent groups.",
       "kindReasons": {
         "ARCHIVED": "The type of an archived account is locked.",
         "USED": "The type is locked because this account is already in use."
       },
-      "cancel": "Cancel",
       "save": "Save",
       "saving": "Saving…",
       "institutionHint": "Bank, insurer or account holder. Leave empty if the information is not useful.",
@@ -922,17 +859,11 @@
     },
     "list": {
       "caption": "Workspace accounts",
-      "status": "Status",
       "actions": "Actions",
-      "edit": "Edit",
-      "archive": "Archive",
       "editAccount": "Edit account {{label}}",
       "archiveAccount": "Archive account {{label}}",
-      "rules": "Rules",
       "rulesOfAccount": "Rules applying to account {{label}}",
-      "reconcile": "Reconcile",
       "reconcileOfAccount": "Reconcile account {{label}}",
-      "recordBalance": "Record a balance",
       "recordBalanceOfAccount": "Record a balance on {{label}}",
       "operationOfAccount": "New operation on {{label}}",
       "transferOfAccount": "New transfer from {{label}}",
@@ -1095,23 +1026,8 @@
       },
       "unavailableValue": "Not available",
       "overrideRule": "Override: {{rule}}",
-      "guaranteed": "Rate owed to the holder",
-      "revisable": "Published, revisable rate: never an earned yield",
-      "applied": {
-        "effective": "On the observed balance: {{rate}} (computed interest {{interest}}).",
-        "shifted": "The balance went past the first bracket: the yield changes, the excess remains allowed.",
-        "missingValuation": "No observed balance: the scale is not applied to a typed example.",
-        "ZERO_BALANCE": "Zero balance: no effective rate is produced.",
-        "NEGATIVE_BALANCE": "Negative balance: a savings scale is not read backwards."
-      },
       "actions": "Actions: {{rule}}",
       "actionsPending": "Actions"
-    },
-    "pagination": {
-      "label": "Accounts pagination",
-      "previous": "Previous page",
-      "next": "Next page",
-      "position": "Page {{page}} of {{total}}"
     },
     "wizard": {
       "steps": {
@@ -1315,15 +1231,12 @@
       }
     },
     "balanceTab": {
-      "navLabel": "Balance",
       "caption": "Balances recorded on this account",
       "loading": "Loading balances…",
-      "record": "Record a balance",
       "reconciliation": "Reconciliation",
       "reconciled": "Reconciled",
       "unreconciled": "Not reconciled",
       "nonComputable": "Not computable",
-      "actions": "Actions",
       "emptyTitle": "No balance recorded",
       "emptyDescription": "Record the account balance on a date to anchor its calculation.",
       "errorTitle": "Balances are unavailable",
@@ -1336,7 +1249,6 @@
       "empty": "No statement recorded.",
       "error": "The statements could not be read.",
       "caption": "Statements recorded on this account",
-      "date": "Date",
       "amount": "Amount",
       "source": "Source",
       "state": "Status",
@@ -1364,7 +1276,6 @@
       "sole": "Accounts",
       "caption": "Accounts of group {{label}}",
       "total": "Total",
-      "columnIdentity": "Institution and product",
       "assetWarning": "Denominated in {{asset}}",
       "loadMore": "Show more accounts",
       "loadingMore": "Loading more accounts…",
@@ -1432,7 +1343,6 @@
       "noParent": "None",
       "parentsLoading": "Loading parent groups…",
       "parentsError": "Unable to load parent groups.",
-      "cancel": "Cancel",
       "save": "Save",
       "saving": "Saving…"
     },
@@ -1468,15 +1378,12 @@
     },
     "list": {
       "caption": "Groups",
-      "actions": "Actions",
       "archived": "Archived",
       "edit": "Edit",
       "archive": "Archive",
       "editGroup": "Edit the group {{label}}",
       "archiveGroup": "Archive the group {{label}}",
-      "openActions": "Actions for the group {{label}}",
-      "accountGroup": "Group",
-      "sortBy": "Sort by {{column}}"
+      "openActions": "Actions for the group {{label}}"
     },
     "archive": {
       "title": "Archive the group",
@@ -1508,8 +1415,7 @@
       "modes": {
         "AUTO_ROOT": "Default color",
         "AUTO_CHILD": "Shade of the parent group",
-        "PARENT": "Parent group color",
-        "CUSTOM": "Custom"
+        "PARENT": "Parent group color"
       },
       "pendingShade": "Shade assigned on save"
     }
@@ -1554,7 +1460,6 @@
         "CHILD": "The type is locked because this category has a parent.",
         "HAS_CHILDREN": "The type is locked because this category has subcategories."
       },
-      "cancel": "Cancel",
       "save": "Save",
       "saving": "Saving…"
     },
@@ -1682,14 +1587,9 @@
     },
     "list": {
       "caption": "Income and expense categories",
-      "status": "Status",
-      "actions": "Actions",
-      "active": "Active",
       "archived": "Archived",
       "edit": "Edit",
-      "noAxes": "No axes",
       "unavailableParent": "Parent not shown",
-      "redirection": "Redirect",
       "noRedirection": "None",
       "unavailableTarget": "Category not shown",
       "mergedInto": "Merged into \"{{target}}\"",
@@ -1711,12 +1611,6 @@
       "parentOf": "Subcategory of \"{{parent}}\"",
       "inherits": "Inherits the color {{color}}",
       "inheritsIcon": "Inherits the icon \"{{icon}}\""
-    },
-    "pagination": {
-      "label": "Category pagination",
-      "previous": "Previous",
-      "next": "Next",
-      "position": "Page {{page}} of {{total}}"
     },
     "picker": {
       "placeholder": "Type to search…",
@@ -1992,12 +1886,6 @@
     },
     "source": {
       "trace": "{{publisher}}, accessed on {{retrieved}}"
-    },
-    "pagination": {
-      "label": "Product catalog pagination",
-      "previous": "Previous",
-      "next": "Next",
-      "position": "Page {{page}} of {{total}}"
     },
     "details": {
       "open": "Details of {{product}}"
@@ -3082,10 +2970,8 @@
         "positions": "Positions",
         "performance": "Performance",
         "contract": "Contract",
-        "cash": "Cash",
         "insurance": {
-          "positions": "Supports",
-          "cash": "Cash"
+          "positions": "Supports"
         },
         "label": "Portfolio sections"
       },
@@ -3154,7 +3040,6 @@
           "hint": "On the same day, several operations give a different result depending on their order. Check their entry order."
         },
         "links": {
-          "cash": "See the details in Cash",
           "valuations": "Open valuations",
           "operations": "Open operations",
           "account": "Open the account movements"
@@ -3213,81 +3098,7 @@
         "SPIN_OFF": "Spin-off"
       }
     },
-    "cash": {
-      "warnings": {
-        "NEGATIVE_CASH_FROM_one": "Negative balance from {{date}} ({{count}} operation)",
-        "NEGATIVE_CASH_FROM_other": "Negative balance from {{date}} ({{count}} operations)",
-        "NEGATIVE_CASH_one": "Negative balance after {{count}} operation",
-        "NEGATIVE_CASH_other": "Negative balance after {{count}} operations",
-        "UNLINKED_TRANSFER_IN_one": "{{count}} incoming transfer is not linked to any deposit",
-        "UNLINKED_TRANSFER_IN_other": "{{count}} incoming transfers are not linked to any deposit",
-        "UNLINKED_TRANSFER_OUT_one": "{{count}} outgoing transfer is not linked to any withdrawal",
-        "UNLINKED_TRANSFER_OUT_other": "{{count}} outgoing transfers are not linked to any withdrawal",
-        "UNLINKED_EXTERNAL_FLOW_one": "{{count}} deposit or withdrawal without a linked transfer (history from before tracking is legitimate)",
-        "UNLINKED_EXTERNAL_FLOW_other": "{{count}} deposits or withdrawals without a linked transfer (history from before tracking is legitimate)",
-        "LINKED_TRANSFER_CHANGED_one": "{{count}} operation no longer matches its linked transfer (different date, amount or direction, or transfer voided)",
-        "LINKED_TRANSFER_CHANGED_other": "{{count}} operations no longer match their linked transfer (different date, amount or direction, or transfer voided)",
-        "NON_TRANSFER_TRANSACTION_one": "{{count}} income, spending, refund or fee transaction recorded on this account before portfolio tracking",
-        "NON_TRANSFER_TRANSACTION_other": "{{count}} income, spending, refund or fee transactions recorded on this account before portfolio tracking",
-        "ROUNDING_RESIDUALS_one": "{{count}} operation with a rounding residual",
-        "ROUNDING_RESIDUALS_other": "{{count}} operations with a rounding residual",
-        "roundingTotal": ": total {{amount}}",
-        "operationN": "Operation {{index}}",
-        "seeMovements": "See the account movements",
-        "toCheck": "To check ({{count}})",
-        "title": "Cash check",
-        "infos": "Information ({{count}})"
-      },
-      "movements": {
-        "none": "No cash movement over the period",
-        "label": "Cash movements",
-        "effect": "Cash effect",
-        "balanceAfter": "Balance after"
-      },
-      "loading": "Loading cash…",
-      "toolbar": {
-        "legend": "Cash period",
-        "from": "From",
-        "yearStart": "Start of year",
-        "to": "To",
-        "thisYear": "This year",
-        "lastTwelveMonths": "Last 12 months"
-      },
-      "refusals": {
-        "cash_range_too_large": "The period cannot exceed 366 days: shorten it.",
-        "cash_range_too_dense": "The period has more than 2,000 movements: shorten it.",
-        "invalid_cash_query": "The period is invalid: the end cannot be before the start or in the future.",
-        "cash_amount_too_large": "The cash amounts are too large to be added exactly."
-      },
-      "refused": "Period refused",
-      "unavailable": "Cash is unavailable",
-      "summary": {
-        "title": "Cash balance",
-        "period": "Period",
-        "explainClosing": "Explain: closing balance",
-        "formula": "Closing balance = opening balance + deposits − withdrawals − purchases (gross) + sales (gross) − supports bought + supports sold + dividends (gross) + interest (gross) − fees − taxes + cash in lieu received. Fees and taxes are counted only once, whatever the type of operation that carries them.",
-        "rows": {
-          "opening": "Opening balance",
-          "deposits": "Deposits",
-          "withdrawals": "Withdrawals",
-          "buys": "Purchases (gross)",
-          "sells": "Sales (gross)",
-          "supportsBought": "Supports bought",
-          "supportsSold": "Supports sold",
-          "dividends": "Dividends (gross)",
-          "interest": "Interest (gross)",
-          "fees": "Fees",
-          "taxes": "Taxes",
-          "cashInLieu": "Cash in lieu received",
-          "closing": "Closing balance"
-        }
-      }
-    },
     "valuations": {
-      "detail": {
-        "TOTAL": "Total",
-        "POSITIONS": "By line"
-      },
       "flags": {
         "STALE_PRICES": "Stale prices",
         "CASH_DIFFERENCE": "Cash difference",
@@ -3529,17 +3340,10 @@
       "addPeriod": "Add a period",
       "addPeriodTo": "Add a period to model {{name}}",
       "duplicate": "Duplicate",
-      "refund": "Create a refund",
       "duplicateModel": "Duplicate model {{name}}",
       "archive": "Archive",
       "archiveModel": "Archive model {{name}}",
       "openActions": "Actions for model {{name}}"
-    },
-    "pagination": {
-      "label": "Product model pagination",
-      "previous": "Previous",
-      "next": "Next",
-      "position": "Page {{page}} of {{total}}"
     },
     "form": {
       "createTitle": "New product model",
@@ -3553,7 +3357,6 @@
       "defaultGroupCodeHint": "The group classifies an account created from this model in the net worth breakdown. The choices come from the product catalog; leave \"None\" if there are none.",
       "capabilities": "Supported features",
       "capabilitiesHint": "The feature used by the valuation mode stays active. The liability feature follows the family.",
-      "cancel": "Cancel",
       "save": "Create the model",
       "saving": "Saving…",
       "errors": {
@@ -3693,7 +3496,6 @@
       "empty": "No calculable point in the period.",
       "loading": "Loading history…",
       "dateColumn": "Date",
-      "showTable": "View data as a table",
       "summary": "Net worth change between {{startPeriod}} and {{endPeriod}}.",
       "title": "Net worth trend",
       "unavailable": "History unavailable for now.",
@@ -3704,10 +3506,8 @@
       "title": "Income"
     },
     "netWorth": {
-      "asOf": "As of {{date}}",
       "belowStep": "Below the display step",
       "decreaseAccessible": "Decrease of {{amount}}",
-      "deltaPeriod": "since {{period}}",
       "freshness": {
         "current_one": "1 account valued today",
         "current_other": "{{count}} accounts valued today",
@@ -3718,11 +3518,6 @@
       },
       "increaseAccessible": "Increase of {{amount}}",
       "loading": "Calculating net worth",
-      "qualities": {
-        "CURRENT": "Today's data",
-        "MISSING": "Missing valuation",
-        "STALE": "Outdated data"
-      },
       "rateReasons": {
         "MISSING_VALUATION": "Rate not calculable: missing valuation",
         "MIXED_ASSETS": "Rate not calculable: different units",
@@ -3836,10 +3631,6 @@
         "commonPassword": "This password is among the most commonly used. Choose another one, for example a phrase of several words."
       }
     },
-    "session": {
-      "title": "Session",
-      "description": "Signing out ends this session on this device."
-    },
     "password": {
       "title": "Password",
       "description": "Changing the password signs out all other open sessions. Yours stays active.",
@@ -3885,7 +3676,6 @@
     "blockersCount_other": "{{count}} blocking items to confirm before closing.",
     "ownerOnly": "Only the workspace owner can close or reopen a month.",
     "back": "Back",
-    "cancel": "Cancel",
     "conditions": {
       "UNRECONCILED_ACCOUNT": {
         "summary_one": "{{count}} unreconciled account this month.",
@@ -4079,17 +3869,12 @@
     "list": {
       "caption": "Workspace transactions",
       "actions": "Actions",
-      "edit": "Edit",
-      "void": "Void",
-      "duplicate": "Duplicate",
       "refund": "Create a refund",
       "actionFor": "{{action}} the transaction \"{{label}}\"",
       "openActions": "Actions for the transaction \"{{label}}\"",
-      "categorised": "Categorized",
       "toCategorise": "To categorize",
       "today": "Today",
       "yesterday": "Yesterday",
-      "noCounterparty": "-",
       "unknownAccount": "Account unavailable",
       "splitCount_one": "Split across {{count}} category",
       "splitCount_other": "Split across {{count}} categories",
@@ -4143,7 +3928,6 @@
       "originalContext": "Original transaction: {{label}}, on {{date}}."
     },
     "filters": {
-      "allAccounts": "All accounts",
       "toggle": "Filters",
       "periodLabel": "Period",
       "period": {
@@ -4237,7 +4021,6 @@
       "removeRow": "Remove line {{row}}",
       "duplicateCategory": "This category is already used on another line.",
       "remaining": "Left to split",
-      "remainingUnknown": "Enter an exact transaction amount to calculate the split.",
       "remainingError": "The split must reach exactly the transaction amount, with a different category on each line, compatible with its sign.",
       "addRow": "Add a category to the split",
       "assignRemainder": "Assign the remainder to line {{row}}",
@@ -4249,8 +4032,6 @@
       "axesInherited": "{{axes}}: those of the category",
       "axesInheritedUnknown": "those of the category",
       "axesReset": "Revert to the category axes",
-      "summary": "Split",
-      "inAdvanced": "Split across several categories: see the split at the bottom of the advanced fields.",
       "total": "Total amount",
       "amountUnknown": "Not computable",
       "excess": "Excess",
@@ -4354,7 +4135,6 @@
         "operations_other": "{{count}} operations"
       },
       "editAction": "Edit",
-      "enter": "Bulk edit",
       "selectFilterScope_one": "Select the entry matching the filters",
       "selectFilterScope_other": "Select the {{count}} entries matching the filters",
       "note": "Transactions that cannot be modified are skipped and listed with their reason. The others are modified together.",
@@ -4528,7 +4308,6 @@
       "partial": "Partial analysis",
       "observations_one": "{{count}} observation",
       "observations_other": "{{count}} observations",
-      "period": "Observed period",
       "confirm": "Confirm",
       "confirmFor": "Confirm {{label}}",
       "dismiss": "Hide",
@@ -4632,12 +4411,6 @@
         "description": "Sign in again before creating or editing a rule."
       }
     },
-    "pagination": {
-      "label": "Categorization rule pagination",
-      "previous": "Previous page",
-      "next": "Next page",
-      "position": "Page {{page}} of {{total}}"
-    },
     "errors": {
       "executionLimit": "The active rules or the chosen period exceed the safe execution limit (200 active rules or the allotted time budget). Reduce the number of active rules or shorten the period, then try again.",
       "invalid": "The requested rule or period is invalid. Check the references and the regular expression.",
@@ -4655,7 +4428,6 @@
       "effectiveFrom": "Effective from",
       "effectiveTo": "Effective until",
       "axes": "Analytical axes",
-      "advanced": "Optional",
       "priorityHint": "From 1 to 999. In case of conflict, the lowest value wins.",
       "counterpartyHint": "Set on the movement only if its counterparty is empty.",
       "effectiveFromHint": "Movements dated before this day are not concerned.",
@@ -4856,19 +4628,8 @@
     "notCalculable": "Not calculable",
     "progressLabel": "{{value}} reached",
     "statusTable": {
-      "caption": "Monthly goal progress",
       "month": "Month",
-      "state": "Status",
-      "value": "Achieved",
-      "expected": "Expected",
-      "cumulativeValue": "Cumulative achieved",
-      "cumulativeExpected": "Cumulative expected",
-      "states": {
-        "COMPLETE": "Closed",
-        "PROVISIONAL": "Provisional",
-        "NO_DATA": "No data",
-        "FUTURE": "Upcoming"
-      }
+      "state": "Status"
     },
     "createTitle": "New goal",
     "editTitle": "Edit goal",
@@ -4911,15 +4672,6 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "The goal has been saved.",
-    "metrics": {
-      "NET_SAVINGS_TRANSFERS": "Net savings by transfers",
-      "BUDGET_SURPLUS": "Budget surplus",
-      "CATEGORY_SPENDING": "Spending by category",
-      "AXIS_SPENDING": "Spending by axis",
-      "ACCOUNT_CONTRIBUTIONS": "Account contributions",
-      "SAVINGS_RATE": "Savings rate",
-      "NET_SAVINGS_RATE": "Net savings rate"
-    },
     "validation": {
       "scope": "Choose a scope.",
       "form": "Check the label, scope, period and value entered.",
@@ -4993,7 +4745,6 @@
       "modeCustom": "Custom",
       "distributeLinear": "Split linearly",
       "distributing": "Splitting…",
-      "distributeError": "Unable to calculate the linear split.",
       "incomplete": "Incomplete or invalid split",
       "remaining": "Left to split: {{amount}}",
       "serverMismatch": "Gap returned by the server: {{difference}}.",
@@ -5125,11 +4876,6 @@
     },
     "targetRate": "Target rate",
     "rateHint": "Enter the target rate as a percentage, from 0 to 100: 20 means 20 %.",
-    "period": {
-      "open": "{{periodicity}}, since {{start}}",
-      "single": "{{periodicity}}, {{start}}",
-      "range": "{{periodicity}}, from {{start}} to {{end}}"
-    },
     "panel": {
       "title": "Goals · {{period}}",
       "loading": "Loading goals…",
@@ -5290,11 +5036,6 @@
         "expense": "Spending",
         "account": "Transfers"
       },
-      "panelDescriptions": {
-        "income": "Recorded inflows, excluding transfers.",
-        "expense": "Outflows and refunds assigned to each category.",
-        "account": "Both directions of the transfer and the signed net movement."
-      },
       "panelLinkSuffix": "for the month",
       "panelTotals": {
         "income": "Total income",
@@ -5314,7 +5055,6 @@
       },
       "loading": "Loading the monthly budget…",
       "empty": "No active line for this month.",
-      "totalLoading": "Loading the total…",
       "pending_one": "{{count}} pending transaction",
       "pending_other": "{{count}} pending transactions",
       "noMovement": "No movement",
@@ -5407,16 +5147,6 @@
           "stale": "Valuation {{days}} days old",
           "ineligible": "Excluded from net worth"
         },
-        "portfolioCosts": {
-          "title": "Portfolio costs",
-          "subtitle": "Out of budget, already included in the portfolio value",
-          "account": "Account",
-          "fees": "Fees",
-          "taxes": "Taxes",
-          "total": "Total",
-          "empty": "No fees or taxes this month",
-          "mixedAssets": "The accounts do not share the same asset: no total is calculated."
-        },
         "wealth": {
           "title": "Net worth trend",
           "previous": "Net worth",
@@ -5447,9 +5177,7 @@
           "title": "Flow summary",
           "flows": "Flows for the month",
           "axes": "Spending by axis",
-          "axesEmpty": "No axis is shown.",
           "categories": "Spending by category",
-          "categoriesEmpty": "No category is shown.",
           "benefitSpending": "of which benefits:"
         },
         "preferences": {
@@ -5479,7 +5207,6 @@
       "navigation": "Budget follow-up",
       "navigationLabel": "Budget and transactions",
       "rules": "Rules",
-      "actions": "Actions",
       "details": "Ledger of movements and transfers",
       "analysis": "Month analysis and summaries"
     }

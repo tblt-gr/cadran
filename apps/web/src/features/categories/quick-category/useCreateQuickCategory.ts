@@ -47,13 +47,6 @@ function writeCategoryToOpenQueries(
   queryClient: ReturnType<typeof useQueryClient>,
   category: Category,
 ) {
-  // Only the first page of the categories screen takes the row: later pages would lose
-  // their last one and shift, and the invalidation that follows reorders them anyway.
-  queryClient.setQueriesData<CategoryPage>(
-    { queryKey: ['categories'], predicate: (query) => query.queryKey[2] === 1 },
-    (current) => addCategory(current, category),
-  );
-
   const candidateQueries = queryClient
     .getQueryCache()
     .findAll({ queryKey: ['category-candidates'] });

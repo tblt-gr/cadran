@@ -105,7 +105,7 @@
   color: var(--text-on-primary);
   background: var(--accent);
   font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   place-items: center;
 }
 

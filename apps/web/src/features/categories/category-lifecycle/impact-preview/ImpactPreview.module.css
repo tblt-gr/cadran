@@ -31,7 +31,7 @@
   margin: var(--spacing-1) var(--spacing-none) var(--spacing-none);
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .consequences {
@@ -57,7 +57,7 @@
 
 .blockers p {
   margin: var(--spacing-none);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 
 .blockers ul {

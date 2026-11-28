@@ -7,7 +7,7 @@
 .field label {
   color: var(--text-secondary);
   font-size: var(--font-size-label);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .controls {

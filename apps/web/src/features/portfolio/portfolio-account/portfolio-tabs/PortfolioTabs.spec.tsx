@@ -51,6 +51,5 @@ describe('PortfolioTabs', () => {
     expect(activeTab()).toBe('account');
     expect(tabForKind('contract', 'PORTFOLIO')).toBe('account');
     expect(tabForKind('account', 'INSURANCE_CONTRACT')).toBe('account');
-    expect(tabForKind('cash', 'INSURANCE_CONTRACT')).toBe('cash');
   });
 });

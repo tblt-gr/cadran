@@ -6,13 +6,13 @@ import { TabsNav } from '@/components/ui/tabs-nav/TabsNav';
 import styles from './PortfolioTabs.module.css';
 
 export type PortfolioTab =
-  'positions' | 'operations' | 'valuations' | 'cash' | 'performance' | 'account' | 'contract';
+  'positions' | 'operations' | 'valuations' | 'performance' | 'account' | 'contract';
 
 /** Shared account navigation first, followed by investment-specific views. */
 const tabIds: PortfolioTab[] = ['account', 'operations', 'valuations', 'positions', 'performance'];
 
 function tabLabel(t: TFunction, id: PortfolioTab, kind?: AccountKind): string {
-  if (kind === 'INSURANCE_CONTRACT' && (id === 'positions' || id === 'cash'))
+  if (kind === 'INSURANCE_CONTRACT' && id === 'positions')
     return t(`portfolio.account.tabs.insurance.${id}`);
   return t(`portfolio.account.tabs.${id}`);
 }

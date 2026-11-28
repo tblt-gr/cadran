@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { lineColumns } from '@/features/portfolio/performance/performance-tab/lineColumns';
 import { PerformanceColumns, usePerformanceColumns } from './PerformanceColumns';
 
 function Picker({ accountId = 'account-1' }: { accountId?: string }) {
@@ -9,6 +10,26 @@ function Picker({ accountId = 'account-1' }: { accountId?: string }) {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+const key = 'cadran:performance-columns:v1:account-1';
+const everyColumn = lineColumns.map((column) => column.id);
+const stored = () => renderHook(() => usePerformanceColumns('account-1')).result.current.selected;
+
+it('keeps only the known stored ids, in column order', () => {
+  const [first, second] = everyColumn;
+  localStorage.setItem(key, JSON.stringify([second, 'unknown', first]));
+  expect(stored()).toEqual([first, second]);
+});
+
+it('shows every column for an empty stored list or blocked storage', () => {
+  localStorage.setItem(key, '[]');
+  expect(stored()).toEqual(everyColumn);
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('blocked');
+  });
+  expect(stored()).toEqual(everyColumn);
 });
 it('restores column choices for the same account without affecting another account', () => {
   const view = render(<Picker />);

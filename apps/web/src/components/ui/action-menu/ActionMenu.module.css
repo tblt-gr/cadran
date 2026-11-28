@@ -4,9 +4,9 @@
 }
 
 .trigger {
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
-  min-height: var(--icon-size-md);
+  width: var(--icon-size);
+  height: var(--icon-size);
+  min-height: var(--icon-size);
   color: var(--text-secondary);
 }
 

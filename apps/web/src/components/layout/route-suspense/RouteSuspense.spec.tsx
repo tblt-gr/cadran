@@ -11,19 +11,19 @@ describe('RouteSuspense', () => {
 
   it('shows the route title as a real heading and announces the loading once', () => {
     render(
-      <RouteSuspense titleKey="navigation.goals">
+      <RouteSuspense titleKey="navigation.budget">
         <PendingPage />
       </RouteSuspense>,
     );
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Objectifs' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Budget' })).toBeTruthy();
     expect(screen.getAllByRole('status')).toHaveLength(1);
     expect(screen.getByRole('status').textContent).toBe('Chargement de la page…');
   });
 
   it('keeps the loading region busy without drawing a layout the page does not have', () => {
     const { container } = render(
-      <RouteSuspense titleKey="navigation.goals">
+      <RouteSuspense titleKey="navigation.budget">
         <PendingPage />
       </RouteSuspense>,
     );
@@ -34,18 +34,18 @@ describe('RouteSuspense', () => {
 
   it('shows the page-specific fallback when the route provides one', () => {
     render(
-      <RouteSuspense fallback={<p>Squelette de la page</p>} titleKey="navigation.goals">
+      <RouteSuspense fallback={<p>Squelette de la page</p>} titleKey="navigation.budget">
         <PendingPage />
       </RouteSuspense>,
     );
 
     expect(screen.getByText('Squelette de la page')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Objectifs' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Budget' })).toBeNull();
   });
 
   it('renders the page itself, without any fallback, once nothing is pending', () => {
     render(
-      <RouteSuspense titleKey="navigation.goals">
+      <RouteSuspense titleKey="navigation.budget">
         <p>Contenu prêt</p>
       </RouteSuspense>,
     );

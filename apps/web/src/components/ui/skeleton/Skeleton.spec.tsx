@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   SkeletonBlock,
   SkeletonChartArea,
-  SkeletonKpiCard,
   SkeletonStatus,
   SkeletonTableRows,
   SkeletonText,
@@ -20,7 +19,6 @@ describe('Skeleton primitives', () => {
         <SkeletonStatus>Loading report</SkeletonStatus>
         <SkeletonBlock />
         <SkeletonText />
-        <SkeletonKpiCard />
         <SkeletonChartArea />
         <table>
           <SkeletonTableRows columns={2} rows={2} />
@@ -29,7 +27,7 @@ describe('Skeleton primitives', () => {
     );
 
     expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(document.querySelectorAll('[aria-hidden="true"]')).toHaveLength(14);
+    expect(document.querySelectorAll('[aria-hidden="true"]')).toHaveLength(11);
   });
 
   it('tags every placeholder so the browser suite can wait for the data to replace it', () => {

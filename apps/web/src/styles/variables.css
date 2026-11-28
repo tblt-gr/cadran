@@ -6,8 +6,6 @@
   /* Graphite at night: one near-black field for page, shell and sidebar, plates one step up, and
      every edge a white hairline. Depth comes from these steps, never from a coloured shadow. */
   --bg-page: #0a0a0b;
-  --bg-shell: #0a0a0b;
-  --bg-sidebar: #0a0a0b;
   /* One warm light in the top-left corner of the field, eased over several stops so it has no edge. */
   --bg-ambient: radial-gradient(
     90vmax 59.4vmax at 0 0,
@@ -55,7 +53,6 @@
   --info-soft: rgba(157, 176, 211, 0.12);
   /* Series without a colour of their own: the first one leads in platinum, the rest step down the
      steel ramp, so a chart has one bright series and reads without a rainbow. */
-  --allocation-real-estate: #727b88;
   --chart-allocation-1: #d7dbe1;
   --chart-allocation-2: #8e96a3;
   --chart-allocation-3: #5a626f;
@@ -69,7 +66,6 @@
   --chart-area-fill: url(#wealth-chart-area);
   /* One chevron for every native select, in the muted ink (#8b8b94). */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8b94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --gradient-chart-fill: url(#wealth-chart-area);
   --gradient-skeleton: linear-gradient(
     90deg,
     var(--bg-surface-2) 0%,
@@ -83,7 +79,6 @@
   --shadow-primary: 0 1px 1px rgba(0, 0, 0, 0.45);
   --shadow-control: none;
   --shadow-popover: 0 0.75rem 2rem rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-mobile-navigation: 0 1rem 2.5rem rgba(0, 0, 0, 0.46);
   --shadow-sheet: 0 1.5rem 4rem rgba(0, 0, 0, 0.5);
 
   /* Layout dimensions */
@@ -148,13 +143,9 @@
   --font-size-display: clamp(1.75rem, 2.2vw, 2rem);
   --font-size-display-mobile: clamp(1.25rem, 6vw, 1.5rem);
   --font-size-empty-title: clamp(1.5rem, 3vw, 2.25rem);
-  /* Two working weights and one for emphasis: hierarchy comes from size and colour, not from weight. */
+  /* Two working weights: hierarchy comes from size and colour, not from weight. */
   --font-weight-normal: 400;
   --font-weight-medium: 500;
-  --font-weight-heading: 500;
-  --font-weight-semibold: 500;
-  --font-weight-strong: 500;
-  --font-weight-bold: 500;
   --line-height-tight: 1;
   --line-height-context: 1.45;
   --line-height-body: 1.5;
@@ -210,13 +201,11 @@
 
   /* Icons */
   --category-glyph-size: 0.9375rem;
-  --icon-size-sm: 2rem;
-  --icon-size-md: 2rem;
-  --icon-size-lg: 2rem;
+  --icon-size: 2rem;
   /* Drawn size of the icon of a header action, the same for every one. */
   --icon-glyph-sm: 1rem;
   /* Width of the `Objectif` column of the flows summary: a value to reach and its `i` button. */
-  --goal-column-width: calc(var(--icon-size-sm) * 3.5);
+  --goal-column-width: calc(var(--icon-size) * 3.5);
 
   /* Transitions */
   --duration-reduced-motion: 0.01ms;
@@ -226,7 +215,6 @@
   --motion-menu-offset: 0.25rem;
   --motion-press-offset: 0.0625rem;
   --duration-chart-draw: 560ms;
-  --duration-loading-spin: 900ms;
   --duration-skeleton-shimmer: 900ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

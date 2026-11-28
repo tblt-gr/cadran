@@ -6,7 +6,6 @@ import { noFilters } from './operations/operation-filters/operationFilterValues'
 import { OperationDayList } from './operations/operation-day-list/OperationDayList';
 import { noRowActions } from './operations/operation-day-list/OperationRowMenu';
 import operationsStyles from './operations/OperationsTab.module.css';
-import { CashTabSkeleton } from '@/features/portfolio/cash/CashTabSkeleton';
 import { PerformanceTabSkeleton } from '@/features/portfolio/performance/performance-tab/PerformanceTabSkeleton';
 import { performanceYear } from '@/features/portfolio/performance/performance-tab/performanceYear';
 import { ValuationsTabSkeleton } from '@/features/portfolio/valuations/ValuationsTabSkeleton';
@@ -57,8 +56,6 @@ export function PortfolioAccountPageSkeleton({
           <OperationFilters currencyCode="" disabled onChange={() => undefined} value={noFilters} />
           <OperationDayList actions={noRowActions} operations={null} />
         </div>
-      ) : active === 'cash' ? (
-        <CashTabSkeleton asOf={asOf} />
       ) : active === 'valuations' ? (
         <ValuationsTabSkeleton status={status} />
       ) : active === 'performance' ? (

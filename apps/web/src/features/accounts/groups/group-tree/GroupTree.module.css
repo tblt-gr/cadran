@@ -71,7 +71,7 @@
 }
 
 .toggleSpacer {
-  width: var(--icon-size-lg);
+  width: var(--icon-size);
 }
 
 .toggle svg {
@@ -94,7 +94,7 @@
 .skeletonIdentity {
   display: block;
   width: 9rem;
-  height: var(--icon-size-lg);
+  height: var(--icon-size);
 }
 
 .skeletonMeta {
@@ -106,8 +106,8 @@
 
 .skeletonAction {
   display: block;
-  width: var(--icon-size-lg);
-  height: var(--icon-size-lg);
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 
 .identity {
@@ -128,9 +128,9 @@
 }
 
 .moveButton {
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
-  min-height: var(--icon-size-md);
+  width: var(--icon-size);
+  height: var(--icon-size);
+  min-height: var(--icon-size);
   color: var(--text-primary);
 }
 

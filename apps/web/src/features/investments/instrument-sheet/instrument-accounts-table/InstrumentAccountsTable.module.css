@@ -12,7 +12,7 @@
 .panel caption {
   padding: var(--spacing-4);
   text-align: left;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   font-size: var(--font-size-card-title);
   color: var(--text-primary);
 }
