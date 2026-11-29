@@ -33,8 +33,8 @@ describe('MobileHeaderActions', () => {
     expect(screen.queryByRole('button', { name: 'Troisième' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Autres actions de la page' }));
-    expect(screen.getByRole('button', { name: 'Dossier' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Troisième' }));
+    expect(screen.getByRole('menuitem', { name: 'Dossier' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Troisième' }));
     expect(onThird).toHaveBeenCalledOnce();
   });
 

@@ -597,7 +597,7 @@ describe('TransactionsPage', () => {
           name: 'Actions de la transaction « CB CARREFOUR 1234 »',
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+      fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
 
       expect((screen.getByLabelText('Montant') as HTMLInputElement).value).toBe('42.90');
       expect(screen.getByText(/Sortie enregistrée/).textContent).toMatch(/-42,90/);
@@ -749,6 +749,7 @@ describe('TransactionsPage', () => {
     fireEvent.mouseDown(await screen.findByRole('option', { name: 'Créer « Café »' }));
     const quickDialog = screen.getByRole('dialog', { name: 'Nouvelle catégorie' });
     fireEvent.mouseDown(quickDialog.parentElement as HTMLElement);
+    fireEvent.click(quickDialog.parentElement as HTMLElement);
 
     expect(screen.queryByRole('dialog', { name: 'Nouvelle catégorie' })).toBeNull();
     expect(screen.getByRole('dialog', { name: 'Nouvelle transaction' })).toBe(transactionDialog);
@@ -1068,7 +1069,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
     fireEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Enregistrer' }),
     );
@@ -1097,7 +1098,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Annuler la transaction/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Annuler la transaction/ }));
 
     const dialog = screen.getByRole('dialog', { name: 'Annuler la transaction' });
     const confirm = within(dialog).getByRole('button', { name: 'Annuler la transaction' });
@@ -1134,7 +1135,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Annuler la transaction/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Annuler la transaction/ }));
     fireEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Annuler la transaction' }),
     );
@@ -1166,7 +1167,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Dupliquer/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Dupliquer/ }));
 
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByText(/ne peut plus être modifiée/)).toBeTruthy();
@@ -1194,13 +1195,13 @@ describe('TransactionsPage', () => {
       name: 'Actions de la transaction « CB CARREFOUR 1234 »',
     });
     fireEvent.click(menu);
-    fireEvent.click(screen.getByRole('button', { name: /^Dupliquer/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Dupliquer/ }));
     await waitFor(() => expect(api.duplicateTransaction).toHaveBeenCalledOnce());
     fireEvent.click(menu);
 
-    expect((screen.getByRole('button', { name: /^Dupliquer/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(
+      (screen.getByRole('menuitem', { name: /^Dupliquer/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
 
     await act(async () => {
       resolveDuplicate?.(await success(transaction, 201));
@@ -1240,7 +1241,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
 
     expect((screen.getByRole('combobox', { name: 'Catégorie' }) as HTMLInputElement).value).toBe(
       'Courses',
@@ -1294,7 +1295,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
 
     const dialog = screen.getByRole('dialog', { name: 'Modifier la transaction' });
     fireEvent.click(
@@ -1326,7 +1327,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
 
     const dialog = screen.getByRole('dialog', { name: 'Modifier la transaction' });
     const accountField = within(dialog).getByRole('combobox', {
@@ -1365,7 +1366,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
 
     const dialog = screen.getByRole('dialog', { name: 'Modifier la transaction' });
     // The read-only source label is always there for an external row, so nothing pops in while typing.
@@ -1442,7 +1443,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
     fireEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Enregistrer' }),
     );
@@ -1551,13 +1552,13 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    expect((screen.getByRole('button', { name: /^Modifier/ }) as HTMLButtonElement).disabled).toBe(
-      false,
-    );
-    expect((screen.getByRole('button', { name: /^Dupliquer/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
-    expect((screen.getByRole('button', { name: /^Annuler/ }) as HTMLButtonElement).disabled).toBe(
+    expect(
+      (screen.getByRole('menuitem', { name: /^Modifier/ }) as HTMLButtonElement).disabled,
+    ).toBe(false);
+    expect(
+      (screen.getByRole('menuitem', { name: /^Dupliquer/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect((screen.getByRole('menuitem', { name: /^Annuler/ }) as HTMLButtonElement).disabled).toBe(
       false,
     );
   });
@@ -1597,7 +1598,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Créer un remboursement/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Créer un remboursement/ }));
     await screen.findByLabelText('Montant');
     fireEvent.change(screen.getByLabelText(/^Date comptable/), { target: { value: '2026-03-14' } });
     fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: 'Remboursement' } });
@@ -1625,7 +1626,7 @@ describe('TransactionsPage', () => {
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
     expect(
-      (screen.getByRole('button', { name: /^Créer un remboursement/ }) as HTMLButtonElement)
+      (screen.getByRole('menuitem', { name: /^Créer un remboursement/ }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
   });
@@ -1757,7 +1758,7 @@ describe('TransactionsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
     const dialog = screen.getByRole('dialog', { name: 'Modifier la transaction' });
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Libellé' }), {
       target: { value: 'CARREFOUR MARKET' },
@@ -2154,7 +2155,7 @@ describe('TransactionsPage option counts', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « CB CARREFOUR 1234 »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
     const dialog = screen.getByRole('dialog', { name: 'Modifier la transaction' });
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Libellé' }), {
       target: { value: 'CARREFOUR MARKET' },

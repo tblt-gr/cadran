@@ -659,7 +659,7 @@ describe('GoalPanel row actions', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: `Actions de l’objectif « ${goal} »` }),
     );
-    fireEvent.click(screen.getByRole('button', { name: label }));
+    fireEvent.click(screen.getByRole('menuitem', { name: label }));
   }
 
   it('offers edit, history, stop and delete in the row menu', async () => {
@@ -673,7 +673,7 @@ describe('GoalPanel row actions', () => {
     )!;
     expect(
       within(menu)
-        .getAllByRole('button')
+        .getAllByRole('menuitem')
         .map((item) => item.getAttribute('aria-label')),
     ).toEqual([
       'Modifier l’objectif « G1 »',
@@ -928,7 +928,7 @@ describe('GoalPanel multi-year', () => {
     answerPerYear({ '2024': [evaluation(g5, { status: 'MET' })], '2025': [], '2026': [] });
     renderPanel({ kind: 'years', years: [2024, 2025, 2026] });
     fireEvent.click(await screen.findByRole('button', { name: 'Actions de l’objectif « G5 »' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Arrêter l’objectif « G5 »' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Arrêter l’objectif « G5 »' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Arrêter l’objectif « G5 »' });
     expect(

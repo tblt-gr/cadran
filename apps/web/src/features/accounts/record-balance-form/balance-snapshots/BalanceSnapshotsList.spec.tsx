@@ -76,7 +76,7 @@ it('lists an active relevé and withdraws it', async () => {
   fireEvent.click(
     await screen.findByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Retirer le relevé du 15/01/2026' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Retirer le relevé du 15/01/2026' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Retirer le relevé' }));
 
   await waitFor(() => expect(api.withdrawAccountBalance).toHaveBeenCalledOnce());
@@ -94,7 +94,7 @@ it('announces a dated floor refusal and keeps the confirmation pending', async (
   fireEvent.click(
     await screen.findByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }),
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Retirer le relevé du 15/01/2026' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Retirer le relevé du 15/01/2026' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Retirer le relevé' }));
 
   const alert = await screen.findByRole('alert');
@@ -110,7 +110,7 @@ it('offers no withdrawal on a relevé that is already withdrawn', async () => {
   renderList();
 
   expect(await screen.findByText('Retiré')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /Retirer/ })).toBeNull();
+  expect(screen.queryByRole('menuitem', { name: /Retirer/ })).toBeNull();
 });
 
 it('offers no withdrawal on a calculated relevé', async () => {
@@ -120,7 +120,7 @@ it('offers no withdrawal on a calculated relevé', async () => {
   renderList();
 
   expect(await screen.findByText('100,00 €')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: /Retirer/ })).toBeNull();
+  expect(screen.queryByRole('menuitem', { name: /Retirer/ })).toBeNull();
 });
 
 it('shows a loading skeleton, an empty message and a retry on error', async () => {

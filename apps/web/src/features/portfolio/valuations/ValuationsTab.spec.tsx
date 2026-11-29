@@ -377,7 +377,7 @@ describe('ValuationsTab', () => {
     await loaded();
     const row = valuationRow(0);
     fireEvent.click(within(row).getByRole('button', { name: /Actions pour la valorisation/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /Remplacer la valorisation/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Remplacer la valorisation/ }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Remplacer la valorisation du 10/03/2026',
     });
@@ -454,7 +454,7 @@ describe('ValuationsTab', () => {
     await loaded();
     const row = valuationRow(0);
     fireEvent.click(within(row).getByRole('button', { name: /Actions pour la valorisation/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /Retirer la valorisation/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Retirer la valorisation/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Retirer la valorisation' });
     expect(dialog.textContent).toContain(
       'La valeur publiée dans le patrimoine sera retirée ; la valorisation reste dans l’historique.',
@@ -472,7 +472,7 @@ describe('ValuationsTab robustness', () => {
   async function openReplace() {
     const row = valuationRow(0);
     fireEvent.click(within(row).getByRole('button', { name: /Actions pour la valorisation/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /Remplacer la valorisation/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Remplacer la valorisation/ }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Remplacer la valorisation du 10/03/2026',
     });

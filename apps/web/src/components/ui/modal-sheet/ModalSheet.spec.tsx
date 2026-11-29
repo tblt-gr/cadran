@@ -38,4 +38,18 @@ describe('ModalSheet', () => {
     expect(appShell?.hasAttribute('inert')).toBe(false);
     expect(document.body.style.overflow).toBe('');
   });
+
+  it('closes on a full click on the backdrop only', () => {
+    const close = vi.fn();
+    const { getByRole } = render(
+      <ModalSheet ariaLabel="Dialogue de test" close={close}>
+        <p>Contenu</p>
+      </ModalSheet>,
+    );
+    const backdrop = getByRole('dialog').parentElement as HTMLElement;
+    fireEvent.mouseDown(backdrop);
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.click(backdrop);
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

@@ -5,8 +5,8 @@ import { useDialogOverlay } from './use-dialog-overlay';
 
 afterEach(cleanup);
 
-function Dialog({ children }: { children: ReactNode }) {
-  const ref = useDialogOverlay(vi.fn());
+function Dialog({ children, close = vi.fn() }: { children: ReactNode; close?: () => void }) {
+  const ref = useDialogOverlay(close);
   return (
     <section aria-label="Dialog" ref={ref} role="dialog">
       {children}
@@ -90,4 +90,21 @@ it('can initially focus an enabled native summary when it is the first control',
     </Dialog>,
   );
   await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Revision')));
+});
+
+it('ignores an Escape already handled by an inner widget or confirming a composition', () => {
+  const close = vi.fn();
+  render(
+    <Dialog close={close}>
+      <input aria-label="Name" onKeyDown={(event) => event.preventDefault()} />
+      <button type="button">Close</button>
+    </Dialog>,
+  );
+
+  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Name' }), { key: 'Escape' });
+  fireEvent.keyDown(document, { key: 'Escape', isComposing: true });
+  expect(close).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(close).toHaveBeenCalledOnce();
 });

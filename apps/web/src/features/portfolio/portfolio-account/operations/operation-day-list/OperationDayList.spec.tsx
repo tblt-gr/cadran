@@ -98,10 +98,10 @@ describe('OperationDayList', () => {
     expect(screen.getByText('Annulée').closest('li')!.className).toMatch(/muted/);
     expect(screen.getByText('Remplacée')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: /^Actions pour/ })[0]!);
-    expect((screen.getByRole('button', { name: /^Modifier/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
-    expect((screen.getByRole('button', { name: /^Annuler/ }) as HTMLButtonElement).disabled).toBe(
+    expect(
+      (screen.getByRole('menuitem', { name: /^Modifier/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect((screen.getByRole('menuitem', { name: /^Annuler/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
   });
@@ -116,7 +116,7 @@ describe('OperationDayList', () => {
     expect(a.onDetail).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole('button', { name: /^Actions pour/ }));
     expect(a.onDetail).toHaveBeenCalledTimes(2);
-    fireEvent.click(screen.getByRole('button', { name: /^Détail/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Détail/ }));
     expect(a.onDetail).toHaveBeenCalledWith(buy);
   });
 
@@ -130,7 +130,7 @@ describe('OperationDayList', () => {
       ['Annuler', a.onVoid],
     ] as const) {
       fireEvent.click(screen.getByRole('button', { name: /^Actions pour/ }));
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+      fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }));
       expect(handler).toHaveBeenCalledWith(buy);
     }
   });
@@ -156,7 +156,7 @@ describe('OperationDayList', () => {
     const reorderable = { ...buy, activeDayOperationCount: 2 };
     rerender(<OperationDayList actions={a} operations={[reorderable]} />);
     fireEvent.click(screen.getByRole('button', { name: /^Actions pour/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Réordonner la journée/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Réordonner la journée/ }));
     expect(a.onReorder).toHaveBeenCalledWith(reorderable);
   });
 

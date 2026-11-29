@@ -100,7 +100,7 @@ it('amends the listed snapshot in place instead of recording another one', async
   const { onSubmit, onCorrected } = renderForm();
 
   fireEvent.click(await screen.findByRole('button', { name: /actions pour le relevé du/i }));
-  fireEvent.click(screen.getByRole('button', { name: /modifier le relevé du/i }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /modifier le relevé du/i }));
 
   // The form is above the list: it is brought back into view and the amount is focused.
   await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
@@ -132,7 +132,7 @@ it('leaves the correction and restores the new-snapshot defaults', async () => {
   renderForm();
 
   fireEvent.click(await screen.findByRole('button', { name: /actions pour le relevé du/i }));
-  fireEvent.click(screen.getByRole('button', { name: /modifier le relevé du/i }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /modifier le relevé du/i }));
   fireEvent.click(screen.getByRole('button', { name: /annuler la correction/i }));
 
   expect(screen.getByLabelText(/date/i, { selector: 'input' })).toHaveProperty('readOnly', false);
@@ -156,8 +156,8 @@ it('does not offer to correct a snapshot that is not manual or not active', asyn
   expect(triggers).toHaveLength(2);
   expect((triggers[1] as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(triggers[0]!);
-  expect(screen.queryByRole('button', { name: /modifier le relevé du/i })).toBeNull();
-  expect(screen.getByRole('button', { name: /retirer le relevé du/i })).toBeTruthy();
+  expect(screen.queryByRole('menuitem', { name: /modifier le relevé du/i })).toBeNull();
+  expect(screen.getByRole('menuitem', { name: /retirer le relevé du/i })).toBeTruthy();
 });
 
 it('shows an insufficient balance on the amount input with the date, and focuses it', () => {

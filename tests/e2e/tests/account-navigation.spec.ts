@@ -97,13 +97,28 @@ for (const width of [1440, 360]) {
     await expect(page.getByLabel('Du', { exact: true })).toHaveCount(1);
     await expect(page.getByLabel('Au', { exact: true })).toHaveCount(1);
     await expect(page.getByLabel('Instrument', { exact: true })).toHaveCount(1);
-    await page.getByRole('button', { name: 'Types d’opération Tous les types' }).click();
-    const purchase = page.getByRole('option', { name: 'Achat', exact: true });
-    await purchase.click();
-    await expect(purchase).toHaveAttribute('aria-selected', 'true');
-    await purchase.click();
-    await purchase.press('Escape');
-    if (width < 768) await expect(page.getByRole('dialog', { name: 'Filtres' })).toHaveCount(0);
+    // Keyboard only: the disclosure, Tab to a checkbox, Space, then Escape.
+    const types = page.getByRole('button', { name: /^Types d’opération/ });
+    await types.focus();
+    await types.press('Enter');
+    const group = page.getByRole('group', { name: 'Types d’opération' });
+    await page.keyboard.press('Tab');
+    const purchase = group.getByRole('checkbox', { name: 'Achat', exact: true });
+    await expect(purchase).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(purchase).toBeChecked();
+    // A pointer press on the label toggles it without closing the group.
+    await group.getByText('Achat', { exact: true }).click();
+    await expect(purchase).not.toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(group).toHaveCount(0);
+    await expect(types).toBeFocused();
+    // The first Escape closed the group only, not the sheet around it.
+    if (width < 768) {
+      await expect(page.getByRole('dialog', { name: 'Filtres' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog', { name: 'Filtres' })).toHaveCount(0);
+    }
     await settled(page);
     await page.screenshot({
       path: `${process.env.E2E_OUTPUT_DIR ?? 'test-results'}/investment-operations-${width}.png`,

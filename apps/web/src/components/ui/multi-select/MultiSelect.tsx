@@ -51,7 +51,6 @@ export function MultiSelect<T extends string>({
       <button
         aria-controls={listId}
         aria-expanded={open}
-        aria-haspopup="listbox"
         aria-labelledby={`${labelId} ${summaryId}`}
         className={styles.trigger}
         onClick={() => setOpen((currentOpen) => !currentOpen)}
@@ -61,36 +60,21 @@ export function MultiSelect<T extends string>({
         <span id={summaryId}>{current}</span>
       </button>
       {open ? (
-        <ul
+        // Focusable so that pressing a label keeps the focus inside the field instead of closing it.
+        <div
           aria-labelledby={labelId}
-          aria-multiselectable="true"
           className={styles.list}
           id={listId}
-          role="listbox"
+          role="group"
+          tabIndex={-1}
         >
-          {options.map(({ value: type, label: optionLabel }) => {
-            const selected = value.includes(type);
-            return (
-              <li key={type} role="presentation">
-                <button
-                  aria-selected={selected}
-                  onClick={() => toggle(type)}
-                  role="option"
-                  type="button"
-                >
-                  <input
-                    aria-hidden="true"
-                    checked={selected}
-                    readOnly
-                    tabIndex={-1}
-                    type="checkbox"
-                  />
-                  <span>{optionLabel}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+          {options.map(({ value: type, label: optionLabel }) => (
+            <label key={type}>
+              <input checked={value.includes(type)} onChange={() => toggle(type)} type="checkbox" />
+              <span>{optionLabel}</span>
+            </label>
+          ))}
+        </div>
       ) : null}
     </div>
   );

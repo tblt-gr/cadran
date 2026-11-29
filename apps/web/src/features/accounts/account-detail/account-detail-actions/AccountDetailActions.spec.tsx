@@ -62,7 +62,7 @@ describe('AccountDetailActions on a phone', () => {
     expect(screen.getByRole('button', { name: 'Nouvelle opération' }).textContent).toBe('');
     expect(screen.queryByRole('button', { name: 'Nouveau virement' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Autres actions de la page' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Nouveau virement' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Nouveau virement' }));
     expect(onAddTransfer).toHaveBeenCalledOnce();
   });
 
@@ -72,6 +72,6 @@ describe('AccountDetailActions on a phone', () => {
 
     expect(screen.queryByRole('button', { name: 'Autres actions de la page' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Actions du compte/ }));
-    expect(screen.getByRole('button', { name: /Nouveau virement/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Nouveau virement/ })).toBeTruthy();
   });
 });

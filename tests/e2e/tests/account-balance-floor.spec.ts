@@ -51,7 +51,7 @@ for (const width of [1440, 360]) {
     const actions = page.getByRole('button', { name: 'Actions pour le relevé du 15/01/2026' });
     await actions.focus();
     await actions.press('Enter');
-    const withdraw = page.getByRole('button', { name: 'Retirer le relevé du 15/01/2026' });
+    const withdraw = page.getByRole('menuitem', { name: 'Retirer le relevé du 15/01/2026' });
     await withdraw.focus();
     await withdraw.press('Enter');
     const confirm = page.getByRole('button', { name: 'Retirer le relevé', exact: true });

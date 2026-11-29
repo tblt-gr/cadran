@@ -117,7 +117,7 @@ for (const width of [1280, 360]) {
       .getByRole('button', { name: `Actions de l’objectif « ${goal.label} »`, exact: true })
       .click();
     await page
-      .getByRole('button', { name: `Modifier l’objectif « ${goal.label} »`, exact: true })
+      .getByRole('menuitem', { name: `Modifier l’objectif « ${goal.label} »`, exact: true })
       .click();
     await settled(page);
     const form = page.getByRole('dialog', { name: 'Modifier l’objectif', exact: true });
@@ -147,7 +147,7 @@ for (const width of [1280, 360]) {
       .getByRole('button', { name: `Actions de l’objectif « ${goal.label} »`, exact: true })
       .click();
     await page
-      .getByRole('button', { name: `Historique de l’objectif « ${goal.label} »`, exact: true })
+      .getByRole('menuitem', { name: `Historique de l’objectif « ${goal.label} »`, exact: true })
       .click();
     await settled(page);
     const history = page.getByRole('table', { name: 'Versions enregistrées', exact: true });

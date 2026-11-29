@@ -57,7 +57,7 @@ test('account actions remain reachable when the viewport shrinks', async ({ page
   const viewport = page.viewportSize()!;
   await page.setViewportSize({ width: viewport.width, height: 400 });
   await expect(menu).toBeInViewport({ ratio: 1 });
-  await menu.getByRole('button', { name: /^Modifier/ }).click();
+  await menu.getByRole('menuitem', { name: /^Modifier/ }).click();
   await settled(page);
   await expect(page.getByRole('dialog')).toBeVisible();
 });

@@ -26,7 +26,7 @@ async function openGoalDialog(page: Page, kind: 'create' | 'edit' | 'policy') {
         .getByRole('button', { name: `Actions de l’objectif « ${label} »`, exact: true })
         .click();
       await page
-        .getByRole('button', { name: `Modifier l’objectif « ${label} »`, exact: true })
+        .getByRole('menuitem', { name: `Modifier l’objectif « ${label} »`, exact: true })
         .click();
     }
   }

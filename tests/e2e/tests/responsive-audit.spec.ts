@@ -475,7 +475,7 @@ const MODALS: ModalCase[] = [
       await page.goto(`/portfolios/${ids.portfolioId}`);
       await settled(page);
       await page.getByRole('button', { name: /^Actions du compte/ }).click();
-      await page.getByRole('button', { name: 'Nouvelle valorisation' }).click();
+      await page.getByRole('menuitem', { name: 'Nouvelle valorisation' }).click();
       await page
         .getByRole('dialog')
         .getByRole('button', { name: 'Continuer', exact: true })

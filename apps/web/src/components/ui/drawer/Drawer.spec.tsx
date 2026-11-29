@@ -69,7 +69,7 @@ describe('Drawer', () => {
     await waitFor(() => expect(document.activeElement).toBe(opener));
   });
 
-  it('closes when the backdrop is pressed but not when the panel is', () => {
+  it('closes when the backdrop is clicked but not when the panel is', () => {
     const close = vi.fn();
     render(
       <Drawer close={close} title="Objectifs">
@@ -77,8 +77,10 @@ describe('Drawer', () => {
       </Drawer>,
     );
     fireEvent.mouseDown(screen.getByRole('dialog'));
+    fireEvent.click(screen.getByRole('dialog'));
     expect(close).not.toHaveBeenCalled();
     fireEvent.mouseDown(screen.getByRole('dialog').parentElement!);
+    fireEvent.click(screen.getByRole('dialog').parentElement!);
     expect(close).toHaveBeenCalledOnce();
   });
 });

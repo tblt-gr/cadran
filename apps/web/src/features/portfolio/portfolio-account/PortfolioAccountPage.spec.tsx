@@ -25,7 +25,7 @@ async function accountLoaded() {
 function menuItem(name: string | RegExp) {
   const trigger = screen.getByRole('button', { name: /^Actions du compte/ });
   if (trigger.getAttribute('aria-expanded') !== 'true') fireEvent.click(trigger);
-  return screen.getAllByRole('button', { name }).at(-1) as HTMLButtonElement;
+  return screen.getAllByRole('menuitem', { name }).at(-1) as HTMLButtonElement;
 }
 
 const api = vi.hoisted(() => ({
@@ -163,7 +163,7 @@ function renderPage(timeZone = 'Europe/Paris', shell = false, frozen = false) {
 }
 function openAction(name: string) {
   fireEvent.click(screen.getByRole('button', { name: /^Actions pour/ }));
-  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+  fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }));
 }
 
 const deposit = operationFixture({ id: 'op-1', version: 4 });
@@ -627,8 +627,8 @@ describe('PortfolioAccountPage', () => {
       ).toBe(false),
     );
     expect(menuItem('Voir les règles')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Nouveau virement/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Rapprocher/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Nouveau virement/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Rapprocher/ })).toBeNull();
   });
 
   it('opens the operation creation on arrival with ?action=operation, once', async () => {
@@ -979,7 +979,7 @@ describe('PortfolioAccountPage', () => {
     renderPage();
     await loadedOperationsTable();
     fireEvent.click(screen.getByRole('button', { name: 'Types d’opération Tous les types' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Achat' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Achat' }));
     await waitFor(() =>
       expect(api.listPortfolioOperations.mock.calls.at(-1)![0].query.type).toEqual(['BUY']),
     );

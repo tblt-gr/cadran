@@ -144,7 +144,7 @@ function renderPage() {
 async function chooseAction(name: RegExp) {
   const triggers = await screen.findAllByRole('button', { name: /^Actions pour/ });
   fireEvent.click(triggers[0]!);
-  fireEvent.click(await screen.findByRole('button', { name }));
+  fireEvent.click(await screen.findByRole('menuitem', { name }));
 }
 
 describe('RecurrencesPage', () => {

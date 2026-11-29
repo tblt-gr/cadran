@@ -92,7 +92,7 @@ describe('GroupTree', () => {
     renderTree(groups, { onEdit });
 
     fireEvent.click(screen.getByRole('button', { name: 'Actions du groupe Épargne' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier le groupe Épargne' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier le groupe Épargne' }));
     expect(onEdit).toHaveBeenCalledWith(groups[0]);
   });
 
@@ -112,7 +112,7 @@ describe('GroupTree', () => {
 
     expect(screen.getByText('Archivé')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Actions du groupe Ancien' }));
-    expect(screen.getByRole('button', { name: /Modifier/ }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('menuitem', { name: /Modifier/ }).hasAttribute('disabled')).toBe(true);
   });
 
   it('promotes a group with a hidden parent to a root', () => {

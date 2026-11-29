@@ -28,7 +28,7 @@
 }
 
 .trigger:focus-visible,
-.list button:focus-visible {
+.list input:focus-visible {
   outline: var(--outline-focus);
 }
 
@@ -46,30 +46,26 @@
   border-radius: var(--radius-control);
   background: var(--bg-surface-2);
   box-shadow: var(--shadow-popover);
-  list-style: none;
 }
 
-.list button {
+.list label {
   min-height: var(--control-height);
   display: flex;
   width: 100%;
   align-items: center;
   padding: var(--spacing-2) var(--spacing-3);
-  border: var(--border-none);
   border-radius: var(--radius-control);
   color: var(--text-primary);
-  background: none;
-  font-family: var(--font-family-sans);
   font-size: var(--font-size-body);
-  text-align: left;
+  font-weight: var(--font-weight-normal);
+  cursor: pointer;
   gap: var(--spacing-2);
 }
 
-.list button[aria-selected='true'] {
+.list label:has(input:checked) {
   color: var(--accent);
 }
 
 .list input {
   accent-color: var(--accent);
-  pointer-events: none;
 }

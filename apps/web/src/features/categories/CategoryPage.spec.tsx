@@ -272,7 +272,7 @@ describe('CategoryPage', () => {
         name: 'Actions de la catégorie « <img src=x onerror=alert(1)> »',
       }),
     );
-    expect(screen.getByRole('button', { name: /^Modifier/ }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('menuitem', { name: /^Modifier/ }).hasAttribute('disabled')).toBe(true);
   });
 
   it('shows an explicit unauthorized state', async () => {
@@ -357,7 +357,9 @@ describe('CategoryPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la catégorie « Restaurants »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Archiver la catégorie « Restaurants »' }));
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Archiver la catégorie « Restaurants »' }),
+    );
     const dialog = screen.getByRole('dialog', { name: 'Archiver la catégorie' });
     expect(api.archiveCategory).not.toHaveBeenCalled();
 
@@ -388,7 +390,7 @@ describe('CategoryPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la catégorie « Restaurants »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Modifier/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }));
 
     expect(screen.getByRole('combobox', { name: 'Type' }).hasAttribute('disabled')).toBe(true);
     expect(

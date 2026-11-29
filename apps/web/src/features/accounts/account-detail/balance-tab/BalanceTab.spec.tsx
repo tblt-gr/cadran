@@ -203,7 +203,7 @@ describe('BalanceTab', () => {
     const { invalidate } = renderTab();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Retirer le relevé du/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Retirer le relevé du/ }));
     expect(api.withdrawAccountBalance).not.toHaveBeenCalled();
     const confirm = await screen.findByRole('button', { name: 'Retirer le relevé' });
     await waitFor(() => expect(document.activeElement).toBe(confirm));
@@ -225,7 +225,7 @@ describe('BalanceTab', () => {
     renderTab();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Retirer le relevé du/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Retirer le relevé du/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Annuler' }));
     expect(api.withdrawAccountBalance).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Retirer le relevé' })).toBeNull();
@@ -238,7 +238,7 @@ describe('BalanceTab', () => {
     renderTab();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Retirer le relevé du/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Retirer le relevé du/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Retirer le relevé' }));
     const alerts = await screen.findAllByRole('alert');
     expect(alerts.length).toBeGreaterThan(0);
@@ -249,7 +249,7 @@ describe('BalanceTab', () => {
     renderTab();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Retirer le relevé du/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Retirer le relevé du/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Retirer le relevé' }));
 
     const alert = await screen.findByRole('alert');
@@ -266,11 +266,11 @@ describe('BalanceTab', () => {
     const { invalidate } = renderTab();
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Actions pour le relevé du 15/02/2026' }));
-    expect(screen.queryByRole('button', { name: /Modifier le relevé/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Modifier le relevé/ })).toBeNull();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Modifier le relevé du/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Modifier le relevé du/ }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Correction du relevé du 15\/01\/2026/)).toBeTruthy();
     expect((within(dialog).getByLabelText(/Montant/) as HTMLInputElement).value).toBe('100.00');

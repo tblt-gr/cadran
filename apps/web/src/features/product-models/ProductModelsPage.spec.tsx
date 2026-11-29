@@ -191,7 +191,9 @@ describe('ProductModelsPage', () => {
 
     await openModelActions('Livret Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Ajouter une période au modèle Livret Banque X' }),
+      await screen.findByRole('menuitem', {
+        name: 'Ajouter une période au modèle Livret Banque X',
+      }),
     );
     fireEvent.change(screen.getByLabelText('Nature de la règle'), {
       target: { value: 'ANNUAL_RATE' },
@@ -304,7 +306,7 @@ describe('ProductModelsPage', () => {
 
     await openModelActions('Livret Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Dupliquer le modèle Livret Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Dupliquer le modèle Livret Banque X' }),
     );
     const nameField = screen.getByLabelText('Nom de la copie') as HTMLInputElement;
     expect(nameField.value).toBe('Livret Banque X (copie)');
@@ -316,7 +318,7 @@ describe('ProductModelsPage', () => {
 
     await openModelActions('Livret Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Archiver le modèle Livret Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Archiver le modèle Livret Banque X' }),
     );
     expect(screen.getByRole('dialog', { name: 'Archiver le modèle' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
@@ -324,7 +326,7 @@ describe('ProductModelsPage', () => {
     expect(api.archiveProductModel).not.toHaveBeenCalled();
     await openModelActions('Livret Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Archiver le modèle Livret Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Archiver le modèle Livret Banque X' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Archiver' }));
     await waitFor(() => expect(api.archiveProductModel).toHaveBeenCalledOnce());
@@ -343,7 +345,7 @@ describe('ProductModelsPage', () => {
 
     await openModelActions('Livret Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Dupliquer le modèle Livret Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Dupliquer le modèle Livret Banque X' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Dupliquer' }));
     expect(
@@ -361,7 +363,7 @@ describe('ProductModelsPage', () => {
     renderPage();
     await openModelActions('Livret Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Archiver le modèle Livret Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Archiver le modèle Livret Banque X' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Archiver' }));
     expect(
@@ -404,12 +406,12 @@ describe('ProductModelsPage', () => {
     renderPage();
 
     await openModelActions('Livret retiré');
-    const inspect = await screen.findByRole('button', {
+    const inspect = await screen.findByRole('menuitem', {
       name: 'Voir les périodes du modèle Livret retiré',
     });
     expect(
       (
-        screen.getByRole('button', {
+        screen.getByRole('menuitem', {
           name: 'Ajouter une période au modèle Livret retiré',
         }) as HTMLButtonElement
       ).disabled,
@@ -463,7 +465,9 @@ describe('ProductModelsPage', () => {
 
     await openModelActions('Livret Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Ajouter une période au modèle Livret Banque X' }),
+      await screen.findByRole('menuitem', {
+        name: 'Ajouter une période au modèle Livret Banque X',
+      }),
     );
     fireEvent.change(screen.getByLabelText('Nature de la règle'), {
       target: { value: 'ANNUAL_RATE' },

@@ -13,7 +13,7 @@ async function menuItem(name: string | RegExp) {
   })) as HTMLButtonElement;
   await waitFor(() => expect(trigger.disabled).toBe(false));
   if (trigger.getAttribute('aria-expanded') !== 'true') fireEvent.click(trigger);
-  return (await screen.findAllByRole('button', { name })).at(-1) as HTMLButtonElement;
+  return (await screen.findAllByRole('menuitem', { name })).at(-1) as HTMLButtonElement;
 }
 
 const api = vi.hoisted(() => ({
@@ -355,7 +355,7 @@ describe('AccountDetailPage', () => {
       screen.getByRole('button', { name: 'Actions de la transaction « Supermarché »' }),
     );
     fireEvent.click(
-      screen.getByRole('button', { name: 'Modifier la transaction « Supermarché »' }),
+      screen.getByRole('menuitem', { name: 'Modifier la transaction « Supermarché »' }),
     );
     const dialog = await screen.findByRole('dialog', { name: 'Modifier la transaction' });
     fireEvent.change(within(dialog).getByLabelText('Date comptable'), {
@@ -406,7 +406,9 @@ describe('AccountDetailPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Actions de la transaction « Supermarché »' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Annuler la transaction « Supermarché »' }));
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Annuler la transaction « Supermarché »' }),
+    );
     const dialog = await screen.findByRole('dialog', { name: 'Annuler le virement' });
     await waitFor(() =>
       expect(
@@ -469,7 +471,7 @@ describe('AccountDetailPage', () => {
       screen.getByRole('button', { name: 'Actions de la transaction « Supermarché »' }),
     );
     fireEvent.click(
-      screen.getByRole('button', { name: 'Rapprocher la transaction « Supermarché »' }),
+      screen.getByRole('menuitem', { name: 'Rapprocher la transaction « Supermarché »' }),
     );
     const dialog = await screen.findByRole('dialog', { name: 'Rapprocher la transaction' });
     await within(dialog).findByRole('option', { name: /Autorisation carte/ });
@@ -492,7 +494,9 @@ describe('AccountDetailPage', () => {
   async function openRowAction(label: string, action: string) {
     await screen.findByText(label);
     fireEvent.click(screen.getByRole('button', { name: `Actions de la transaction « ${label} »` }));
-    fireEvent.click(screen.getByRole('button', { name: `${action} la transaction « ${label} »` }));
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: `${action} la transaction « ${label} »` }),
+    );
   }
 
   it('removes a row the server moved to another account and keeps the account boundary', async () => {
@@ -583,7 +587,7 @@ describe('AccountDetailPage', () => {
     );
     const callsBefore = api.listTransactions.mock.calls.length;
     fireEvent.click(
-      screen.getByRole('button', { name: 'Dupliquer la transaction « Supermarché »' }),
+      screen.getByRole('menuitem', { name: 'Dupliquer la transaction « Supermarché »' }),
     );
     await waitFor(() => expect(api.duplicateTransaction).toHaveBeenCalledOnce());
     expect(api.duplicateTransaction).toHaveBeenCalledWith(
@@ -699,7 +703,7 @@ describe('AccountDetailPage', () => {
       screen.getByRole('button', { name: 'Actions de la transaction « Supermarché »' }),
     );
     fireEvent.click(
-      screen.getByRole('button', { name: 'Modifier la transaction « Supermarché »' }),
+      screen.getByRole('menuitem', { name: 'Modifier la transaction « Supermarché »' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'Modifier la transaction' });
     fireEvent.change(within(dialog).getByLabelText('Libellé'), {
@@ -722,14 +726,14 @@ describe('AccountDetailPage', () => {
     );
     expect(
       (
-        screen.getByRole('button', {
+        screen.getByRole('menuitem', {
           name: 'Modifier la transaction « Supermarché »',
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
     expect(
       (
-        screen.getByRole('button', {
+        screen.getByRole('menuitem', {
           name: 'Annuler la transaction « Supermarché »',
         }) as HTMLButtonElement
       ).disabled,
@@ -906,7 +910,7 @@ describe('AccountDetailPage', () => {
     await screen.findByRole('heading', { level: 3, name: 'Livret A Banque X' });
     expect(await menuItem(/^Rapprocher/)).toBeTruthy();
     expect(await menuItem('Voir les règles')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Nouvelle valorisation' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Nouvelle valorisation' })).toBeNull();
     expect(window.location.pathname).toBe(`/accounts/${account.id}`);
   });
 

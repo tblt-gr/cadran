@@ -914,7 +914,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Modifier le compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Modifier le compte Livret A Banque X' }),
     );
     expect(
       await screen.findByText(
@@ -1023,7 +1023,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Modifier le compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Modifier le compte Livret A Banque X' }),
     );
     // The account follows a catalogue model, so its kind is the product's to
     // state rather than the form's to offer.
@@ -1059,7 +1059,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Archiver le compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Archiver le compte Livret A Banque X' }),
     );
     expect(screen.getByRole('dialog', { name: 'Archiver le compte' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Archiver' }));
@@ -1079,7 +1079,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Archiver le compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Archiver le compte Livret A Banque X' }),
     );
 
     const close = screen.getByRole('button', { name: 'Fermer' });
@@ -1100,7 +1100,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Modifier le compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Modifier le compte Livret A Banque X' }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer' }));
     expect(
@@ -1118,7 +1118,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Modifier le compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', { name: 'Modifier le compte Livret A Banque X' }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer' }));
     expect(
@@ -1194,12 +1194,12 @@ describe('AccountsPage', () => {
     renderPage();
 
     await openAccountActions('Livret A clos');
-    const rules = await screen.findByRole('button', {
+    const rules = await screen.findByRole('menuitem', {
       name: 'Règles applicables au compte Livret A clos',
     });
     // Editing an archived account is refused, but reading what applied to it
     // changes nothing and stays available.
-    const edit = screen.getByRole('button', { name: /^Modifier le compte Livret A clos/ });
+    const edit = screen.getByRole('menuitem', { name: /^Modifier le compte Livret A clos/ });
     expect((edit as HTMLButtonElement).disabled).toBe(true);
     expect(edit.textContent).toMatch(/compte archivé/);
     expect((rules as HTMLButtonElement).disabled).toBe(false);
@@ -1239,35 +1239,37 @@ describe('AccountsPage', () => {
         'Archiver',
       ]),
     );
-    expect(screen.queryByRole('button', { name: /Nouvelle valorisation/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Nouvelle valorisation/ })).toBeNull();
     expect(texts().indexOf('Nouvelle opération')).toBe(texts().indexOf('Nouveau virement') - 1);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Nouvelle opération sur Livret A Banque X' }),
+      screen.getByRole('menuitem', { name: 'Nouvelle opération sur Livret A Banque X' }),
     );
     expect(window.location.pathname + window.location.search).toBe(
       `/accounts/${account.id}?action=transaction`,
     );
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Nouveau virement depuis Livret A Banque X' }),
+      screen.getByRole('menuitem', { name: 'Nouveau virement depuis Livret A Banque X' }),
     );
     expect(window.location.pathname + window.location.search).toBe(
       `/accounts/${account.id}?action=transfer`,
     );
 
     await openAccountActions('PEA Banque X');
-    expect(screen.queryByRole('button', { name: /Enregistrer un solde/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Rapprocher/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Nouveau virement/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Enregistrer un solde/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Rapprocher/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Nouveau virement/ })).toBeNull();
     expect(
-      screen.getByRole('button', { name: 'Gérer les instruments depuis PEA Banque X' }),
+      screen.getByRole('menuitem', { name: 'Gérer les instruments depuis PEA Banque X' }),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle opération sur PEA Banque X' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Nouvelle opération sur PEA Banque X' }));
     expect(window.location.pathname + window.location.search).toBe(
       `/portfolios/${portfolio.id}?action=operation`,
     );
     await openAccountActions('PEA Banque X');
-    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle valorisation de PEA Banque X' }));
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Nouvelle valorisation de PEA Banque X' }),
+    );
     expect(window.location.pathname + window.location.search).toBe(
       `/portfolios/${portfolio.id}?action=valuation`,
     );
@@ -1285,10 +1287,12 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Règles applicables au compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', {
+        name: 'Règles applicables au compte Livret A Banque X',
+      }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Actions : Plafond de dépôt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Déroger : Plafond de dépôt' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Déroger : Plafond de dépôt' }));
 
     // Recording a claim replaces the rules dialog rather than stacking a second
     // one over it, so focus and the escape key still have one owner.
@@ -1349,10 +1353,12 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Règles applicables au compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', {
+        name: 'Règles applicables au compte Livret A Banque X',
+      }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Actions : Plafond de dépôt' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Déroger : Plafond de dépôt' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Déroger : Plafond de dépôt' }));
     fireEvent.change(screen.getByLabelText('Montant'), { target: { value: '30000' } });
     fireEvent.change(screen.getByLabelText('Date de début'), { target: { value: '2026-01-01' } });
     fireEvent.change(screen.getByLabelText('Motif'), { target: { value: 'Accord de la banque.' } });
@@ -1403,7 +1409,9 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Règles applicables au compte Livret A Banque X' }),
+      await screen.findByRole('menuitem', {
+        name: 'Règles applicables au compte Livret A Banque X',
+      }),
     );
     fireEvent.click(await screen.findByText('Historique des dérogations'));
     fireEvent.click(screen.getByRole('button', { name: /^Retirer la dérogation de .*30.*000,00/ }));
@@ -1543,7 +1551,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Enregistrer un solde sur Livret A Banque X' }),
+      screen.getByRole('menuitem', { name: 'Enregistrer un solde sur Livret A Banque X' }),
     );
     fireEvent.change(screen.getByLabelText('Date du solde'), { target: { value: '2026-09-05' } });
     fireEvent.change(screen.getByLabelText('Montant observé'), { target: { value: '240.00' } });
@@ -1612,7 +1620,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Enregistrer un solde sur Livret A Banque X' }),
+      screen.getByRole('menuitem', { name: 'Enregistrer un solde sur Livret A Banque X' }),
     );
     fireEvent.change(screen.getByLabelText('Montant observé'), { target: { value: '138.19' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le solde' }));
@@ -1675,7 +1683,7 @@ describe('AccountsPage', () => {
 
     await openAccountActions('Livret A Banque X');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Enregistrer un solde sur Livret A Banque X' }),
+      screen.getByRole('menuitem', { name: 'Enregistrer un solde sur Livret A Banque X' }),
     );
     fireEvent.click(screen.getByText('Relevés enregistrés'));
     expect(

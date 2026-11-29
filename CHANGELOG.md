@@ -26,6 +26,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - Report an internal data inconsistency as a server error instead of an invalid request.
 - List every eligible parent group and use the local day for net worth and account rules.
 - Label the links of cash reconciliation warnings with the Operations tab they open.
+- Make action menus and the operation type filter usable by keyboard and screen reader, and stop a
+  drag or text selection from closing a dialog and losing the entry.
 
 ### Security
 
