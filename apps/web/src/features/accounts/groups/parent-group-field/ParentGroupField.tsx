@@ -15,7 +15,6 @@ export function ParentGroupField({ currentId, onChange, value }: ParentGroupFiel
   const candidates = useQuery({
     queryKey: ['account-group-parent-candidates'],
     queryFn: ({ signal }) => listAllAccountGroups(false, signal, true),
-    retry: false,
   });
   const parents = (candidates.data ?? []).filter((group) => group.id !== currentId);
   const loading = undefined === candidates.data && !candidates.isError;

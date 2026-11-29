@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   recordAccountRuleOverride,
   withdrawAccountRuleOverride,
@@ -10,13 +11,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import {
-  accountErrorKind,
-  accountRequestError,
-  requestFailed,
-} from '@/features/accounts/accountError';
+import { accountErrorKind, accountRequestError } from '@/features/accounts/accountError';
 import { AccountRuleOverrideForm } from './account-rule-override-form/AccountRuleOverrideForm';
 import { AccountRulesPanel } from './AccountRulesPanel';
 import type { OverrideDraft } from './overrideTarget';
@@ -71,12 +67,9 @@ export function AccountRulesModals({
   const recordOverride = useMutation({
     mutationFn: async (body: RecordAccountRuleOverrideRequest) => {
       const result = await withCsrfRetry(() =>
-        recordAccountRuleOverride({ ...authApiOptions(), path: { id: account.id }, body }),
+        recordAccountRuleOverride({ path: { id: account.id }, body }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     onSuccess: async () => {
       setOverriding(null);
@@ -89,15 +82,11 @@ export function AccountRulesModals({
     mutationFn: async (overrideId: string) => {
       const result = await withCsrfRetry(() =>
         withdrawAccountRuleOverride({
-          ...authApiOptions(),
           path: { id: account.id, overrideId },
           body: {},
         }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     onSuccess: async () => {
       setWithdrawing(null);

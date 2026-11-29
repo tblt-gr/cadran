@@ -1,3 +1,4 @@
+import { unwrap, assertOk } from '@/lib/apiRequest';
 import {
   archiveRecurrence,
   confirmRecurrence,
@@ -15,14 +16,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import type { Editor } from './recurrenceEditorState';
 import { recurrenceErrorKind, recurrenceRequestError } from './recurrenceError';
-
-function failed(result: { response?: Response }) {
-  return new Error(`recurrence:${result.response?.status ?? 0}`);
-}
 
 interface UseRecurrenceMutationsOptions {
   /** The editor the create/edit mutation is bound to: `null`/`'create'` picks the create call. */
@@ -58,23 +55,17 @@ export function useRecurrenceMutations({
         editor && editor !== 'create' && 'id' in editor
           ? await withCsrfRetry(() =>
               updateRecurrence({
-                ...authApiOptions(),
                 path: { id: editor.id },
                 body: body as UpdateRecurrenceRequest,
               }),
             )
           : await withCsrfRetry(() =>
               confirmRecurrence({
-                ...authApiOptions(),
-                headers: {
-                  ...authApiOptions().headers,
-                  'Idempotency-Key': submission.keyFor(body),
-                },
+                ...idempotencyOptions(submission.keyFor(body)),
                 body: body as CreateRecurrenceRequest,
               }),
             );
-      if (!result.response?.ok || !result.data) throw recurrenceRequestError(result);
-      return result.data;
+      return unwrap(result, recurrenceRequestError);
     },
     onSuccess: async (saved) => {
       submission.release();
@@ -100,11 +91,10 @@ export function useRecurrenceMutations({
     mutationFn: async (candidate: RecurrenceCandidate) => {
       const result = await withCsrfRetry(() =>
         dismissRecurrenceCandidate({
-          ...authApiOptions(),
           body: { fingerprint: candidate.fingerprint },
         }),
       );
-      if (!result.response?.ok) throw failed(result);
+      assertOk(result, recurrenceRequestError);
       return candidate;
     },
     onSuccess: async (candidate) => {
@@ -118,11 +108,10 @@ export function useRecurrenceMutations({
     mutationFn: async (candidate: RecurrenceCandidate) => {
       const result = await withCsrfRetry(() =>
         restoreRecurrenceCandidate({
-          ...authApiOptions(),
           path: { fingerprint: candidate.fingerprint },
         }),
       );
-      if (!result.response?.ok) throw failed(result);
+      assertOk(result, recurrenceRequestError);
     },
     onSuccess: async () => {
       setDismissed(null);
@@ -135,13 +124,11 @@ export function useRecurrenceMutations({
     mutationFn: async (recurrence: Recurrence) => {
       const result = await withCsrfRetry(() =>
         restoreRecurrence({
-          ...authApiOptions(),
           path: { id: recurrence.id },
           body: { version: recurrence.version },
         }),
       );
-      if (!result.response?.ok || !result.data) throw failed(result);
-      return result.data;
+      return unwrap(result, recurrenceRequestError);
     },
     onSuccess: async () => {
       onRestored();
@@ -154,13 +141,11 @@ export function useRecurrenceMutations({
     mutationFn: async (recurrence: Recurrence) => {
       const result = await withCsrfRetry(() =>
         archiveRecurrence({
-          ...authApiOptions(),
           path: { id: recurrence.id },
           body: { version: recurrence.version },
         }),
       );
-      if (!result.response?.ok || !result.data) throw failed(result);
-      return result.data;
+      return unwrap(result, recurrenceRequestError);
     },
     onSuccess: async () => {
       onArchived();

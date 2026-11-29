@@ -1,6 +1,5 @@
 import { listProductModels } from '@cadran/api-client';
 import { useIncrementalList } from '@/hooks/incremental-list/useIncrementalList';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { productModelRequestError } from './productModelError';
 
 const PRODUCT_MODELS_PAGE_SIZE = 50;
@@ -15,7 +14,6 @@ export function useProductModels(includeArchived: boolean) {
     queryKey: ['product-models', includeArchived],
     request: async ({ signal, page, revision }) => {
       const result = await listProductModels({
-        ...authApiOptions(),
         headers: { 'X-List-Revision': revision },
         query: { includeArchived, page, pageSize: PRODUCT_MODELS_PAGE_SIZE },
         signal,

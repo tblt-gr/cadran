@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import type { Recurrence, RecurrenceCandidate } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -121,13 +122,13 @@ export function RecurrencesPage() {
       {loading ? (
         <RecurrencesPageSkeleton status={t('recurrences.loading')} />
       ) : hasError ? (
-        <section className={`card ${styles.state}`} role="alert">
-          <h3>{t('recurrences.error.title')}</h3>
-          <p>{t('recurrences.error.description')}</p>
-          <button className="secondary-action" onClick={refetchAll} type="button">
-            {t('foundation.retry')}
-          </button>
-        </section>
+        <QueryState
+          kind="error"
+          title={t('recurrences.error.title')}
+          description={t('recurrences.error.description')}
+          onRetry={refetchAll}
+          headingLevel={3}
+        />
       ) : (
         <>
           <CandidatesSection

@@ -1,5 +1,5 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import { useTranslation } from 'react-i18next';
-import styles from './DashboardState.module.css';
 
 interface DashboardStateProps {
   kind: 'error' | 'unauthorized';
@@ -15,24 +15,17 @@ export function DashboardState({ kind, onRetry }: DashboardStateProps) {
   const { t } = useTranslation();
 
   return (
-    <section className={`card ${styles.state}`} role="alert">
-      <h2>
-        {t(
-          kind === 'unauthorized' ? 'dashboard.netWorth.unauthorized.title' : 'states.error.title',
-        )}
-      </h2>
-      <p>
-        {t(
-          kind === 'unauthorized'
-            ? 'dashboard.netWorth.unauthorized.description'
-            : 'states.error.description',
-        )}
-      </p>
-      {kind === 'error' ? (
-        <button className="secondary-action" onClick={onRetry} type="button">
-          {t('dashboard.netWorth.retry')}
-        </button>
-      ) : null}
-    </section>
+    <QueryState
+      kind={kind}
+      title={t(
+        kind === 'unauthorized' ? 'dashboard.netWorth.unauthorized.title' : 'states.error.title',
+      )}
+      description={t(
+        kind === 'unauthorized'
+          ? 'dashboard.netWorth.unauthorized.description'
+          : 'states.error.description',
+      )}
+      onRetry={onRetry}
+    />
   );
 }

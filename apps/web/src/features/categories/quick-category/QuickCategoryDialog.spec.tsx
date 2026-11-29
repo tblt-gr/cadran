@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Category, CategoryPage } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +41,7 @@ function success<T>(data: T, status = 200) {
   return Promise.resolve({ data, response: new Response(JSON.stringify(data), { status }) });
 }
 
-function renderDialog(queryClient = new QueryClient(), parents: Category[] = []) {
+function renderDialog(queryClient = createQueryClient(), parents: Category[] = []) {
   const close = vi.fn();
   const onCreated = vi.fn();
   api.listCategories.mockImplementation(({ query }) => {
@@ -100,7 +101,7 @@ describe('QuickCategoryDialog', () => {
   });
 
   it('validates the label locally without issuing a request', async () => {
-    const queryClient = new QueryClient();
+    const queryClient = createQueryClient();
     api.listCategories.mockImplementation(() =>
       success({ items: [], page: 1, pageSize: 50, total: 0 }),
     );
@@ -123,7 +124,7 @@ describe('QuickCategoryDialog', () => {
   });
 
   it('publishes the created category to the picker cache and only invalidates the lists', async () => {
-    const queryClient = new QueryClient();
+    const queryClient = createQueryClient();
     const emptyPage: CategoryPage = { items: [], page: 1, pageSize: 50, total: 0 };
     const listKey = ['categories', false] as const;
     const pagedKey = ['categories', false, 1] as const;
@@ -163,7 +164,7 @@ describe('QuickCategoryDialog', () => {
       label: 'Alimentation',
     };
     api.createCategory.mockImplementation(() => success(category, 201));
-    renderDialog(new QueryClient(), [parent]);
+    renderDialog(createQueryClient(), [parent]);
     const parentField = screen.getByRole('combobox', { name: 'Catégorie parente' });
 
     parentField.focus();

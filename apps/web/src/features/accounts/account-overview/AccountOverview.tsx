@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import type { Account } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { AccountRequestError } from '@/features/accounts/accountError';
@@ -71,13 +72,16 @@ export function AccountOverview({
 
   if (groups.every((group) => group.memberCount === 0)) {
     return (
-      <section className={`card ${styles.empty}`}>
-        <h2>{t('accounts.overview.emptyFilter.title')}</h2>
-        <p>{t('accounts.overview.emptyFilter.description')}</p>
-        <button className="secondary-action" onClick={onResetFilters} type="button">
-          {t('accounts.overview.emptyFilter.reset')}
-        </button>
-      </section>
+      <QueryState
+        kind="empty"
+        title={t('accounts.overview.emptyFilter.title')}
+        description={t('accounts.overview.emptyFilter.description')}
+        action={
+          <button className="secondary-action" onClick={onResetFilters} type="button">
+            {t('accounts.overview.emptyFilter.reset')}
+          </button>
+        }
+      />
     );
   }
 

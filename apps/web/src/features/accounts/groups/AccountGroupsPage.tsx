@@ -49,7 +49,6 @@ export function AccountGroupsPage() {
   const groups = useQuery({
     queryKey: ['account-groups', includeArchived],
     queryFn: ({ signal }) => listAllAccountGroups(includeArchived, signal),
-    retry: false,
   });
 
   const { save, archive } = useAccountGroupWrites({

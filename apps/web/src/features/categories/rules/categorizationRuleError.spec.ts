@@ -10,6 +10,13 @@ function problem(type: Problem['type'], status = 422): Problem {
   return { detail: 'Rejected.', status, title: 'Rejected', type };
 }
 
+function refused(status: number, body?: Problem) {
+  return new CategorizationRuleRequestError({
+    response: new Response(null, { status }),
+    error: body,
+  });
+}
+
 describe('categorizationRuleRequestError', () => {
   it('maps the execution limit problem type to a dedicated kind', () => {
     const error = categorizationRuleRequestError({
@@ -21,33 +28,30 @@ describe('categorizationRuleRequestError', () => {
   });
 
   it('still maps a generic 422 problem to invalid', () => {
-    const error = new CategorizationRuleRequestError(422, problem('about:blank'));
+    const error = refused(422, problem('about:blank'));
 
     expect(error.kind).toBe('invalid');
   });
 
   it('maps a preview_stale problem to stale even at 422', () => {
-    const error = new CategorizationRuleRequestError(422, problem('/problems/rules.preview_stale'));
+    const error = refused(422, problem('/problems/rules.preview_stale'));
 
     expect(error.kind).toBe('stale');
   });
 
   it('maps 401 and 403 to unauthorized regardless of problem type', () => {
-    expect(new CategorizationRuleRequestError(401).kind).toBe('unauthorized');
-    expect(new CategorizationRuleRequestError(403).kind).toBe('unauthorized');
+    expect(refused(401).kind).toBe('unauthorized');
+    expect(refused(403).kind).toBe('unauthorized');
   });
 
   it('maps every other status to network', () => {
-    expect(new CategorizationRuleRequestError(500).kind).toBe('network');
+    expect(refused(500).kind).toBe('network');
   });
 });
 
 describe('categorizationRuleErrorKind', () => {
   it('returns the error kind for a CategorizationRuleRequestError', () => {
-    const error = new CategorizationRuleRequestError(
-      422,
-      problem('/problems/rules.execution_limit'),
-    );
+    const error = refused(422, problem('/problems/rules.execution_limit'));
 
     expect(categorizationRuleErrorKind(error, true)).toBe('executionLimit');
   });

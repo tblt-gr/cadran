@@ -1,33 +1,17 @@
-import {
-  bulkDeleteGoals,
-  bulkStopGoals,
-  type GoalProblem,
-  type GoalSummary,
-} from '@cadran/api-client';
+import { assertOk } from '@/lib/apiRequest';
+import { bulkDeleteGoals, bulkStopGoals, type GoalSummary } from '@cadran/api-client';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { GoalRequestError } from '@/features/goals/goalError';
+import { GoalRequestError, goalRequestError } from '@/features/goals/goalError';
 import { useGoalWriteRefresh } from '@/features/goals/goal-panel/useGoalEditor';
 import {
   BulkGoalLifecycleForm,
   type GoalBulkAction,
   type GoalStopPeriods,
 } from './BulkGoalLifecycleForm';
-
-class BulkActionError extends GoalRequestError {
-  readonly status: number;
-  readonly problem: GoalProblem | undefined;
-
-  constructor(status: number, problem: GoalProblem | undefined) {
-    super(status, problem);
-    this.status = status;
-    this.problem = problem;
-  }
-}
 
 /** One confirmation and one atomic request for exactly the identifiers selected at opening. */
 export function BulkGoalLifecycleDialog({
@@ -57,7 +41,6 @@ export function BulkGoalLifecycleDialog({
       const result = await withCsrfRetry(() =>
         action === 'stop'
           ? bulkStopGoals({
-              ...authApiOptions(),
               body: {
                 items: selection.map((goal) => ({
                   goalId: goal.id,
@@ -67,7 +50,6 @@ export function BulkGoalLifecycleDialog({
               },
             })
           : bulkDeleteGoals({
-              ...authApiOptions(),
               body: {
                 items: selection.map((goal) => ({
                   goalId: goal.id,
@@ -76,11 +58,7 @@ export function BulkGoalLifecycleDialog({
               },
             }),
       );
-      if (!result.response?.ok)
-        throw new BulkActionError(
-          result.response?.status ?? 0,
-          result.error as GoalProblem | undefined,
-        );
+      assertOk(result, goalRequestError);
     },
     onSuccess: async () => {
       await refresh();
@@ -90,7 +68,7 @@ export function BulkGoalLifecycleDialog({
       await refresh();
     },
   });
-  const failure = save.error instanceof BulkActionError ? save.error : null;
+  const failure = save.error instanceof GoalRequestError ? save.error : null;
   const error = failure
     ? t(
         failure.status === 404

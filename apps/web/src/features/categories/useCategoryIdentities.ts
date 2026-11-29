@@ -1,6 +1,6 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listCategories, type Category } from '@cadran/api-client';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 const PAGE_SIZE = 100;
 /** Bounds the lookup: 1000 categories is far beyond a personal chart of accounts. */
@@ -21,18 +21,16 @@ export function useCategoryIdentities(
       const items: Category[] = [];
       for (let page = 1; page <= MAX_PAGES; page += 1) {
         const result = await listCategories({
-          ...authApiOptions(),
           query: { includeArchived: true, page, pageSize: PAGE_SIZE },
           signal,
         });
-        if (!result.response?.ok || !result.data) throw new Error('category-identities');
-        items.push(...result.data.items);
-        if (items.length >= result.data.total) break;
+        const data = unwrap(result, problemError);
+        items.push(...data.items);
+        if (items.length >= data.total) break;
       }
 
       return new Map(items.map((category) => [category.id, category]));
     },
-    retry: false,
     staleTime: 60_000,
   });
 }

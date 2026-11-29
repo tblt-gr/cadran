@@ -1,36 +1,24 @@
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import i18n from '@/i18n';
 import type { ParseKeys } from 'i18next';
 import type { PortfolioTakeoverBlockReason, PortfolioTakeoverError } from '@cadran/api-client';
 
-type ResultLike = { error?: unknown; response?: Response };
-
 /** A refused takeover request, classified by the problem `code` of the API. */
-export class TakeoverRequestError extends Error {
-  readonly status: number;
-  readonly code?: string;
-  readonly type?: string;
+export class TakeoverRequestError extends ProblemError {
   readonly blockingReason?: PortfolioTakeoverBlockReason;
   readonly errors: PortfolioTakeoverError[];
 
-  constructor(result: ResultLike) {
-    super('Portfolio takeover request failed.');
-    const problem = result.error as
-      | {
-          code?: string;
-          type?: string;
-          blockingReason?: PortfolioTakeoverBlockReason;
-          errors?: PortfolioTakeoverError[];
-        }
+  constructor(result: FailedResult) {
+    super(result, 'Portfolio takeover');
+    const problem = this.problem as
+      | { blockingReason?: PortfolioTakeoverBlockReason; errors?: PortfolioTakeoverError[] }
       | undefined;
-    this.status = result.response?.status ?? 0;
-    this.code = problem?.code;
-    this.type = problem?.type;
     this.blockingReason = problem?.blockingReason;
     this.errors = problem?.errors ?? [];
   }
 }
 
-export function takeoverRequestError(result: ResultLike) {
+export function takeoverRequestError(result: FailedResult) {
   return new TakeoverRequestError(result);
 }
 

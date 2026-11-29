@@ -5,11 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/generated/index.ts",
-    "./client": "./src/generated/client.gen.ts"
+    "./client": "./src/generated/client.gen.ts",
+    "./client-factory": "./src/generated/client/index.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "generate": "openapi-ts -i ../../apps/api/openapi/openapi.yaml -o src/generated",
+    "generate": "openapi-ts",
     "lint": "oxlint src --ignore-pattern src/generated",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"

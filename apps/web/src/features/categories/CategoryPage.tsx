@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
+import { unwrap } from '@/lib/apiRequest';
 import {
   createCategory,
   updateCategory,
@@ -14,7 +16,6 @@ import { HeaderActions } from '@/components/layout/header/HeaderActionsContext';
 import { Icon } from '@/components/ui/icon/Icon';
 import { Modal } from '@/components/ui/modal/Modal';
 import { Toast } from '@/components/ui/toast/Toast';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { CategoryForm } from './category-form/CategoryForm';
 import { CategoryLifecycleDialog } from './category-lifecycle/CategoryLifecycleDialog';
@@ -53,7 +54,6 @@ export function CategoryPage() {
     queryKey: ['categories', includeArchived],
     queryFn: ({ signal }) => listAllCategories(includeArchived, signal),
     placeholderData: keepPreviousData,
-    retry: false,
   });
 
   const save = useMutation({
@@ -62,19 +62,13 @@ export function CategoryPage() {
         editor && editor !== 'create'
           ? await withCsrfRetry(() =>
               updateCategory({
-                ...authApiOptions(),
                 path: { id: editor.id },
                 body: body as UpdateCategoryRequest,
               }),
             )
-          : await withCsrfRetry(() =>
-              createCategory({ ...authApiOptions(), body: body as CreateCategoryRequest }),
-            );
+          : await withCsrfRetry(() => createCategory({ body: body as CreateCategoryRequest }));
 
-      if (!result.response?.ok || !result.data) {
-        throw categoryRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, categoryRequestError);
     },
     onSuccess: async () => {
       setEditor(null);
@@ -171,45 +165,35 @@ export function CategoryPage() {
       {categories.isPending ? (
         <CategoryTreeSkeleton status={t('categories.loading')} />
       ) : categories.isError ? (
-        <section className={`card ${styles.state}`} role="alert">
-          <h2>{t(unauthorized ? 'categories.unauthorized.title' : 'categories.error.title')}</h2>
-          <p>
-            {t(
-              unauthorized
-                ? 'categories.unauthorized.description'
-                : partial
-                  ? 'categories.error.partial'
-                  : 'categories.error.description',
-            )}
-          </p>
-          {!unauthorized && !partial ? (
-            <button
-              className="secondary-action"
-              onClick={() => void categories.refetch()}
-              type="button"
-            >
-              {t('foundation.retry')}
-            </button>
-          ) : null}
-        </section>
+        <QueryState
+          kind={unauthorized ? 'unauthorized' : 'error'}
+          title={t(unauthorized ? 'categories.unauthorized.title' : 'categories.error.title')}
+          description={t(
+            unauthorized
+              ? 'categories.unauthorized.description'
+              : partial
+                ? 'categories.error.partial'
+                : 'categories.error.description',
+          )}
+          onRetry={partial ? undefined : () => void categories.refetch()}
+        />
       ) : items.length === 0 ? (
-        <section className={`card ${styles.state}`}>
-          <h2>
-            {t(includeArchived ? 'categories.emptyArchived.title' : 'categories.empty.title')}
-          </h2>
-          <p>
-            {t(
-              includeArchived
-                ? 'categories.emptyArchived.description'
-                : 'categories.empty.description',
-            )}
-          </p>
-          {!includeArchived ? (
-            <button className="primary-action" onClick={() => openEditor('create')} type="button">
-              {t('categories.addFirst')}
-            </button>
-          ) : null}
-        </section>
+        <QueryState
+          kind="empty"
+          title={t(includeArchived ? 'categories.emptyArchived.title' : 'categories.empty.title')}
+          description={t(
+            includeArchived
+              ? 'categories.emptyArchived.description'
+              : 'categories.empty.description',
+          )}
+          action={
+            !includeArchived ? (
+              <button className="primary-action" onClick={() => openEditor('create')} type="button">
+                {t('categories.addFirst')}
+              </button>
+            ) : null
+          }
+        />
       ) : (
         <CategoryTree
           categories={items}

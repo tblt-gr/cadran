@@ -1,8 +1,8 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { readMonthlyLedgerMovements } from '@cadran/api-client';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { useIncludeUpcoming } from '@/features/settings/interface/useIncludeUpcoming';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
 import type { LedgerKind } from '@/features/budget/monthly-budget/ledger-row/LedgerRow';
@@ -36,7 +36,6 @@ export function MovementDetails({
     queryKey: ['monthly-ledger-movements', month, axis, kind, rowId, upcoming.includeUpcoming],
     queryFn: async ({ pageParam, signal }) => {
       const result = await readMonthlyLedgerMovements({
-        ...authApiOptions(),
         path: { id: rowId, kind },
         query: {
           month,
@@ -46,12 +45,10 @@ export function MovementDetails({
         },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw new Error('monthly-ledger-movements');
-      return result.data;
+      return unwrap(result, problemError);
     },
     initialPageParam: null as string | null,
     getNextPageParam: (page) => (page.hasMore ? page.nextCursor : undefined),
-    retry: false,
   });
 
   if (query.isPending)

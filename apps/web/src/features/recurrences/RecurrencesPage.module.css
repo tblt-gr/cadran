@@ -39,7 +39,7 @@
 }
 
 .empty p,
-.state p {
+.sectionError p {
   color: var(--text-secondary);
   font-size: var(--font-size-label);
   line-height: var(--line-height-body);
@@ -75,7 +75,7 @@
 }
 
 .empty,
-.state {
+.sectionError {
   display: flex;
   align-items: flex-start;
   justify-content: center;

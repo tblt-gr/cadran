@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import { client } from '@cadran/api-client/client';
-import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { QueryObserver } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { registerSessionExpiry } from './sessionExpiry';
 import { sessionQueryKey } from './useSession';
@@ -9,7 +10,7 @@ function setup(status: number) {
     baseUrl: 'http://localhost',
     fetch: async () => new Response('{}', { status }),
   });
-  const queryClient = new QueryClient();
+  const queryClient = createQueryClient();
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
   const unregister = registerSessionExpiry(client, queryClient);
 

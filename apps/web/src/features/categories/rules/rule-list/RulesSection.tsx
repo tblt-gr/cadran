@@ -1,10 +1,10 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import type { CategorizationRule } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { CategorizationRuleRequestError } from '@/features/categories/rules/categorizationRuleError';
 import type { useCategorizationRules } from '@/features/categories/rules/useCategorizationRules';
 import { RuleList } from './RuleList';
 import { IncrementalList } from '@/components/ui/incremental-list/IncrementalList';
-import styles from './RulesSection.module.css';
 
 interface RulesSectionProps {
   canEdit: boolean;
@@ -37,43 +37,40 @@ export function RulesSection({
 
   if (rules.query.isError && !rules.query.data) {
     return (
-      <section className={`card ${styles.state}`} role="alert">
-        <h2>
-          {t(
-            unauthorized
-              ? 'categorizationRules.unauthorized.title'
-              : 'categorizationRules.error.title',
-          )}
-        </h2>
-        <p>
-          {t(
-            unauthorized
-              ? 'categorizationRules.unauthorized.description'
-              : 'categorizationRules.error.description',
-          )}
-        </p>
-        {!unauthorized ? (
-          <button
-            className="secondary-action"
-            onClick={() => void rules.query.refetch()}
-            type="button"
-          >
-            {t('foundation.retry')}
-          </button>
-        ) : null}
-      </section>
+      <QueryState
+        kind={unauthorized ? 'unauthorized' : 'error'}
+        title={t(
+          unauthorized
+            ? 'categorizationRules.unauthorized.title'
+            : 'categorizationRules.error.title',
+        )}
+        description={t(
+          unauthorized
+            ? 'categorizationRules.unauthorized.description'
+            : 'categorizationRules.error.description',
+        )}
+        onRetry={() => void rules.query.refetch()}
+      />
     );
   }
 
   if (rules.list.length === 0) {
     return (
-      <section className={`card ${styles.state}`}>
-        <h2>{t('categorizationRules.empty.title')}</h2>
-        <p>{t('categorizationRules.empty.description')}</p>
-        <button className="secondary-action" disabled={!canEdit} onClick={onAddFirst} type="button">
-          {t('categorizationRules.addFirst')}
-        </button>
-      </section>
+      <QueryState
+        kind="empty"
+        title={t('categorizationRules.empty.title')}
+        description={t('categorizationRules.empty.description')}
+        action={
+          <button
+            className="secondary-action"
+            disabled={!canEdit}
+            onClick={onAddFirst}
+            type="button"
+          >
+            {t('categorizationRules.addFirst')}
+          </button>
+        }
+      />
     );
   }
 

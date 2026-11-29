@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import { RecordBalanceFormSkeleton } from '@/features/accounts/record-balance-form/RecordBalanceFormSkeleton';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import {
@@ -15,10 +16,8 @@ import {
   accountErrorKind,
   accountRequestError,
   AccountRequestError,
-  requestFailed,
 } from '@/features/accounts/accountError';
 import { RecordBalanceForm } from '@/features/accounts/record-balance-form/RecordBalanceForm';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import styles from './MissingValuationRecorder.module.css';
@@ -55,12 +54,9 @@ export function MissingValuationRecorder({
       body: RecordAccountBalanceRequest;
     }) => {
       const result = await withCsrfRetry(() =>
-        recordAccountBalance({ ...authApiOptions(), path: { id: target.id }, body }),
+        recordAccountBalance({ path: { id: target.id }, body }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
     onError: async (error) => {
       if (error instanceof AccountRequestError && error.kind === 'stale') {

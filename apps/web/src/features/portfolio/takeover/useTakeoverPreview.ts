@@ -1,9 +1,9 @@
+import { takeoverRequestError } from './takeoverError';
+import { unwrap } from '@/lib/apiRequest';
 import { previewPortfolioTakeover, type PortfolioTakeoverRequest } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 
 const DEBOUNCE_MS = 300;
 
@@ -22,15 +22,12 @@ export function useTakeoverPreview(accountId: string, request: PortfolioTakeover
     queryFn: async () => {
       const response = await withCsrfRetry(() =>
         previewPortfolioTakeover({
-          ...authApiOptions(),
           path: { accountId },
           body: JSON.parse(settled!) as PortfolioTakeoverRequest,
         }),
       );
-      if (!response.response?.ok || !response.data) throw operationRequestError(response);
-      return response.data;
+      return unwrap(response, takeoverRequestError);
     },
-    retry: false,
   });
   const current = settled === serialized;
   return {

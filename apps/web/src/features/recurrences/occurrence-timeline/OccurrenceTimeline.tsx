@@ -1,10 +1,10 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listRecurrenceOccurrences, type Recurrence } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { SkeletonStatus, SkeletonTableRows } from '@/components/ui/skeleton/Skeleton';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { formatAmount, formatCalendarDay } from '@/lib/decimal';
 import styles from './OccurrenceTimeline.module.css';
 
@@ -19,14 +19,11 @@ export function OccurrenceTimeline({ close, recurrence }: OccurrenceTimelineProp
     queryKey: ['recurrence-occurrences', recurrence.id],
     queryFn: async ({ signal }) => {
       const result = await listRecurrenceOccurrences({
-        ...authApiOptions(),
         path: { id: recurrence.id },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw new Error('occurrences');
-      return result.data;
+      return unwrap(result, problemError);
     },
-    retry: false,
   });
   if (occurrences.isPending)
     return (

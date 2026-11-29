@@ -1,8 +1,8 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listPortfolioPositions, readInstrument } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import styles from './SupportLegsField.module.css';
 import { isZeroDecimal } from '@/lib/decimal';
 import type { SupportLegValue } from '@/features/portfolio/portfolio-account/operations/operation-form/operationRequest';
@@ -20,32 +20,28 @@ export function FullSurrenderPrefill({
   const query = useQuery({
     queryKey: ['full-surrender-positions', accountId, tradeDate],
     enabled: tradeDate !== '',
-    retry: false,
     queryFn: async ({ signal }) => {
       const result = await listPortfolioPositions({
-        ...authApiOptions(),
         path: { accountId },
         query: { asOf: tradeDate, includeClosed: false },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw new Error('Positions unavailable');
+      const positions = unwrap(result, problemError);
       return Promise.all(
-        result.data.items
+        positions.items
           .filter((position) => !isZeroDecimal(position.quantity))
           .map(async (position) => {
             const instrument = await readInstrument({
-              ...authApiOptions(),
               path: { id: position.instrument.id },
               signal,
             });
-            if (!instrument.response?.ok || !instrument.data)
-              throw new Error('Support unavailable');
+            const data = unwrap(instrument, problemError);
             return {
               key: position.instrument.id,
-              instrument: instrument.data,
+              instrument: data,
               quantity: position.quantity,
               unitPrice: '',
-              amount: instrument.data.instrumentType === 'EURO_FUND' ? position.quantity : '',
+              amount: data.instrumentType === 'EURO_FUND' ? position.quantity : '',
             };
           }),
       );

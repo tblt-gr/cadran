@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   archiveCategory,
   mergeCategory,
@@ -7,7 +8,6 @@ import {
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { CategoryRequestError, categoryRequestError } from '@/features/categories/categoryError';
 import type {
@@ -36,10 +36,10 @@ export function useCategoryLifecycle(onApplied: (outcome: LifecycleOutcome) => v
   const apply = useMutation({
     mutationFn: async ({ effectiveFrom, operation, targetId }: CategoryLifecycleConfirmation) => {
       if (!target) {
-        throw new CategoryRequestError(0, undefined, []);
+        throw new CategoryRequestError({});
       }
 
-      const options = { ...authApiOptions(), path: { id: target.category.id } };
+      const options = { path: { id: target.category.id } };
       const version = target.category.version;
       const result = await withCsrfRetry(() => {
         switch (operation) {
@@ -57,10 +57,7 @@ export function useCategoryLifecycle(onApplied: (outcome: LifecycleOutcome) => v
         }
       });
 
-      if (!result.response?.ok || !result.data) {
-        throw categoryRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, categoryRequestError);
     },
     onSuccess: async (_data, { operation }) => {
       const deleted = target?.operation === 'DELETE';

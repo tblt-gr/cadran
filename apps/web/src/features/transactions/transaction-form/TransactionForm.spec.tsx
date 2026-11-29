@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Account } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -21,7 +22,7 @@ const HINT =
 
 function renderForm(onSubmit = vi.fn()) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <TransactionForm
         accounts={[account]}
         onSubmit={onSubmit}
@@ -72,7 +73,7 @@ describe('TransactionForm planned dates', () => {
 
   it('keeps rejection available on an existing planned row', () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <TransactionForm
           accounts={[account]}
           onSubmit={vi.fn()}
@@ -148,7 +149,7 @@ describe('TransactionForm planned dates', () => {
     expect((screen.getByLabelText('Moyen de paiement') as HTMLSelectElement).value).toBe('CARD');
     cleanup();
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <TransactionForm
           accounts={[account]}
           defaults={{
@@ -178,7 +179,7 @@ describe('TransactionForm insufficient balance', () => {
 
   function renderGuarded(props: Partial<Parameters<typeof TransactionForm>[0]> = {}) {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <TransactionForm
           accounts={[guarded]}
           onSubmit={vi.fn()}

@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type {
   Account,
   AccountCeiling,
@@ -241,7 +242,7 @@ describe('AccountRulesPanel', () => {
     const view = renderPanel();
     view.unmount();
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <AccountRulesPanel
           account={{ ...account, closedOn: '2026-06-30' }}
           onOverride={onOverride}

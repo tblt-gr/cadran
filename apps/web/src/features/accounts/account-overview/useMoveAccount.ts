@@ -1,8 +1,8 @@
+import { unwrap } from '@/lib/apiRequest';
 import { moveAccount, type Account } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
+import { accountRequestError } from '@/features/accounts/accountError';
 
 export interface AccountMove {
   account: Account;
@@ -22,15 +22,11 @@ export function useMoveAccount(onMoved: (account: Account) => void) {
     mutationFn: async ({ account, beforeAccountId, groupId, orderVersion }: AccountMove) => {
       const result = await withCsrfRetry(() =>
         moveAccount({
-          ...authApiOptions(),
           path: { id: account.id },
           body: { beforeAccountId, groupId, orderVersion },
         }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data!;
+      return unwrap(result, accountRequestError);
     },
     onSuccess: async (_moved, variables) => {
       await queryClient.invalidateQueries({ queryKey: ['accounts'] });

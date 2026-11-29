@@ -1,3 +1,4 @@
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import type { Problem } from '@cadran/api-client';
 
 import { classifyProblem } from '@/lib/apiProblem';
@@ -18,23 +19,20 @@ export type TransactionErrorKind =
  * rather than by status alone: a stale version and a terminal-state conflict
  * are both 409 and ask the user for opposite things.
  */
-export class TransactionRequestError extends Error {
-  readonly status: number;
+export class TransactionRequestError extends ProblemError {
   readonly kind: TransactionErrorKind;
   /** The server's own translated explanation, when the response carried one. */
   readonly detail: string | undefined;
   /** For an insufficient balance: the request input to flag, and the first day the balance would be negative. */
-  readonly field: 'amount' | 'sourceAmount' | undefined;
+  declare readonly field: 'amount' | 'sourceAmount' | undefined;
   readonly firstNegativeOn: string | undefined;
 
-  constructor(status: number, problem: Problem | undefined) {
-    super(`Transaction request failed with status ${status}.`);
-    this.status = status;
-    this.kind = classifyProblem(status, problem?.type, PROBLEM_KINDS);
+  constructor(result: FailedResult) {
+    super(result, 'Transaction');
+    const problem = this.problem as (Problem & Partial<BalanceExtension>) | undefined;
+    this.kind = classifyProblem(this.status, this.type, PROBLEM_KINDS);
     this.detail = problem?.detail;
-    const extension = problem as (Problem & Partial<BalanceExtension>) | undefined;
-    this.field = extension?.field;
-    this.firstNegativeOn = extension?.firstNegativeOn;
+    this.firstNegativeOn = problem?.firstNegativeOn;
   }
 }
 
@@ -51,13 +49,8 @@ const PROBLEM_KINDS: Record<string, TransactionErrorKind> = {
   '/problems/transactions.cursor_stale': 'staleCursor',
 };
 
-export function transactionRequestError(result: {
-  error?: unknown;
-  response?: Response;
-}): TransactionRequestError {
-  const problem = result.error as Problem | undefined;
-
-  return new TransactionRequestError(result.response?.status ?? 0, problem);
+export function transactionRequestError(result: FailedResult): TransactionRequestError {
+  return new TransactionRequestError(result);
 }
 
 export function transactionErrorKind(

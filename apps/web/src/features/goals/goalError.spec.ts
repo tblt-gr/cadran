@@ -70,15 +70,18 @@ describe('goalRequestError', () => {
 
 describe('goalErrorKind / goalErrorMismatch', () => {
   it('reads kind and mismatch off a GoalRequestError instance', () => {
-    const error = new GoalRequestError(422, {
-      type: 'about:blank',
-      title: 't',
-      status: 422,
-      detail: 'd',
-      code: 'schedule_sum_mismatch',
-      expected: '10',
-      actual: '9',
-      difference: '1',
+    const error = new GoalRequestError({
+      response: new Response(null, { status: 422 }),
+      error: {
+        type: 'about:blank',
+        title: 't',
+        status: 422,
+        detail: 'd',
+        code: 'schedule_sum_mismatch',
+        expected: '10',
+        actual: '9',
+        difference: '1',
+      },
     });
     expect(goalErrorKind(error, true)).toBe('schedule_sum_mismatch');
     expect(goalErrorMismatch(error)).toEqual({ expected: '10', actual: '9', difference: '1' });

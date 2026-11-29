@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { InterfacePreferences } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -158,7 +159,7 @@ describe('InterfaceSettingsPage', () => {
   it('mirrors the loaded page: same card headings and checkbox', async () => {
     api.readInterfacePreferences.mockReturnValue(ok(defaults));
     const { unmount } = render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <InterfaceSettingsPageSkeleton />
       </QueryClientProvider>,
     );

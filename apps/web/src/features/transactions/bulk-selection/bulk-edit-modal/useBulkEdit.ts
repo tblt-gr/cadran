@@ -1,13 +1,13 @@
+import { type FailedResult, ProblemError, unwrap } from '@/lib/apiRequest';
 import {
   bulkEditTransactions,
   type BulkEditChanges,
   type BulkEditPreview,
   type BulkEditResult,
-  type Problem,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { classifyProblem } from '@/lib/apiProblem';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
@@ -26,22 +26,22 @@ export type BulkErrorKind =
   | 'unauthorized';
 
 /** A refused bulk request, classified by its RFC 9457 problem type. */
-export class BulkRequestError extends Error {
+export class BulkRequestError extends ProblemError {
   readonly actualCount: number | null;
   readonly kind: BulkErrorKind;
   /** For an insufficient balance: the first day an account would be negative (ISO 8601). */
   readonly firstNegativeOn: string | null;
 
-  constructor(
-    status: number,
-    problem: (Problem & { actualCount?: number; firstNegativeOn?: string }) | undefined,
-  ) {
-    super(`Bulk request failed with status ${status}.`);
+  constructor(result: FailedResult) {
+    super(result, 'Bulk');
+    const problem = this.problem as { actualCount?: number; firstNegativeOn?: string } | undefined;
     this.actualCount = typeof problem?.actualCount === 'number' ? problem.actualCount : null;
-    this.kind = classify(status, problem?.type);
+    this.kind = classify(this.status, this.type);
     this.firstNegativeOn = problem?.firstNegativeOn ?? null;
   }
 }
+
+const bulkRequestError = (result: FailedResult) => new BulkRequestError(result);
 
 const BULK_PROBLEM_KINDS: Record<string, BulkErrorKind> = {
   '/problems/transactions.bulk-scope-too-large': 'scopeTooLarge',
@@ -79,18 +79,11 @@ export function useBulkEdit({ reloadAfterWrite }: UseBulkEditOptions) {
     mutationFn: async (body) => {
       const result = await withCsrfRetry(() =>
         bulkEditTransactions({
-          ...authApiOptions(),
-          headers: { ...authApiOptions().headers, 'Idempotency-Key': submission.keyFor(body) },
+          ...idempotencyOptions(submission.keyFor(body)),
           body,
         }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw new BulkRequestError(
-          result.response?.status ?? 0,
-          result.error as Problem | undefined,
-        );
-      }
-      return result.data as BulkEditResult;
+      return unwrap(result, bulkRequestError) as BulkEditResult;
     },
     onSuccess: async () => {
       submission.release();
@@ -106,15 +99,9 @@ export function useBulkPreview() {
   return useMutation<BulkEditPreview, unknown, Omit<BulkEditInput, 'previewToken'>>({
     mutationFn: async (body) => {
       const result = await withCsrfRetry(() =>
-        bulkEditTransactions({ ...authApiOptions(), body: { ...body, preview: true } }),
+        bulkEditTransactions({ body: { ...body, preview: true } }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw new BulkRequestError(
-          result.response?.status ?? 0,
-          result.error as Problem | undefined,
-        );
-      }
-      return result.data as BulkEditPreview;
+      return unwrap(result, bulkRequestError) as BulkEditPreview;
     },
   });
 }

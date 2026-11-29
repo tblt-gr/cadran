@@ -380,7 +380,7 @@ describe('BulkEditModal', () => {
         scope: { type: 'IDS', ids: [id(1), id(2), id(3)] },
         preview: true,
       });
-      expect(previewCall.headers['Idempotency-Key']).toBeUndefined();
+      expect(previewCall.headers).toBeUndefined();
 
       fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
       expect(await screen.findByText('3 transactions modifiées')).toBeTruthy();

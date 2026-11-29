@@ -1,3 +1,4 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import {
@@ -10,7 +11,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { Tabs } from '@/components/ui/tabs/Tabs';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { budgetErrorKind } from '@/features/budget/budgetError';
 import { useSaveRecapPreferences } from '@/features/budget/monthly-budget/monthly-recap/useMonthlyRecap';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
@@ -50,22 +50,20 @@ export function RecapPreferencesModal({
 
       for (let page = 1; page === 1 || items.length < total; page += 1) {
         const result = await listCategories({
-          ...authApiOptions(),
           query: { includeArchived: true, page, pageSize: CATEGORY_PAGE_SIZE },
           signal,
         });
-        if (!result.response?.ok || !result.data) throw new Error('recap-categories');
+        const data = unwrap(result, problemError);
 
-        total = result.data.total;
-        items.push(...result.data.items);
-        if (result.data.items.length === 0 && items.length < total) {
+        total = data.total;
+        items.push(...data.items);
+        if (data.items.length === 0 && items.length < total) {
           throw new Error('recap-categories');
         }
       }
 
       return items.filter((category) => representedCategoryIds.includes(category.id));
     },
-    retry: false,
   });
   const [categoryIds, setCategoryIds] = useState<string[]>(preferences.visibleCategoryIds);
   const [visibleAxes, setVisibleAxes] = useState<AnalyticAxes>(preferences.visibleAxes);

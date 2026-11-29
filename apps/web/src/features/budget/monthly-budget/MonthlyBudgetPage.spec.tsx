@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import { goalEvaluation } from '@/features/goals/goal-mark/goalEvaluationFixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -713,7 +714,7 @@ describe('MonthlyBudgetPage', () => {
     expect(api.createTransfer.mock.calls[0]?.[0].headers['Idempotency-Key']).toMatch(
       /^[0-9a-f-]{36}$/,
     );
-    expect(api.createTransfer.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBeDefined();
+    expect(api.createTransfer.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBeUndefined();
     expect(api.recordPortfolioOperation).not.toHaveBeenCalled();
   });
 
@@ -2137,7 +2138,7 @@ describe('MonthlyBudgetPage', () => {
     expect(api.readMonthlyLedger).not.toHaveBeenCalled();
 
     rerender(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <MonthlyBudgetPage periodKey="2026-04" today="2026-03-15" />
       </QueryClientProvider>,
     );

@@ -1,8 +1,8 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readAccountOverviewRows, type AccountOverviewGroup } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
-import { authApiOptions } from '@/features/auth/apiOptions';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
+import { accountRequestError } from '@/features/accounts/accountError';
 
 interface AllRowsScope {
   asOf: string;
@@ -37,18 +37,16 @@ export function useAllRows({
         let cursor: string | undefined;
         do {
           const result = await readAccountOverviewRows({
-            ...authApiOptions(),
             path: { groupKey },
             query: { asOf, cursor, grouping, includeArchived, includeClosed },
             signal,
           });
-          if (requestFailed(result)) throw accountRequestError(result);
-          rows.push(...result.data!.items);
-          cursor = result.data!.nextCursor ?? undefined;
+          const data = unwrap(result, accountRequestError);
+          rows.push(...data.items);
+          cursor = data.nextCursor ?? undefined;
         } while (cursor !== undefined);
       }
       return rows;
     },
-    retry: false,
   });
 }

@@ -1,3 +1,4 @@
+import { assertOk } from '@/lib/apiRequest';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { reorderPortfolioOperations } from '@cadran/api-client';
 import { useQueryClient } from '@tanstack/react-query';
@@ -6,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
 import { Modal } from '@/components/ui/modal/Modal';
 import { SkeletonStatus, SkeletonTableRows } from '@/components/ui/skeleton/Skeleton';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
   OperationRequestError,
@@ -50,12 +50,11 @@ export function ReorderDayModal({ accountId, tradeDate, onClose, onSaved }: Prop
     try {
       const result = await withCsrfRetry(() =>
         reorderPortfolioOperations({
-          ...authApiOptions(),
           path: { accountId },
           body: { tradeDate, operationIds: items.map((item) => item.id) },
         }),
       );
-      if (!result.response?.ok) throw operationRequestError(result);
+      assertOk(result, operationRequestError);
 
       await Promise.all([
         client.invalidateQueries({ queryKey: ['portfolio-summary', accountId] }),

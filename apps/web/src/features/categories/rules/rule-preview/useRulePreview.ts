@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   applyCategorizationRules,
   previewCategorizationRules,
@@ -5,7 +6,6 @@ import {
 } from '@cadran/api-client';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
   CategorizationRuleRequestError,
@@ -42,12 +42,10 @@ export function useRulePreview(onApplied: () => void) {
     mutationFn: async ({ from, to }: { from: string; to: string }) => {
       const result = await withCsrfRetry(() =>
         previewCategorizationRules({
-          ...authApiOptions(),
           body: { from, ruleId: target?.id ?? null, to },
         }),
       );
-      if (!result.response?.ok || !result.data) throw categorizationRuleRequestError(result);
-      return result.data;
+      return unwrap(result, categorizationRuleRequestError);
     },
     onError: async (error) => {
       if (isDeactivatingErrorKind(error)) await refresh();
@@ -61,10 +59,9 @@ export function useRulePreview(onApplied: () => void) {
   const apply = useMutation({
     mutationFn: async (previewToken: string) => {
       const result = await withCsrfRetry(() =>
-        applyCategorizationRules({ ...authApiOptions(), body: { previewToken } }),
+        applyCategorizationRules({ body: { previewToken } }),
       );
-      if (!result.response?.ok || !result.data) throw categorizationRuleRequestError(result);
-      return result.data;
+      return unwrap(result, categorizationRuleRequestError);
     },
     onError: async (error) => {
       if (error instanceof CategorizationRuleRequestError && error.kind === 'stale') {

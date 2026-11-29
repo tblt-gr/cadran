@@ -10,8 +10,3 @@
   min-width: 0;
   gap: var(--spacing-4);
 }
-.state {
-  display: grid;
-  gap: var(--spacing-3);
-  padding: var(--spacing-6);
-}

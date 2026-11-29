@@ -28,7 +28,7 @@ export const getFoundationStatus = <ThrowOnError extends boolean = false>(option
  *
  * A same-origin browser mutation: it must send the X-CSRF-TOKEN header matching the csrf_token cookie, with an Origin of this server.
  */
-export const closeSession = <ThrowOnError extends boolean = false>(options: Options<CloseSessionData, ThrowOnError>): RequestResult<CloseSessionResponses, CloseSessionErrors, ThrowOnError> => (options.client ?? client).delete<CloseSessionResponses, CloseSessionErrors, ThrowOnError>({ url: '/api/v1/session', ...options });
+export const closeSession = <ThrowOnError extends boolean = false>(options?: Options<CloseSessionData, ThrowOnError>): RequestResult<CloseSessionResponses, CloseSessionErrors, ThrowOnError> => (options?.client ?? client).delete<CloseSessionResponses, CloseSessionErrors, ThrowOnError>({ url: '/api/v1/session', ...options });
 
 /**
  * Describe the current session

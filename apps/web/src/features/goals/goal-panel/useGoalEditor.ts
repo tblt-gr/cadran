@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   createGoal,
   listGoalVersions,
@@ -15,7 +16,7 @@ import {
 } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
@@ -76,28 +77,22 @@ export function useGoalEditor() {
     queryKey: ['goal', editing?.id ?? ''],
     queryFn: async ({ signal }) => {
       const result = await readGoal({
-        ...authApiOptions(),
         path: { id: editing!.id },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw goalRequestError(result);
-      return result.data;
+      return unwrap(result, goalRequestError);
     },
-    retry: false,
   });
   const history = useQuery({
     enabled: historyTarget !== null,
     queryKey: ['goal-versions', historyTarget?.id],
     queryFn: async ({ signal }) => {
       const result = await listGoalVersions({
-        ...authApiOptions(),
         path: { id: historyTarget!.id },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw goalRequestError(result);
-      return result.data;
+      return unwrap(result, goalRequestError);
     },
-    retry: false,
   });
 
   // A refused version means another session changed the goal: reload it so the preserved draft is
@@ -110,23 +105,17 @@ export function useGoalEditor() {
       const result = editing
         ? await withCsrfRetry(() =>
             updateGoal({
-              ...authApiOptions(),
               path: { id: editing.id },
               body: body as UpdateGoalRequest,
             }),
           )
         : await withCsrfRetry(() =>
             createGoal({
-              ...authApiOptions(),
-              headers: {
-                ...authApiOptions().headers,
-                'Idempotency-Key': submission.keyFor(body),
-              },
+              ...idempotencyOptions(submission.keyFor(body)),
               body: body as CreateGoalRequest,
             }),
           );
-      if (!result.response?.ok || !result.data) throw goalRequestError(result);
-      return result.data;
+      return unwrap(result, goalRequestError);
     },
     onSuccess: async () => {
       submission.release();
@@ -141,13 +130,12 @@ export function useGoalEditor() {
     mutationFn: async (body: UpdateGoalRequest) => {
       const result = await withCsrfRetry(() =>
         previewGoalCorrection({
-          ...authApiOptions(),
           path: { id: editing!.id },
           body,
         }),
       );
-      if (!result.response?.ok || !result.data) throw goalRequestError(result);
-      return { body, preview: result.data };
+      const data = unwrap(result, goalRequestError);
+      return { body, preview: data };
     },
     onSuccess: (result) => {
       // No month changes: there is no impact to confirm, so the label-only edit is saved directly.

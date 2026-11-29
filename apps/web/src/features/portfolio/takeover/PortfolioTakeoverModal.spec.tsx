@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -28,7 +29,7 @@ afterEach(() => {
 const account = { id: 'acc-1', label: 'CTO Démo', assetCode: 'EUR' };
 
 function renderModal() {
-  const client = new QueryClient();
+  const client = createQueryClient();
   const invalidate = vi.spyOn(client, 'invalidateQueries');
   const onClose = vi.fn();
   const onSaved = vi.fn();

@@ -1,7 +1,7 @@
+import { unwrap } from '@/lib/apiRequest';
 import { listAccountRuleOverrides, type AccountRuleOverridePage } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { accountRequestError } from '@/features/accounts/accountError';
 
 /**
  * Every claim ever recorded on one account, withdrawn ones included.
@@ -16,15 +16,10 @@ export function useAccountRuleOverrides(accountId: string) {
     queryKey: ['account-rule-overrides', accountId],
     queryFn: async ({ signal }) => {
       const result = await listAccountRuleOverrides({
-        ...authApiOptions(),
         path: { id: accountId },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data as AccountRuleOverridePage;
+      return unwrap(result, accountRequestError) as AccountRuleOverridePage;
     },
-    retry: false,
   });
 }

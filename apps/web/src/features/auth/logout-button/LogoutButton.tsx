@@ -2,7 +2,6 @@ import { closeSession, type SessionState } from '@cadran/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { loginPath } from '@/features/auth/authPath';
 import { sessionQueryKey } from '@/features/auth/useSession';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
@@ -29,7 +28,7 @@ export function LogoutButton() {
     try {
       // withCsrfRetry: a tab open past the token's lifetime would otherwise get
       // a 403 here and stay signed in.
-      await withCsrfRetry(() => closeSession({ ...authApiOptions() }));
+      await withCsrfRetry(() => closeSession());
     } catch {
       // Ignore: the cache reset below still returns the UI to a safe state.
     } finally {

@@ -1,5 +1,4 @@
-import type { Problem } from '@cadran/api-client';
-
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import { classifyProblem } from '@/lib/apiProblem';
 
 export type PeriodClosureErrorKind =
@@ -10,14 +9,12 @@ export type PeriodClosureErrorKind =
  * version, a blocked closing and an already-closed month are all 409 and ask
  * the user for different things.
  */
-export class PeriodClosureRequestError extends Error {
-  readonly status: number;
+export class PeriodClosureRequestError extends ProblemError {
   readonly kind: PeriodClosureErrorKind;
 
-  constructor(status: number, problem: Problem | undefined) {
-    super(`Period closure request failed with status ${status}.`);
-    this.status = status;
-    this.kind = classify(status, problem?.type);
+  constructor(result: FailedResult) {
+    super(result, 'Period closure');
+    this.kind = classify(this.status, this.type);
   }
 }
 
@@ -33,14 +30,8 @@ function classify(status: number, problemType: string | undefined): PeriodClosur
   return kind === 'unauthorized' ? 'forbidden' : kind;
 }
 
-export function periodClosureRequestError(result: {
-  error?: unknown;
-  response?: Response;
-}): PeriodClosureRequestError {
-  return new PeriodClosureRequestError(
-    result.response?.status ?? 0,
-    result.error as Problem | undefined,
-  );
+export function periodClosureRequestError(result: FailedResult): PeriodClosureRequestError {
+  return new PeriodClosureRequestError(result);
 }
 
 export function periodClosureErrorKind(error: unknown): PeriodClosureErrorKind {

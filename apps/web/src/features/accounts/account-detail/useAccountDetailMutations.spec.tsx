@@ -61,11 +61,9 @@ describe('useAccountDetailMutations idempotency', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
-    document.cookie = 'csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   });
 
-  it('sends a key with the auth headers on both creates', async () => {
-    document.cookie = 'csrf_token=tok';
+  it('sends a key, and no per-call auth option, on both creates', async () => {
     api.createTransaction.mockImplementation(() => ok());
     api.createTransfer.mockImplementation(() => ok());
     const { result } = setup();
@@ -76,7 +74,7 @@ describe('useAccountDetailMutations idempotency', () => {
     for (const mock of [api.createTransaction, api.createTransfer]) {
       const call = mock.mock.calls[0]?.[0];
       expect(call.headers['Idempotency-Key']).toMatch(/^[0-9a-f-]{36}$/);
-      expect(call.headers['X-CSRF-TOKEN']).toBe('tok');
+      expect(call.headers['X-CSRF-TOKEN']).toBeUndefined();
     }
   });
 

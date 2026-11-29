@@ -1,5 +1,4 @@
-import type { Problem } from '@cadran/api-client';
-
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import { classifyProblem } from '@/lib/apiProblem';
 
 export type NetWorthErrorKind = 'error' | 'unauthorized';
@@ -8,20 +7,20 @@ export type NetWorthErrorKind = 'error' | 'unauthorized';
  * A refused net-worth read. A caller attached to no workspace is told so
  * plainly instead of seeing the generic outage copy.
  */
-class NetWorthRequestError extends Error {
+class NetWorthRequestError extends ProblemError {
   readonly kind: NetWorthErrorKind;
 
-  constructor(status: number) {
-    super(`Net worth request failed with status ${status}.`);
+  constructor(result: FailedResult) {
+    super(result, 'Net worth');
     this.kind =
-      classifyProblem<never>(status, undefined, {}) === 'unauthorized' ? 'unauthorized' : 'error';
+      classifyProblem<never>(this.status, undefined, {}) === 'unauthorized'
+        ? 'unauthorized'
+        : 'error';
   }
 }
 
-export function netWorthRequestError(result: { error?: unknown; response?: Response }): Error {
-  const problem = result.error as Problem | undefined;
-
-  return new NetWorthRequestError(problem?.status ?? result.response?.status ?? 0);
+export function netWorthRequestError(result: FailedResult): Error {
+  return new NetWorthRequestError(result);
 }
 
 export function netWorthErrorKind(error: unknown, isError: boolean): NetWorthErrorKind | null {

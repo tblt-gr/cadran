@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Account } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -31,7 +32,7 @@ function stubPhone(phone: boolean) {
 
 function renderActions(tab: 'operations' | 'account', onAddTransfer = vi.fn()) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <AppShell path="/accounts/abc" setPath={vi.fn()}>
         <AccountDetailActions
           account={account}

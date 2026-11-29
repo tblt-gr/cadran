@@ -3,29 +3,3 @@
   flex-direction: column;
   gap: var(--spacing-6);
 }
-
-.routeError h2,
-.routeError p {
-  margin: var(--spacing-none);
-}
-
-.routeError p {
-  color: var(--text-secondary);
-  line-height: var(--line-height-body);
-}
-
-.routeError {
-  display: flex;
-  min-height: 14rem;
-  align-items: flex-start;
-  justify-content: center;
-  flex-direction: column;
-  gap: var(--spacing-3);
-  padding: var(--spacing-8);
-}
-
-@media (max-width: 42rem) {
-  .routeError {
-    padding: var(--spacing-6);
-  }
-}

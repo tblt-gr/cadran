@@ -1,3 +1,4 @@
+import { ProblemError } from '@/lib/apiRequest';
 import { usePerformanceColumns } from './performance-columns/PerformanceColumns';
 import type { PortfolioOverviewSource } from '@cadran/api-client';
 import { useEffect, useState } from 'react';
@@ -7,7 +8,6 @@ import { PerformanceExplanationModal } from '@/features/portfolio/performance/pe
 import { openPerformanceSource } from '@/features/portfolio/performance/openPerformanceSource';
 import { usePortfolioPerformance } from '@/features/portfolio/performance/usePortfolioPerformance';
 import { OperationsState } from '@/features/portfolio/portfolio-account/operations/OperationsState';
-import { OperationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 import type { ExplainTarget } from './explainTarget';
 import { MonthExplanation } from './MonthExplanation';
 import { PerformanceMonthCards } from './performance-month-cards/PerformanceMonthCards';
@@ -67,8 +67,7 @@ export function PerformanceTab({ accountId, asOf }: { accountId: string; asOf: s
 
   if (annual.isError) {
     const outOfRange =
-      annual.error instanceof OperationRequestError &&
-      annual.error.code === 'invalid_performance_period';
+      annual.error instanceof ProblemError && annual.error.code === 'invalid_performance_period';
     return (
       <div className={styles.tab}>
         <OperationsState error title={t('portfolio.performance.unavailable')}>

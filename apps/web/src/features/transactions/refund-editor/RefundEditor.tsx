@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   createTransactionRefund,
   getTransactionRefundable,
@@ -9,7 +10,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatCalendarShortDay } from '@/lib/decimal';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions, idempotentApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
   transactionErrorDetail,
@@ -34,14 +35,11 @@ export function RefundEditor({ accounts, close, onSaved, transaction }: RefundEd
     queryKey: ['transaction-refundable', transaction.id],
     queryFn: async ({ signal }) => {
       const result = await getTransactionRefundable({
-        ...authApiOptions(),
         path: { id: transaction.id },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
-    retry: false,
   });
   // Lives in the editor, above the form that remounts with each fresh proposal.
   const submission = useSubmissionKey();
@@ -50,13 +48,12 @@ export function RefundEditor({ accounts, close, onSaved, transaction }: RefundEd
       const key = submission.keyFor(body);
       const result = await withCsrfRetry(() =>
         createTransactionRefund({
-          ...idempotentApiOptions(key),
+          ...idempotencyOptions(key),
           path: { id: transaction.id },
           body,
         }),
       );
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       submission.release();

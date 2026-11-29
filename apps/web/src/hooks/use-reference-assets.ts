@@ -1,6 +1,6 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listAssets, type Asset } from '@cadran/api-client';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 /**
  * The system asset reference: every denomination the API knows, with its
@@ -13,15 +13,10 @@ export function useReferenceAssets(): UseQueryResult<{ items: Asset[] }> {
     queryKey: ['reference-assets'],
     queryFn: async ({ signal }) => {
       const result = await listAssets({
-        ...authApiOptions(),
         query: { page: 1, pageSize: 100 },
         signal,
       });
-      if (!result.response?.ok || !result.data) {
-        throw new Error('Unable to load the asset reference.');
-      }
-      return result.data;
+      return unwrap(result, problemError);
     },
-    retry: false,
   });
 }

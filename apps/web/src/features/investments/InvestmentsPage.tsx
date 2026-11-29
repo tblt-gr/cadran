@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoldingsView } from './HoldingsView';
@@ -64,12 +65,12 @@ export function InvestmentsPage() {
     <div className={styles.page}>
       <InvestmentsHeader path="/investments" />
       {holdings.data === undefined && holdings.isError ? (
-        <section className={`card ${styles.empty}`} role="alert">
-          <h3>{t('investments.error.title')}</h3>
-          <button className="primary-action" onClick={() => void holdings.refetch()} type="button">
-            {t('investments.error.retry')}
-          </button>
-        </section>
+        <QueryState
+          kind="error"
+          title={t('investments.error.title')}
+          onRetry={() => void holdings.refetch()}
+          headingLevel={3}
+        />
       ) : holdings.data === undefined ? (
         <InvestmentsPageSkeleton sort={sort} view={view} status={t('investments.loading')} />
       ) : (

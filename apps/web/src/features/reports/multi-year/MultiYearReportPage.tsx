@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import type { AnnualReport } from '@cadran/api-client';
 import { Suspense, useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,34 +70,23 @@ export function MultiYearReportPage({
     content = <MultiYearSkeleton range={effectiveRange} />;
   } else if (report.isError && boundsForRangeError === null) {
     content = (
-      <section className={`card ${styles.state}`} role="alert">
-        <h2>
-          {kind === 'invalid'
+      <QueryState
+        kind={kind === 'unauthorized' ? 'unauthorized' : 'error'}
+        title={
+          kind === 'invalid'
             ? t('reports.multiYear.invalidRange')
             : kind === 'unauthorized'
               ? t('reports.unauthorized')
-              : t('reports.error')}
-        </h2>
-        {kind === 'invalid' || kind === 'unauthorized' ? null : (
-          <button className="secondary-action" onClick={() => void report.refetch()} type="button">
-            {t('reports.retry')}
-          </button>
-        )}
-      </section>
+              : t('reports.error')
+        }
+        onRetry={kind === 'invalid' ? undefined : () => void report.refetch()}
+      />
     );
   } else if (report.isError) {
     // The range selector in the toolbar stays usable: only the message sits here.
-    content = (
-      <section className={`card ${styles.state}`} role="alert">
-        <h2>{t('reports.multiYear.invalidRange')}</h2>
-      </section>
-    );
+    content = <QueryState kind="error" title={t('reports.multiYear.invalidRange')} />;
   } else if (report.data.years.length === 0) {
-    content = (
-      <section className={`card ${styles.state}`}>
-        <h2>{t('reports.multiYear.empty')}</h2>
-      </section>
-    );
+    content = <QueryState kind="empty" title={t('reports.multiYear.empty')} />;
   } else {
     content = (
       <>

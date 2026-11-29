@@ -89,11 +89,9 @@ describe('BudgetCreationModals idempotency', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
-    document.cookie = 'csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   });
 
-  it('sends a key with the auth headers and replays the same key after a lost response', async () => {
-    document.cookie = 'csrf_token=tok';
+  it('sends a key, and no per-call auth option, and replays the same key after a lost response', async () => {
     api.createTransaction
       .mockRejectedValueOnce(new TypeError('lost'))
       .mockResolvedValueOnce({ data: { id: 't1' }, response: new Response('{}', { status: 201 }) });
@@ -106,7 +104,7 @@ describe('BudgetCreationModals idempotency', () => {
 
     expect(keyOf(api.createTransaction, 0)).toMatch(/^[0-9a-f-]{36}$/);
     expect(keyOf(api.createTransaction, 1)).toBe(keyOf(api.createTransaction, 0));
-    expect(api.createTransaction.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBe('tok');
+    expect(api.createTransaction.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBeUndefined();
     await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
   });
 

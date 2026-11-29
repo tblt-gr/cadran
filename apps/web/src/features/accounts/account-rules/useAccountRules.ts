@@ -1,7 +1,7 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readAccountRules, type AccountRules } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { accountRequestError } from '@/features/accounts/accountError';
 
 /**
  * The rules in force for one account on one business date.
@@ -16,16 +16,11 @@ export function useAccountRules(accountId: string, asOf: string) {
     queryKey: ['account-rules', accountId, asOf],
     queryFn: async ({ signal }) => {
       const result = await readAccountRules({
-        ...authApiOptions(),
         path: { id: accountId },
         query: { asOf },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data as AccountRules;
+      return unwrap(result, accountRequestError) as AccountRules;
     },
-    retry: false,
   });
 }

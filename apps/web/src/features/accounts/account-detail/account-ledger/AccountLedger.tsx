@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import { MonthStepper } from '@/features/transactions/month-stepper/MonthStepper';
 import { shiftMonth } from '@/features/transactions/transaction-filters/filterState';
 import { TransactionFilters } from '@/features/transactions/transaction-filters/TransactionFilters';
@@ -5,8 +6,7 @@ import { useTransactionFilters } from '@/features/transactions/transaction-filte
 import { listAccounts, type Account, type CreateTransactionRequest } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
+import { accountRequestError } from '@/features/accounts/accountError';
 import {
   BulkSelectionPen,
   BulkSelectionToolbar,
@@ -85,16 +85,11 @@ export function AccountLedger({
     queryKey: ['accounts', 'account-detail-transfer'],
     queryFn: async ({ signal }) => {
       const result = await listAccounts({
-        ...authApiOptions(),
         query: { includeArchived: false, includeClosed: false, page: 1, pageSize: 100 },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, accountRequestError);
     },
-    retry: false,
   });
   const transferAccounts = [
     account,

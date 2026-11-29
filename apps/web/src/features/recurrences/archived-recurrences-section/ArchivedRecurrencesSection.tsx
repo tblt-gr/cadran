@@ -49,7 +49,7 @@ export function ArchivedRecurrencesSection({
           </ul>
         </div>
       ) : isError ? (
-        <div className={`card ${styles.state}`} role="alert">
+        <div className={`card ${styles.sectionError}`} role="alert">
           <h4>{t('recurrences.error.title')}</h4>
           <button className="secondary-action" onClick={onRetry} type="button">
             {t('foundation.retry')}

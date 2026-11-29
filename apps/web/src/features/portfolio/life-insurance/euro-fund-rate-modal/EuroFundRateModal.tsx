@@ -1,7 +1,6 @@
 import { recordEuroFundRate, type LifeInsuranceEuroFundRateInput } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { EuroFundRateForm } from '@/features/portfolio/life-insurance/euro-fund-rate-form/EuroFundRateForm';
 import {
   useLifeInsuranceMutation,
@@ -23,8 +22,7 @@ export function EuroFundRateModal({
   const { t } = useTranslation();
   const save = useLifeInsuranceMutation(
     accountId,
-    (body: LifeInsuranceEuroFundRateInput) =>
-      recordEuroFundRate({ ...authApiOptions(), path: { accountId }, body }),
+    (body: LifeInsuranceEuroFundRateInput) => recordEuroFundRate({ path: { accountId }, body }),
     onClose,
     [['instruments'], ['instrument-picker'], ['euro-fund-picker']],
   );

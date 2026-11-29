@@ -1,10 +1,10 @@
+import { unwrap } from '@/lib/apiRequest';
 import { InstrumentLink } from '@/features/investments/instrument-link/InstrumentLink';
 import { readPortfolioPositionLots, type PortfolioPosition } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 import { formatAmount, formatDecimal } from '@/lib/decimal';
 import styles from './PositionLotsModal.module.css';
@@ -23,15 +23,12 @@ export function PositionLotsModal({ accountId, asOf, position, onClose }: Props)
     queryKey: ['portfolio-position-lots', accountId, position.instrument.id, asOf],
     queryFn: async ({ signal }) => {
       const result = await readPortfolioPositionLots({
-        ...authApiOptions(),
         path: { accountId, instrumentId: position.instrument.id },
         query: { asOf },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw operationRequestError(result);
-      return result.data;
+      return unwrap(result, operationRequestError);
     },
-    retry: false,
   });
 
   const cost = (amount: PortfolioPosition['fifoCostBasis']) =>

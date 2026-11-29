@@ -108,8 +108,7 @@ describe('RefundEditor', () => {
     const keyOf = (call: number) =>
       api.createTransactionRefund.mock.calls[call]?.[0].headers['Idempotency-Key'];
 
-    it('sends a key with the auth headers and keeps it after an ambiguous failure', async () => {
-      document.cookie = 'csrf_token=tok';
+    it('sends a key, and no per-call auth option, and keeps it after an ambiguous failure', async () => {
       api.getTransactionRefundable.mockResolvedValue({ response: { ok: true }, data: proposal });
       api.createTransactionRefund
         .mockRejectedValueOnce(new TypeError('lost'))
@@ -130,8 +129,9 @@ describe('RefundEditor', () => {
 
       expect(keyOf(0)).toMatch(/^[0-9a-f-]{36}$/);
       expect(keyOf(1)).toBe(keyOf(0));
-      expect(api.createTransactionRefund.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBe('tok');
-      document.cookie = 'csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+      expect(
+        api.createTransactionRefund.mock.calls[0]?.[0].headers['X-CSRF-TOKEN'],
+      ).toBeUndefined();
     });
 
     it('keeps the refund committed when the follow-up read fails', async () => {

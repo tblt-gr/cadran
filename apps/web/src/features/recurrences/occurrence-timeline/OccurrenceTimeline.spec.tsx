@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Recurrence } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -44,7 +45,7 @@ describe('OccurrenceTimeline', () => {
       response: { ok: true, status: 200 },
     });
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OccurrenceTimeline close={() => {}} recurrence={recurrence} />
       </QueryClientProvider>,
     );
@@ -64,7 +65,7 @@ describe('OccurrenceTimeline', () => {
       response: { ok: true, status: 200 },
     });
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OccurrenceTimeline close={() => {}} recurrence={recurrence} />
       </QueryClientProvider>,
     );
@@ -77,7 +78,7 @@ describe('OccurrenceTimeline', () => {
   it('keeps the table headers as text over a skeleton while the occurrences load', () => {
     api.listRecurrenceOccurrences.mockReturnValue(new Promise(() => undefined));
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OccurrenceTimeline close={() => {}} recurrence={recurrence} />
       </QueryClientProvider>,
     );

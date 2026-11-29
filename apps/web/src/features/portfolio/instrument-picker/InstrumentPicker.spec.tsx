@@ -1,3 +1,4 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { Instrument } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -162,7 +163,7 @@ describe('InstrumentPicker', () => {
         response: new Response('{}'),
       });
       render(
-        <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={createQueryClient()}>
           <InstrumentPicker allowCreate currencyCode="EUR" label="Instrument" onChange={vi.fn()} />
         </QueryClientProvider>,
       );
@@ -178,7 +179,7 @@ describe('InstrumentPicker', () => {
   it('offers creation only after a nonempty successful search, including an empty result', async () => {
     api.listInstruments.mockResolvedValue({ data: { items: [] }, response: new Response('{}') });
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <InstrumentPicker allowCreate currencyCode="EUR" label="Instrument" onChange={vi.fn()} />
       </QueryClientProvider>,
     );
@@ -193,7 +194,7 @@ describe('InstrumentPicker', () => {
   it('prefills an uppercase ISIN by keyboard and returns focus and text on close', async () => {
     api.listInstruments.mockResolvedValue({ data: { items: [] }, response: new Response('{}') });
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <InstrumentPicker allowCreate currencyCode="EUR" label="Instrument" onChange={vi.fn()} />
       </QueryClientProvider>,
     );

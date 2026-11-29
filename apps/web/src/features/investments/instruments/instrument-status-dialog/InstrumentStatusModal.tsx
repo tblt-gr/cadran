@@ -1,8 +1,8 @@
+import { unwrap } from '@/lib/apiRequest';
 import { deactivateInstrument, reactivateInstrument, type Instrument } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
   instrumentRequestError,
@@ -32,10 +32,9 @@ export function InstrumentStatusModal({
     mutationFn: async (item: Instrument) => {
       const change = item.status === 'ACTIVE' ? deactivateInstrument : reactivateInstrument;
       const result = await withCsrfRetry(() =>
-        change({ ...authApiOptions(), path: { id: item.id }, body: { version: item.version } }),
+        change({ path: { id: item.id }, body: { version: item.version } }),
       );
-      if (!result.response?.ok || !result.data) throw instrumentRequestError(result);
-      return result.data;
+      return unwrap(result, instrumentRequestError);
     },
     onSuccess: async () => {
       onClose();

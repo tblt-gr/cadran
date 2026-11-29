@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -11,7 +12,7 @@ const success = (items: string[], page = 1, total = 2) => ({
   response: new Response(null, { headers: { 'X-List-Revision': revision } }),
 });
 function setup(request: (input: ListPageRequest) => Promise<ListResponse<string>>) {
-  const client = new QueryClient();
+  const client = createQueryClient();
   const wrapper = ({ children }: PropsWithChildren) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );

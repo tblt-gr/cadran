@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   correctAccountBalance,
   listAccountBalances,
@@ -6,9 +7,8 @@ import {
   type CorrectAccountBalanceRequest,
 } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { accountRequestError, requestFailed } from '@/features/accounts/accountError';
+import { accountRequestError } from '@/features/accounts/accountError';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
 
 export function useBalanceSnapshots(accountId: string) {
@@ -16,17 +16,12 @@ export function useBalanceSnapshots(accountId: string) {
     queryKey: ['account-balances', accountId],
     queryFn: async ({ signal }) => {
       const result = await listAccountBalances({
-        ...authApiOptions(),
         path: { id: accountId },
         query: { page: 1, pageSize: 100 },
         signal,
       });
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data!;
+      return unwrap(result, accountRequestError);
     },
-    retry: false,
   });
 }
 
@@ -36,15 +31,11 @@ export function useWithdrawBalance(accountId: string) {
     mutationFn: async (snapshot: AccountBalanceSnapshot) => {
       const result = await withCsrfRetry(() =>
         withdrawAccountBalance({
-          ...authApiOptions(),
           path: { id: accountId, snapshotId: snapshot.id },
           body: { version: snapshot.version },
         }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data!;
+      return unwrap(result, accountRequestError);
     },
     onSuccess: async () => {
       await invalidateAccountBalances(queryClient);
@@ -65,15 +56,11 @@ export function useCorrectBalance(accountId: string) {
     }) => {
       const result = await withCsrfRetry(() =>
         correctAccountBalance({
-          ...authApiOptions(),
           path: { id: accountId, snapshotId: snapshot.id },
           body,
         }),
       );
-      if (requestFailed(result)) {
-        throw accountRequestError(result);
-      }
-      return result.data!;
+      return unwrap(result, accountRequestError);
     },
     // A stale or refused correction means the list on screen is out of date.
     onError: async () => {

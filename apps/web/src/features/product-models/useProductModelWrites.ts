@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   addProductModelRule,
   archiveProductModel,
@@ -10,13 +11,8 @@ import {
   type ProductModelRuleInput,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import {
-  productModelRequestError,
-  ProductModelRequestError,
-  requestFailed,
-} from './productModelError';
+import { productModelRequestError, ProductModelRequestError } from './productModelError';
 
 /** The five writes of the product models page; each success refreshes the list after `onWritten`. */
 export function useProductModelWrites(onWritten: (kind: 'saved' | 'archived') => void) {
@@ -38,11 +34,8 @@ export function useProductModelWrites(onWritten: (kind: 'saved' | 'archived') =>
 
   const create = useMutation({
     mutationFn: async (body: CreateProductModelRequest) => {
-      const result = await withCsrfRetry(() => createProductModel({ ...authApiOptions(), body }));
-      if (requestFailed(result)) {
-        throw productModelRequestError(result);
-      }
-      return result.data;
+      const result = await withCsrfRetry(() => createProductModel({ body }));
+      return unwrap(result, productModelRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: () => onSaved('saved'),
@@ -50,13 +43,8 @@ export function useProductModelWrites(onWritten: (kind: 'saved' | 'archived') =>
 
   const fromProduct = useMutation({
     mutationFn: async (body: CreateProductModelFromProductRequest) => {
-      const result = await withCsrfRetry(() =>
-        createProductModelFromProduct({ ...authApiOptions(), body }),
-      );
-      if (requestFailed(result)) {
-        throw productModelRequestError(result);
-      }
-      return result.data;
+      const result = await withCsrfRetry(() => createProductModelFromProduct({ body }));
+      return unwrap(result, productModelRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: () => onSaved('saved'),
@@ -65,12 +53,9 @@ export function useProductModelWrites(onWritten: (kind: 'saved' | 'archived') =>
   const duplicate = useMutation({
     mutationFn: async ({ model, name }: { model: ProductModel; name: string }) => {
       const result = await withCsrfRetry(() =>
-        duplicateProductModel({ ...authApiOptions(), path: { id: model.id }, body: { name } }),
+        duplicateProductModel({ path: { id: model.id }, body: { name } }),
       );
-      if (requestFailed(result)) {
-        throw productModelRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, productModelRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: () => onSaved('saved'),
@@ -88,15 +73,11 @@ export function useProductModelWrites(onWritten: (kind: 'saved' | 'archived') =>
     }) => {
       const result = await withCsrfRetry(() =>
         addProductModelRule({
-          ...authApiOptions(),
           path: { id: model.id },
           body: { ...rule, version },
         }),
       );
-      if (requestFailed(result)) {
-        throw productModelRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, productModelRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: () => onSaved('saved'),
@@ -106,15 +87,11 @@ export function useProductModelWrites(onWritten: (kind: 'saved' | 'archived') =>
     mutationFn: async (model: ProductModel) => {
       const result = await withCsrfRetry(() =>
         archiveProductModel({
-          ...authApiOptions(),
           path: { id: model.id },
           body: { version: model.version },
         }),
       );
-      if (requestFailed(result)) {
-        throw productModelRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, productModelRequestError);
     },
     onError: refreshOnStaleState,
     onSuccess: () => onSaved('archived'),

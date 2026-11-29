@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import '@/i18n';
@@ -13,7 +14,7 @@ afterEach(() => {
 function mount(account?: Pick<Account, 'kind' | 'valuationMode'>) {
   window.history.replaceState({}, '', '/accounts/a?tab=account');
   return render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <AccountDetailPageSkeleton status="Chargement" account={account as Account | undefined} />
     </QueryClientProvider>,
   );
@@ -41,7 +42,7 @@ it('draws no history for an account valued by its portfolio', () => {
 it('puts the disabled selection switch on the filter row of the operations tab', () => {
   window.history.replaceState({}, '', '/accounts/a?tab=operations');
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <AccountDetailPageSkeleton status="Chargement" />
     </QueryClientProvider>,
   );

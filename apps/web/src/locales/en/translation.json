@@ -215,8 +215,7 @@
       "noPosition": "No position held"
     },
     "error": {
-      "title": "Positions are unavailable.",
-      "retry": "Try again"
+      "title": "Positions are unavailable."
     },
     "sheet": {
       "summaryLabel": "Instrument summary",
@@ -3532,7 +3531,6 @@
         "NO_ELIGIBLE_ACCOUNT": "No open account is included in net worth",
         "ZERO_BASE": "The comparison base is zero"
       },
-      "retry": "Try again",
       "stableAccessible": "Net worth stable, no change",
       "title": "Net worth",
       "unauthorized": {

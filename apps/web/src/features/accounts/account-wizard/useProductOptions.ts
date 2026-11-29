@@ -1,6 +1,6 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listProducts, type Product } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 const PAGE_SIZE = 100;
 
@@ -28,17 +28,12 @@ export function useProductOptions(asOf: string): ProductOptions {
     queryKey: ['products', 'account-wizard', asOf],
     queryFn: async ({ signal }) => {
       const result = await listProducts({
-        ...authApiOptions(),
         query: { asOf, page: 1, pageSize: PAGE_SIZE },
         signal,
       });
-      if (!result.response?.ok || !result.data) {
-        throw new Error('Unable to load the product catalogue.');
-      }
-      return result.data;
+      return unwrap(result, problemError);
     },
     enabled: asOf.length > 0,
-    retry: false,
   });
 
   return {

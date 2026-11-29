@@ -1,6 +1,6 @@
+import { unwrap } from '@/lib/apiRequest';
 import { listPortfolioOperations, type PortfolioOperation } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 
 const PAGE_SIZE = 100;
@@ -15,7 +15,6 @@ export function useDayOperations(accountId: string, tradeDate: string) {
       let total = 0;
       do {
         const result = await listPortfolioOperations({
-          ...authApiOptions(),
           path: { accountId },
           query: {
             from: tradeDate,
@@ -26,15 +25,14 @@ export function useDayOperations(accountId: string, tradeDate: string) {
           },
           signal,
         });
-        if (!result.response?.ok || !result.data) throw operationRequestError(result);
-        items.push(...result.data.items);
-        total = result.data.total;
+        const data = unwrap(result, operationRequestError);
+        items.push(...data.items);
+        total = data.total;
         page += 1;
       } while (items.length < total);
       return items
         .filter((item) => item.state === 'ACTIVE')
         .sort((left, right) => left.sequence - right.sequence);
     },
-    retry: false,
   });
 }

@@ -6,7 +6,6 @@ import {
   type LifeInsuranceContractInput,
 } from '@cadran/api-client';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { ContractForm } from '@/features/portfolio/life-insurance/contract-form/ContractForm';
 import {
   useLifeInsuranceMutation,
@@ -28,8 +27,7 @@ export function ContractModal({
   const [baseline] = useState(contract);
   const save = useLifeInsuranceMutation(
     accountId,
-    (body: LifeInsuranceContractInput) =>
-      saveLifeInsuranceContract({ ...authApiOptions(), path: { accountId }, body }),
+    (body: LifeInsuranceContractInput) => saveLifeInsuranceContract({ path: { accountId }, body }),
     onClose,
   );
   return (

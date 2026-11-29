@@ -1,7 +1,7 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { readInstrument } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import type { FilterChip } from '@/features/transactions/transaction-filters/active-filter-chips/ActiveFilterChips';
 import { formatCalendarNumericDay } from '@/lib/decimal';
 import { operationTypeLabel } from '@/features/portfolio/portfolio-account/operations/operation-type-label';
@@ -15,11 +15,10 @@ function useInstrumentName(filters: OperationFilterValues) {
     queryKey: ['operation-filter-instrument', id],
     enabled: id !== null && filters.instrumentName === null,
     queryFn: async ({ signal }) => {
-      const result = await readInstrument({ ...authApiOptions(), path: { id: id! }, signal });
-      if (!result.response?.ok || !result.data) throw new Error('Instrument lookup failed');
-      return result.data.name;
+      const result = await readInstrument({ path: { id: id! }, signal });
+      const data = unwrap(result, problemError);
+      return data.name;
     },
-    retry: false,
   });
   return filters.instrumentName ?? lookup.data ?? t('portfolio.account.form.instrument');
 }

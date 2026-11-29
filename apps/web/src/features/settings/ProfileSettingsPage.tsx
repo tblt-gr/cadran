@@ -1,10 +1,11 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
+import { unwrap, assertOk } from '@/lib/apiRequest';
 import { changeOwnerPassword, updateOwnerProfile } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsTabs } from '@/components/layout/settings-tabs/SettingsTabs';
 import { Toast } from '@/components/ui/toast/Toast';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { sessionQueryKey } from '@/features/auth/useSession';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
@@ -37,14 +38,8 @@ export function ProfileSettingsPage({ runningVersion }: { runningVersion?: strin
 
   const rename = useMutation({
     mutationFn: async (displayName: string) => {
-      const result = await withCsrfRetry(() =>
-        updateOwnerProfile({ ...authApiOptions(), body: { displayName } }),
-      );
-      if (!result.response?.ok || !result.data) {
-        throw profileRequestError(result);
-      }
-
-      return result.data;
+      const result = await withCsrfRetry(() => updateOwnerProfile({ body: { displayName } }));
+      return unwrap(result, profileRequestError);
     },
     onSuccess: async () => {
       setSaved('profile');
@@ -58,12 +53,8 @@ export function ProfileSettingsPage({ runningVersion }: { runningVersion?: strin
 
   const changePassword = useMutation({
     mutationFn: async (change: PasswordChange) => {
-      const result = await withCsrfRetry(() =>
-        changeOwnerPassword({ ...authApiOptions(), body: change }),
-      );
-      if (!result.response?.ok) {
-        throw profileRequestError(result);
-      }
+      const result = await withCsrfRetry(() => changeOwnerPassword({ body: change }));
+      assertOk(result, profileRequestError);
     },
     onSuccess: async () => {
       setSaved('password');
@@ -88,21 +79,14 @@ export function ProfileSettingsPage({ runningVersion }: { runningVersion?: strin
       {profile.isPending && profile.data === undefined ? (
         <ProfileSettingsPageSkeleton status={t('settings.loading')} />
       ) : profile.isError ? (
-        <section className={`card ${styles.state}`} role="alert">
-          <h2>{t(unauthorized ? 'settings.unauthorized.title' : 'settings.error.title')}</h2>
-          <p>
-            {t(unauthorized ? 'settings.unauthorized.description' : 'settings.error.description')}
-          </p>
-          {!unauthorized ? (
-            <button
-              className="secondary-action"
-              onClick={() => void profile.refetch()}
-              type="button"
-            >
-              {t('foundation.retry')}
-            </button>
-          ) : null}
-        </section>
+        <QueryState
+          kind={unauthorized ? 'unauthorized' : 'error'}
+          title={t(unauthorized ? 'settings.unauthorized.title' : 'settings.error.title')}
+          description={t(
+            unauthorized ? 'settings.unauthorized.description' : 'settings.error.description',
+          )}
+          onRetry={() => void profile.refetch()}
+        />
       ) : (
         <div className={styles.sections}>
           <section className={`card ${styles.section}`} aria-labelledby="settings-profile-title">

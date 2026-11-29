@@ -1,7 +1,7 @@
+import { isOk } from '@/lib/apiRequest';
 import { previewGoalSchedule } from '@cadran/api-client';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import {
   isCanonicalUnsignedDecimal,
   isZeroDecimal,
@@ -114,11 +114,10 @@ export function GoalScheduleEditor({ assetCode, disabled, onChange, targetAmount
     setPreviewError(null);
     try {
       const result = await previewGoalSchedule({
-        ...authApiOptions(),
         query: { target: targetAmount, mode: 'LINEAR' },
       });
       if (request !== previewRequest.current) return;
-      if (!result.response?.ok || !result.data) {
+      if (!isOk(result)) {
         setPreviewError(goalErrorKind(goalRequestError(result), true));
         return;
       }

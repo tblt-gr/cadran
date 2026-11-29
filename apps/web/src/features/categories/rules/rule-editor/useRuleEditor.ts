@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   createCategorizationRule,
   updateCategorizationRule,
@@ -8,7 +9,7 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import {
   CategorizationRuleRequestError,
@@ -34,23 +35,17 @@ export function useRuleEditor(accountsAvailable: boolean, onSaved: () => void) {
         target && target !== 'create'
           ? await withCsrfRetry(() =>
               updateCategorizationRule({
-                ...authApiOptions(),
                 path: { id: target.id },
                 body: body as UpdateCategorizationRuleRequest,
               }),
             )
           : await withCsrfRetry(() =>
               createCategorizationRule({
-                ...authApiOptions(),
-                headers: {
-                  ...authApiOptions().headers,
-                  'Idempotency-Key': submission.keyFor(body),
-                },
+                ...idempotencyOptions(submission.keyFor(body)),
                 body: body as CreateCategorizationRuleRequest,
               }),
             );
-      if (!result.response?.ok || !result.data) throw categorizationRuleRequestError(result);
-      return result.data;
+      return unwrap(result, categorizationRuleRequestError);
     },
     onError: async (error) => {
       if (error instanceof CategorizationRuleRequestError && error.kind === 'stale') {

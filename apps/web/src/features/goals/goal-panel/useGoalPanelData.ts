@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   listGoalEvaluations,
   listGoals,
@@ -7,7 +8,6 @@ import {
 } from '@cadran/api-client';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { goalRequestError } from '@/features/goals/goalError';
 
 /**
@@ -53,15 +53,12 @@ function evaluationQueryOptions({ from, to, granularity }: EvaluationRange) {
     queryKey: ['goal-evaluations', from, to, granularity],
     queryFn: async ({ signal }: { signal: AbortSignal }): Promise<GoalEvaluations> => {
       const result = await listGoalEvaluations({
-        ...authApiOptions(),
         query: { from, to, granularity },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw goalRequestError(result);
-      return result.data;
+      return unwrap(result, goalRequestError);
     },
     staleTime: EVALUATIONS_STALE_TIME_MS,
-    retry: false,
   };
 }
 
@@ -131,17 +128,15 @@ function useGoalSummaries(enabled = true) {
       const goals: GoalSummary[] = [];
       for (let page = 1; page <= MAX_GOAL_PAGES; page += 1) {
         const result = await listGoals({
-          ...authApiOptions(),
           query: { current: false, page, pageSize: GOALS_PAGE_SIZE },
           signal,
         });
-        if (!result.response?.ok || !result.data) throw goalRequestError(result);
-        goals.push(...result.data.items);
-        if (!(goals.length < (result.data.total ?? 0)) || result.data.items.length === 0) break;
+        const data = unwrap(result, goalRequestError);
+        goals.push(...data.items);
+        if (!(goals.length < (data.total ?? 0)) || data.items.length === 0) break;
       }
       return goals;
     },
-    retry: false,
   });
   return {
     goals: goals.data,

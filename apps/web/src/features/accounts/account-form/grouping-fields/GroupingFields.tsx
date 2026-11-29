@@ -26,7 +26,6 @@ export function GroupingFields({
   const groups = useQuery({
     queryKey: ['account-groups', 'account-form'],
     queryFn: ({ signal }) => listAllAccountGroups(false, signal),
-    retry: false,
   });
   const items = useMemo(() => orderGroupsDepthFirst(groups.data ?? []), [groups.data]);
   const onlyGroupId = items.length === 1 ? items[0]?.group.id : undefined;

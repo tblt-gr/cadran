@@ -1,6 +1,5 @@
 import { getSession, type SessionState } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 
 export const sessionQueryKey = ['session'] as const;
 
@@ -13,10 +12,9 @@ export function useSession() {
   return useQuery<SessionState>({
     queryKey: sessionQueryKey,
     queryFn: async ({ signal }) => {
-      const response = await getSession({ ...authApiOptions(), signal, throwOnError: true });
+      const response = await getSession({ signal, throwOnError: true });
 
       return response.data;
     },
-    retry: false,
   });
 }

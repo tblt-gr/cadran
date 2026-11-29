@@ -1,10 +1,10 @@
-import { QueryClient } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
 import { describe, expect, it, vi } from 'vitest';
 import { invalidatePortfolioAccount } from './invalidatePortfolioAccount';
 
 describe('invalidatePortfolioAccount', () => {
   it('refreshes every query that derives from the operations of the account', async () => {
-    const client = new QueryClient();
+    const client = createQueryClient();
     const spy = vi.spyOn(client, 'invalidateQueries');
     await invalidatePortfolioAccount(client, 'acc-1');
     const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);

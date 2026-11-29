@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +31,7 @@ function stubScreen(compact: boolean) {
 function Harness({ initial = noFilters }: { initial?: OperationFilterValues }) {
   const [value, setValue] = useState(initial);
   return (
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <OperationFilters currencyCode="EUR" onChange={setValue} value={value} />
     </QueryClientProvider>
   );

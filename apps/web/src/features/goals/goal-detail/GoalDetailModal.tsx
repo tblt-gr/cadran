@@ -1,9 +1,9 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readGoal, type GoalEvaluation } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { goalRequestError } from '@/features/goals/goalError';
 import { GoalDetailIdentity } from './GoalDetailIdentity';
 import { GoalDetailEvaluation } from './GoalDetailEvaluation';
@@ -24,11 +24,9 @@ export function GoalDetailModal({ goalId, label, period, evaluation, close }: Pr
   const detail = useQuery({
     queryKey: ['goal', goalId],
     queryFn: async ({ signal }) => {
-      const result = await readGoal({ ...authApiOptions(), path: { id: goalId }, signal });
-      if (!result.response?.ok || !result.data) throw goalRequestError(result);
-      return result.data;
+      const result = await readGoal({ path: { id: goalId }, signal });
+      return unwrap(result, goalRequestError);
     },
-    retry: false,
   });
   return (
     <Modal intent="detail" close={close} title={t('goals.panel.details', { label })}>

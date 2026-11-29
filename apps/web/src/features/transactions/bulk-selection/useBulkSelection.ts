@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   countTransactions,
   type BulkTransactionFilters,
@@ -5,7 +6,6 @@ import {
 } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { transactionRequestError } from '@/features/transactions/transactionError';
 import { toBulkFilters, type TransactionCountQuery } from './bulkFilters';
 
@@ -89,14 +89,11 @@ export function useBulkSelection({
   const count = useQuery({
     queryKey: ['transactions', 'count', query],
     queryFn: async ({ signal }) => {
-      const result = await countTransactions({ ...authApiOptions(), query, signal });
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data.count;
+      const result = await countTransactions({ query, signal });
+      const data = unwrap(result, transactionRequestError);
+      return data.count;
     },
     enabled: countEnabled,
-    retry: false,
   });
   const matchingCount = countEnabled ? (count.data ?? null) : null;
 

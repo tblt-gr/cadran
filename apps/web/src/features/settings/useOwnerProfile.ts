@@ -1,6 +1,6 @@
+import { unwrap } from '@/lib/apiRequest';
 import { getOwnerProfile, type OwnerProfile } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { profileRequestError } from '@/features/settings/profileError';
 
 export const ownerProfileQueryKey = ['owner-profile'] as const;
@@ -14,13 +14,8 @@ export function useOwnerProfile() {
   return useQuery<OwnerProfile>({
     queryKey: ownerProfileQueryKey,
     queryFn: async ({ signal }) => {
-      const result = await getOwnerProfile({ ...authApiOptions(), signal });
-      if (!result.response?.ok || !result.data) {
-        throw profileRequestError(result);
-      }
-
-      return result.data;
+      const result = await getOwnerProfile({ signal });
+      return unwrap(result, profileRequestError);
     },
-    retry: false,
   });
 }

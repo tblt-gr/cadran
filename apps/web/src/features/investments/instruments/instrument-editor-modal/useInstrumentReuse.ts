@@ -1,6 +1,6 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readInstrument, reactivateInstrument, type Instrument } from '@cadran/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { instrumentRequestError } from '@/features/investments/instruments/instrumentError';
 import type {
@@ -9,9 +9,8 @@ import type {
 } from '@/features/investments/instruments/instrument-form/InstrumentForm';
 
 async function read(id: string, signal?: AbortSignal) {
-  const result = await readInstrument({ ...authApiOptions(), path: { id }, signal });
-  if (!result.response?.ok || !result.data) throw instrumentRequestError(result);
-  return result.data;
+  const result = await readInstrument({ path: { id }, signal });
+  return unwrap(result, instrumentRequestError);
 }
 
 /** Resolve candidates through scoped endpoints before checking compatibility and reactivating. */
@@ -31,7 +30,6 @@ export function useInstrumentReuse({
     queryKey: ['instrument', existingId],
     enabled: Boolean(existingId),
     queryFn: ({ signal }) => read(existingId!, signal),
-    retry: false,
   });
   const compatible = (item: Instrument) =>
     (!lock?.currencyCode || item.currencyCode === initial?.currencyCode) &&
@@ -43,14 +41,13 @@ export function useInstrumentReuse({
       if (item.status === 'ACTIVE') return item;
       const result = await withCsrfRetry(() =>
         reactivateInstrument({
-          ...authApiOptions(),
           path: { id },
           body: { version: item.version },
         }),
       );
-      if (!result.response?.ok || !result.data) throw instrumentRequestError(result);
-      if (!compatible(result.data)) throw new Error('Incompatible instrument');
-      return result.data;
+      const data = unwrap(result, instrumentRequestError);
+      if (!compatible(data)) throw new Error('Incompatible instrument');
+      return data;
     },
     onSuccess: async (instrument) => {
       onSaved(instrument);

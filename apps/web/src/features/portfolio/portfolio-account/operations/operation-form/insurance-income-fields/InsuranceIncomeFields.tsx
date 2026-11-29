@@ -1,8 +1,8 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { readInstrument } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { InstrumentPicker } from '@/features/portfolio/instrument-picker/InstrumentPicker';
 import { OperationDecimalField } from '@/features/portfolio/portfolio-account/operations/operation-form/OperationDecimalField';
 import { OperationField } from '@/features/portfolio/portfolio-account/operations/operation-form/OperationField';
@@ -30,14 +30,11 @@ export function InsuranceIncomeFields({
     enabled: !!values.instrument && !values.instrument.instrumentType,
     queryFn: async ({ signal }) => {
       const result = await readInstrument({
-        ...authApiOptions(),
         path: { id: values.instrument!.id },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw new Error('Support unavailable');
-      return result.data;
+      return unwrap(result, problemError);
     },
-    retry: false,
   });
   useEffect(() => {
     if (metadata.data && values.instrument && !values.instrument.instrumentType)

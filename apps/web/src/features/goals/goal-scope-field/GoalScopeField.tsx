@@ -1,10 +1,10 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import type { Account, GoalScopeType, GoalSummary } from '@cadran/api-client';
 import { listAccounts } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CategoryPicker } from '@/features/categories/category-picker/CategoryPicker';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import styles from '@/features/goals/goal-form/GoalForm.module.css';
 
 const AXES = [
@@ -18,12 +18,11 @@ const AXES = [
 
 function accounts(signal?: AbortSignal) {
   return listAccounts({
-    ...authApiOptions(),
     query: { includeArchived: false, includeClosed: false, page: 1, pageSize: 100 },
     signal,
   }).then((result) => {
-    if (!result.response?.ok || !result.data) throw new Error('goals-accounts');
-    return result.data.items as Account[];
+    const data = unwrap(result, problemError);
+    return data.items as Account[];
   });
 }
 
@@ -51,7 +50,6 @@ export function GoalScopeField({
     enabled: !goal && scopeType === 'ACCOUNT',
     queryKey: ['goal-accounts'],
     queryFn: ({ signal }) => accounts(signal),
-    retry: false,
   });
   const flag = (valid: boolean) => (showErrors && !valid ? true : undefined);
 

@@ -1,7 +1,7 @@
+import { unwrap } from '@/lib/apiRequest';
 import { previewPortfolioOperation, type PortfolioOperationRequest } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 
@@ -30,7 +30,6 @@ export function useOperationPreview(
       };
       const result = await withCsrfRetry(() =>
         previewPortfolioOperation({
-          ...authApiOptions(),
           path: { accountId },
           body: input.request,
           ...(input.correctingOperationId
@@ -38,10 +37,8 @@ export function useOperationPreview(
             : {}),
         }),
       );
-      if (!result.response?.ok || !result.data) throw operationRequestError(result);
-      return result.data;
+      return unwrap(result, operationRequestError);
     },
-    retry: false,
   });
   return {
     ...result,

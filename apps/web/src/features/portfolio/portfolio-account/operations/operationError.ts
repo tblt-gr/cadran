@@ -1,39 +1,30 @@
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import type { PortfolioOperationProblem } from '@cadran/api-client';
 import type { TFunction } from 'i18next';
 import type { OperationFieldErrors } from './operation-form/operationRequest';
 
-type ResultLike = { error?: unknown; response?: Response };
-
 /** A refused portfolio request, classified by the problem `code` of the API. */
-export class OperationRequestError extends Error {
+export class OperationRequestError extends ProblemError {
   readonly legIndex?: number;
   readonly expectedAmount?: string;
   readonly expectedIncomingAmount?: string;
-  readonly status: number;
-  readonly code?: string;
-  readonly type?: string;
-  readonly field?: string;
   readonly expectedGrossAmount?: string;
   readonly instrumentId?: string;
   readonly tradeDate?: string;
 
-  constructor(result: ResultLike) {
-    super('Portfolio operation request failed.');
-    const problem = result.error as Partial<PortfolioOperationProblem> | undefined;
+  constructor(result: FailedResult) {
+    super(result, 'Portfolio operation');
+    const problem = this.problem as Partial<PortfolioOperationProblem> | undefined;
     this.legIndex = problem?.legIndex;
     this.expectedAmount = problem?.expectedAmount;
     this.expectedIncomingAmount = problem?.expectedIncomingAmount;
-    this.status = result.response?.status ?? 0;
-    this.code = problem?.code;
-    this.type = problem?.type;
-    this.field = problem?.field;
     this.expectedGrossAmount = problem?.expectedGrossAmount;
     this.instrumentId = problem?.instrumentId;
-    this.tradeDate = (problem as { tradeDate?: string } | undefined)?.tradeDate;
+    this.tradeDate = problem?.tradeDate;
   }
 }
 
-export function operationRequestError(result: ResultLike) {
+export function operationRequestError(result: FailedResult) {
   return new OperationRequestError(result);
 }
 

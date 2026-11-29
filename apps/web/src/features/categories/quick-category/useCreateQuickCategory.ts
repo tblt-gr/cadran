@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   createCategory,
   type Category,
@@ -5,7 +6,6 @@ import {
   type CreateCategoryRequest,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { categoryErrorKind, categoryRequestError } from '@/features/categories/categoryError';
 
@@ -23,13 +23,9 @@ export function useCreateQuickCategory() {
         budgetIncluded: true,
         sortOrder: 0,
       };
-      const result = await withCsrfRetry(() => createCategory({ ...authApiOptions(), body }));
+      const result = await withCsrfRetry(() => createCategory({ body }));
 
-      if (!result.response?.ok || !result.data) {
-        throw categoryRequestError(result);
-      }
-
-      return result.data;
+      return unwrap(result, categoryRequestError);
     },
     onSuccess: (category) => {
       writeCategoryToOpenQueries(queryClient, category);

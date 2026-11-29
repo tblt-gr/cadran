@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   createTransaction,
   createTransfer,
@@ -11,7 +12,7 @@ import {
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { authApiOptions, idempotentApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
@@ -75,16 +76,12 @@ export function useTransactionMutations({
         editor && editor !== 'create'
           ? await withCsrfRetry(() =>
               updateTransaction({
-                ...authApiOptions(),
                 path: { id: editor.id },
                 body: body as UpdateTransactionRequest,
               }),
             )
           : await createWithKey(body as CreateTransactionRequest);
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       // Committed: end the draft before any read, so a failed refresh cannot become a second write.
@@ -99,19 +96,16 @@ export function useTransactionMutations({
   function createWithKey(body: CreateTransactionRequest) {
     const key = transactionDraft.keyFor(body);
 
-    return withCsrfRetry(() => createTransaction({ ...idempotentApiOptions(key), body }));
+    return withCsrfRetry(() => createTransaction({ ...idempotencyOptions(key), body }));
   }
 
   const transferSave = useMutation({
     mutationFn: async (body: CreateTransferRequest) => {
       const key = transferDraft.keyFor(body);
       const result = await withCsrfRetry(() =>
-        createTransfer({ ...idempotentApiOptions(key), body }),
+        createTransfer({ ...idempotencyOptions(key), body }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       transferDraft.release();
@@ -123,15 +117,11 @@ export function useTransactionMutations({
     mutationFn: async (transaction: Transaction) => {
       const result = await withCsrfRetry(() =>
         voidTransaction({
-          ...authApiOptions(),
           path: { id: transaction.id },
           body: { version: transaction.version },
         }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onError: refreshOnStaleTransaction,
     onSuccess: async () => {
@@ -146,14 +136,10 @@ export function useTransactionMutations({
     mutationFn: async (transaction: Transaction) => {
       const result = await withCsrfRetry(() =>
         duplicateTransaction({
-          ...authApiOptions(),
           path: { id: transaction.id },
         }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       setSaved('duplicated');

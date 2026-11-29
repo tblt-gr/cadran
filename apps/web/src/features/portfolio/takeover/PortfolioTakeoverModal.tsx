@@ -1,9 +1,10 @@
+import { unwrap } from '@/lib/apiRequest';
 import { recordPortfolioTakeover, type PortfolioTakeoverRequest } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { invalidatePortfolioAccount } from '@/features/portfolio/portfolio-account/operations/operation-form/invalidatePortfolioAccount';
 import { DiscardTakeoverDialog } from './DiscardTakeoverDialog';
@@ -36,17 +37,15 @@ export function PortfolioTakeoverModal({
     mutationFn: async (request: PortfolioTakeoverRequest) => {
       const body = JSON.stringify(request);
       if (attempt.current?.body !== body) attempt.current = { body, key: crypto.randomUUID() };
-      const headers = { ...authApiOptions().headers, 'Idempotency-Key': attempt.current.key };
+      const { headers } = idempotencyOptions(attempt.current.key);
       const result = await withCsrfRetry(() =>
         recordPortfolioTakeover({
-          ...authApiOptions(),
           headers,
           path: { accountId: account.id },
           body: request,
         }),
       );
-      if (!result.response?.ok || !result.data) throw takeoverRequestError(result);
-      return result.data;
+      return unwrap(result, takeoverRequestError);
     },
     onSuccess: async (takeover) => {
       onSaved(takeover.takenOverOn);

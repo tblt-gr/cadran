@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import { PlaceholderPage } from '@/features/not-found/PlaceholderPage';
 import { useAccountHeader } from '@/features/accounts/account-header/useAccountHeader';
 import { AccountNavigation, activeAccountTab } from './AccountNavigation';
@@ -111,15 +112,12 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
     const key = failure?.kind === 'unauthorized' ? 'unauthorized' : 'error';
 
     return (
-      <section className={`card ${styles.routeState}`} role="alert">
-        <h2>{t(`accounts.detail.${key}.title`)}</h2>
-        <p>{t(`accounts.detail.${key}.description`)}</p>
-        {key === 'error' ? (
-          <button className="secondary-action" onClick={() => void account.refetch()} type="button">
-            {t('foundation.retry')}
-          </button>
-        ) : null}
-      </section>
+      <QueryState
+        kind={key}
+        title={t(`accounts.detail.${key}.title`)}
+        description={t(`accounts.detail.${key}.description`)}
+        onRetry={() => void account.refetch()}
+      />
     );
   }
 

@@ -215,8 +215,7 @@
       "noPosition": "Aucune position détenue"
     },
     "error": {
-      "title": "Les positions sont indisponibles.",
-      "retry": "Réessayer"
+      "title": "Les positions sont indisponibles."
     },
     "sheet": {
       "summaryLabel": "Synthèse de l'instrument",
@@ -3532,7 +3531,6 @@
         "NO_ELIGIBLE_ACCOUNT": "Aucun compte ouvert n’est inclus dans le patrimoine",
         "ZERO_BASE": "La base comparée est nulle"
       },
-      "retry": "Réessayer",
       "stableAccessible": "Patrimoine stable, aucune variation",
       "title": "Patrimoine net",
       "unauthorized": {

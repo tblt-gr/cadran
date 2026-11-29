@@ -1,5 +1,6 @@
+import { createQueryClient } from '@/lib/queryClient';
 import type { TransactionFacets } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -51,7 +52,7 @@ function refusal(status: number) {
 }
 
 function setup() {
-  const queryClient = new QueryClient();
+  const queryClient = createQueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -74,7 +75,7 @@ describe('useTransactionFacets', () => {
     vi.clearAllMocks();
   });
 
-  it('requests the counts of the filters with the session options and no paging', async () => {
+  it('requests the counts of the filters with no per-call option and no paging', async () => {
     api.readTransactionFacets.mockImplementation(() =>
       answer(facets({ accountId: { [FIRST_ACCOUNT]: 3 } })),
     );
@@ -89,7 +90,7 @@ describe('useTransactionFacets', () => {
     expect(request.query).toEqual(FIRST_ACCOUNT_OUTFLOWS);
     expect(request.query).not.toHaveProperty('cursor');
     expect(request.query).not.toHaveProperty('pageSize');
-    expect(request.credentials).toBe('include');
+    expect(request.credentials).toBeUndefined();
     expect(request.signal).toBeInstanceOf(AbortSignal);
     expect(result.current.counts?.accountId).toEqual({ [FIRST_ACCOUNT]: 3 });
   });

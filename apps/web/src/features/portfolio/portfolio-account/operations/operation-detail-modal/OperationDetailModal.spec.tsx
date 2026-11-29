@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -12,7 +13,7 @@ afterEach(cleanup);
 describe('insurance detail', () => {
   it('shows the observed interest basis and year and derived fee nature', () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OperationDetailModal
           onClose={vi.fn()}
           onOpenOperation={vi.fn()}
@@ -40,7 +41,7 @@ describe('insurance detail', () => {
 
   it('shows sold and bought supports separately, the manual fee and dated informative terms', () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OperationDetailModal
           onClose={vi.fn()}
           onOpenOperation={vi.fn()}
@@ -61,7 +62,7 @@ describe('insurance detail', () => {
   });
   it('leaves missing switch terms and empty support sides explicit', () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OperationDetailModal
           onClose={vi.fn()}
           onOpenOperation={vi.fn()}
@@ -77,7 +78,7 @@ describe('insurance detail', () => {
 
   it('shows supports and observed withholdings from the server in the shared modal', () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OperationDetailModal
           onClose={vi.fn()}
           onOpenOperation={vi.fn()}
@@ -117,7 +118,7 @@ describe('insurance detail', () => {
   });
   it('leaves the residual cell empty when the server residual is zero', () => {
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={createQueryClient()}>
         <OperationDetailModal
           onClose={vi.fn()}
           onOpenOperation={vi.fn()}

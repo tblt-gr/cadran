@@ -6356,11 +6356,11 @@ export type GetFoundationStatusResponse = GetFoundationStatusResponses[keyof Get
 
 export type CloseSessionData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -6420,11 +6420,11 @@ export type GetSessionResponse = GetSessionResponses[keyof GetSessionResponses];
 
 export type OpenSessionData = {
     body: LoginRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -6471,11 +6471,11 @@ export type OpenSessionResponse = OpenSessionResponses[keyof OpenSessionResponse
 
 export type DefineInitialPasswordData = {
     body: DefinePasswordRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -6551,11 +6551,11 @@ export type ReadInterfacePreferencesResponse = ReadInterfacePreferencesResponses
 
 export type SaveInterfacePreferencesData = {
     body: InterfacePreferencesInput;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -6647,11 +6647,11 @@ export type GetOwnerProfileResponse = GetOwnerProfileResponses[keyof GetOwnerPro
 
 export type UpdateOwnerProfileData = {
     body: UpdateProfileRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -6706,11 +6706,11 @@ export type UpdateOwnerProfileResponse = UpdateOwnerProfileResponses[keyof Updat
 
 export type ChangeOwnerPasswordData = {
     body: ChangePasswordRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -7097,11 +7097,11 @@ export type ListCategoriesResponse = ListCategoriesResponses[keyof ListCategorie
 
 export type CreateCategoryData = {
     body: CreateCategoryRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -7156,11 +7156,11 @@ export type CreateCategoryResponse = CreateCategoryResponses[keyof CreateCategor
 
 export type UpdateCategoryData = {
     body: UpdateCategoryRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -7274,11 +7274,11 @@ export type PreviewCategoryImpactResponse = PreviewCategoryImpactResponses[keyof
 
 export type MoveCategoryData = {
     body: MoveCategoryRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -7339,11 +7339,11 @@ export type MoveCategoryResponse = MoveCategoryResponses[keyof MoveCategoryRespo
 
 export type MergeCategoryData = {
     body: MergeCategoryRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -7404,11 +7404,11 @@ export type MergeCategoryResponse = MergeCategoryResponses[keyof MergeCategoryRe
 
 export type ArchiveCategoryData = {
     body: ArchiveCategoryRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -7469,11 +7469,11 @@ export type ArchiveCategoryResponse = ArchiveCategoryResponses[keyof ArchiveCate
 
 export type ReplaceCategoryData = {
     body: ReplaceCategoryRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -7587,11 +7587,11 @@ export type ListGoalsResponse = ListGoalsResponses[keyof ListGoalsResponses];
 
 export type CreateGoalData = {
     body: CreateGoalRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -7650,11 +7650,11 @@ export type CreateGoalResponse = CreateGoalResponses[keyof CreateGoalResponses];
 
 export type BulkStopGoalsData = {
     body: BulkGoalStopRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -7709,11 +7709,11 @@ export type BulkStopGoalsResponse = BulkStopGoalsResponses[keyof BulkStopGoalsRe
 
 export type BulkDeleteGoalsData = {
     body: BulkGoalDeleteRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -7928,11 +7928,11 @@ export type ReadEmergencyFundPolicyResponse = ReadEmergencyFundPolicyResponses[k
 
 export type UpdateEmergencyFundPolicyData = {
     body: UpdateEmergencyFundPolicyRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -7991,7 +7991,7 @@ export type DeleteGoalData = {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         'If-Match': string;
     };
     path: {
@@ -8084,11 +8084,11 @@ export type ReadGoalResponse = ReadGoalResponses[keyof ReadGoalResponses];
 
 export type UpdateGoalData = {
     body: UpdateGoalRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -8149,11 +8149,11 @@ export type UpdateGoalResponse = UpdateGoalResponses[keyof UpdateGoalResponses];
 
 export type StopGoalData = {
     body: StopGoalRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -8210,11 +8210,11 @@ export type StopGoalResponse = StopGoalResponses[keyof StopGoalResponses];
 
 export type PreviewGoalCorrectionData = {
     body: UpdateGoalRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -8415,11 +8415,11 @@ export type ListAccountGroupsResponse = ListAccountGroupsResponses[keyof ListAcc
 
 export type CreateAccountGroupData = {
     body: CreateAccountGroupRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -8474,11 +8474,11 @@ export type CreateAccountGroupResponse = CreateAccountGroupResponses[keyof Creat
 
 export type UpdateAccountGroupData = {
     body: UpdateAccountGroupRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -8591,11 +8591,11 @@ export type ReadAccountGroupCompositionResponse = ReadAccountGroupCompositionRes
 
 export type ArchiveAccountGroupData = {
     body: ArchiveAccountGroupRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -8656,11 +8656,11 @@ export type ArchiveAccountGroupResponse = ArchiveAccountGroupResponses[keyof Arc
 
 export type MoveAccountGroupData = {
     body: MoveAccountGroupRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -8781,11 +8781,11 @@ export type ListInstrumentsResponse = ListInstrumentsResponses[keyof ListInstrum
 
 export type CreateInstrumentData = {
     body: CreateInstrumentRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -8922,11 +8922,11 @@ export type ReadInstrumentResponse = ReadInstrumentResponses[keyof ReadInstrumen
 
 export type UpdateInstrumentData = {
     body: UpdateInstrumentRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -8987,11 +8987,11 @@ export type UpdateInstrumentResponse = UpdateInstrumentResponses[keyof UpdateIns
 
 export type DeactivateInstrumentData = {
     body: InstrumentVersionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -9052,11 +9052,11 @@ export type DeactivateInstrumentResponse = DeactivateInstrumentResponses[keyof D
 
 export type ReactivateInstrumentData = {
     body: InstrumentVersionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -9264,11 +9264,11 @@ export type ReadPortfolioPositionLotsResponse = ReadPortfolioPositionLotsRespons
 
 export type ReorderPortfolioOperationsData = {
     body: PortfolioOperationOrder;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         accountId: string;
@@ -9406,11 +9406,11 @@ export type ListPortfolioOperationsResponse = ListPortfolioOperationsResponses[k
 
 export type RecordPortfolioOperationData = {
     body: PortfolioOperationRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -9475,11 +9475,11 @@ export type RecordPortfolioOperationResponse = RecordPortfolioOperationResponses
 
 export type PreviewPortfolioOperationData = {
     body: PortfolioOperationRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         accountId: string;
@@ -9584,11 +9584,11 @@ export type ReadPortfolioOperationResponse = ReadPortfolioOperationResponses[key
 
 export type VoidPortfolioOperationData = {
     body: VoidPortfolioOperationRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -9649,11 +9649,11 @@ export type VoidPortfolioOperationResponse = VoidPortfolioOperationResponses[key
 
 export type CorrectPortfolioOperationData = {
     body: CorrectPortfolioOperationRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -9834,11 +9834,11 @@ export type ListPortfolioValuationsResponse = ListPortfolioValuationsResponses[k
 
 export type RecordPortfolioValuationData = {
     body: PortfolioValuationRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -9987,11 +9987,11 @@ export type ReadPortfolioValuationResponse = ReadPortfolioValuationResponses[key
 
 export type WithdrawPortfolioValuationData = {
     body: WithdrawPortfolioValuationRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -10191,11 +10191,11 @@ export type ReadLifeInsuranceContractResponse = ReadLifeInsuranceContractRespons
 
 export type SaveLifeInsuranceContractData = {
     body: LifeInsuranceContractInput;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         accountId: string;
@@ -10260,11 +10260,11 @@ export type SaveLifeInsuranceContractResponse = SaveLifeInsuranceContractRespons
 
 export type AddLifeInsuranceFeeTermsData = {
     body: LifeInsuranceFeeTermsInput;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         accountId: string;
@@ -10325,11 +10325,11 @@ export type AddLifeInsuranceFeeTermsResponse = AddLifeInsuranceFeeTermsResponses
 
 export type RemoveLifeInsuranceFeeTermsData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -10374,11 +10374,11 @@ export type RemoveLifeInsuranceFeeTermsResponse = RemoveLifeInsuranceFeeTermsRes
 
 export type RecordEuroFundRateData = {
     body: LifeInsuranceEuroFundRateInput;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         accountId: string;
@@ -10439,11 +10439,11 @@ export type RecordEuroFundRateResponse = RecordEuroFundRateResponses[keyof Recor
 
 export type RemoveEuroFundRateData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -10587,11 +10587,11 @@ export type ListAccountsResponse = ListAccountsResponses[keyof ListAccountsRespo
 
 export type CreateAccountData = {
     body: CreateAccountRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -10843,11 +10843,11 @@ export type ReadAccountResponse = ReadAccountResponses[keyof ReadAccountResponse
 
 export type UpdateAccountData = {
     body: UpdateAccountRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -10908,11 +10908,11 @@ export type UpdateAccountResponse = UpdateAccountResponses[keyof UpdateAccountRe
 
 export type ArchiveAccountData = {
     body: ArchiveAccountRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -10973,11 +10973,11 @@ export type ArchiveAccountResponse = ArchiveAccountResponses[keyof ArchiveAccoun
 
 export type MoveAccountData = {
     body: MoveAccountRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -11184,11 +11184,11 @@ export type ListAccountBalancesResponse = ListAccountBalancesResponses[keyof Lis
 
 export type RecordAccountBalanceData = {
     body: RecordAccountBalanceRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -11249,11 +11249,11 @@ export type RecordAccountBalanceResponse = RecordAccountBalanceResponses[keyof R
 
 export type CorrectAccountBalanceData = {
     body: CorrectAccountBalanceRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -11315,11 +11315,11 @@ export type CorrectAccountBalanceResponse = CorrectAccountBalanceResponses[keyof
 
 export type WithdrawAccountBalanceData = {
     body: WithdrawAccountBalanceRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -11468,11 +11468,11 @@ export type ListAccountRuleOverridesResponse = ListAccountRuleOverridesResponses
 
 export type RecordAccountRuleOverrideData = {
     body: RecordAccountRuleOverrideRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -11533,11 +11533,11 @@ export type RecordAccountRuleOverrideResponse = RecordAccountRuleOverrideRespons
 
 export type WithdrawAccountRuleOverrideData = {
     body: EmptyRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -11922,11 +11922,11 @@ export type ReadMonthlyRecapPreferencesResponse = ReadMonthlyRecapPreferencesRes
 
 export type SaveMonthlyRecapPreferencesData = {
     body: MonthlyRecapPreferencesInput;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -12018,11 +12018,11 @@ export type ReadAnnualReportPreferencesResponse = ReadAnnualReportPreferencesRes
 
 export type SaveAnnualReportPreferencesData = {
     body: AnnualReportPreferencesInput;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -12262,11 +12262,11 @@ export type ListMetricPoliciesResponse = ListMetricPoliciesResponses[keyof ListM
 
 export type CreateMetricPolicyData = {
     body: CreateMetricPolicyRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -12321,11 +12321,11 @@ export type CreateMetricPolicyResponse = CreateMetricPolicyResponses[keyof Creat
 
 export type ActivateMetricPolicyData = {
     body: ActivateMetricPolicyRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -12535,11 +12535,11 @@ export type ListProductModelsResponse = ListProductModelsResponses[keyof ListPro
 
 export type CreateProductModelData = {
     body: CreateProductModelRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -12594,11 +12594,11 @@ export type CreateProductModelResponse = CreateProductModelResponses[keyof Creat
 
 export type CreateProductModelFromProductData = {
     body: CreateProductModelFromProductRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -12696,11 +12696,11 @@ export type ReadProductModelResponse = ReadProductModelResponses[keyof ReadProdu
 
 export type DuplicateProductModelData = {
     body: DuplicateProductModelRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -12761,11 +12761,11 @@ export type DuplicateProductModelResponse = DuplicateProductModelResponses[keyof
 
 export type AddProductModelRuleData = {
     body: AddProductModelRuleRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -12826,11 +12826,11 @@ export type AddProductModelRuleResponse = AddProductModelRuleResponses[keyof Add
 
 export type ArchiveProductModelData = {
     body: ArchiveProductModelRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -12924,11 +12924,11 @@ export type DetectRecurrenceCandidatesResponse = DetectRecurrenceCandidatesRespo
 
 export type DismissRecurrenceCandidateData = {
     body: DismissRecurrenceCandidateRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -12971,11 +12971,11 @@ export type DismissRecurrenceCandidateResponse = DismissRecurrenceCandidateRespo
 
 export type RestoreRecurrenceCandidateData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         fingerprint: string;
@@ -13061,7 +13061,7 @@ export type ConfirmRecurrenceData = {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same write safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -13112,11 +13112,11 @@ export type ConfirmRecurrenceResponse = ConfirmRecurrenceResponses[keyof Confirm
 
 export type RefreshRecurrenceHorizonData = {
     body: EmptyRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -13159,11 +13159,11 @@ export type RefreshRecurrenceHorizonResponse = RefreshRecurrenceHorizonResponses
 
 export type MaterializeRecurrencesData = {
     body: EmptyRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -13206,11 +13206,11 @@ export type MaterializeRecurrencesResponse = MaterializeRecurrencesResponses[key
 
 export type UpdateRecurrenceData = {
     body: UpdateRecurrenceRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -13263,11 +13263,11 @@ export type UpdateRecurrenceResponse = UpdateRecurrenceResponses[keyof UpdateRec
 
 export type ArchiveRecurrenceData = {
     body: VersionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -13320,11 +13320,11 @@ export type ArchiveRecurrenceResponse = ArchiveRecurrenceResponses[keyof Archive
 
 export type RestoreRecurrenceData = {
     body: VersionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -13474,11 +13474,11 @@ export type ListCategorizationRulesResponse = ListCategorizationRulesResponses[k
 
 export type CreateCategorizationRuleData = {
     body: CreateCategorizationRuleRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -13529,11 +13529,11 @@ export type CreateCategorizationRuleResponse = CreateCategorizationRuleResponses
 
 export type UpdateCategorizationRuleData = {
     body: UpdateCategorizationRuleRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -13586,11 +13586,11 @@ export type UpdateCategorizationRuleResponse = UpdateCategorizationRuleResponses
 
 export type ArchiveCategorizationRuleData = {
     body: VersionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -13643,11 +13643,11 @@ export type ArchiveCategorizationRuleResponse = ArchiveCategorizationRuleRespons
 
 export type PreviewCategorizationRulesData = {
     body: CategorizationPreviewRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -13698,11 +13698,11 @@ export type PreviewCategorizationRulesResponse = PreviewCategorizationRulesRespo
 
 export type ApplyCategorizationRulesData = {
     body: CategorizationApplyRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path?: never;
     query?: never;
@@ -13861,11 +13861,11 @@ export type ListTransactionsResponse = ListTransactionsResponses[keyof ListTrans
 
 export type CreateTransactionData = {
     body: CreateTransactionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -13967,11 +13967,11 @@ export type GetTransactionResponse = GetTransactionResponses[keyof GetTransactio
 
 export type UpdateTransactionData = {
     body: UpdateTransactionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -14032,11 +14032,11 @@ export type UpdateTransactionResponse = UpdateTransactionResponses[keyof UpdateT
 
 export type ReplaceTransactionSplitsData = {
     body: ReplaceTransactionSplitsRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -14140,11 +14140,11 @@ export type GetTransactionRefundableResponse = GetTransactionRefundableResponses
 
 export type CreateTransactionRefundData = {
     body: CreateRefundRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -14427,11 +14427,11 @@ export type ReadTransactionFacetsResponse = ReadTransactionFacetsResponses[keyof
 
 export type BulkEditTransactionsData = {
     body: BulkEditRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Required to apply, ignored by a preview. Retries the same operation safely for seven days. A replayed response adds `Idempotency-Replayed: true`.
          */
@@ -14494,11 +14494,11 @@ export type BulkEditTransactionsResponse = BulkEditTransactionsResponses[keyof B
 
 export type VoidTransactionData = {
     body: VoidTransactionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -14605,11 +14605,11 @@ export type ReadAccountReconciliationResponse = ReadAccountReconciliationRespons
 
 export type ResolveAccountReconciliationData = {
     body: ResolveAccountReconciliationRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -14674,11 +14674,11 @@ export type ResolveAccountReconciliationResponse = ResolveAccountReconciliationR
 
 export type ReconcileTransactionData = {
     body: ReconcileTransactionRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -14739,11 +14739,11 @@ export type ReconcileTransactionResponse = ReconcileTransactionResponses[keyof R
 
 export type DuplicateTransactionData = {
     body?: never;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -14796,11 +14796,11 @@ export type DuplicateTransactionResponse = DuplicateTransactionResponses[keyof D
 
 export type CreateTransferData = {
     body: CreateTransferRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same creation safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. Required only when a transaction source is IMPORT or PROVIDER. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -14902,11 +14902,11 @@ export type GetTransferResponse = GetTransferResponses[keyof GetTransferResponse
 
 export type UpdateTransferData = {
     body: UpdateTransferRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -14967,11 +14967,11 @@ export type UpdateTransferResponse = UpdateTransferResponses[keyof UpdateTransfe
 
 export type VoidTransferData = {
     body: VoidTransferRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         id: string;
@@ -15113,11 +15113,11 @@ export type ReadPeriodStatusResponse = ReadPeriodStatusResponses[keyof ReadPerio
 
 export type ClosePeriodData = {
     body?: ClosePeriodRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         /**
@@ -15177,11 +15177,11 @@ export type ClosePeriodResponse = ClosePeriodResponses[keyof ClosePeriodResponse
 
 export type ReopenPeriodData = {
     body: ReopenPeriodRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         /**
@@ -15505,7 +15505,7 @@ export type RecordPortfolioTakeoverData = {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
         /**
          * Retries the same write safely for seven days: the same key with the same body replays the first response without a second row, the same key with another body answers 409. A replayed successful response adds `Idempotency-Replayed: true`.
          */
@@ -15566,11 +15566,11 @@ export type RecordPortfolioTakeoverResponse = RecordPortfolioTakeoverResponses[k
 
 export type PreviewPortfolioTakeoverData = {
     body: PortfolioTakeoverRequest;
-    headers: {
+    headers?: {
         /**
          * Double-submit CSRF token: the value of the `csrf_token` cookie from a prior safe response. Rejected with 403 if missing, altered, or expired.
          */
-        'X-CSRF-TOKEN': string;
+        'X-CSRF-TOKEN'?: string;
     };
     path: {
         accountId: string;

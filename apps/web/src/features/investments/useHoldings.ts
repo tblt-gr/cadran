@@ -1,6 +1,6 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readHoldings, type ReadHoldingsData } from '@cadran/api-client';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 
 export type HoldingsSort = NonNullable<NonNullable<ReadHoldingsData['query']>['sort']>;
@@ -23,13 +23,11 @@ export function parseHoldingsView(value: string | null): HoldingsViewMode {
 export function useHoldings(sort: HoldingsSort) {
   return useQuery({
     queryKey: ['holdings', sort],
-    retry: false,
     // A sort click keeps the rows, and the disclosures opened on them, while the new order loads.
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
-      const result = await readHoldings({ ...authApiOptions(), query: { sort }, signal });
-      if (!result.response?.ok || !result.data) throw operationRequestError(result);
-      return result.data;
+      const result = await readHoldings({ query: { sort }, signal });
+      return unwrap(result, operationRequestError);
     },
   });
 }

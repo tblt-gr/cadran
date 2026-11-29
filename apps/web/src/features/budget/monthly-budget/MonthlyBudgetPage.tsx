@@ -1,3 +1,5 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { MonthlyBudgetRouteError } from './monthly-budget-route-error/MonthlyBudgetRouteError';
 import { MonthlyBudgetHeader } from './monthly-budget-header/MonthlyBudgetHeader';
 import { BudgetNavigation } from '@/features/budget/budget-navigation/BudgetNavigation';
@@ -8,7 +10,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHeaderTitle } from '@/components/layout/header/HeaderTitleContext';
 import { Toast } from '@/components/ui/toast/Toast';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { GoalPanel } from '@/features/goals/goal-panel/GoalPanel';
 import { useGoalPanelOpen } from '@/features/goals/goal-panel/goalPanelSearch';
@@ -70,7 +71,6 @@ export function MonthlyBudgetPage({ periodKey, today: injectedToday }: MonthlyBu
     queryKey: ['monthly-ledger', queryMonth, axis, upcoming.includeUpcoming],
     queryFn: async ({ signal }) => {
       const result = await readMonthlyLedger({
-        ...authApiOptions(),
         query: {
           month: queryMonth,
           includeUpcoming: upcoming.includeUpcoming,
@@ -78,13 +78,11 @@ export function MonthlyBudgetPage({ periodKey, today: injectedToday }: MonthlyBu
         },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw new Error('monthly-ledger');
-      return result.data;
+      return unwrap(result, problemError);
     },
     // Only an axis change keeps the previous payload; another month never shows foreign figures.
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === queryMonth ? previous : undefined,
-    retry: false,
   });
 
   const activeAccounts = useActiveBudgetAccounts(parsed.kind === 'valid');
@@ -180,14 +178,12 @@ export function MonthlyBudgetPage({ periodKey, today: injectedToday }: MonthlyBu
       ) : null}
 
       {history.status === 'error' ? null : ledger.isError ? (
-        <section className={`card ${styles.routeError}`} role="alert">
-          <h2>{t('budget.monthly.error.title')}</h2>
-          <p>{monthLabel}</p>
-          <p>{t('budget.monthly.error.description')}</p>
-          <button className="secondary-action" onClick={() => void ledger.refetch()} type="button">
-            {t('foundation.retry')}
-          </button>
-        </section>
+        <QueryState
+          kind="error"
+          title={t('budget.monthly.error.title')}
+          description={[monthLabel ?? [], t('budget.monthly.error.description')].flat()}
+          onRetry={() => void ledger.refetch()}
+        />
       ) : (
         <MonthlyWorkspace
           ledger={ledger.data ?? null}

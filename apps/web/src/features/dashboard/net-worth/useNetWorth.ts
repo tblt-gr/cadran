@@ -1,6 +1,6 @@
+import { unwrap } from '@/lib/apiRequest';
 import { readNetWorth, readNetWorthHistory } from '@cadran/api-client';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { netWorthRequestError } from './netWorthError';
 
 import type { NetWorthPeriod } from '@/features/dashboard/net-worth-period/useNetWorthPeriod';
@@ -15,14 +15,9 @@ export function useNetWorth(enabled = true) {
     enabled,
     queryKey: ['net-worth'],
     queryFn: async ({ signal }) => {
-      const result = await readNetWorth({ ...authApiOptions(), signal });
-      if (!result.response?.ok || !result.data) {
-        throw netWorthRequestError(result);
-      }
-
-      return result.data;
+      const result = await readNetWorth({ signal });
+      return unwrap(result, netWorthRequestError);
     },
-    retry: false,
   });
 }
 
@@ -32,16 +27,10 @@ export function useNetWorthHistory(period: NetWorthPeriod) {
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
       const result = await readNetWorthHistory({
-        ...authApiOptions(),
         query: { period },
         signal,
       });
-      if (!result.response?.ok || !result.data) {
-        throw netWorthRequestError(result);
-      }
-
-      return result.data;
+      return unwrap(result, netWorthRequestError);
     },
-    retry: false,
   });
 }

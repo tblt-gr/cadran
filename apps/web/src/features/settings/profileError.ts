@@ -1,5 +1,4 @@
-import type { Problem } from '@cadran/api-client';
-
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import { classifyProblem } from '@/lib/apiProblem';
 
 /**
@@ -25,12 +24,12 @@ const PROBLEM_KINDS: Record<string, ProfileErrorKind> = {
   '/problems/common-password': 'commonPassword',
 };
 
-export class ProfileRequestError extends Error {
+export class ProfileRequestError extends ProblemError {
   readonly kind: ProfileErrorKind;
 
-  constructor(status: number, problem: Problem | undefined) {
-    super(`Profile request failed with status ${status}.`);
-    this.kind = classify(status, problem?.type);
+  constructor(result: FailedResult) {
+    super(result, 'Profile');
+    this.kind = classify(this.status, this.type);
   }
 }
 
@@ -46,11 +45,8 @@ function classify(status: number, problemType: string | undefined): ProfileError
   return kind === 'stale' || kind === 'conflict' || kind === 'invalid' ? 'network' : kind;
 }
 
-export function profileRequestError(result: {
-  error?: unknown;
-  response?: Response;
-}): ProfileRequestError {
-  return new ProfileRequestError(result.response?.status ?? 0, result.error as Problem | undefined);
+export function profileRequestError(result: FailedResult): ProfileRequestError {
+  return new ProfileRequestError(result);
 }
 
 export function profileErrorKind(error: unknown, isError: boolean): ProfileErrorKind | null {

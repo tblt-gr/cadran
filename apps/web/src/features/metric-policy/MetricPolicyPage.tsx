@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/ui/query-state/QueryState';
 import type { MetricPolicy } from '@cadran/api-client';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -41,18 +42,11 @@ export function MetricPolicyPage() {
       {policies.isPending && policies.data === undefined ? (
         <MetricPolicyPageSkeleton status={t('metricPolicy.loading')} />
       ) : policies.isError ? (
-        <section className={`card ${styles.state}`} role="alert">
-          <h2>{t(unauthorized ? 'metricPolicy.unauthorized' : 'metricPolicy.error')}</h2>
-          {!unauthorized ? (
-            <button
-              className="secondary-action"
-              onClick={() => void policies.refetch()}
-              type="button"
-            >
-              {t('foundation.retry')}
-            </button>
-          ) : null}
-        </section>
+        <QueryState
+          kind={unauthorized ? 'unauthorized' : 'error'}
+          title={t(unauthorized ? 'metricPolicy.unauthorized' : 'metricPolicy.error')}
+          onRetry={() => void policies.refetch()}
+        />
       ) : (
         <>
           <ActiveMetricPolicyCard

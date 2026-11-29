@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   createTransaction,
   createTransfer,
@@ -6,7 +7,7 @@ import {
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
-import { idempotentApiOptions } from '@/features/auth/apiOptions';
+import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { transactionRequestError } from '@/features/transactions/transactionError';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
@@ -49,12 +50,9 @@ export function useAccountDetailMutations({
     mutationFn: async (body: CreateTransactionRequest) => {
       const key = transactionDraft.keyFor(body);
       const result = await withCsrfRetry(() =>
-        createTransaction({ ...idempotentApiOptions(key), body }),
+        createTransaction({ ...idempotencyOptions(key), body }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       transactionDraft.release();
@@ -67,12 +65,9 @@ export function useAccountDetailMutations({
     mutationFn: async (body: CreateTransferRequest) => {
       const key = transferDraft.keyFor(body);
       const result = await withCsrfRetry(() =>
-        createTransfer({ ...idempotentApiOptions(key), body }),
+        createTransfer({ ...idempotencyOptions(key), body }),
       );
-      if (!result.response?.ok || !result.data) {
-        throw transactionRequestError(result);
-      }
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     onSuccess: async () => {
       transferDraft.release();

@@ -1,5 +1,5 @@
+import { unwrap } from '@/lib/apiRequest';
 import { listCategories, type Category } from '@cadran/api-client';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { categoryRequestError } from './categoryError';
 
 const PAGE_SIZE = 100;
@@ -17,16 +17,13 @@ export async function listAllCategories(
   let total = 0;
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const result = await listCategories({
-      ...authApiOptions(),
       query: { includeArchived, page, pageSize: PAGE_SIZE },
       signal,
     });
-    if (!result.response?.ok || !result.data) {
-      throw categoryRequestError(result);
-    }
-    total = result.data.total;
-    items.push(...result.data.items);
-    if (result.data.items.length === 0 || items.length >= result.data.total) {
+    const data = unwrap(result, categoryRequestError);
+    total = data.total;
+    items.push(...data.items);
+    if (data.items.length === 0 || items.length >= data.total) {
       break;
     }
   }

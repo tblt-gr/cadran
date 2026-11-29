@@ -2,7 +2,6 @@ import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { removeLifeInsuranceFeeTerms, removeEuroFundRate } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import {
   useLifeInsuranceMutation,
   lifeInsuranceError,
@@ -24,7 +23,6 @@ export function RemoveRecordModal({
     accountId,
     () =>
       (kind === 'fee' ? removeLifeInsuranceFeeTerms : removeEuroFundRate)({
-        ...authApiOptions(),
         path: { id },
       }),
     onClose,

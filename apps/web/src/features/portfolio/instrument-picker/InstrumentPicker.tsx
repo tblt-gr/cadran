@@ -1,8 +1,8 @@
+import { unwrap, problemError } from '@/lib/apiRequest';
 import { listInstruments, type Instrument } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import { InstrumentEditorModal } from '@/features/investments/instruments/instrument-editor-modal/InstrumentEditorModal';
 import { InstrumentPickerSkeleton } from './InstrumentPickerSkeleton';
 import styles from './InstrumentPicker.module.css';
@@ -43,7 +43,6 @@ export function InstrumentPicker({
     enabled: open,
     queryFn: async ({ signal }) => {
       const response = await listInstruments({
-        ...authApiOptions(),
         query: {
           status: 'active',
           pageSize: 20,
@@ -53,10 +52,9 @@ export function InstrumentPicker({
         },
         signal,
       });
-      if (!response.response?.ok || !response.data) throw new Error('Instrument picker failed');
-      return response.data.items;
+      const data = unwrap(response, problemError);
+      return data.items;
     },
-    retry: false,
   });
   const items = (result.data ?? []).filter(
     (item) => !instrumentType || item.instrumentType === instrumentType,

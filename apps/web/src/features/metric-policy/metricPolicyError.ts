@@ -1,5 +1,4 @@
-import type { MetricPolicyProblem } from '@cadran/api-client';
-
+import { type FailedResult, ProblemError } from '@/lib/apiRequest';
 import { classifyProblem } from '@/lib/apiProblem';
 
 export type MetricPolicyErrorKind =
@@ -23,22 +22,19 @@ const CODE_KINDS: Record<string, MetricPolicyErrorKind> = {
 };
 
 /** A refused metric policy request, classified by problem code before status. */
-export class MetricPolicyRequestError extends Error {
+export class MetricPolicyRequestError extends ProblemError {
   readonly kind: MetricPolicyErrorKind;
 
-  constructor(status: number, problem: MetricPolicyProblem | undefined) {
-    super(`Metric policy request failed with status ${status}.`);
-    const kind = classifyProblem(status, problem?.code, CODE_KINDS);
+  constructor(result: FailedResult) {
+    super(result, 'Metric policy');
+    const kind = classifyProblem(this.status, this.code, CODE_KINDS);
     // A concurrent write has no message of its own here: retry.
     this.kind = kind === 'conflict' ? 'network' : kind;
   }
 }
 
-export function metricPolicyRequestError(result: { error?: unknown; response?: Response }) {
-  return new MetricPolicyRequestError(
-    result.response?.status ?? 0,
-    result.error as MetricPolicyProblem | undefined,
-  );
+export function metricPolicyRequestError(result: FailedResult) {
+  return new MetricPolicyRequestError(result);
 }
 
 export function metricPolicyErrorKind(error: unknown): MetricPolicyErrorKind | null {

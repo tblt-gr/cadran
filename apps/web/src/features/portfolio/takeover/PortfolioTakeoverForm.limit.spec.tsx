@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '@/lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -16,7 +17,7 @@ afterEach(cleanup);
 
 it('stops adding rows at the cap', () => {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <PortfolioTakeoverForm
         account={{ id: 'acc-1', assetCode: 'EUR' }}
         defaultDate="2026-10-31"

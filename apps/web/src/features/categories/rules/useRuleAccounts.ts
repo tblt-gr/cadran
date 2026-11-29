@@ -11,7 +11,6 @@ export function useRuleAccounts() {
   const query = useQuery({
     queryKey: ['accounts', 'rule-scope'],
     queryFn: ({ signal }) => listRuleScopeAccounts(signal),
-    retry: false,
   });
   const available = query.isSuccess && query.data !== undefined;
   const unauthorized =

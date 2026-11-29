@@ -1,3 +1,4 @@
+import { unwrap } from '@/lib/apiRequest';
 import {
   listTransactions,
   type ListTransactionsData,
@@ -5,7 +6,6 @@ import {
 } from '@cadran/api-client';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { authApiOptions } from '@/features/auth/apiOptions';
 import {
   TransactionRequestError,
   transactionRequestError,
@@ -37,16 +37,13 @@ export function useTransactionPages(filters: Filters, impossible: boolean, accou
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ signal, pageParam }) => {
       const result = await listTransactions({
-        ...authApiOptions(),
         query: { ...filters, cursor: pageParam, pageSize: 50 },
         signal,
       });
-      if (!result.response?.ok || !result.data) throw transactionRequestError(result);
-      return result.data;
+      return unwrap(result, transactionRequestError);
     },
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     enabled: !impossible,
-    retry: false,
     gcTime: 0,
     // A later cursor is bound to the first page's watermark. Refresh explicitly from the start.
     refetchOnWindowFocus: false,
