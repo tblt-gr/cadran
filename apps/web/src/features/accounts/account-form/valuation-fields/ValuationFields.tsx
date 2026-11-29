@@ -1,7 +1,7 @@
 import type { AccountKind, AccountValuationMode, LiquidityLevel } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import type { AccountOrigin } from '@/features/accounts/account-form/accountOrigin';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import { POSITION_KINDS } from '@/features/accounts/account-form/positionKinds';
 import {
   productFeedsValuationMode,
@@ -49,7 +49,6 @@ export function ValuationFields({
         error={invalid ? t('accounts.validation.valuationMode') : undefined}
         hint={origin ? t('accounts.form.valuationFromProduct') : undefined}
         label={t('accounts.fields.valuationMode')}
-        name="valuation-mode"
       >
         {({ fieldId, describedBy }) => (
           <select
@@ -75,7 +74,7 @@ export function ValuationFields({
         )}
       </FormField>
 
-      <FormField label={t('accounts.fields.liquidityLevel')} name="liquidity-level">
+      <FormField label={t('accounts.fields.liquidityLevel')}>
         {({ fieldId }) => (
           <select
             id={fieldId}

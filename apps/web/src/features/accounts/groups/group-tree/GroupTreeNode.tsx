@@ -2,6 +2,8 @@ import type { AccountGroup } from '@cadran/api-client';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
+import { MoveButtons } from '@/components/ui/move-buttons/MoveButtons';
+import type { useMoveFocus } from '@/hooks/use-move-focus';
 import { ColorDot } from '@/components/ui/color-dot/ColorDot';
 import { canonicalGroupColor } from '@/features/accounts/group-color';
 import type { TreeNode } from '@/lib/tree/buildTree';
@@ -11,6 +13,7 @@ import styles from './GroupTree.module.css';
 
 interface GroupTreeNodeProps {
   node: TreeNode<AccountGroup>;
+  buttonRef: ReturnType<typeof useMoveFocus>['buttonRef'];
   onArchive: (group: AccountGroup) => void;
   onEdit: (group: AccountGroup) => void;
   moveDisabled: boolean;
@@ -27,6 +30,7 @@ interface GroupTreeNodeProps {
 
 export function GroupTreeNode({
   node,
+  buttonRef,
   moveDisabled,
   onArchive,
   onEdit,
@@ -79,30 +83,17 @@ export function GroupTreeNode({
           </p>
         </div>
         {reordering && !archived ? (
-          <>
-            <button
-              aria-label={t('accountGroups.reorder.moveUp', { label: group.label })}
-              className={`icon-ghost ${styles.moveButton}`}
-              data-move={`${group.id}:up`}
-              disabled={moveDisabled || index <= 0}
-              onClick={() => onMove(group, 'up', active[index - 1]!.id, siblingIds)}
-              title={t('accountGroups.reorder.moveUp', { label: group.label })}
-              type="button"
-            >
-              <Icon name="arrow-up" />
-            </button>
-            <button
-              aria-label={t('accountGroups.reorder.moveDown', { label: group.label })}
-              className={`icon-ghost ${styles.moveButton}`}
-              data-move={`${group.id}:down`}
-              disabled={moveDisabled || index < 0 || index >= active.length - 1}
-              onClick={() => onMove(group, 'down', active[index + 2]?.id ?? null, siblingIds)}
-              title={t('accountGroups.reorder.moveDown', { label: group.label })}
-              type="button"
-            >
-              <Icon name="arrow-down" />
-            </button>
-          </>
+          <MoveButtons
+            canMoveDown={index >= 0 && index < active.length - 1}
+            canMoveUp={index > 0}
+            disabled={moveDisabled}
+            downLabel={t('accountGroups.reorder.moveDown', { label: group.label })}
+            downRef={buttonRef(group.id, 'down')}
+            onMoveDown={() => onMove(group, 'down', active[index + 2]?.id ?? null, siblingIds)}
+            onMoveUp={() => onMove(group, 'up', active[index - 1]!.id, siblingIds)}
+            upLabel={t('accountGroups.reorder.moveUp', { label: group.label })}
+            upRef={buttonRef(group.id, 'up')}
+          />
         ) : null}
         <GroupTreeActions group={group} onArchive={onArchive} onEdit={onEdit} />
       </div>
@@ -111,6 +102,7 @@ export function GroupTreeNode({
           {expanded
             ? children.map((child) => (
                 <GroupTreeNode
+                  buttonRef={buttonRef}
                   key={child.item.id}
                   moveDisabled={moveDisabled}
                   node={child}

@@ -6,7 +6,7 @@ import { FormSection } from '@/components/ui/form-layout/FormSection';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import skeletonStyles from '@/components/ui/skeleton/Skeleton.module.css';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import styles from './RecordBalanceForm.module.css';
 
 /** Mirrors RecordBalanceForm element for element in its initial recording state. */
@@ -16,7 +16,6 @@ export function RecordBalanceFormSkeleton() {
     <FormField
       label={t(`accounts.balances.fields.${name}`)}
       hint={t(`accounts.balances.${name}Hint`)}
-      name={`balance-${name === 'asOf' ? 'as-of' : name}`}
     >
       {() => <SkeletonBlock className={skeletonStyles.fieldControl} />}
     </FormField>

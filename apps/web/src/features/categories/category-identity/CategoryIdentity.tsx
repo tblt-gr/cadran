@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { ColorDot } from '@/components/ui/color-dot/ColorDot';
-import { canonicalCategoryColor } from '@/features/categories/category-color';
-import { categoryIcon } from '@/features/categories/category-icons';
+import { CategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import styles from './CategoryIdentity.module.css';
 
 interface CategoryIdentityProps {
@@ -18,22 +16,9 @@ interface CategoryIdentityProps {
  * removes pixels: no placeholder glyph and no reserved gap.
  */
 export function CategoryIdentity({ color, icon, label }: CategoryIdentityProps) {
-  const artwork = categoryIcon(icon);
-  const mark = canonicalCategoryColor(color);
-
   return (
-    <span
-      className={styles.identity}
-      data-color={mark ?? undefined}
-      data-icon={artwork?.key ?? 'none'}
-    >
-      {artwork ? (
-        <svg aria-hidden="true" className={styles.glyph} focusable="false" viewBox="0 0 24 24">
-          <path d={artwork.path} stroke={mark ?? undefined} />
-        </svg>
-      ) : (
-        <ColorDot color={mark} />
-      )}
+    <span className={styles.identity}>
+      <CategoryMark color={color} icon={icon} />
       <span className={styles.label}>{label}</span>
     </span>
   );

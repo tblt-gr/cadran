@@ -45,7 +45,7 @@ describe('GoalScopeField', () => {
 
   it('loads and lists accounts for an account-scoped metric', async () => {
     api.listAccounts.mockResolvedValue({
-      data: { items: [{ id: 'a1', label: 'Compte courant' }] },
+      data: { items: [{ id: 'a1', label: 'Compte courant' }], total: 1 },
       response: new Response(null, { status: 200 }),
     });
     renderField({ scopeType: 'ACCOUNT' });

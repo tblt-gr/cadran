@@ -1,5 +1,6 @@
 import type { AnnualAggregate } from '@cadran/api-client';
 import { monthHref } from '@/features/budget/monthly-budget/budgetPeriod';
+import { ANALYTIC_AXES } from '@/features/categories/category-axes';
 
 export const MAX_ANNUAL_COLUMNS = 40;
 
@@ -19,14 +20,7 @@ export const INDICATOR_COLUMN_IDS = [
   'endNetWorth',
 ] as const;
 
-export const AXIS_IDS = [
-  'DISCRETIONARY',
-  'ESSENTIAL',
-  'FIXED',
-  'PERSONAL',
-  'PROFESSIONAL',
-  'VARIABLE',
-] as const;
+export const AXIS_IDS = ANALYTIC_AXES;
 
 export type SummaryRowId =
   'total' | 'average' | 'median' | 'minimum' | 'maximum' | 'previousYearAverage';

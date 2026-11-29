@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 
 interface LifecycleFieldsProps {
   advanced?: boolean;
@@ -35,7 +35,6 @@ export function LifecycleFields({
         <FormField
           error={openedOnInvalid ? t('accounts.validation.openedOn') : undefined}
           label={t('accounts.fields.openedOn')}
-          name="opened-on"
         >
           {({ fieldId, describedBy }) => (
             <input
@@ -57,7 +56,6 @@ export function LifecycleFields({
           error={closedOnInvalid ? t('accounts.validation.closedOn') : undefined}
           hint={t('accounts.form.closedOnHint')}
           label={t('accounts.fields.closedOn')}
-          name="closed-on"
         >
           {({ fieldId, describedBy }) => (
             <input

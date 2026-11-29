@@ -1,4 +1,5 @@
 import type { RecurrenceCandidate } from '@cadran/api-client';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CandidateCard } from '@/features/recurrences/candidate-list/CandidateCard';
 import styles from '@/features/recurrences/RecurrencesPage.module.css';
@@ -20,13 +21,14 @@ export function CandidatesSection({
   partial,
 }: CandidatesSectionProps) {
   const { t } = useTranslation();
+  const titleId = useId();
   // Nothing detected: the section has nothing to say, so it is not drawn at all.
   if (candidates.length === 0) return null;
 
   return (
-    <section aria-labelledby="recurrence-candidates-title" className={styles.section}>
+    <section aria-labelledby={titleId} className={styles.section}>
       <div className={styles.sectionHeading}>
-        <h3 id="recurrence-candidates-title">{t('recurrences.candidates.title')}</h3>
+        <h3 id={titleId}>{t('recurrences.candidates.title')}</h3>
         {partial ? (
           <span className={styles.partial}>{t('recurrences.candidates.partial')}</span>
         ) : null}

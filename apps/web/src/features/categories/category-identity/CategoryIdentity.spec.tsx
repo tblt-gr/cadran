@@ -2,8 +2,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CategoryIdentity } from './CategoryIdentity';
 
-function tag(container: HTMLElement) {
-  return container.firstElementChild as HTMLElement;
+function mark(container: HTMLElement) {
+  return container.querySelector('[data-icon]');
 }
 
 describe('CategoryIdentity', () => {
@@ -17,7 +17,7 @@ describe('CategoryIdentity', () => {
     expect(screen.getByText('Restaurants')).toBeTruthy();
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('path')?.getAttribute('stroke')).toBe('#AABBCC');
-    expect(tag(container).getAttribute('data-color')).toBe('#AABBCC');
+    expect(mark(container)?.getAttribute('data-color')).toBe('#AABBCC');
     expect(container.querySelector('[style]')).toBeNull();
   });
 
@@ -52,7 +52,7 @@ describe('CategoryIdentity', () => {
       const { container } = render(<CategoryIdentity color={color} label="Restaurants" />);
 
       expect(container.querySelector('[style]')).toBeNull();
-      expect(tag(container).hasAttribute('data-color')).toBe(false);
+      expect(mark(container)).toBeNull();
       expect(container.querySelector('[data-color-dot]')).toBeNull();
       expect(screen.getByText('Restaurants')).toBeTruthy();
     },

@@ -8,11 +8,12 @@ import {
   type PortfolioValuationRequest,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
+import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { formatCalendarNumericDay } from '@/lib/decimal';
 import { useValuationDraft } from '@/features/portfolio/valuations/useValuations';
 import {
@@ -68,14 +69,10 @@ export function ValuationModal({
     replacing?.valuedOn ?? initialDate ?? null,
   );
   const draft = useValuationDraft(account.id, confirmed);
-  const attempt = useRef<{ body: string; key: string } | null>(null);
+  const submission = useSubmissionKey();
   const save = useMutation({
     mutationFn: async (request: PortfolioValuationRequest) => {
-      const body = JSON.stringify(request);
-      if (attempt.current?.body !== body) {
-        attempt.current = { body, key: crypto.randomUUID() };
-      }
-      const { headers } = idempotencyOptions(attempt.current.key);
+      const { headers } = idempotencyOptions(submission.keyFor(request));
       const result = await withCsrfRetry(() =>
         recordPortfolioValuation({
           headers,
@@ -86,6 +83,7 @@ export function ValuationModal({
       return unwrap(result, valuationRequestError);
     },
     onSuccess: async (valuation) => {
+      submission.release();
       client.setQueryData(['portfolio-valuation', valuation.id], valuation);
       onSaved(valuation);
       await invalidatePortfolioReads(client, account.id, { valuations: true });

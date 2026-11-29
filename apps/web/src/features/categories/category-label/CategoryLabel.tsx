@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { canonicalCategoryColor } from '@/features/categories/category-color';
-import { categoryIcon } from '@/features/categories/category-icons';
-import { CategorySwatch } from '@/features/categories/category-swatch/CategorySwatch';
+import { CategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import styles from './CategoryLabel.module.css';
 
 /**
@@ -17,10 +15,9 @@ export function CategoryLabel({
   icon?: string | null;
   children: ReactNode;
 }) {
-  const marked = Boolean(categoryIcon(icon) || canonicalCategoryColor(color));
   return (
     <span className={styles.label}>
-      {marked ? <CategorySwatch color={color} icon={icon} /> : null}
+      <CategoryMark color={color} icon={icon} />
       <span className={styles.text}>{children}</span>
     </span>
   );

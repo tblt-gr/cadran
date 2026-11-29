@@ -1,7 +1,7 @@
 import type { Category, CategoryType } from '@cadran/api-client';
 import { useId, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CategorySwatch } from '@/features/categories/category-swatch/CategorySwatch';
+import { CategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { CategoryOptionList } from './category-option-list/CategoryOptionList';
 import { useCategoryCombobox } from './useCategoryCombobox';
 import styles from './CategoryPicker.module.css';
@@ -110,7 +110,7 @@ export function CategoryPicker({
       <div className={styles.control} data-invalid={error ? 'true' : undefined}>
         <span className={hasSelection ? `${styles.chip} ${styles.selected}` : styles.chip}>
           {hasSelection ? (
-            <CategorySwatch color={combobox.selectedFill} icon={combobox.selectedIconKey} />
+            <CategoryMark color={combobox.selectedFill} icon={combobox.selectedIconKey} />
           ) : null}
           <input
             {...combobox.inputProps}

@@ -1,6 +1,7 @@
 import type { Account, CreateTransactionRequest } from '@cadran/api-client';
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import {
   hasRecordedAmount,
   SignedAmountHint,
@@ -49,6 +50,8 @@ interface TransactionMainFieldsProps {
   showErrors: boolean;
   /** The date is later this month, so the row can only be pending. */
   upcoming: boolean;
+  /** Id of the planned-date hint, which the state field also points at. */
+  upcomingHintId: string;
   /** The values with the default account and the planned state applied. */
   resolvedAccountId: string;
   values: TransactionFormValues;
@@ -70,6 +73,7 @@ export function TransactionMainFields({
   resolvedAccountId,
   showErrors,
   upcoming,
+  upcomingHintId,
   values,
 }: TransactionMainFieldsProps) {
   const { t, i18n } = useTranslation();
@@ -92,77 +96,70 @@ export function TransactionMainFields({
 
   return (
     <>
-      <label>
-        <span>{t('transactions.fields.account')}</span>
-        <select
-          aria-describedby={
-            [
-              editing ? 'transaction-account-hint' : undefined,
-              showErrors && errors.accountId ? `${errorId}-accountId` : undefined,
-            ]
-              .filter(Boolean)
-              .join(' ') || undefined
-          }
-          aria-invalid={showErrors && errors.accountId ? true : undefined}
-          aria-label={t('transactions.fields.account')}
-          disabled={editing}
-          onChange={(event) => {
-            onAccountChosen();
-            set('accountId', event.target.value);
-          }}
-          value={resolvedAccountId}
-        >
-          {!editing ? (
-            <option value="">{t('transactions.transfer.fields.selectAccount')}</option>
-          ) : null}
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id}>
-              {accountOptionLabel(account)}
-            </option>
-          ))}
-        </select>
-        {showErrors && errors.accountId ? (
-          <small id={`${errorId}-accountId`}>{t('transactions.validation.account')}</small>
-        ) : null}
-        {balanceAfter ? (
-          <small className={styles.hint}>
-            {t('transactions.transfer.balanceAfter', {
-              amount: formatAmount(balanceAfter.value, balanceAfter.assetCode, i18n.language),
-            })}
-          </small>
-        ) : null}
-        {editing ? (
-          <small className={styles.hint} id="transaction-account-hint">
-            {t('transactions.form.accountLocked')}
-          </small>
-        ) : null}
-      </label>
+      <FormField
+        error={showErrors && errors.accountId ? t('transactions.validation.account') : undefined}
+        hint={
+          balanceAfter || editing ? (
+            <>
+              {balanceAfter ? (
+                <span className={styles.line}>
+                  {t('transactions.transfer.balanceAfter', {
+                    amount: formatAmount(balanceAfter.value, balanceAfter.assetCode, i18n.language),
+                  })}
+                </span>
+              ) : null}
+              {editing ? (
+                <span className={styles.line}>{t('transactions.form.accountLocked')}</span>
+              ) : null}
+            </>
+          ) : undefined
+        }
+        label={t('transactions.fields.account')}
+      >
+        {({ fieldId, describedBy }) => (
+          <select
+            aria-describedby={describedBy}
+            aria-invalid={showErrors && errors.accountId ? true : undefined}
+            disabled={editing}
+            id={fieldId}
+            onChange={(event) => {
+              onAccountChosen();
+              set('accountId', event.target.value);
+            }}
+            value={resolvedAccountId}
+          >
+            {!editing ? (
+              <option value="">{t('transactions.transfer.fields.selectAccount')}</option>
+            ) : null}
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {accountOptionLabel(account)}
+              </option>
+            ))}
+          </select>
+        )}
+      </FormField>
 
-      <label>
-        <span>{t('transactions.fields.bookedOn')}</span>
-        <input
-          aria-describedby={
-            [
-              upcoming ? 'transaction-upcoming-hint' : undefined,
-              showErrors && errors.bookedOn ? `${errorId}-bookedOn` : undefined,
-            ]
-              .filter(Boolean)
-              .join(' ') || undefined
-          }
-          aria-invalid={showErrors && errors.bookedOn ? true : undefined}
-          onChange={(event) => set('bookedOn', event.target.value)}
-          type="date"
-          value={values.bookedOn}
-        />
-        {upcoming ? (
-          <small className={styles.hint} id="transaction-upcoming-hint">
-            {t('transactions.form.upcomingHint')}
-          </small>
-        ) : null}
-        {showErrors && errors.bookedOn ? (
-          <small id={`${errorId}-bookedOn`}>{t('transactions.validation.bookedOn')}</small>
-        ) : null}
-      </label>
+      <FormField
+        error={showErrors && errors.bookedOn ? t('transactions.validation.bookedOn') : undefined}
+        hint={
+          upcoming ? (
+            <span id={upcomingHintId}>{t('transactions.form.upcomingHint')}</span>
+          ) : undefined
+        }
+        label={t('transactions.fields.bookedOn')}
+      >
+        {({ fieldId, describedBy }) => (
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={showErrors && errors.bookedOn ? true : undefined}
+            id={fieldId}
+            onChange={(event) => set('bookedOn', event.target.value)}
+            type="date"
+            value={values.bookedOn}
+          />
+        )}
+      </FormField>
 
       <TransactionLabelFields
         errorId={errorId}
@@ -173,61 +170,78 @@ export function TransactionMainFields({
         values={values}
       />
 
-      <label>
-        <span>{t('transactions.fields.amount')}</span>
-        <input
-          aria-describedby={[
-            hasRecordedAmount(values.amountValue) ? `${errorId}-amountHint` : null,
-            showErrors && errors.amountValue ? `${errorId}-amountValue` : null,
-            insufficient ? `${errorId}-insufficient` : null,
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          aria-invalid={(showErrors && errors.amountValue) || insufficient ? true : undefined}
-          aria-label={t('transactions.fields.amount')}
-          autoComplete="off"
-          inputMode="decimal"
-          onChange={(event) => set('amountValue', event.target.value)}
-          ref={amountInput}
-          spellCheck={false}
-          value={values.amountValue}
-        />
-        {showErrors && errors.amountValue ? (
-          <small id={`${errorId}-amountValue`}>{t('transactions.validation.amount')}</small>
-        ) : null}
-        {insufficient ? (
-          <small id={`${errorId}-insufficient`}>
-            <InsufficientBalanceMessage date={insufficient.day} />
-          </small>
-        ) : null}
-        <SignedAmountHint
-          assetCode={amountAssetCode}
-          direction={direction}
-          id={`${errorId}-amountHint`}
-          recordedOnly
-          typed={values.amountValue}
-        />
-      </label>
+      <FormField
+        error={
+          (showErrors && errors.amountValue) || insufficient ? (
+            <>
+              {showErrors && errors.amountValue ? (
+                <span className={styles.line}>{t('transactions.validation.amount')}</span>
+              ) : null}
+              {insufficient ? (
+                <span className={styles.line}>
+                  <InsufficientBalanceMessage date={insufficient.day} />
+                </span>
+              ) : null}
+            </>
+          ) : undefined
+        }
+        label={t('transactions.fields.amount')}
+      >
+        {({ fieldId, describedBy }) => (
+          <>
+            <input
+              aria-describedby={
+                [
+                  hasRecordedAmount(values.amountValue) ? `${errorId}-amountHint` : null,
+                  describedBy,
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
+              aria-invalid={(showErrors && errors.amountValue) || insufficient ? true : undefined}
+              autoComplete="off"
+              id={fieldId}
+              inputMode="decimal"
+              onChange={(event) => set('amountValue', event.target.value)}
+              ref={amountInput}
+              spellCheck={false}
+              value={values.amountValue}
+            />
+            {/* Stays beside an overdraft warning: the figure is what caused it. */}
+            <SignedAmountHint
+              assetCode={amountAssetCode}
+              direction={direction}
+              id={`${errorId}-amountHint`}
+              recordedOnly
+              typed={values.amountValue}
+            />
+          </>
+        )}
+      </FormField>
 
-      <label>
-        <span>{t('transactions.fields.nature')}</span>
-        <select
-          aria-describedby={showErrors && errors.nature ? `${errorId}-nature` : undefined}
-          aria-invalid={showErrors && errors.nature ? true : undefined}
-          onChange={(event) => set('nature', event.target.value as TransactionFormValues['nature'])}
-          value={loadingRow ? '' : values.nature}
-        >
-          {loadingRow ? <option value="" /> : null}
-          {NATURES.map((nature) => (
-            <option key={nature} value={nature}>
-              {t(`transactions.natures.${nature}`)}
-            </option>
-          ))}
-        </select>
-        {showErrors && errors.nature ? (
-          <small id={`${errorId}-nature`}>{t('transactions.validation.nature')}</small>
-        ) : null}
-      </label>
+      <FormField
+        error={showErrors && errors.nature ? t('transactions.validation.nature') : undefined}
+        label={t('transactions.fields.nature')}
+      >
+        {({ fieldId, describedBy }) => (
+          <select
+            aria-describedby={describedBy}
+            aria-invalid={showErrors && errors.nature ? true : undefined}
+            id={fieldId}
+            onChange={(event) =>
+              set('nature', event.target.value as TransactionFormValues['nature'])
+            }
+            value={loadingRow ? '' : values.nature}
+          >
+            {loadingRow ? <option value="" /> : null}
+            {NATURES.map((nature) => (
+              <option key={nature} value={nature}>
+                {t(`transactions.natures.${nature}`)}
+              </option>
+            ))}
+          </select>
+        )}
+      </FormField>
 
       <label>
         <span>{t('transactions.fields.paymentMethod')}</span>

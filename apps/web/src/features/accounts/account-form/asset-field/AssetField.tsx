@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import type { AssetOptions } from '@/features/accounts/account-form/useAssetOptions';
 
 interface AssetFieldProps {
@@ -26,7 +26,6 @@ export function AssetField({ assets, invalid, onChange }: AssetFieldProps) {
             : t('accounts.form.assetLocked')
       }
       label={t('accounts.fields.assetCode')}
-      name="asset-code"
     >
       {({ fieldId, describedBy }) => (
         <select

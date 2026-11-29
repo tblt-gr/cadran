@@ -2,7 +2,7 @@ import type { Account, AccountKind } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import type { AccountOrigin } from '@/features/accounts/account-form/accountOrigin';
 import { AssetField } from '@/features/accounts/account-form/asset-field/AssetField';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import type { AssetOptions } from '@/features/accounts/account-form/useAssetOptions';
 
 const KINDS: AccountKind[] = [
@@ -60,7 +60,6 @@ export function IdentityFields({
       <FormField
         error={labelInvalid ? t('accounts.validation.label') : undefined}
         label={t('accounts.fields.label')}
-        name="label"
       >
         {({ fieldId, describedBy }) => (
           <input
@@ -78,11 +77,7 @@ export function IdentityFields({
       </FormField>
 
       {account ? (
-        <FormField
-          hint={t('accounts.form.assetLocked')}
-          label={t('accounts.fields.assetCode')}
-          name="asset-code"
-        >
+        <FormField hint={t('accounts.form.assetLocked')} label={t('accounts.fields.assetCode')}>
           {({ fieldId, describedBy }) => (
             <input
               aria-describedby={describedBy}
@@ -112,7 +107,6 @@ export function IdentityFields({
                     : undefined
         }
         label={t('accounts.fields.kind')}
-        name="kind"
       >
         {({ fieldId, describedBy }) => (
           <select

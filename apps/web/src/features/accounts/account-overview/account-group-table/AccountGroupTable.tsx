@@ -2,6 +2,7 @@ import type { Account, AccountOverviewGroup, AccountOverviewRow } from '@cadran/
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ReorderStatus } from '@/components/ui/reorder-status/ReorderStatus';
 import { AccountList } from '@/features/accounts/account-list/AccountList';
 import { AccountRequestError } from '@/features/accounts/accountError';
 import { useGroupRows } from '@/features/accounts/account-overview/useGroupRows';
@@ -82,38 +83,26 @@ export function AccountGroupTable({
   return (
     <section aria-labelledby={headingId} className={`card ${styles.group}`}>
       <AccountGroupHeading asOf={asOf} group={group} headingId={headingId} sole={sole} />
-      <p aria-live="polite" className="sr-only" role="status">
-        {movedIndex >= 0 && accounts !== null
-          ? t('accounts.overview.moved', {
-              count: group.memberCount,
-              label: accounts[movedIndex]!.label,
-              rank: movedIndex + 1,
-            })
-          : null}
-      </p>
-      {move.isError ? (
-        <p className={styles.alert} role="alert">
-          {t(stale ? 'accounts.overview.stale' : 'accounts.overview.moveFailed')}{' '}
-          {stale || lastMove === null ? (
-            <button className="secondary-action" onClick={reload} type="button">
-              {t('accounts.overview.reloadOrder')}
-            </button>
-          ) : (
-            <>
-              <button
-                className="secondary-action"
-                onClick={() => move.mutate(lastMove)}
-                type="button"
-              >
-                {t('accounts.overview.retryMove')}
-              </button>{' '}
-              <button className="secondary-action" onClick={reload} type="button">
-                {t('accounts.overview.reloadOrder')}
-              </button>
-            </>
-          )}
-        </p>
-      ) : null}
+      <ReorderStatus
+        announcement={
+          movedIndex >= 0 && accounts !== null
+            ? t('accounts.overview.moved', {
+                count: group.memberCount,
+                label: accounts[movedIndex]!.label,
+                rank: movedIndex + 1,
+              })
+            : null
+        }
+        failureMessage={
+          move.isError
+            ? t(stale ? 'accounts.overview.stale' : 'accounts.overview.moveFailed')
+            : null
+        }
+        onReload={reload}
+        onRetry={stale || lastMove === null ? null : () => move.mutate(lastMove)}
+        reloadLabel={t('accounts.overview.reloadOrder')}
+        retryLabel={t('accounts.overview.retryMove')}
+      />
       {rows.isError ? (
         <p className={styles.alert} role="alert">
           {t('accounts.overview.rowsUnavailable')}{' '}

@@ -1,42 +1,45 @@
 import { unwrap } from '@/lib/apiRequest';
 import { listAccounts, type Account, type AccountPage } from '@cadran/api-client';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { transactionRequestError } from './transactionError';
 
 const PAGE_SIZE = 100;
-const MAX_PAGE = 1_000;
+const MAX_PAGES = 10;
+/** The search for referenced accounts stops as soon as they are found, so it may go further. */
+const MAX_REFERENCED_PAGES = 1_000;
+
+async function listAccountPages(
+  includeInactive: boolean,
+  signal?: AbortSignal,
+): Promise<Account[]> {
+  return fetchAllPages(
+    async (page) =>
+      unwrap(
+        await listAccounts({
+          query: {
+            includeArchived: includeInactive,
+            includeClosed: includeInactive,
+            page,
+            pageSize: PAGE_SIZE,
+          },
+          signal,
+        }),
+        transactionRequestError,
+      ),
+    { maxPages: MAX_PAGES },
+  );
+}
 
 /** Read every option so a primary account beyond the first page is still offered. */
 export async function listActiveAccounts(signal?: AbortSignal): Promise<AccountPage> {
-  const items: Account[] = [];
+  const items = await listAccountPages(false, signal);
 
-  for (let page = 1; page <= MAX_PAGE; page += 1) {
-    const result = await listAccounts({
-      query: { includeArchived: false, includeClosed: false, page, pageSize: PAGE_SIZE },
-      signal,
-    });
-    const data = unwrap(result, transactionRequestError);
-    items.push(...data.items);
-    if (page * PAGE_SIZE >= data.total) return { ...data, items };
-  }
-
-  throw new Error('The account option limit was exceeded.');
+  return { items, total: items.length, page: 1, pageSize: items.length };
 }
 
 /** Every account of the workspace, archived and closed ones included, to name a filter chip. */
-export async function listAllAccounts(signal?: AbortSignal): Promise<Account[]> {
-  const items: Account[] = [];
-
-  for (let page = 1; page <= MAX_PAGE; page += 1) {
-    const result = await listAccounts({
-      query: { includeArchived: true, includeClosed: true, page, pageSize: PAGE_SIZE },
-      signal,
-    });
-    const data = unwrap(result, transactionRequestError);
-    items.push(...data.items);
-    if (page * PAGE_SIZE >= data.total) return items;
-  }
-
-  throw new Error('The account option limit was exceeded.');
+export function listAllAccounts(signal?: AbortSignal): Promise<Account[]> {
+  return listAccountPages(true, signal);
 }
 
 export async function listReferencedAccounts(
@@ -46,7 +49,7 @@ export async function listReferencedAccounts(
   const unresolved = new Set(accountIds);
   const resolved: Account[] = [];
 
-  for (let page = 1; unresolved.size > 0 && page <= MAX_PAGE; page += 1) {
+  for (let page = 1; unresolved.size > 0 && page <= MAX_REFERENCED_PAGES; page += 1) {
     const result = await listAccounts({
       query: { includeArchived: true, includeClosed: true, page, pageSize: PAGE_SIZE },
       signal,

@@ -5,7 +5,7 @@ import type {
   Transaction,
   UpdateTransactionRequest,
 } from '@cadran/api-client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
@@ -40,6 +40,7 @@ export function RefundEditForm({
   submitErrorDetail,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const fixedHintId = useId();
   const today = useWorkspaceToday();
   const [values, setValues] = useState(() => initialRefundEditValues(transaction, accounts, today));
   const [showErrors, setShowErrors] = useState(false);
@@ -137,11 +138,11 @@ export function RefundEditForm({
               transaction.amount.assetCode,
               i18n.language,
             )}
-            aria-describedby="refund-fixed-hint"
+            aria-describedby={fixedHintId}
           />
         </label>
       </FormGrid>
-      <p id="refund-fixed-hint">{t('transactions.form.refundFixed')}</p>
+      <p id={fixedHintId}>{t('transactions.form.refundFixed')}</p>
       <FormGrid>
         {transaction.splits.map((split) => (
           <label key={split.id}>
@@ -149,7 +150,7 @@ export function RefundEditForm({
             <input
               disabled
               value={formatAmount(split.amount.value, split.amount.assetCode, i18n.language)}
-              aria-describedby="refund-fixed-hint"
+              aria-describedby={fixedHintId}
             />
           </label>
         ))}

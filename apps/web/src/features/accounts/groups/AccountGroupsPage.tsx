@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon/Icon';
 import { Modal } from '@/components/ui/modal/Modal';
 import { Toast } from '@/components/ui/toast/Toast';
 import { ArchiveGroupDialog } from '@/features/accounts/groups/archive-group-dialog/ArchiveGroupDialog';
-import { GroupMoveStatus } from '@/features/accounts/groups/group-move-status/GroupMoveStatus';
+import { ReorderStatus } from '@/components/ui/reorder-status/ReorderStatus';
 import { GroupForm } from '@/features/accounts/groups/group-form/GroupForm';
 import { GroupPageActions } from '@/features/accounts/groups/group-page-actions/GroupPageActions';
 import { GroupTree } from '@/features/accounts/groups/group-tree/GroupTree';
@@ -116,11 +116,21 @@ export function AccountGroupsPage() {
         </p>
       ) : null}
       {pagePending ? null : (
-        <GroupMoveStatus
+        <ReorderStatus
           announcement={announcement}
-          failure={moveFailure}
+          failureMessage={
+            moveFailure === null
+              ? null
+              : t(
+                  moveFailure === 'stale'
+                    ? 'accountGroups.errors.staleOrder'
+                    : 'accountGroups.reorder.moveFailed',
+                )
+          }
           onReload={reloadOrder}
-          onRetry={lastMove ? () => move.mutate(lastMove) : null}
+          onRetry={moveFailure === 'failed' && lastMove ? () => move.mutate(lastMove) : null}
+          reloadLabel={t('accountGroups.reorder.reload')}
+          retryLabel={t('accountGroups.reorder.retry')}
         />
       )}
 

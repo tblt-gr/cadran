@@ -1,10 +1,10 @@
 import type { Account } from '@cadran/api-client';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionMenu } from '@/components/ui/action-menu/ActionMenu';
 import { Toast } from '@/components/ui/toast/Toast';
 import { AccountActionsModals } from './AccountActionsModals';
-import { useAccountsPageMutations } from '@/features/accounts/useAccountsPageMutations';
+import { useAccountActionModals } from '@/features/accounts/useAccountActionModals';
 import { accountMenuItems } from './accountMenuItems';
 
 /**
@@ -44,16 +44,8 @@ export function AccountActionsMenu({
   showMenu?: boolean;
 }) {
   const { t } = useTranslation();
-  const [editing, setEditing] = useState<Account | null>(null);
-  const [archiving, setArchiving] = useState<Account | null>(null);
-  const [recording, setRecording] = useState<Account | null>(null);
-  const [saved, setSaved] = useState<'saved' | 'archived' | 'recorded' | null>(null);
-  const { save, archive } = useAccountsPageMutations({
-    editor: editing,
-    closeEditor: () => setEditing(null),
-    closeArchive: () => setArchiving(null),
-    notify: setSaved,
-  });
+  const { toast, setToast, openEditor, openArchive, openRecording, modalProps } =
+    useAccountActionModals();
 
   if (account === undefined) {
     return <ActionMenu disabled items={[]} label={t('accounts.detail.actionsMenu.openPending')} />;
@@ -64,11 +56,11 @@ export function AccountActionsMenu({
     handlers: {
       onAddTransfer,
       onAddOperation,
-      onArchive: () => setArchiving(account),
-      onEdit: () => setEditing(account),
+      onArchive: () => openArchive(account),
+      onEdit: () => openEditor(account),
       onInstruments,
       onReconcile,
-      onRecordBalance: leading ? undefined : () => setRecording(account),
+      onRecordBalance: leading ? undefined : () => openRecording(account),
       onRecordValuation,
       onTakeover,
       onRules,
@@ -78,7 +70,7 @@ export function AccountActionsMenu({
 
   return (
     <>
-      {leading?.({ recordBalance: () => setRecording(account) })}
+      {leading?.({ recordBalance: () => openRecording(account) })}
       {showMenu ? (
         <ActionMenu
           items={items}
@@ -86,28 +78,9 @@ export function AccountActionsMenu({
           triggerVariant="framed"
         />
       ) : null}
-      <AccountActionsModals
-        archive={archive}
-        archiving={archiving}
-        closeArchive={() => {
-          setArchiving(null);
-          archive.reset();
-        }}
-        closeEditor={() => {
-          setEditing(null);
-          save.reset();
-        }}
-        closeRecording={() => setRecording(null)}
-        editor={editing}
-        onRecorded={() => {
-          setRecording(null);
-          setSaved('recorded');
-        }}
-        recording={recording}
-        save={save}
-      />
-      {saved ? (
-        <Toast onDismiss={() => setSaved(null)}>{t(`accounts.toasts.${saved}`)}</Toast>
+      <AccountActionsModals {...modalProps} />
+      {toast ? (
+        <Toast onDismiss={() => setToast(null)}>{t(`accounts.toasts.${toast}`)}</Toast>
       ) : null}
     </>
   );

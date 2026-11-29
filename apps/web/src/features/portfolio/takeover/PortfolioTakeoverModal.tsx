@@ -1,11 +1,12 @@
 import { unwrap } from '@/lib/apiRequest';
 import { recordPortfolioTakeover, type PortfolioTakeoverRequest } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
+import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import { DiscardTakeoverDialog } from './DiscardTakeoverDialog';
 import { PortfolioTakeoverForm } from './PortfolioTakeoverForm';
@@ -30,14 +31,12 @@ export function PortfolioTakeoverModal({
 }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const attempt = useRef<{ body: string; key: string } | null>(null);
+  const submission = useSubmissionKey();
   const [dirty, setDirty] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const save = useMutation({
     mutationFn: async (request: PortfolioTakeoverRequest) => {
-      const body = JSON.stringify(request);
-      if (attempt.current?.body !== body) attempt.current = { body, key: crypto.randomUUID() };
-      const { headers } = idempotencyOptions(attempt.current.key);
+      const { headers } = idempotencyOptions(submission.keyFor(request));
       const result = await withCsrfRetry(() =>
         recordPortfolioTakeover({
           headers,
@@ -48,6 +47,7 @@ export function PortfolioTakeoverModal({
       return unwrap(result, takeoverRequestError);
     },
     onSuccess: async (takeover) => {
+      submission.release();
       onSaved(takeover.takenOverOn);
       await invalidatePortfolioReads(client, account.id, {
         operations: true,

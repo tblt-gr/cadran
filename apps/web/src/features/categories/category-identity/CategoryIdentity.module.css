@@ -14,21 +14,6 @@
   vertical-align: middle;
 }
 
-.identity [data-color-dot] {
-  margin-right: var(--spacing-none);
-}
-
-.glyph {
-  flex: 0 0 var(--category-glyph-size);
-  width: var(--category-glyph-size);
-  height: var(--category-glyph-size);
-  fill: none;
-  stroke: var(--text-secondary);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
 .label {
   min-width: 0;
   overflow-wrap: break-word;

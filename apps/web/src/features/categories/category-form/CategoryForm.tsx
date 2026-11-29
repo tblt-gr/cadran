@@ -10,7 +10,7 @@ import type {
 } from '@cadran/api-client';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { sortAxes } from '@/features/categories/category-axes';
+import { toggleAxis } from '@/features/categories/category-axes';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { CategoryColorPicker } from '@/features/categories/category-color-picker/CategoryColorPicker';
 import { CategoryIconPicker } from '@/features/categories/category-icon-picker/CategoryIconPicker';
@@ -67,14 +67,6 @@ export function CategoryForm({
   const orderInvalid = !/^\d{1,5}$/.test(sortOrder) || parsedOrder < 0 || parsedOrder > 32767;
   const iconInvalid = icon !== '' && !categoryIcon(icon);
   const colorInvalid = color !== '' && canonicalCategoryColor(color) === null;
-
-  function toggleAxis(axis: AnalyticAxis) {
-    setAxes((current) =>
-      sortAxes(
-        current.includes(axis) ? current.filter((value) => value !== axis) : [...current, axis],
-      ),
-    );
-  }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -192,7 +184,10 @@ export function CategoryForm({
               <p role="alert">{t('categories.validation.icon')}</p>
             ) : null}
 
-            <CategoryAxesField onToggle={toggleAxis} value={axes} />
+            <CategoryAxesField
+              onToggle={(axis) => setAxes((current) => toggleAxis(current, axis))}
+              value={axes}
+            />
 
             <label className={styles.check}>
               <input

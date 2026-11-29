@@ -1,32 +1,34 @@
-import type { CreateCategoryRequest } from '@cadran/api-client';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ANALYTIC_AXES, type AnalyticAxis } from '@/features/categories/category-axes';
 import styles from './CategoryAxesField.module.css';
 
-type AnalyticAxis = CreateCategoryRequest['defaultAnalyticAxes'][number];
-
-/** Each pair answers one question, so the three groups are independent of one another. */
-const AXIS_GROUPS: { id: 'need' | 'regularity' | 'usage'; axes: [AnalyticAxis, AnalyticAxis] }[] = [
-  { id: 'need', axes: ['ESSENTIAL', 'DISCRETIONARY'] },
-  { id: 'regularity', axes: ['FIXED', 'VARIABLE'] },
-  { id: 'usage', axes: ['PERSONAL', 'PROFESSIONAL'] },
-];
+/** Each pair of the ordered list answers one question, independently of the two others. */
+const AXIS_GROUPS = (['need', 'regularity', 'usage'] as const).map((id, index) => ({
+  id,
+  axes: ANALYTIC_AXES.slice(index * 2, index * 2 + 2),
+}));
 
 interface CategoryAxesFieldProps {
-  value: AnalyticAxis[];
+  value: readonly AnalyticAxis[];
   onToggle: (axis: AnalyticAxis) => void;
+  /** Defaults to the category wording; the hint is shown only with the default legend. */
+  legend?: string;
 }
 
-export function CategoryAxesField({ onToggle, value }: CategoryAxesFieldProps) {
+export function CategoryAxesField({ legend, onToggle, value }: CategoryAxesFieldProps) {
   const { t } = useTranslation();
   const hintId = useId();
+  const hinted = legend === undefined;
 
   return (
-    <fieldset aria-describedby={hintId} className={styles.axes}>
-      <legend>{t('categories.fields.axes')}</legend>
-      <p className={styles.hint} id={hintId}>
-        {t('categories.fields.axesHint')}
-      </p>
+    <fieldset aria-describedby={hinted ? hintId : undefined} className={styles.axes}>
+      <legend>{legend ?? t('categories.fields.axes')}</legend>
+      {hinted ? (
+        <p className={styles.hint} id={hintId}>
+          {t('categories.fields.axesHint')}
+        </p>
+      ) : null}
       {AXIS_GROUPS.map((group) => (
         <div className={styles.group} key={group.id}>
           <p className={styles.groupTitle}>{t(`categories.axisGroups.${group.id}`)}</p>

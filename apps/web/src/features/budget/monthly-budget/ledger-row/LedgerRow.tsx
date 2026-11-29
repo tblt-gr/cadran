@@ -6,9 +6,7 @@ import { Icon } from '@/components/ui/icon/Icon';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { canonicalGroupColor } from '@/features/accounts/group-color';
-import { CategorySwatch } from '@/features/categories/category-swatch/CategorySwatch';
-import { canonicalCategoryColor } from '@/features/categories/category-color';
-import { categoryIcon } from '@/features/categories/category-icons';
+import { CategoryMark, hasCategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { formatAmount, negateDecimal } from '@/lib/decimal';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
 import { MovementDetails } from '@/features/budget/monthly-budget/movement-details/MovementDetails';
@@ -72,8 +70,8 @@ export function LedgerRow({
       <span className={styles.identity}>
         <span className={styles.name}>
           {/* A category with neither icon nor colour draws nothing, like a missing dot did. */}
-          {category && (categoryIcon(category.icon) || canonicalCategoryColor(category.color)) ? (
-            <CategorySwatch color={category.color} icon={category.icon} />
+          {category && hasCategoryMark(category.icon, category.color) ? (
+            <CategoryMark color={category.color} icon={category.icon} />
           ) : kind === 'account' ? (
             <span
               aria-hidden="true"

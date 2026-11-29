@@ -1,6 +1,7 @@
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import type {
   Account,
   CreateRecurrenceRequest,
@@ -50,7 +51,6 @@ export function RecurrenceForm({
 }: RecurrenceFormProps) {
   const { t } = useTranslation();
   const amountHintId = useId();
-  const startHintId = useId();
   const [values, setValues] = useState(() => initialValues(accounts, candidate, recurrence));
   const [showErrors, setShowErrors] = useState(false);
   const editing = recurrence !== undefined;
@@ -108,79 +108,95 @@ export function RecurrenceForm({
         </p>
       ) : null}
       <FormGrid>
-        <label>
-          <span>{t('recurrences.fields.account')}</span>
-          <select
-            aria-invalid={showErrors && errors.accountId ? true : undefined}
-            disabled={editing}
-            onChange={(event) => set('accountId', event.target.value)}
-            value={values.accountId}
-          >
-            <option value="">{t('recurrences.form.selectAccount')}</option>
-            {accounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.label}
-              </option>
-            ))}
-          </select>
-          {showErrors && errors.accountId ? (
-            <small>{t('recurrences.validation.account')}</small>
-          ) : null}
-        </label>
+        <FormField
+          error={showErrors && errors.accountId ? t('recurrences.validation.account') : undefined}
+          label={t('recurrences.fields.account')}
+        >
+          {({ fieldId, describedBy }) => (
+            <select
+              aria-describedby={describedBy}
+              aria-invalid={showErrors && errors.accountId ? true : undefined}
+              disabled={editing}
+              id={fieldId}
+              onChange={(event) => set('accountId', event.target.value)}
+              value={values.accountId}
+            >
+              <option value="">{t('recurrences.form.selectAccount')}</option>
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </FormField>
 
-        <div className={styles.field}>
-          <label>
-            <span>{t('recurrences.fields.firstExpectedOn')}</span>
+        <FormField
+          error={
+            showErrors && errors.firstExpectedOn ? t('recurrences.validation.date') : undefined
+          }
+          hint={editing ? t('recurrences.form.firstExpectedOnEditHint') : undefined}
+          label={t('recurrences.fields.firstExpectedOn')}
+        >
+          {({ fieldId, describedBy }) => (
             <input
-              aria-describedby={editing ? startHintId : undefined}
+              aria-describedby={describedBy}
               aria-invalid={showErrors && errors.firstExpectedOn ? true : undefined}
+              id={fieldId}
               onChange={(event) => set('firstExpectedOn', event.target.value)}
               type="date"
               value={values.firstExpectedOn}
             />
-            {showErrors && errors.firstExpectedOn ? (
-              <small>{t('recurrences.validation.date')}</small>
-            ) : null}
-          </label>
-          {editing ? (
-            <small className={styles.hint} id={startHintId}>
-              {t('recurrences.form.firstExpectedOnEditHint')}
-            </small>
-          ) : null}
-        </div>
-        <label>
-          <span>{t('recurrences.fields.label')}</span>
-          <input
-            aria-invalid={showErrors && errors.label ? true : undefined}
-            data-autofocus
-            onChange={(event) => set('label', event.target.value)}
-            value={values.label}
-          />
-          {showErrors && errors.label ? <small>{t('recurrences.validation.label')}</small> : null}
-        </label>
-        <label>
-          <span>{t('recurrences.fields.amount')}</span>
-          <input
-            aria-describedby={hasRecordedAmount(values.expectedAmount) ? amountHintId : undefined}
-            aria-invalid={showErrors && errors.expectedAmount ? true : undefined}
-            aria-label={t('recurrences.fields.amount')}
-            autoComplete="off"
-            inputMode="decimal"
-            onChange={(event) => set('expectedAmount', event.target.value)}
-            spellCheck={false}
-            value={values.expectedAmount}
-          />
-          {showErrors && errors.expectedAmount ? (
-            <small>{t('recurrences.validation.amount')}</small>
-          ) : null}
-          <SignedAmountHint
-            assetCode={accounts.find((account) => account.id === values.accountId)?.assetCode ?? ''}
-            direction={direction}
-            id={amountHintId}
-            recordedOnly
-            typed={values.expectedAmount}
-          />
-        </label>
+          )}
+        </FormField>
+        <FormField
+          error={showErrors && errors.label ? t('recurrences.validation.label') : undefined}
+          label={t('recurrences.fields.label')}
+        >
+          {({ fieldId, describedBy }) => (
+            <input
+              aria-describedby={describedBy}
+              aria-invalid={showErrors && errors.label ? true : undefined}
+              data-autofocus
+              id={fieldId}
+              onChange={(event) => set('label', event.target.value)}
+              value={values.label}
+            />
+          )}
+        </FormField>
+        <FormField
+          error={
+            showErrors && errors.expectedAmount ? t('recurrences.validation.amount') : undefined
+          }
+          // An invalid amount records nothing, so the figure and the error never compete.
+          hint={
+            hasRecordedAmount(values.expectedAmount) ? (
+              <SignedAmountHint
+                assetCode={
+                  accounts.find((account) => account.id === values.accountId)?.assetCode ?? ''
+                }
+                direction={direction}
+                id={amountHintId}
+                recordedOnly
+                typed={values.expectedAmount}
+              />
+            ) : undefined
+          }
+          label={t('recurrences.fields.amount')}
+        >
+          {({ fieldId, describedBy }) => (
+            <input
+              aria-describedby={describedBy}
+              aria-invalid={showErrors && errors.expectedAmount ? true : undefined}
+              autoComplete="off"
+              id={fieldId}
+              inputMode="decimal"
+              onChange={(event) => set('expectedAmount', event.target.value)}
+              spellCheck={false}
+              value={values.expectedAmount}
+            />
+          )}
+        </FormField>
 
         <label>
           <span>{t('recurrences.fields.direction')}</span>

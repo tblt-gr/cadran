@@ -2,7 +2,7 @@ import type { Recurrence } from '@cadran/api-client';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
-import { CategoryGlyph } from '@/features/categories/category-glyph/CategoryGlyph';
+import { CategoryMark, hasCategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { RecurrenceAmount } from '@/features/recurrences/recurrence-row/RecurrenceAmount';
 import styles from '@/features/recurrences/recurrence-row/RecurrenceRow.module.css';
 import { RecurrenceRow } from '@/features/recurrences/recurrence-row/RecurrenceRow';
@@ -24,10 +24,11 @@ export function RecurrenceCard({ actions, recurrence }: RecurrenceCardProps) {
     <RecurrenceRow
       actions={actions}
       lead={
-        category ? (
+        category && hasCategoryMark(category.effectiveIcon, category.effectiveColor) ? (
           <span className={styles.glyph}>
-            <CategoryGlyph
+            <CategoryMark
               color={category.effectiveColor}
+              decorative={false}
               icon={category.effectiveIcon}
               label={category.label}
             />

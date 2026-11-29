@@ -1,11 +1,11 @@
 import type { Account, AccountOverviewRow } from '@cadran/api-client';
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { AccountValuationCell } from '@/features/accounts/account-valuation-cell/AccountValuationCell';
 import { useProductOptions } from '@/features/accounts/account-wizard/useProductOptions';
 import { useTemplateOptions } from '@/features/accounts/account-wizard/useTemplateOptions';
-import { AccountMoveButtons } from './account-move-buttons/AccountMoveButtons';
+import { MoveButtons } from '@/components/ui/move-buttons/MoveButtons';
+import { useMoveFocus, type MoveDirection } from '@/hooks/use-move-focus';
 import { AccountRowMenu } from './account-row-menu/AccountRowMenu';
 import { depositCeilingOf } from '@/lib/depositCeiling';
 import { AccountNameCell } from '@/features/accounts/account-list/account-name-cell/AccountNameCell';
@@ -55,24 +55,8 @@ export function AccountList({
   const asOf = accounts?.find((account) => account.valuation.requestedOn)?.valuation.requestedOn;
   const products = useProductOptions(asOf ?? '');
   const models = useTemplateOptions();
-  const pendingFocus = useRef<{ id: string; direction: 'up' | 'down' } | null>(null);
-  const order = accounts?.map((account) => account.id).join('|');
-
-  // Once the write settles, hand the focus back to the control used: the refetch re-inserts the row.
-  useEffect(() => {
-    const target = pendingFocus.current;
-    if (target === null || moveDisabled) {
-      return;
-    }
-    const preferred = document.querySelector<HTMLButtonElement>(
-      `[data-move="${target.id}:${target.direction}"]`,
-    );
-    const other = document.querySelector<HTMLButtonElement>(
-      `[data-move="${target.id}:${target.direction === 'up' ? 'down' : 'up'}"]`,
-    );
-    (preferred && !preferred.disabled ? preferred : other)?.focus();
-    pendingFocus.current = null;
-  }, [order, moveDisabled]);
+  const order = accounts?.map((account) => account.id).join('|') ?? '';
+  const focus = useMoveFocus(order, moveDisabled);
 
   function productName(account: Account): string {
     return (
@@ -84,10 +68,10 @@ export function AccountList({
 
   function move(
     account: AccountOverviewRow,
-    direction: 'up' | 'down',
+    direction: MoveDirection,
     beforeAccountId: string | null,
   ) {
-    pendingFocus.current = { id: account.id, direction };
+    focus.remember(account.id, direction);
     onMove(account, beforeAccountId);
   }
 
@@ -174,16 +158,18 @@ export function AccountList({
                       <td data-actions={pinned} data-label={t('accounts.list.actions')}>
                         <div className={styles.rowActions}>
                           {reordering ? (
-                            <AccountMoveButtons
-                              accountId={account.id}
+                            <MoveButtons
                               canMoveDown={canMoveDown}
                               canMoveUp={canMoveUp}
                               disabled={moveDisabled}
-                              label={account.label}
+                              downLabel={t('accounts.overview.moveDown', { label: account.label })}
+                              downRef={focus.buttonRef(account.id, 'down')}
                               onMoveDown={() =>
                                 move(account, 'down', sameGroup(after) ? after!.id : null)
                               }
                               onMoveUp={() => move(account, 'up', previous!.id)}
+                              upLabel={t('accounts.overview.moveUp', { label: account.label })}
+                              upRef={focus.buttonRef(account.id, 'up')}
                             />
                           ) : null}
                           <AccountRowMenu

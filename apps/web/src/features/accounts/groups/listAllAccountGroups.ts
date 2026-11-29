@@ -1,4 +1,5 @@
 import { unwrap } from '@/lib/apiRequest';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { listAccountGroups, type AccountGroup } from '@cadran/api-client';
 import { groupRequestError } from '@/features/accounts/groups/groupError';
 
@@ -10,24 +11,20 @@ export async function listAllAccountGroups(
   signal?: AbortSignal,
   parentEligible = false,
 ): Promise<AccountGroup[]> {
-  const items: AccountGroup[] = [];
-  let totalPages = 1;
-  for (let page = 1; page <= totalPages; page += 1) {
-    const result = await listAccountGroups({
-      query: {
-        includeArchived,
-        page,
-        pageSize: PAGE_SIZE,
-        ...(parentEligible ? { parentEligible } : {}),
-      },
-      ...(signal ? { signal } : {}),
-    });
-    const data = unwrap(result, groupRequestError);
-    if (page === 1) {
-      totalPages = Math.ceil(data.total / data.pageSize);
-    }
-    items.push(...data.items);
-  }
-
-  return items;
+  return fetchAllPages(
+    async (page) =>
+      unwrap(
+        await listAccountGroups({
+          query: {
+            includeArchived,
+            page,
+            pageSize: PAGE_SIZE,
+            ...(parentEligible ? { parentEligible } : {}),
+          },
+          ...(signal ? { signal } : {}),
+        }),
+        groupRequestError,
+      ),
+    { maxPages: 10 },
+  );
 }

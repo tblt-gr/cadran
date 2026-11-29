@@ -9,9 +9,9 @@ import type {
 import { compareDecimals, isCanonicalDecimal } from '@/lib/decimal';
 import { normalizeDecimalInput } from '@/lib/decimalInput';
 import { isMonth, lastDayOfMonth, monthOf, previousMonth } from '@/lib/month';
+import { ANALYTIC_AXES, type AnalyticAxis } from '@/features/categories/category-axes';
 
-export type TransactionAxis =
-  'DISCRETIONARY' | 'ESSENTIAL' | 'FIXED' | 'PERSONAL' | 'PROFESSIONAL' | 'VARIABLE';
+export type TransactionAxis = AnalyticAxis;
 
 /**
  * `all` carries no date bound; it is the default and is not one of the labelled presets.
@@ -27,14 +27,6 @@ const NATURES: readonly TransactionNature[] = [
   'REFUND',
   'FEE',
   'ADJUSTMENT',
-];
-const AXES: readonly TransactionAxis[] = [
-  'DISCRETIONARY',
-  'ESSENTIAL',
-  'FIXED',
-  'PERSONAL',
-  'PROFESSIONAL',
-  'VARIABLE',
 ];
 const SOURCES: readonly TransactionSource[] = ['MANUAL', 'IMPORT', 'PROVIDER'];
 const PERIODS: readonly PeriodPreset[] = ['all', 'month', 'thisYear', 'custom'];
@@ -183,7 +175,7 @@ export function decodeFilters(params: URLSearchParams, today: string): Transacti
       : '',
     categoryId: keepIdentifiers(params.getAll('categoryId')),
     includeDescendants: params.get('includeDescendants') === '1',
-    axis: keepKnown(params.getAll('axis'), AXES),
+    axis: keepKnown<TransactionAxis>(params.getAll('axis'), ANALYTIC_AXES),
     direction: (DIRECTIONS as readonly string[]).includes(direction ?? '')
       ? (direction as TransactionDirection)
       : '',

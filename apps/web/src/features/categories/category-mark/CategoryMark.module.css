@@ -1,9 +1,17 @@
 .glyph {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: var(--category-glyph-size);
+  height: var(--category-glyph-size);
+  flex: 0 0 auto;
 }
 
-.glyph svg {
+.glyph [data-color-dot] {
+  margin-right: var(--spacing-none);
+}
+
+.art {
   width: var(--category-glyph-size);
   height: var(--category-glyph-size);
   fill: none;

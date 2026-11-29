@@ -3,6 +3,7 @@ import { unwrap } from '@/lib/apiRequest';
 import { detectRecurrenceCandidates, listAccounts, listRecurrences } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 
 /**
  * The recurrences screen's four read queries - detected candidates, active recurrences, the
@@ -46,14 +47,18 @@ export function useRecurrencesListing() {
   });
   const accounts = useQuery({
     queryKey: ['accounts', 'recurrences'],
-    queryFn: async ({ signal }) => {
-      const result = await listAccounts({
-        query: { includeArchived: false, includeClosed: false, page: 1, pageSize: 100 },
-        signal,
-      });
-      const data = unwrap(result, recurrenceRequestError);
-      return data.items;
-    },
+    queryFn: ({ signal }) =>
+      fetchAllPages(
+        async (page) =>
+          unwrap(
+            await listAccounts({
+              query: { includeArchived: false, includeClosed: false, page, pageSize: 100 },
+              signal,
+            }),
+            recurrenceRequestError,
+          ),
+        { maxPages: 10 },
+      ),
   });
 
   function refetchAll() {

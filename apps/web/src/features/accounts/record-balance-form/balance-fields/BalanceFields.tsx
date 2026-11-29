@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import { InsufficientBalanceMessage } from '@/features/transactions/insufficient-balance/InsufficientBalanceMessage';
 
 interface BalanceFieldsProps {
@@ -46,7 +46,6 @@ export function BalanceFields({
         error={showErrors && asOfInvalid ? t('accounts.balances.validation.asOf') : undefined}
         hint={t('accounts.balances.asOfHint')}
         label={t('accounts.balances.fields.asOf')}
-        name="balance-as-of"
       >
         {({ fieldId, describedBy }) => (
           <input
@@ -74,7 +73,6 @@ export function BalanceFields({
         }
         hint={t('accounts.balances.amountHint')}
         label={t('accounts.balances.fields.amount')}
-        name="balance-amount"
       >
         {({ fieldId, describedBy }) => (
           <input

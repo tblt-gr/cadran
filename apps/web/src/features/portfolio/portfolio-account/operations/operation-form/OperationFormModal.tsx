@@ -7,7 +7,6 @@ import {
   type PortfolioOperationRequest,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
@@ -17,6 +16,7 @@ import {
   operationFieldErrors,
   operationRequestError,
 } from '@/features/portfolio/portfolio-account/operations/operationError';
+import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { OperationForm } from './OperationForm';
 
 interface Submission {
@@ -46,14 +46,10 @@ export function OperationFormModal({
 }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const attempt = useRef<{ body: string; key: string } | null>(null);
+  const submission = useSubmissionKey();
   const save = useMutation({
     mutationFn: async ({ request, reason }: Submission) => {
-      const body = JSON.stringify({ request, reason });
-      if (attempt.current?.body !== body) {
-        attempt.current = { body, key: crypto.randomUUID() };
-      }
-      const { headers } = idempotencyOptions(attempt.current.key);
+      const { headers } = idempotencyOptions(submission.keyFor({ request, reason }));
       const result = await withCsrfRetry(() =>
         operation
           ? correctPortfolioOperation({
@@ -70,6 +66,7 @@ export function OperationFormModal({
       return unwrap(result, operationRequestError);
     },
     onSuccess: async () => {
+      submission.release();
       onSaved();
       await invalidatePortfolioReads(client, account.id, { operations: true });
     },

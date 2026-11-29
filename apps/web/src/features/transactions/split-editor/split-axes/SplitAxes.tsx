@@ -1,19 +1,8 @@
-import type { AnalyticAxes } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure/Disclosure';
 import styles from './SplitAxes.module.css';
-
-type AnalyticAxis = AnalyticAxes[number];
-
-const AXES: AnalyticAxis[] = [
-  'ESSENTIAL',
-  'DISCRETIONARY',
-  'FIXED',
-  'VARIABLE',
-  'PERSONAL',
-  'PROFESSIONAL',
-];
+import { ANALYTIC_AXES, toggleAxis, type AnalyticAxis } from '@/features/categories/category-axes';
 
 interface SplitAxesProps {
   /** `null` inherits `defaultAxes`; an explicit array, even empty, overrides them. */
@@ -49,7 +38,7 @@ export function SplitAxes({
       ? null
       : effective.length === 0
         ? t('transactions.split.axesNone')
-        : AXES.filter((axis) => effective.includes(axis))
+        : ANALYTIC_AXES.filter((axis) => effective.includes(axis))
             .map((axis) => t(`categories.axes.${axis}`))
             .join(', ');
   const summary = inherited
@@ -59,12 +48,7 @@ export function SplitAxes({
     : names;
 
   function toggle(axis: AnalyticAxis) {
-    const current = effective ?? [];
-    onChange(
-      current.includes(axis)
-        ? current.filter((candidate) => candidate !== axis)
-        : AXES.filter((candidate) => candidate === axis || current.includes(candidate)),
-    );
+    onChange(toggleAxis(effective ?? [], axis));
   }
 
   return (
@@ -79,7 +63,7 @@ export function SplitAxes({
         <legend className="sr-only">
           {legend ?? t('transactions.split.axesRow', { row: index + 1 })}
         </legend>
-        {AXES.map((axis) => (
+        {ANALYTIC_AXES.map((axis) => (
           <label key={axis}>
             <input
               checked={(effective ?? []).includes(axis)}
