@@ -1,3 +1,13 @@
+/**
+ * Device-wide choice to hide every amount (UI-043).
+ *
+ * Caching contract: the formatters are pure functions that read `areAmountsHidden()` while
+ * rendering, and a toggle renders the application again from `AuthenticatedApp` without
+ * remounting it. This only holds while no component keeps formatted output across renders:
+ * no `React.memo`, and any `useMemo`, `useCallback`, query `select` or state that holds
+ * formatted amounts must include `useAmountPrivacy()` in its dependencies.
+ */
+
 /** Fixed length on purpose: the mask must not reveal the order of magnitude of an amount. */
 export const AMOUNT_MASK = '••••••';
 

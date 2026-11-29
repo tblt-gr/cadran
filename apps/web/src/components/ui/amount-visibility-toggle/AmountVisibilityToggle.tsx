@@ -1,10 +1,7 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
-import { areAmountsHidden, setAmountsHidden, subscribeAmountPrivacy } from '@/lib/amountPrivacy';
-
-// A toggle remounts the page, so the new button takes the focus back for keyboard users.
-let restoreFocus = false;
+import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
+import { setAmountsHidden } from '@/lib/amountPrivacy';
 
 /** Eye button that hides or shows every amount of the application. */
 export function AmountVisibilityToggle({
@@ -15,16 +12,8 @@ export function AmountVisibilityToggle({
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
-  const hidden = useSyncExternalStore(subscribeAmountPrivacy, areAmountsHidden);
-  const ref = useRef<HTMLButtonElement>(null);
+  const hidden = useAmountPrivacy();
   const label = t(hidden ? 'privacy.show' : 'privacy.hide');
-
-  useEffect(() => {
-    if (restoreFocus) {
-      restoreFocus = false;
-      ref.current?.focus();
-    }
-  }, []);
 
   return (
     <button
@@ -32,11 +21,7 @@ export function AmountVisibilityToggle({
       aria-pressed={hidden}
       disabled={disabled}
       className={className ? `icon-ghost ${className}` : 'icon-ghost'}
-      onClick={() => {
-        restoreFocus = true;
-        setAmountsHidden(!areAmountsHidden());
-      }}
-      ref={ref}
+      onClick={() => setAmountsHidden(!hidden)}
       title={label}
       type="button"
     >

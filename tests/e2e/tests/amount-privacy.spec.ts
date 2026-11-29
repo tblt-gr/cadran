@@ -18,6 +18,17 @@ test.describe('amount privacy', () => {
         const netWorth = page.getByRole('region', { name: 'Patrimoine net' });
         await expect(netWorth).toContainText('€');
 
+        // A toggle must not remount the page: the marked node and the scroll position stay.
+        const main = page.locator('main');
+        await main.evaluate((node) => node.setAttribute('data-probe', '1'));
+        if (width === 360) await page.evaluate(() => window.scrollBy(0, 120));
+        const scrollY = await page.evaluate(() => window.scrollY);
+        if (width === 360) expect(scrollY).toBe(120);
+        const expectSamePage = async () => {
+          await expect(page.locator('main[data-probe="1"]')).toHaveCount(1);
+          expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+        };
+
         await page.getByRole('button', { name: 'Masquer les montants' }).click();
         const toggle = page.getByRole('button', { name: 'Afficher les montants' });
         await expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -29,6 +40,15 @@ test.describe('amount privacy', () => {
           'Montant masqué',
         );
         await expect(netWorth.locator('[data-tone]')).toHaveCount(0);
+        await expectSamePage();
+
+        await toggle.click();
+        const shownToggle = page.getByRole('button', { name: 'Masquer les montants' });
+        await expect(shownToggle).toBeFocused();
+        await expect(netWorth).toContainText('€');
+        await expectSamePage();
+        await shownToggle.click();
+        await expect(netWorth).not.toContainText('€');
 
         await page.reload();
         await settled(page);

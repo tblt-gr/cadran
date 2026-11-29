@@ -21,6 +21,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - Use the workspace day for dates, day headings and transaction period filters, and fix the shifted date of a category redirection.
 - Open addresses ending with a slash on their page, show "page not found" for a malformed account
   link, and keep the breadcrumb of a budget month being redirected.
+- Hiding or showing amounts no longer resets open dialogs, drafts or the scroll position.
 - Stop recurrence edits, refunds and transaction edits from failing when they run at the same
   time, and refuse a duplicate recurrence.
 - Show the right error message when a request is refused instead of a server error.

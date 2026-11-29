@@ -1,28 +1,23 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import '@/i18n';
-import { AmountPrivacyProvider } from '@/components/ui/amount-privacy/AmountPrivacyProvider';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
+import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import { AMOUNT_MASK, setAmountsHidden } from '@/lib/amountPrivacy';
 import { formatAmount } from '@/lib/decimal';
 import { AmountVisibilityToggle } from './AmountVisibilityToggle';
 
-function Content() {
+function Screen() {
+  useAmountPrivacy();
+
   return (
     <>
       <AmountVisibilityToggle />
+      <input aria-label="Brouillon" />
       <MoneyValue value={formatAmount('1234.56', 'EUR', 'fr')} />
       <p title={formatAmount('9876.54', 'EUR', 'fr')}>Solde</p>
       <span>12,5 %</span>
     </>
-  );
-}
-
-function Screen() {
-  return (
-    <AmountPrivacyProvider>
-      <Content />
-    </AmountPrivacyProvider>
   );
 }
 
@@ -37,7 +32,9 @@ describe('amount privacy', () => {
     const { container } = render(<Screen />);
     expect(container.textContent).toContain('1 234,56');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Masquer les montants' }));
+    const button = screen.getByRole('button', { name: 'Masquer les montants' });
+    button.focus();
+    fireEvent.click(button);
 
     const hiddenButton = screen.getByRole('button', { name: 'Afficher les montants' });
     expect(hiddenButton.getAttribute('aria-pressed')).toBe('true');
@@ -55,6 +52,21 @@ describe('amount privacy', () => {
     expect(
       screen.getByRole('button', { name: 'Masquer les montants' }).getAttribute('aria-pressed'),
     ).toBe('false');
+  });
+
+  it('keeps drafts, nodes and the toggle focus across toggles', () => {
+    render(<Screen />);
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Brouillon' });
+    fireEvent.change(input, { target: { value: 'en cours' } });
+    const button = screen.getByRole('button', { name: 'Masquer les montants' });
+    button.focus();
+
+    for (let toggle = 0; toggle < 2; toggle += 1) {
+      fireEvent.click(button);
+      expect(screen.getByRole('textbox', { name: 'Brouillon' })).toBe(input);
+      expect(input.value).toBe('en cours');
+      expect(document.activeElement).toBe(button);
+    }
   });
 
   it('persists the choice per device and tolerates unavailable storage', async () => {
