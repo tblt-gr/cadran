@@ -10,7 +10,8 @@ import { sectionCounts } from '@/features/transactions/transaction-filters/facet
 import type { TransactionFilterState } from '@/features/transactions/transaction-filters/filterState';
 import { PeriodFilter } from '@/features/transactions/transaction-filters/period-filter/PeriodFilter';
 import type { TransactionFacetsState } from '@/features/transactions/transaction-filters/useTransactionFacets';
-import { AXES, NATURES, SOURCES, STATES } from './filterPanelOptions';
+import { NATURES, SOURCES, STATES } from './filterPanelOptions';
+import { ANALYTIC_AXES } from '@/features/categories/category-axes';
 import { FilterPanelHeading } from './filter-panel-heading/FilterPanelHeading';
 import styles from './FilterPanel.module.css';
 
@@ -205,7 +206,10 @@ export function FilterPanel({
             counts={sectionCounts(facets, 'axis')}
             legend={t('transactions.filters.sections.axes')}
             onChange={(next) => onChange({ ...filters, axis: next, categorization: 'ANY' })}
-            options={AXES.map((value) => ({ value, label: t(`categories.axes.${value}`) }))}
+            options={ANALYTIC_AXES.map((value) => ({
+              value,
+              label: t(`categories.axes.${value}`),
+            }))}
             value={filters.axis}
           />,
           filters.axis.length,

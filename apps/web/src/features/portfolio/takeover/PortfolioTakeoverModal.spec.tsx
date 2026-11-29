@@ -144,3 +144,27 @@ describe('PortfolioTakeoverModal', () => {
     ).toBeTruthy();
   });
 });
+
+describe('PortfolioTakeoverModal replay', () => {
+  it('reuses the first key when an edit is reverted before resubmitting', async () => {
+    api.recordPortfolioTakeover.mockRejectedValue(new TypeError('offline'));
+    renderModal();
+    fillAndSubmit();
+    const submit = async (quantity: string, calls: number) => {
+      await waitFor(() => expect(api.recordPortfolioTakeover).toHaveBeenCalledTimes(calls - 1));
+      const button = await screen.findByRole('button', { name: 'Enregistrer la reprise' });
+      await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+      fireEvent.change(screen.getByLabelText('Quantité'), { target: { value: quantity } });
+      fireEvent.click(button);
+      await waitFor(() => expect(api.recordPortfolioTakeover).toHaveBeenCalledTimes(calls));
+    };
+    await submit('6', 2);
+    await submit('5', 3);
+
+    const keys = api.recordPortfolioTakeover.mock.calls.map(
+      ([options]) => options.headers['Idempotency-Key'],
+    );
+    expect(keys[1]).not.toBe(keys[0]);
+    expect(keys[2]).toBe(keys[0]);
+  });
+});
