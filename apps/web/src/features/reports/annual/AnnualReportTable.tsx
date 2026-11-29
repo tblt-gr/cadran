@@ -17,8 +17,9 @@ import {
 } from './annualColumns';
 import { ColumnHeader } from './ColumnHeader';
 import { useAnnualColumnLabel } from './columnLabel';
-import { isEmptyState, monthLabel } from './annualRowLabels';
+import { isEmptyState } from './annualRowLabels';
 import styles from './AnnualReportTable.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 interface AnnualReportTableProps {
   onExplain: (columnId: string) => void;
@@ -68,7 +69,7 @@ export function AnnualReportTable({
               {rows.map((row) => (
                 <tr className={isEmptyState(row.state) ? styles.dimmed : undefined} key={row.month}>
                   <th scope="row">
-                    <MonthLink month={row.month}>{monthLabel(row.month, i18n.language)}</MonthLink>
+                    <MonthLink month={row.month}>{monthName(row.month, i18n.language)}</MonthLink>
                   </th>
                   {report.columns.map((column) => {
                     const cell = row.cells[column.id];
@@ -122,7 +123,7 @@ export function AnnualReportTable({
                           />
                         </GoalMarkedValue>
                         {figure.month ? (
-                          <small> ({monthLabel(figure.month, i18n.language)})</small>
+                          <small> ({monthName(figure.month, i18n.language)})</small>
                         ) : null}
                         {/* A goal's `i` replaces the calculation one on a marked total. */}
                         {rowId === 'total' && figure.value !== null && marks.length === 0 ? (

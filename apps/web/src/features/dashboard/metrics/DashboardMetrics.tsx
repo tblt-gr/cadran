@@ -1,12 +1,12 @@
 import type { MonthlyProjectionMetric } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { formatMonthLabel } from '@/lib/monthLabel';
 import { useMonthlyReport } from '@/features/reports/useMonthlyReport';
 import { formatAmount } from '@/lib/decimal';
 import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { MetricCard } from './MetricCard';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { monthOf } from '@/lib/month';
 
 type CardValue = Parameters<typeof MetricCard>[0]['value'];
 
@@ -16,8 +16,7 @@ type CardValue = Parameters<typeof MetricCard>[0]['value'];
  */
 export function DashboardMetrics() {
   const { i18n, t } = useTranslation();
-  const timeZone = useWorkspaceTimeZone();
-  const month = workspaceToday(new Date(), timeZone).slice(0, 7);
+  const month = monthOf(useWorkspaceToday());
   const report = useMonthlyReport(month);
   const monthLabel = t('dashboard.currentMonth', { month: formatMonthLabel(month, i18n.language) });
   // The cards carry the mention themselves: a planned row is in these figures, not yet booked.

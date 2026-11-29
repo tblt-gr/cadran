@@ -28,6 +28,8 @@ export interface DatedListLayout<T> {
   /** Text of a day heading, for instance "Today" or a weekday and date. */
   dayLabel: (day: string) => string;
   headingLevel: 2 | 3 | 4;
+  /** The workspace day (`YYYY-MM-DD`): a later day heading is marked as upcoming. */
+  today: string;
   /** Accessible name of the list. */
   label: string;
   renderRow: RenderDatedRow<T>;

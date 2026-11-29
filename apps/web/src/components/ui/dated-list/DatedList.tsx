@@ -62,6 +62,7 @@ export function DatedList<T>({
   selection,
   skeletonDays = SKELETON_DAYS,
   skeletonTestId = 'dated-list-skeleton',
+  today,
 }: DatedListProps<T>) {
   const skeleton = (
     <DatedListSkeleton
@@ -90,6 +91,7 @@ export function DatedList<T>({
         previousLoadedLabel={previousLoadedLabel}
         renderRow={renderRow}
         selection={selection}
+        today={today}
       />
     </Suspense>
   );

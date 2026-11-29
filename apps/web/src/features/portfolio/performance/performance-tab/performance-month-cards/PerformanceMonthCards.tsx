@@ -13,9 +13,9 @@ import {
 import {
   anchorsTitle,
   emptyMonthKey,
-  monthName,
 } from '@/features/portfolio/performance/performance-tab/monthLabels';
 import styles from './PerformanceMonthCards.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 /** What a folded card keeps visible: the closing value and the unrealised change. */
 const FOLDED_FIGURES = ['endValue', 'unrealizedChange'];

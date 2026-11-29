@@ -6,11 +6,13 @@ import {
   hasLegacyPeriod,
   type TransactionFilterState,
 } from './filterState';
+import { useSession } from '@/features/auth/useSession';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 const NO_PRESERVED_KEYS: readonly string[] = [];
 
-function readFromLocation(): TransactionFilterState {
-  return decodeFilters(new URLSearchParams(window.location.search));
+function readFromLocation(today: string): TransactionFilterState {
+  return decodeFilters(new URLSearchParams(window.location.search), today);
 }
 
 function writeToLocation(
@@ -56,25 +58,28 @@ function rewriteLegacyLocation(filters: TransactionFilterState, preserve: readon
  * committed value they mirror stays the same.
  */
 export function useTransactionFilters(preserve: readonly string[] = NO_PRESERVED_KEYS) {
+  const today = useWorkspaceToday();
+  // The preview drawn while the session is checked knows no workspace day: it must not rewrite.
+  const dayKnown = useSession().data !== undefined;
   const [filters, setFilters] = useState<TransactionFilterState>(() =>
-    typeof window === 'undefined' ? DEFAULT_FILTERS : readFromLocation(),
+    typeof window === 'undefined' ? DEFAULT_FILTERS : readFromLocation(today),
   );
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    rewriteLegacyLocation(readFromLocation(), preserve);
-  }, [preserve]);
+    if (dayKnown) rewriteLegacyLocation(readFromLocation(today), preserve);
+  }, [preserve, today, dayKnown]);
 
   useEffect(() => {
     function onPopState() {
-      const next = readFromLocation();
-      rewriteLegacyLocation(next, preserve);
+      const next = readFromLocation(today);
+      if (dayKnown) rewriteLegacyLocation(next, preserve);
       setFilters(next);
       setRevision((current) => current + 1);
     }
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [preserve]);
+  }, [preserve, today, dayKnown]);
 
   const update = useCallback(
     (next: TransactionFilterState, mode: 'replace' | 'push' = 'replace') => {

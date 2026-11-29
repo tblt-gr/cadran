@@ -17,6 +17,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- Use the workspace day for dates, day headings and transaction period filters, and fix the shifted date of a category redirection.
 - Stop recurrence edits, refunds and transaction edits from failing when they run at the same
   time, and refuse a duplicate recurrence.
 - Show the right error message when a request is refused instead of a server error.

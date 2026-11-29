@@ -1,12 +1,12 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { monthLabel } from '@/features/reports/annual/annualRowLabels';
 import { AnnualMonthCard } from '@/features/reports/annual/AnnualMonthCard';
 import cardStyles from '@/features/reports/annual/AnnualMonthCards.module.css';
 import type { DetailedReportViewProps } from './detailedReportProps';
 import { DetailedAggregateCard } from './DetailedAggregateCard';
 import { DetailedYearCard } from './DetailedYearCard';
 import { MULTI_YEAR_DETAILED_AGGREGATE_ROW_IDS } from './multiYearDetailedAggregate';
+import { monthName } from '@/lib/monthLabel';
 
 interface DetailedCardsProps extends DetailedReportViewProps {
   /** The months of every year, the first year without its empty leading months. */
@@ -54,7 +54,7 @@ export function DetailedCards({
                     <AnnualMonthCard
                       columns={columns}
                       key={`${annualReport.year}-${row.month}`}
-                      label={`${monthLabel(row.month, i18n.language)} ${annualReport.year}`}
+                      label={`${monthName(row.month, i18n.language)} ${annualReport.year}`}
                       marksOf={(columnId) => marksOf('months', row.month, columnId)}
                       row={row}
                     />

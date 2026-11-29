@@ -3,17 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { CurveChart, type CurvePoint } from '@/components/ui/charts/curve-chart/CurveChart';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { formatAnnualValue } from './annualFormat';
-import { monthLabel, monthYearLabel } from './annualRowLabels';
 import { netWorthPoints } from './netWorthPoints';
 import styles from './AnnualCharts.module.css';
+import { monthName, shortMonthYearLabel } from '@/lib/monthLabel';
 
 /** Year-end net worth per month, drawn like the dashboard curve from the backend's exact strings. */
 export function AnnualNetWorthChart({ netWorth }: { netWorth: AnnualNetWorthSeries }) {
   const { i18n, t } = useTranslation();
   const points: CurvePoint[] = netWorthPoints(netWorth).map(({ isOpening, point }) => {
     const month = isOpening
-      ? monthYearLabel(point.month, i18n.language)
-      : monthLabel(point.month, i18n.language);
+      ? shortMonthYearLabel(point.month, i18n.language)
+      : monthName(point.month, i18n.language);
     const text =
       point.value.value === null
         ? null

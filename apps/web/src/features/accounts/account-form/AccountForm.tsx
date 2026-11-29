@@ -14,7 +14,6 @@ import type {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AccountErrorKind } from '@/features/accounts/accountError';
-import { todayInBrowser } from '@/lib/businessDay';
 import {
   accountFormValues,
   emptyAccountFormValues,
@@ -32,6 +31,7 @@ import { GroupingFields } from './grouping-fields/GroupingFields';
 import { ValuationFields } from './valuation-fields/ValuationFields';
 import { AccountSubmitError } from './submit-error/AccountSubmitError';
 import styles from './AccountForm.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface AccountFormProps {
   account?: Account;
@@ -84,7 +84,7 @@ export function AccountForm({
   const [showErrors, setShowErrors] = useState(false);
 
   const assets = useAssetOptions(assetSelection);
-  const today = todayInBrowser();
+  const today = useWorkspaceToday();
   const validity = accountFormValidity({
     label,
     institution,

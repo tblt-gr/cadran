@@ -1,6 +1,5 @@
 import type { GoalSummary } from '@cadran/api-client';
 import { useReducer, useState } from 'react';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import type { GoalCreateDefaults } from '@/features/goals/goal-panel/useGoalEditor';
 import { isCanonicalUnsignedDecimal } from '@/lib/decimal';
 import {
@@ -8,12 +7,10 @@ import {
   isValidRatePercentage,
 } from '@/features/goals/goalDecimal';
 import {
-  currentMonthIn,
   firstGoalMonth,
   isStockMetric,
   lastGoalMonth,
   MAX_CORRECTION_MONTHS,
-  monthsBefore,
   scopeFor,
 } from '@/features/goals/goalFormFields';
 import { validTolerance } from '@/features/goals/goalTolerance';
@@ -23,16 +20,15 @@ import {
   initialGoalFormState,
   type GoalFormState,
 } from './goalFormState';
-
-const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { isMonth, monthOf, shiftMonth } from '@/lib/month';
 
 /**
  * Owns the typed values of the goal form, the derived validity of each group and the
  * transitions between fields (changing the metric, the periodicity or the value type).
  */
 export function useGoalFormState(goal: GoalSummary | undefined, initial?: GoalCreateDefaults) {
-  const timeZone = useWorkspaceTimeZone();
-  const workspaceMonth = currentMonthIn(timeZone);
+  const workspaceMonth = monthOf(useWorkspaceToday());
   const currentYear = Number(workspaceMonth.slice(0, 4));
   const earliestEffectiveMonth = goal
     ? firstGoalMonth(goal.periodicity, goal.startPeriod)
@@ -55,7 +51,7 @@ export function useGoalFormState(goal: GoalSummary | undefined, initial?: GoalCr
   const amount = valueType === 'AMOUNT';
   const single = !noEnd && end !== '' && end === start;
   // A correction reaches back at most this many months, the current one included.
-  const oldestCorrectionMonth = monthsBefore(workspaceMonth, MAX_CORRECTION_MONTHS - 1);
+  const oldestCorrectionMonth = shiftMonth(workspaceMonth, 1 - MAX_CORRECTION_MONTHS);
   const minEffectiveMonth =
     oldestCorrectionMonth > earliestEffectiveMonth ? oldestCorrectionMonth : earliestEffectiveMonth;
   const futureGoal = Boolean(goal && earliestEffectiveMonth > workspaceMonth);
@@ -74,7 +70,7 @@ export function useGoalFormState(goal: GoalSummary | undefined, initial?: GoalCr
   const scopeValid = scopeType === 'WORKSPACE' || state.scope !== '';
   const periodFormat = (period: string) =>
     monthly
-      ? MONTH_FORMAT.test(period)
+      ? isMonth(period)
       : /^\d{4}$/.test(period) && Number(period) >= 1900 && Number(period) <= currentYear + 5;
   const startValid = periodFormat(start);
   const endValid = noEnd || (periodFormat(end) && end >= start);
@@ -85,7 +81,7 @@ export function useGoalFormState(goal: GoalSummary | undefined, initial?: GoalCr
     state.schedule.parts.every((part) => isCanonicalUnsignedDecimal(part));
   const effectiveMonthValid =
     !goal ||
-    (MONTH_FORMAT.test(effectiveFrom) &&
+    (isMonth(effectiveFrom) &&
       effectiveFrom >= minEffectiveMonth &&
       effectiveFrom <= latestEffectiveMonth);
   const retroactive = Boolean(goal && effectiveFrom < workspaceMonth);

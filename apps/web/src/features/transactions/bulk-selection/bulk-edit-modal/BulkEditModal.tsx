@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import { Modal } from '@/components/ui/modal/Modal';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { CategoryPicker } from '@/features/categories/category-picker/CategoryPicker';
 import type {
   BulkScope,
@@ -30,6 +28,7 @@ import {
 } from './bulkEditChanges';
 import { useBulkMoveFlow } from './useBulkMoveFlow';
 import styles from './BulkEditModal.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'CARD',
@@ -56,7 +55,7 @@ interface BulkEditModalProps {
  */
 export function BulkEditModal({ close, pageItems, reloadAfterWrite, scope }: BulkEditModalProps) {
   const { t } = useTranslation();
-  const today = workspaceToday(new Date(), useWorkspaceTimeZone());
+  const today = useWorkspaceToday();
   const [draft, setDraft] = useState<BulkEditDraft>({ ...EMPTY_DRAFT, bookedOn: today });
   // The server refuses a filter scope whose count moved; the user confirms the new one.
   const [expectedCount, setExpectedCount] = useState(

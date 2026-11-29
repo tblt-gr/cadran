@@ -1,6 +1,5 @@
 import { unwrap } from '@/lib/apiRequest';
 import { MonthStepper } from '@/features/transactions/month-stepper/MonthStepper';
-import { shiftMonth } from '@/features/transactions/transaction-filters/filterState';
 import { TransactionFilters } from '@/features/transactions/transaction-filters/TransactionFilters';
 import { useTransactionFilters } from '@/features/transactions/transaction-filters/useTransactionFilters';
 import { listAccounts, type Account, type CreateTransactionRequest } from '@cadran/api-client';
@@ -22,6 +21,7 @@ import {
 import { AccountMovementsSection } from '@/features/accounts/account-detail/account-movements-section/AccountMovementsSection';
 import { useAccountMovements } from '@/features/accounts/account-detail/account-movements/useAccountMovements';
 import { useAccountDetailMutations } from '@/features/accounts/account-detail/useAccountDetailMutations';
+import { shiftMonth } from '@/lib/month';
 
 /** The creation modal of the ledger the page opens, one at a time. */
 export type LedgerEditor = 'transaction' | 'transfer' | null;

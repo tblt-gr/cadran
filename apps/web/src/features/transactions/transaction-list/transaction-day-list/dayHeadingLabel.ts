@@ -1,5 +1,4 @@
 import { formatCalendarWeekdayDay } from '@/lib/decimal';
-import { todayInBrowser } from '@/lib/businessDay';
 
 /** The calendar day before `day`, as `YYYY-MM-DD`, computed on UTC parts so no timezone shifts it. */
 function previousDay(day: string): string {
@@ -13,7 +12,7 @@ export function dayHeadingLabel(
   day: string,
   language: string,
   words: { today: string; yesterday: string },
-  today: string = todayInBrowser(),
+  today: string,
 ): string {
   if (day === today) return words.today;
   if (day === previousDay(today)) return words.yesterday;

@@ -11,9 +11,9 @@ import {
 import {
   anchorsTitle,
   emptyMonthKey,
-  monthName,
 } from '@/features/portfolio/performance/performance-tab/monthLabels';
 import styles from './PerformanceMonthTable.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 /**
  * The twelve months and the year line, at least 768 px wide. It is also the accessible equivalent

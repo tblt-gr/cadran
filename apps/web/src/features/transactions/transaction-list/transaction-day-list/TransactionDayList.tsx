@@ -7,6 +7,7 @@ import { dayHeadingLabel } from './dayHeadingLabel';
 import { orderTransferLegs } from './orderTransferLegs';
 import { TransactionDayRow } from './TransactionDayRow';
 import { transferCounterparts } from './transferCounterparts';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface TransactionDayListProps {
   /** Names each row's account. Left out on a list already scoped to one account. */
@@ -31,6 +32,7 @@ export function TransactionDayList({
   transactions,
 }: TransactionDayListProps) {
   const { i18n, t } = useTranslation();
+  const today = useWorkspaceToday();
   const words = {
     today: t('transactions.list.today'),
     yesterday: t('transactions.list.yesterday'),
@@ -44,7 +46,7 @@ export function TransactionDayList({
   return (
     <DatedList
       announce={announce}
-      dayLabel={(day) => dayHeadingLabel(day, i18n.language, words)}
+      dayLabel={(day) => dayHeadingLabel(day, i18n.language, words, today)}
       getDay={(transaction) => transaction.bookedOn}
       getKey={(transaction) => transaction.id}
       headingLevel={headingLevel}
@@ -63,6 +65,7 @@ export function TransactionDayList({
       )}
       selection={selection}
       skeletonTestId="transaction-day-list-skeleton"
+      today={today}
     />
   );
 }

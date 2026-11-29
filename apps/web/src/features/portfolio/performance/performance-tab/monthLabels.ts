@@ -8,13 +8,6 @@ export const emptyMonthKey = {
   FUTURE: 'portfolio.performance.months.future',
 } as const;
 
-/** `2026-03` as `mars`, read at midday UTC so a timezone never shifts the month. */
-export function monthName(month: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
-    new Date(`${month}-15T12:00:00Z`),
-  );
-}
-
 /** The exact anchors of a month, for instance `Du 28/02 au 31/03`. */
 export function anchorsTitle(
   from: string | null,

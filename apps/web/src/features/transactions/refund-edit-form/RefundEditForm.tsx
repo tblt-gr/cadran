@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { TransactionSubmitError } from '@/features/transactions/submit-error/TransactionSubmitError';
 import type { TransactionErrorKind } from '@/features/transactions/transactionError';
 import {
@@ -17,8 +16,8 @@ import {
   transactionRequest,
   validateTransactionValues,
 } from '@/features/transactions/transaction-form/transactionFormValues';
-import { workspaceToday } from '@/lib/workspaceTime';
 import styles from './RefundEditForm.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface Props {
   accounts: Account[];
@@ -40,8 +39,7 @@ export function RefundEditForm({
   submitErrorDetail,
 }: Props) {
   const { t } = useTranslation();
-  const zone = useWorkspaceTimeZone();
-  const today = workspaceToday(new Date(), zone);
+  const today = useWorkspaceToday();
   const [values, setValues] = useState(() =>
     initialTransactionValues(
       transaction ? { ...transaction, nature: 'ADJUSTMENT' } : undefined,

@@ -6,6 +6,8 @@ import { datedListLoaded } from '@/components/ui/dated-list/datedListLoaded';
 import { TransactionActionsContext } from '@/features/transactions/transaction-workflow/transactionActions';
 import { TransactionDayList } from './TransactionDayList';
 
+vi.mock('@/features/auth/useWorkspaceToday', () => ({ useWorkspaceToday: () => '2026-11-15' }));
+
 const accounts = [{ id: 'acc-1', label: 'Compte courant' }] as Account[];
 
 function tx(id: string, bookedOn: string, value: string, extra: Partial<Transaction> = {}) {

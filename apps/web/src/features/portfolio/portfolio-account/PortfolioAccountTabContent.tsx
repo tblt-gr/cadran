@@ -91,6 +91,7 @@ export function PortfolioAccountTabContent({
       asOf={asOf}
       sourceReturnFocus={sourceReturnFocus}
       creating={creating === 'operation'}
+      today={today}
       onCloseCreate={onCloseCreate}
       onCreate={onCreate}
     />

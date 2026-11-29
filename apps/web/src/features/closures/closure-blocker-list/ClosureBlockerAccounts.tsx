@@ -2,7 +2,7 @@ import type { PeriodClosingBlocker } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure/Disclosure';
-import { lastDayOfMonth } from '@/lib/workspaceTime';
+import { lastDayOfMonth } from '@/lib/month';
 import { ClosureBlockerItemRow } from './ClosureBlockerItemRow';
 import styles from './ClosureBlockerAccounts.module.css';
 
@@ -24,7 +24,7 @@ export function ClosureBlockerAccounts({
 }: ClosureBlockerAccountsProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(blocker.items.length <= OPEN_BY_DEFAULT_LIMIT);
-  const asOf = lastDayOfMonth(`${period}-01`);
+  const asOf = lastDayOfMonth(period);
 
   return (
     <div className={styles.accounts}>

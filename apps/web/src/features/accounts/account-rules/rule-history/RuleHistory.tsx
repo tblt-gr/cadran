@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { ruleTextKey } from '@/features/catalog-rules/ruleText';
 import { formatAmount, formatCalendarDay, formatPercentDecimal } from '@/lib/decimal';
 import styles from './RuleHistory.module.css';
+import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
+import { workspaceDayOf } from '@/lib/workspaceTime';
 
 interface RuleHistoryProps {
   /** The override read as the value in force: listed, and marked in words. */
@@ -29,6 +31,7 @@ interface RuleHistoryProps {
  */
 export function RuleHistory({ inForceId, kind, name, onWithdraw, overrides }: RuleHistoryProps) {
   const { i18n, t } = useTranslation();
+  const timeZone = useWorkspaceTimeZone();
   const entries = [...overrides].sort(
     (a, b) => b.validFrom.localeCompare(a.validFrom) || b.recordedAt.localeCompare(a.recordedAt),
   );
@@ -60,7 +63,7 @@ export function RuleHistory({ inForceId, kind, name, onWithdraw, overrides }: Ru
                 )}
                 {override.withdrawnAt === null
                   ? null
-                  : ` ${formatCalendarDay(override.withdrawnAt.slice(0, 10), i18n.language)}`}
+                  : ` ${formatCalendarDay(workspaceDayOf(override.withdrawnAt, timeZone), i18n.language)}`}
               </small>
               {override.standing ? (
                 <button

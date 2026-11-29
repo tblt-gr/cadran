@@ -6,8 +6,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePortfolioSourceReturnFocus } from './usePortfolioSourceReturnFocus';
 import { PortfolioAccountTabContent, type PortfolioCreation } from './PortfolioAccountTabContent';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { MonthEndValuationBanner } from '@/features/portfolio/month-end/month-end-valuation-banner/MonthEndValuationBanner';
 import { ValueHistoryCard } from './value-history-card/ValueHistoryCard';
 import { PortfolioOverview } from './portfolio-overview/PortfolioOverview';
@@ -26,6 +24,7 @@ import { PortfolioTakeoverModal } from '@/features/portfolio/takeover/PortfolioT
 import { TakeoverPrompt } from '@/features/portfolio/takeover/TakeoverPrompt';
 import { formatCalendarDay } from '@/lib/decimal';
 import { useAccountHeader } from '@/features/accounts/account-header/useAccountHeader';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 /**
  * Account navigation leads to an identity and summary panel, then the value history.
@@ -51,7 +50,7 @@ export function PortfolioAccountPage({ accountId }: { accountId: string }) {
   const takeover = usePortfolioTakeover(accountId, takeoverCandidate);
   const takeoverState = takeover.data?.eligible ? takeover.data : null;
   const [takeoverNotice, setTakeoverNotice] = useState<string | null>(null);
-  const today = workspaceToday(new Date(), useWorkspaceTimeZone());
+  const today = useWorkspaceToday();
   const [asOf, setAsOf] = useState(
     () => new URLSearchParams(window.location.search).get('asOf') || today,
   );

@@ -15,8 +15,7 @@ import {
   yearStartTicks,
 } from '@/features/reports/annual/chartGeometry';
 import { formatAnnualValue } from '@/features/reports/annual/annualFormat';
-import { monthLabel } from '@/features/reports/annual/annualRowLabels';
-import { axisTickLabel, formatMonthLabel } from '@/lib/monthLabel';
+import { axisTickLabel, formatMonthLabel, monthName } from '@/lib/monthLabel';
 import { firstDataMonth, fromFirstDataMonth } from '@/features/reports/annual/annualColumns';
 import {
   FLOW_SERIES_IDS,
@@ -47,7 +46,7 @@ export function FlowsDataTable({ annualReports, byYear, report }: MultiYearFlows
         {(months ?? years).map((entry) => (
           <tr key={'month' in entry ? entry.month : entry.year}>
             <th scope="row">
-              {'month' in entry ? monthLabel(entry.month, i18n.language) : entry.year}
+              {'month' in entry ? monthName(entry.month, i18n.language) : entry.year}
             </th>
             {FLOW_SERIES_IDS.map((id) => {
               const cell = 'month' in entry ? entry[id] : entry.flows[id];

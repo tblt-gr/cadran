@@ -4,8 +4,6 @@ import { formatCalendarNumericDay } from '@/lib/decimal';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { useLifeInsuranceContract } from '@/features/portfolio/life-insurance/useLifeInsuranceContract';
 import { ContractCard } from '@/features/portfolio/life-insurance/contract-card/ContractCard';
 import { FeeTermsCard } from '@/features/portfolio/life-insurance/fee-terms-card/FeeTermsCard';
@@ -16,6 +14,7 @@ import { EuroFundRateModal } from '@/features/portfolio/life-insurance/euro-fund
 import { RemoveRecordModal } from '@/features/portfolio/life-insurance/remove-record-modal/RemoveRecordModal';
 import { ContractTabSkeleton } from './ContractTabSkeleton';
 import styles from './ContractTab.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 export function ContractTab({
   accountId,
   assetCode,
@@ -31,7 +30,7 @@ export function ContractTab({
 }) {
   const { t } = useTranslation();
   const query = useLifeInsuranceContract(accountId);
-  const today = workspaceToday(new Date(), useWorkspaceTimeZone());
+  const today = useWorkspaceToday();
   const [modal, setModal] = useState<'contract' | 'fee' | 'rate' | null>(null);
   const [remove, setRemove] = useState<{ id: string; kind: 'fee' | 'rate' } | null>(null);
   const close = () => setModal(null);

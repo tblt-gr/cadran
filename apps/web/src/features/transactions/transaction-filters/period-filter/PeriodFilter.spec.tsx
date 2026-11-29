@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { PeriodFilter } from './PeriodFilter';
 
+vi.mock('@/features/auth/useWorkspaceToday', () => ({ useWorkspaceToday: () => '2026-11-15' }));
+
 const BASE = { from: '', month: '', to: '' };
 
 describe('PeriodFilter', () => {

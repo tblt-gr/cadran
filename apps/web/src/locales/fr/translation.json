@@ -1593,6 +1593,7 @@
       "unavailableTarget": "Catégorie non affichée",
       "mergedInto": "Fusionnée dans « {{target}} »",
       "replacedFrom": "Remplacée par « {{target}} » à partir du {{date}}",
+      "replacedBy": "Remplacée par « {{target}} »",
       "actionFor": "{{action}} la catégorie « {{label}} »",
       "openActions": "Actions de la catégorie « {{label}} »"
     },

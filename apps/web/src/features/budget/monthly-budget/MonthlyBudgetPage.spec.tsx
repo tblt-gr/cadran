@@ -1623,11 +1623,13 @@ describe('MonthlyBudgetPage', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('uses the ledger timezone, not a hard-coded one, to decide the current month', async () => {
+  it('uses the workspace timezone, not the browser one, to decide the current month', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-03-31T20:00:00Z'));
-    api.readMonthlyLedger.mockReturnValue(ok({ ...ledger, timezone: 'Pacific/Auckland' }));
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    api.getSession.mockReturnValue(
+      ok({ workspace: { id: 'w1', role: 'OWNER', timeZone: 'Pacific/Auckland' } }),
+    );
     try {
       render(
         <QueryClientProvider client={client}>

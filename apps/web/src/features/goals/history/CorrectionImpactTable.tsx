@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { formatAmount } from '@/lib/decimal';
 import { statusText } from '@/features/goals/goal-mark/goalMarks';
-import { formatGoalMonth } from '@/features/goals/goalMonth';
 import styles from './GoalHistory.module.css';
+import { monthYearLabel } from '@/lib/monthLabel';
 
 export function CorrectionImpactTable({
   assetCode,
@@ -44,7 +44,7 @@ export function CorrectionImpactTable({
         <tbody>
           {preview.months.map((item) => (
             <tr key={item.month}>
-              <th scope="row">{formatGoalMonth(item.month, i18n.language)}</th>
+              <th scope="row">{monthYearLabel(item.month, i18n.language)}</th>
               <td>
                 {value(item.before.expected)} · {verdict(item.before)}
               </td>

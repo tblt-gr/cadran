@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { GhostSelect } from '@/components/ui/ghost-select/GhostSelect';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
-import { clampMonth } from '@/lib/monthBounds';
+import { clampMonth } from '@/lib/month';
 import {
   annualHref,
   monthHref,
   type BudgetAxis,
 } from '@/features/budget/monthly-budget/budgetPeriod';
 import styles from './MonthNavigator.module.css';
+import { capitalize, monthNumberName } from '@/lib/monthLabel';
 
 interface MonthNavigatorProps {
   axis: BudgetAxis | null;
@@ -87,10 +88,7 @@ export function MonthNavigator({
         {Array.from({ length: 12 }, (_, index) => {
           const monthNumber = String(index + 1).padStart(2, '0');
           const candidate = `${selectedYear}-${monthNumber}`;
-          const label = new Intl.DateTimeFormat(i18n.language, {
-            month: 'long',
-            timeZone: 'UTC',
-          }).format(new Date(Date.UTC(2020, index, 1)));
+          const label = monthNumberName(index + 1, i18n.language);
           const active = candidate === month;
           const future = candidate > currentMonth;
           const beforeHistory = ready && candidate < earliestMonth;
@@ -103,7 +101,7 @@ export function MonthNavigator({
               aria-label={
                 reason === undefined
                   ? undefined
-                  : `${capitalise(label, i18n.language)}, ${reason.toLowerCase()}`
+                  : `${capitalize(label, i18n.language)}, ${reason.toLowerCase()}`
               }
               className={styles.disabled}
               disabled
@@ -111,7 +109,7 @@ export function MonthNavigator({
               title={reason}
               type="button"
             >
-              {capitalise(label, i18n.language)}
+              {capitalize(label, i18n.language)}
             </button>
           ) : (
             <a
@@ -122,7 +120,7 @@ export function MonthNavigator({
               key={candidate}
               onClick={(event) => handleClientNavigation(event, monthHref(candidate, axis))}
             >
-              {capitalise(label, i18n.language)}
+              {capitalize(label, i18n.language)}
             </a>
           );
         })}
@@ -157,8 +155,4 @@ export function MonthNavigator({
 /** The strip scrolls on a narrow screen: bring the selected month into view, not the page. */
 function revealInStrip(link: HTMLAnchorElement | null) {
   link?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-}
-
-function capitalise(value: string, locale: string) {
-  return value.charAt(0).toLocaleUpperCase(locale) + value.slice(1);
 }

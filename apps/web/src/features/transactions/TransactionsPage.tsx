@@ -1,8 +1,6 @@
 import { TransactionAccountNotice } from './transaction-account-notice/TransactionAccountNotice';
 import { TransactionsHeaderActions } from './transactions-header-actions/TransactionsHeaderActions';
 import { BudgetNavigation } from '@/features/budget/budget-navigation/BudgetNavigation';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { encodeFilters } from './transaction-filters/filterState';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,10 +18,12 @@ import type { Editor } from './transactionEditorState';
 import { useTransactionMutations } from './useTransactionMutations';
 import { useTransactionsListing } from './useTransactionsListing';
 import styles from './TransactionsPage.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { monthOf } from '@/lib/month';
 
 export function TransactionsPage() {
   const { t } = useTranslation();
-  const today = workspaceToday(new Date(), useWorkspaceTimeZone());
+  const today = useWorkspaceToday();
   const [editor, setEditor] = useState<Editor>(null);
   const [transferEditorOpen, setTransferEditorOpen] = useState(false);
   const [bulkMode, setBulkMode] = useState(false);
@@ -161,7 +161,7 @@ export function TransactionsPage() {
 
         <BudgetNavigation
           current="transactions"
-          month={searchFilters.period === 'month' ? searchFilters.month : today.slice(0, 7)}
+          month={searchFilters.period === 'month' ? searchFilters.month : monthOf(today)}
         />
         {!unauthorized && items.length > 0 ? (
           <TransactionAccountNotice

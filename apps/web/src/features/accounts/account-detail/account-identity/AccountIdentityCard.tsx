@@ -10,9 +10,11 @@ import { ContributionCeilingFigure } from './contribution-ceiling/ContributionCe
 import { AccountValuationCell } from '@/features/accounts/account-valuation-cell/AccountValuationCell';
 import { depositCeilingOf } from '@/lib/depositCeiling';
 import { formatCalendarDay } from '@/lib/decimal';
-import { todayInBrowser } from '@/lib/businessDay';
 import { useAccountGroupLabel } from './useAccountGroupLabel';
 import styles from './AccountIdentityCard.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
+import { workspaceDayOf } from '@/lib/workspaceTime';
 
 interface AccountIdentityCardProps {
   account: Account;
@@ -37,6 +39,7 @@ const STATUS_TONE = {
  */
 export function AccountIdentityCard({ account, portfolio = false }: AccountIdentityCardProps) {
   const { i18n, t } = useTranslation();
+  const timeZone = useWorkspaceTimeZone();
   const group = useAccountGroupLabel(account.primaryGroupId);
   const products = useProductOptions(account.valuation.requestedOn);
   const templates = useTemplateOptions();
@@ -45,7 +48,7 @@ export function AccountIdentityCard({ account, portfolio = false }: AccountIdent
   // The rate rules in force today: a screen for reading the account, not for
   // choosing a date, so it always echoes the current business day rather than
   // exposing the date picker the rules panel already offers.
-  const rules = useAccountRules(account.id, todayInBrowser());
+  const rules = useAccountRules(account.id, useWorkspaceToday());
   const rulesData = rules.data ?? null;
   const headlineRate =
     rulesData === null
@@ -156,7 +159,10 @@ export function AccountIdentityCard({ account, portfolio = false }: AccountIdent
               {account.archivedAt ? (
                 <span>
                   {t('accounts.detail.identity.archivedOn', {
-                    date: formatCalendarDay(account.archivedAt.slice(0, 10), i18n.language),
+                    date: formatCalendarDay(
+                      workspaceDayOf(account.archivedAt, timeZone),
+                      i18n.language,
+                    ),
                   })}
                 </span>
               ) : null}

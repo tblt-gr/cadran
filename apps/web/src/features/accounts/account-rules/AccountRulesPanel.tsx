@@ -6,10 +6,10 @@ import { AccountRulesPanelSkeleton } from './AccountRulesPanelSkeleton';
 import { useAccountRuleOverrides } from '@/features/accounts/account-rules/useAccountRuleOverrides';
 import { useAccountRules } from '@/features/accounts/account-rules/useAccountRules';
 import type { OverrideDraft } from '@/features/accounts/account-rules/overrideTarget';
-import { todayInBrowser } from '@/lib/businessDay';
 import { Icon } from '@/components/ui/icon/Icon';
 import { formatCalendarDay } from '@/lib/decimal';
 import styles from './AccountRulesPanel.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface AccountRulesPanelProps {
   account: Account;
@@ -35,7 +35,7 @@ export function AccountRulesPanel({
   onWithdraw,
 }: AccountRulesPanelProps) {
   const { i18n, t } = useTranslation();
-  const rules = useAccountRules(account.id, todayInBrowser());
+  const rules = useAccountRules(account.id, useWorkspaceToday());
   const overrides = useAccountRuleOverrides(account.id);
 
   const failure = rules.error instanceof AccountRequestError ? rules.error : null;

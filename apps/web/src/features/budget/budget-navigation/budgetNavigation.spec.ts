@@ -10,7 +10,7 @@ describe('budget register context', () => {
       state: ['BOOKED'],
     });
     const search = href.slice(href.indexOf('?'));
-    const filters = decodeFilters(new URLSearchParams(search));
+    const filters = decodeFilters(new URLSearchParams(search), '2026-11-15');
     expect(filters).toMatchObject({
       period: 'month',
       month: '2026-09',

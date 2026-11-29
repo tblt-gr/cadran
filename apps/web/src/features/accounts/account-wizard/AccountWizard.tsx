@@ -5,13 +5,13 @@ import { type AccountOrigin, sameOrigin } from '@/features/accounts/account-form
 import { AccountForm } from '@/features/accounts/account-form/AccountForm';
 import type { AccountFormValues } from '@/features/accounts/account-form/accountFormValues';
 import type { AccountErrorKind } from '@/features/accounts/accountError';
-import { todayInBrowser } from '@/lib/businessDay';
 import { ProductStep } from './product-step/ProductStep';
 import { ReviewStep } from './review-step/ReviewStep';
 import { useProductOptions } from './useProductOptions';
 import { useTemplateOptions } from './useTemplateOptions';
 import { WizardSteps, type WizardStep } from './wizard-steps/WizardSteps';
 import styles from './AccountWizard.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface AccountWizardProps {
   onCancel: () => void;
@@ -31,7 +31,8 @@ interface AccountWizardProps {
  */
 export function AccountWizard({ onCreate, pending, submitError }: AccountWizardProps) {
   const { t } = useTranslation();
-  const [asOf] = useState(todayInBrowser);
+  const today = useWorkspaceToday();
+  const [asOf] = useState(today);
   const [step, setStep] = useState<WizardStep>('product');
   const [origin, setOrigin] = useState<AccountOrigin>(null);
   // The typed fields and the validated body are kept apart: a half-filled form

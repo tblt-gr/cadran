@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { describe, expect, it } from 'vitest';
 import '@/i18n';
-import { goalRecurrence, longMonthYear, shortMonth } from './goalRecurrence';
+import { goalRecurrence } from './goalRecurrence';
 
 const t = i18n.t.bind(i18n);
 const recurrence = (
@@ -21,10 +21,5 @@ describe('goalRecurrence', () => {
     ['YEARLY', '2025', '2027', 'De 2025 à 2027'],
   ] as const)('%s %s to %s reads "%s"', (periodicity, start, end, expected) => {
     expect(recurrence(periodicity, start, end)).toBe(expected);
-  });
-
-  it('abbreviates and capitalizes months', () => {
-    expect(shortMonth('2026-07', 'fr')).toBe('juil.');
-    expect(longMonthYear('2026-11', 'fr')).toBe('Novembre 2026');
   });
 });

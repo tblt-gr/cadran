@@ -8,9 +8,7 @@ import { TransferAccountField } from './TransferAccountField';
 import { balancesAfterTransfer, transferOverdraws } from './balancesAfterTransfer';
 import { InsufficientBalanceMessage } from '@/features/transactions/insufficient-balance/InsufficientBalanceMessage';
 import { useTranslation } from 'react-i18next';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import type { TransactionErrorKind } from '@/features/transactions/transactionError';
-import { workspaceToday } from '@/lib/workspaceTime';
 import {
   isCrossAssetTransfer,
   transferRequest,
@@ -20,6 +18,7 @@ import type { TransferFormDefaults } from './initialTransferFormValues';
 import { useTransferFormValues } from './useTransferFormValues';
 import { TransactionSubmitError } from '@/features/transactions/submit-error/TransactionSubmitError';
 import formStyles from '@/features/transactions/transaction-form/TransactionForm.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 export type { TransferFormDefaults } from './initialTransferFormValues';
 
@@ -48,8 +47,7 @@ export function TransferForm({
 }: TransferFormProps) {
   const { t } = useTranslation();
   const errorId = useId();
-  const workspaceTimeZone = useWorkspaceTimeZone();
-  const today = workspaceToday(new Date(), workspaceTimeZone);
+  const today = useWorkspaceToday();
   const lockedSourceAccountId = defaults?.lockedSourceAccountId;
   const { values, set } = useTransferFormValues(accounts, today, defaults);
   const destinationAccounts = lockedSourceAccountId

@@ -15,9 +15,9 @@ const files = sources(__dirname).map((path) => ({
   text: readFileSync(path, 'utf8'),
 }));
 
-function offenders(pattern: RegExp, allowed?: string): string[] {
+function offenders(pattern: RegExp, ...allowed: string[]): string[] {
   return files
-    .filter(({ path, text }) => path !== allowed && pattern.test(text))
+    .filter(({ path, text }) => !allowed.includes(path) && pattern.test(text))
     .map(({ path }) => path);
 }
 
@@ -42,5 +42,31 @@ describe('request and panel plumbing stays in one place', () => {
     expect(
       offenders(/min-height: 14rem/, 'components/ui/query-state/QueryState.module.css'),
     ).toEqual([]);
+  });
+});
+
+describe('the workspace day and months have one home', () => {
+  it('never reads the browser day', () => {
+    expect(offenders(/todayInBrowser/)).toEqual([]);
+    expect(
+      offenders(
+        /new Date\(\)/,
+        'lib/workspaceTime.ts',
+        'features/auth/useWorkspaceToday.ts',
+        'AuthenticatedApp.routes.tsx',
+      ),
+    ).toEqual([]);
+  });
+
+  it('never cuts the UTC day out of an instant', () => {
+    expect(offenders(/At\??\.slice\(0, 10\)/)).toEqual([]);
+  });
+
+  it('formats month names in lib only', () => {
+    const outsideLib = offenders(/Intl\.DateTimeFormat\([^;]*?month: 'long'/).filter(
+      (path) => !path.startsWith('lib/'),
+    );
+
+    expect(outsideLib).toEqual([]);
   });
 });

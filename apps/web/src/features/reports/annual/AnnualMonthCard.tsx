@@ -9,8 +9,9 @@ import { AnnualCellValue } from './AnnualCellValue';
 import { annualCellHref } from './annualColumns';
 import { flowSummaryOf } from './flow-summary/flowSummaryOf';
 import { ColumnHeader } from './ColumnHeader';
-import { isEmptyState, monthLabel } from './annualRowLabels';
+import { isEmptyState } from './annualRowLabels';
 import styles from './AnnualMonthCards.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 interface AnnualMonthCardProps {
   columns: AnnualReport['columns'];
@@ -31,7 +32,7 @@ function noop() {}
 export function AnnualMonthCard({ columns, label, marksOf, months, row }: AnnualMonthCardProps) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const name = label ?? monthLabel(row.month, i18n.language);
+  const name = label ?? monthName(row.month, i18n.language);
   const className = `card ${styles.card} ${isEmptyState(row.state) ? styles.dimmed : ''}`;
 
   if (row.state === 'FUTURE' || row.state === 'NO_DATA') {

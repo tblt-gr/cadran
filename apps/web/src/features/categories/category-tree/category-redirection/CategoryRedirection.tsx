@@ -1,6 +1,7 @@
 import type { CategoryReplacement } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import styles from './CategoryRedirection.module.css';
+import { formatCalendarDay } from '@/lib/decimal';
 
 interface CategoryRedirectionProps {
   replacement: CategoryReplacement | null;
@@ -24,12 +25,12 @@ export function CategoryRedirection({ replacement }: CategoryRedirectionProps) {
     <span className={styles.redirection}>
       {replacement.kind === 'MERGE'
         ? t('categories.list.mergedInto', { target })
-        : t('categories.list.replacedFrom', {
-            date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
-              new Date(`${replacement.effectiveFrom ?? ''}T00:00:00Z`),
-            ),
-            target,
-          })}
+        : replacement.effectiveFrom
+          ? t('categories.list.replacedFrom', {
+              date: formatCalendarDay(replacement.effectiveFrom, i18n.language),
+              target,
+            })
+          : t('categories.list.replacedBy', { target })}
     </span>
   );
 }

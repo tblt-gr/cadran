@@ -3,9 +3,9 @@ import { Modal } from '@/components/ui/modal/Modal';
 import { useMetricPolicyLabel } from '@/features/metric-policy/useMetricPolicyLabel';
 import { AggregateExplainSkeleton } from './AggregateExplainSkeleton';
 import { AnnualCellValue } from './AnnualCellValue';
-import { monthLabel } from './annualRowLabels';
 import { useAnnualColumnExplanation } from './useAnnualReport';
 import styles from './AggregateExplainModal.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 interface AggregateExplainModalProps {
   assetCode: string | null;
@@ -55,7 +55,7 @@ export function AggregateExplainModal({
             <tbody>
               {explanation.data.months.map((month) => (
                 <tr key={month.month}>
-                  <th scope="row">{monthLabel(month.month, i18n.language)}</th>
+                  <th scope="row">{monthName(month.month, i18n.language)}</th>
                   <td>
                     <AnnualCellValue
                       assetCode={assetCode}

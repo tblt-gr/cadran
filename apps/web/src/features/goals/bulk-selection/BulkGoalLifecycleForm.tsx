@@ -5,17 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import styles from './GoalSelection.module.css';
+import { isMonth, previousMonth } from '@/lib/month';
 
 export type GoalBulkAction = 'stop' | 'delete';
 export interface GoalStopPeriods {
   monthly: string;
   yearly: string;
-}
-
-function previousMonth(month: string) {
-  const year = Number(month.slice(0, 4));
-  const number = Number(month.slice(5));
-  return number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, '0')}`;
 }
 
 export function BulkGoalLifecycleForm({
@@ -47,8 +42,7 @@ export function BulkGoalLifecycleForm({
   const valid =
     goals.length > 0 &&
     (action === 'delete' ||
-      ((!hasMonthly || /^\d{4}-(0[1-9]|1[0-2])$/.test(monthly)) &&
-        (!hasYearly || /^\d{4}$/.test(yearly))));
+      ((!hasMonthly || isMonth(monthly)) && (!hasYearly || /^\d{4}$/.test(yearly))));
   return (
     <ModalForm
       className={styles.form}
@@ -89,7 +83,7 @@ export function BulkGoalLifecycleForm({
                 <label>
                   <span>{t('goals.panel.stop.lastMonth')}</span>
                   <input
-                    aria-invalid={/^\d{4}-(0[1-9]|1[0-2])$/.test(monthly) ? undefined : true}
+                    aria-invalid={isMonth(monthly) ? undefined : true}
                     data-autofocus
                     type="month"
                     value={monthly}

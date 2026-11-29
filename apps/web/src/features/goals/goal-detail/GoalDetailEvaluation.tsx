@@ -4,10 +4,10 @@ import { formatEvaluationFigure } from '@/features/goals/goalFormat';
 import { GoalEvaluationBadge } from '@/features/goals/goal-panel/GoalEvaluationBadge';
 import { GoalProgressBar } from '@/features/goals/goal-panel/GoalProgressBar';
 import { goalTone } from '@/features/goals/goal-panel/goalPanelModel';
-import { longMonthYear } from '@/features/goals/goal-panel/goalRecurrence';
 import { gapText } from '@/features/goals/goal-panel/goalEvaluationText';
 import { GoalDetailCalculation } from './GoalDetailCalculation';
 import styles from './GoalDetail.module.css';
+import { formatMonthLabel } from '@/lib/monthLabel';
 
 export function GoalDetailEvaluation({
   evaluation,
@@ -24,7 +24,7 @@ export function GoalDetailEvaluation({
       <div className={styles.sectionHeading}>
         <h3>
           {t('goals.detail.evaluation', {
-            period: /^\d{4}-\d{2}$/.test(period) ? longMonthYear(period, i18n.language) : period,
+            period: /^\d{4}-\d{2}$/.test(period) ? formatMonthLabel(period, i18n.language) : period,
           })}
         </h3>
         <GoalEvaluationBadge evaluation={evaluation} />

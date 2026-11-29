@@ -10,6 +10,7 @@ import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { goalErrorKind, goalRequestError } from '@/features/goals/goalError';
 import styles from './GoalPanel.module.css';
 import { useGoalWriteRefresh } from './useGoalEditor';
+import { isMonth } from '@/lib/month';
 
 interface Props {
   goal: GoalSummary;
@@ -26,7 +27,7 @@ export function StopGoalDialog({ goal, defaultLastPeriod, close, onStopped }: Pr
   const monthly = goal.periodicity === 'MONTHLY';
   const [lastPeriod, setLastPeriod] = useState(defaultLastPeriod);
   const refresh = useGoalWriteRefresh();
-  const valid = monthly ? /^\d{4}-(0[1-9]|1[0-2])$/.test(lastPeriod) : /^\d{4}$/.test(lastPeriod);
+  const valid = monthly ? isMonth(lastPeriod) : /^\d{4}$/.test(lastPeriod);
   const stop = useMutation({
     mutationFn: async () => {
       const result = await withCsrfRetry(() =>

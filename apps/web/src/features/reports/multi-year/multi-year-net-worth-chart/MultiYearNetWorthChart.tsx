@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { CurveChart, type CurvePoint } from '@/components/ui/charts/curve-chart/CurveChart';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { formatAnnualValue } from '@/features/reports/annual/annualFormat';
-import { monthLabel, monthYearLabel } from '@/features/reports/annual/annualRowLabels';
 import { firstDataMonth, fromFirstDataMonth } from '@/features/reports/annual/annualColumns';
 import { netWorthPoints } from '@/features/reports/annual/netWorthPoints';
 import {
@@ -12,6 +11,7 @@ import {
   type MultiYearChartsProps,
 } from '@/features/reports/multi-year/multiYearChartData';
 import styles from '@/features/reports/multi-year/MultiYearCharts.module.css';
+import { monthName, shortMonthYearLabel } from '@/lib/monthLabel';
 
 export function netWorthAssetCode(
   annualReports: AnnualReport[] | undefined,
@@ -89,8 +89,8 @@ export function NetWorthDataTable({ annualReports, report }: MultiYearChartsProp
               {row.month === null
                 ? row.year
                 : row.isOpening
-                  ? monthYearLabel(row.month, i18n.language)
-                  : monthLabel(row.month, i18n.language)}
+                  ? shortMonthYearLabel(row.month, i18n.language)
+                  : monthName(row.month, i18n.language)}
             </th>
             <td>
               {row.value === null ? (

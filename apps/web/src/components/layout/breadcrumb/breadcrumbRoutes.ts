@@ -1,18 +1,11 @@
 import type { ParseKeys } from 'i18next';
 import { DEFAULT_LANGUAGE } from '@/i18n';
+import { capitalize, monthNumberName } from '@/lib/monthLabel';
 
 export interface BreadcrumbItem {
   label: string;
   href?: string;
   pending?: boolean;
-}
-
-/** Capitalised month name of a two-digit month number. */
-function monthName(month: string, locale: string): string {
-  const name = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2020, Number(month) - 1, 1)),
-  );
-  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 }
 
 export function breadcrumbItems(
@@ -80,7 +73,7 @@ export function breadcrumbItems(
       trail = [
         budget,
         { label: year!, href: `/budget/${year}` },
-        { label: monthName(month!, locale) },
+        { label: capitalize(monthNumberName(Number(month), locale), locale) },
       ];
     } else if (/^\/budget\/\d{4}$/.test(path)) {
       const year = path.split('/')[2]!;

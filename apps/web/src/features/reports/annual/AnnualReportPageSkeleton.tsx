@@ -10,12 +10,12 @@ import {
 import { GroupingModeToggle } from '@/features/accounts/grouping-mode/GroupingModeToggle';
 import { ChartFrame } from './ChartFrame';
 import { SUMMARY_ROW_IDS } from './annualColumns';
-import { monthLabel } from './annualRowLabels';
 import styles from './AnnualReportPage.module.css';
 import cardStyles from './AnnualMonthCards.module.css';
 import { FlowSummary } from './flow-summary/FlowSummary';
 import chartStyles from './AnnualCharts.module.css';
 import tableStyles from './AnnualReportTable.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 /** The column set is the user's own choice: four placeholders stand for it until it is known. */
 const PLACEHOLDER_COLUMNS = [0, 1, 2, 3];
@@ -52,7 +52,7 @@ export function AnnualReportPageSkeleton({ status, year }: { status: string; yea
             <tbody>
               {MONTHS.map((month) => (
                 <tr key={month}>
-                  <th scope="row">{monthLabel(`${year}-${month}`, i18n.language)}</th>
+                  <th scope="row">{monthName(`${year}-${month}`, i18n.language)}</th>
                   {PLACEHOLDER_COLUMNS.map((column) => (
                     <td key={column}>
                       <SkeletonBlock className={styles.skeletonCell} />
@@ -89,7 +89,7 @@ export function AnnualReportPageSkeleton({ status, year }: { status: string; yea
               onToggle={noop}
               open={false}
               spread
-              title={<h3>{monthLabel(`${year}-${month}`, i18n.language)}</h3>}
+              title={<h3>{monthName(`${year}-${month}`, i18n.language)}</h3>}
             >
               <dl>
                 {PLACEHOLDER_COLUMNS.slice(0, 3).map((column) => (
