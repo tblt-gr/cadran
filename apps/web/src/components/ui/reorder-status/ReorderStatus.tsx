@@ -1,48 +1,45 @@
-import { useTranslation } from 'react-i18next';
-import styles from './GroupMoveStatus.module.css';
+import styles from './ReorderStatus.module.css';
 
-interface GroupMoveStatusProps {
+interface ReorderStatusProps {
   /** Announcement of the last saved move, or null when nothing was moved. */
   announcement: string | null;
-  failure: 'stale' | 'failed' | null;
-  onReload: () => void;
+  failureMessage: string | null;
+  retryLabel: string;
+  reloadLabel: string;
   /** Absent when the last move cannot be replayed. */
   onRetry: (() => void) | null;
+  onReload: () => void;
 }
 
 /** Polite announcement of a saved move and the recovery actions of a refused one. */
-export function GroupMoveStatus({
+export function ReorderStatus({
   announcement,
-  failure,
-  onReload,
+  failureMessage,
+  retryLabel,
+  reloadLabel,
   onRetry,
-}: GroupMoveStatusProps) {
-  const { t } = useTranslation();
-
+  onReload,
+}: ReorderStatusProps) {
   return (
     <>
       <p aria-live="polite" className="sr-only" role="status">
         {announcement}
       </p>
-      {failure ? (
+      {failureMessage === null ? null : (
         <p className={styles.alert} role="alert">
-          {t(
-            failure === 'stale'
-              ? 'accountGroups.errors.staleOrder'
-              : 'accountGroups.reorder.moveFailed',
-          )}{' '}
-          {failure === 'failed' && onRetry ? (
+          {failureMessage}{' '}
+          {onRetry ? (
             <>
               <button className="secondary-action" onClick={onRetry} type="button">
-                {t('accountGroups.reorder.retry')}
+                {retryLabel}
               </button>{' '}
             </>
           ) : null}
           <button className="secondary-action" onClick={onReload} type="button">
-            {t('accountGroups.reorder.reload')}
+            {reloadLabel}
           </button>
         </p>
-      ) : null}
+      )}
     </>
   );
 }

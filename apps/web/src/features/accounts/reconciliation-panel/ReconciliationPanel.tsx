@@ -8,6 +8,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { accountRequestError, AccountRequestError } from '@/features/accounts/accountError';
@@ -110,21 +111,23 @@ export function ReconciliationPanel({ account, onReconciled }: ReconciliationPan
 
   return (
     <div className={styles.panel}>
-      <label className={styles.period}>
-        <span>{t('accounts.reconciliation.periodStart')}</span>
-        <input
-          aria-describedby="reconciliation-period-hint"
-          aria-invalid={startValid ? undefined : true}
-          max={closing ?? undefined}
-          min={account.openedOn}
-          onChange={(event) => setPeriodStart(event.target.value)}
-          type="date"
-          value={periodStart}
-        />
-      </label>
-      <p className={styles.state} id="reconciliation-period-hint">
-        {t('accounts.reconciliation.periodStartHint')}
-      </p>
+      <FormField
+        hint={t('accounts.reconciliation.periodStartHint')}
+        label={t('accounts.reconciliation.periodStart')}
+      >
+        {({ fieldId, describedBy }) => (
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={startValid ? undefined : true}
+            id={fieldId}
+            max={closing ?? undefined}
+            min={account.openedOn}
+            onChange={(event) => setPeriodStart(event.target.value)}
+            type="date"
+            value={periodStart}
+          />
+        )}
+      </FormField>
 
       {!startValid ? (
         <p className={styles.alert} role="alert">

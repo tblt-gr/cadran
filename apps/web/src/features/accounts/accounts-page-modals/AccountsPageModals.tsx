@@ -1,10 +1,8 @@
-import type { Account, CreateAccountRequest, UpdateAccountRequest } from '@cadran/api-client';
-import type { UseMutationResult } from '@tanstack/react-query';
+import type { Account } from '@cadran/api-client';
+import type { ComponentProps } from 'react';
 import { AccountActionsModals } from '@/features/accounts/account-actions-menu/AccountActionsModals';
 import { AccountRulesModals } from '@/features/accounts/account-rules/AccountRulesModals';
 import { AccountReconciliationModal } from '@/features/accounts/reconciliation-panel/AccountReconciliationModal';
-
-type Editor = Account | 'create' | null;
 
 /**
  * The five editors AccountsPage can open on a row: create/edit, rule
@@ -13,55 +11,29 @@ type Editor = Account | 'create' | null;
  * the page's account list; each still owns its own modal and form.
  */
 export function AccountsPageModals({
-  archive,
-  archiving,
-  closeArchive,
-  closeEditor,
-  closeRecording,
-  editor,
+  actions,
   inspecting,
   onOverrideRecorded,
   onOverrideWithdrawn,
-  onRecorded,
   onReconciled,
   reconciling,
   reconcilingLive,
-  recording,
-  save,
   setInspecting,
   setReconciling,
 }: {
-  archive: UseMutationResult<unknown, unknown, Account, unknown>;
-  archiving: Account | null;
-  closeArchive: () => void;
-  closeEditor: () => void;
-  closeRecording: () => void;
-  editor: Editor;
+  actions: ComponentProps<typeof AccountActionsModals>;
   inspecting: Account | null;
   onOverrideRecorded: () => void;
   onOverrideWithdrawn: () => void;
-  onRecorded: () => void;
   onReconciled: () => void;
   reconciling: Account | null;
   reconcilingLive: Account | null;
-  recording: Account | null;
-  save: UseMutationResult<unknown, unknown, CreateAccountRequest | UpdateAccountRequest, unknown>;
   setInspecting: (account: Account | null) => void;
   setReconciling: (account: Account | null) => void;
 }) {
   return (
     <>
-      <AccountActionsModals
-        archive={archive}
-        archiving={archiving}
-        closeArchive={closeArchive}
-        closeEditor={closeEditor}
-        closeRecording={closeRecording}
-        editor={editor}
-        onRecorded={onRecorded}
-        recording={recording}
-        save={save}
-      />
+      <AccountActionsModals {...actions} />
 
       {inspecting ? (
         <AccountRulesModals

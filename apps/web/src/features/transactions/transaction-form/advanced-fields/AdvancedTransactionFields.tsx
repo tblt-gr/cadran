@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import { FormSection } from '@/components/ui/form-layout/FormSection';
 import type {
   TransactionFormErrors,
   TransactionFormValues,
 } from '@/features/transactions/transaction-form/transactionFormValues';
 import { LABELLED_FIELDS, type LabelledField } from './advancedFields';
-import styles from './AdvancedTransactionFields.module.css';
 
 interface AdvancedTransactionFieldsProps {
   errors: TransactionFormErrors;
@@ -21,6 +21,8 @@ interface AdvancedTransactionFieldsProps {
   stateLockedHint: string | null;
   /** The date is later this month: the row can only be pending, the hint sits under the date. */
   statePlanned?: boolean;
+  /** Id of the planned-date hint rendered under the date. */
+  upcomingHintId: string;
   values: Pick<TransactionFormValues, LabelledField | 'splitMode'>;
 }
 
@@ -44,6 +46,7 @@ export function AdvancedTransactionFields({
   showErrors,
   stateLockedHint,
   statePlanned = false,
+  upcomingHintId,
   values,
 }: AdvancedTransactionFieldsProps) {
   const { t } = useTranslation();
@@ -60,86 +63,95 @@ export function AdvancedTransactionFields({
       open={open}
       title={t('transactions.form.advanced')}
     >
-      <label>
-        <span>{t('transactions.fields.counterparty')}</span>
-        <input
-          aria-invalid={showErrors && errors.counterparty ? true : undefined}
-          onChange={(event) => onChange('counterparty', event.target.value)}
-          value={values.counterparty}
-        />
-        {showErrors && errors.counterparty ? (
-          <small>{t('transactions.validation.counterparty')}</small>
-        ) : null}
-      </label>
+      <FormField
+        error={
+          showErrors && errors.counterparty ? t('transactions.validation.counterparty') : undefined
+        }
+        label={t('transactions.fields.counterparty')}
+      >
+        {({ fieldId, describedBy }) => (
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={showErrors && errors.counterparty ? true : undefined}
+            id={fieldId}
+            onChange={(event) => onChange('counterparty', event.target.value)}
+            value={values.counterparty}
+          />
+        )}
+      </FormField>
 
-      <label>
-        <span>{t('transactions.fields.state')}</span>
-        <select
-          aria-describedby={
-            stateLockedHint
-              ? 'transaction-state-hint'
-              : statePlanned
-                ? 'transaction-upcoming-hint'
-                : undefined
-          }
-          aria-label={t('transactions.fields.state')}
-          disabled={stateLockedHint !== null}
-          onChange={(event) =>
-            onChange('state', event.target.value as TransactionFormValues['state'])
-          }
-          value={loadingRow ? '' : values.state}
-        >
-          {loadingRow ? <option value="" /> : null}
-          <option value="PENDING">{t('transactions.states.PENDING')}</option>
-          <option disabled={statePlanned} value="BOOKED">
-            {t('transactions.states.BOOKED')}
-          </option>
-          {rejectable ? (
-            <option value="REJECTED">{t('transactions.states.REJECTED')}</option>
-          ) : null}
-        </select>
-        {stateLockedHint ? (
-          <small className={styles.hint} id="transaction-state-hint">
-            {stateLockedHint}
-          </small>
-        ) : null}
-      </label>
+      <FormField hint={stateLockedHint ?? undefined} label={t('transactions.fields.state')}>
+        {({ fieldId, describedBy }) => (
+          <select
+            aria-describedby={describedBy ?? (statePlanned ? upcomingHintId : undefined)}
+            disabled={stateLockedHint !== null}
+            id={fieldId}
+            onChange={(event) =>
+              onChange('state', event.target.value as TransactionFormValues['state'])
+            }
+            value={loadingRow ? '' : values.state}
+          >
+            {loadingRow ? <option value="" /> : null}
+            <option value="PENDING">{t('transactions.states.PENDING')}</option>
+            <option disabled={statePlanned} value="BOOKED">
+              {t('transactions.states.BOOKED')}
+            </option>
+            {rejectable ? (
+              <option value="REJECTED">{t('transactions.states.REJECTED')}</option>
+            ) : null}
+          </select>
+        )}
+      </FormField>
 
-      <label>
-        <span>{t('transactions.fields.valueOn')}</span>
-        <input
-          aria-invalid={showErrors && errors.valueOn ? true : undefined}
-          onChange={(event) => onChange('valueOn', event.target.value)}
-          type="date"
-          value={values.valueOn}
-        />
-        {showErrors && errors.valueOn ? (
-          <small>{t('transactions.validation.valueOn')}</small>
-        ) : null}
-      </label>
+      <FormField
+        error={showErrors && errors.valueOn ? t('transactions.validation.valueOn') : undefined}
+        label={t('transactions.fields.valueOn')}
+      >
+        {({ fieldId, describedBy }) => (
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={showErrors && errors.valueOn ? true : undefined}
+            id={fieldId}
+            onChange={(event) => onChange('valueOn', event.target.value)}
+            type="date"
+            value={values.valueOn}
+          />
+        )}
+      </FormField>
 
-      <label>
-        <span>{t('transactions.fields.authorizedOn')}</span>
-        <input
-          aria-invalid={showErrors && errors.authorizedOn ? true : undefined}
-          onChange={(event) => onChange('authorizedOn', event.target.value)}
-          type="date"
-          value={values.authorizedOn}
-        />
-        {showErrors && errors.authorizedOn ? (
-          <small>{t('transactions.validation.authorizedOn')}</small>
-        ) : null}
-      </label>
+      <FormField
+        error={
+          showErrors && errors.authorizedOn ? t('transactions.validation.authorizedOn') : undefined
+        }
+        label={t('transactions.fields.authorizedOn')}
+      >
+        {({ fieldId, describedBy }) => (
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={showErrors && errors.authorizedOn ? true : undefined}
+            id={fieldId}
+            onChange={(event) => onChange('authorizedOn', event.target.value)}
+            type="date"
+            value={values.authorizedOn}
+          />
+        )}
+      </FormField>
 
-      <label data-span="full">
-        <span>{t('transactions.fields.note')}</span>
-        <input
-          aria-invalid={showErrors && errors.note ? true : undefined}
-          onChange={(event) => onChange('note', event.target.value)}
-          value={values.note}
-        />
-        {showErrors && errors.note ? <small>{t('transactions.validation.note')}</small> : null}
-      </label>
+      <FormField
+        error={showErrors && errors.note ? t('transactions.validation.note') : undefined}
+        fullWidth
+        label={t('transactions.fields.note')}
+      >
+        {({ fieldId, describedBy }) => (
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={showErrors && errors.note ? true : undefined}
+            id={fieldId}
+            onChange={(event) => onChange('note', event.target.value)}
+            value={values.note}
+          />
+        )}
+      </FormField>
     </FormSection>
   );
 }

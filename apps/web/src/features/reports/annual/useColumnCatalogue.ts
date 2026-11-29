@@ -2,9 +2,11 @@ import { unwrap, problemError } from '@/lib/apiRequest';
 import { listAccounts, listCategories } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { orderGroupsDepthFirst } from '@/features/accounts/groups/groupPaths';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
 
 const PAGE_SIZE = 50;
+/** 1,000 entries of each kind. */
 const MAX_PAGES = 20;
 
 export interface CatalogueEntry {
@@ -45,32 +47,25 @@ async function collect<T extends RawEntry>(
   fetchPage: (page: number) => Promise<{ data?: Page<T>; response?: Response }>,
   withHierarchy = false,
 ): Promise<CatalogueEntry[]> {
-  const entries: CatalogueEntry[] = [];
-  let total = 0;
-  for (let page = 1; page <= MAX_PAGES && (page === 1 || entries.length < total); page += 1) {
-    const result = await fetchPage(page);
-    const data = unwrap(result, problemError);
-    total = data.total;
-    entries.push(
-      ...data.items.map(({ id, institution, label, parentId, sortOrder, effectiveColor }) => ({
-        id,
-        label,
-        ...(institution ? { institution } : {}),
-        ...(withHierarchy
-          ? {
-              category: {
-                parentId: parentId ?? null,
-                sortOrder: sortOrder ?? 0,
-                effectiveColor: effectiveColor ?? null,
-              },
-            }
-          : {}),
-      })),
-    );
-    if (data.items.length === 0) break;
-  }
+  const items = await fetchAllPages<T>(
+    async (page) => unwrap(await fetchPage(page), problemError),
+    { maxPages: MAX_PAGES },
+  );
 
-  return entries;
+  return items.map(({ id, institution, label, parentId, sortOrder, effectiveColor }) => ({
+    id,
+    label,
+    ...(institution ? { institution } : {}),
+    ...(withHierarchy
+      ? {
+          category: {
+            parentId: parentId ?? null,
+            sortOrder: sortOrder ?? 0,
+            effectiveColor: effectiveColor ?? null,
+          },
+        }
+      : {}),
+  }));
 }
 
 /** Every category, group and account of the workspace, archived or not, that a column can point at. */

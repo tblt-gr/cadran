@@ -1,3 +1,4 @@
+import { PartialList } from '@/lib/fetchAllPages';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -55,7 +56,7 @@ describe('useDayOperations', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
-    expect(result.current.error?.message).toBe('The operation day listing is incomplete.');
+    expect(result.current.error).toBeInstanceOf(PartialList);
     expect(result.current.data).toBeUndefined();
     expect(api.listPortfolioOperations).toHaveBeenCalledTimes(2);
   });
@@ -66,7 +67,7 @@ describe('useDayOperations', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
-    expect(result.current.error?.message).toBe('The operation day listing is incomplete.');
+    expect(result.current.error).toBeInstanceOf(PartialList);
     expect(api.listPortfolioOperations).toHaveBeenCalledTimes(100);
   });
 });

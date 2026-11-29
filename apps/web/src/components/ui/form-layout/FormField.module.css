@@ -6,6 +6,7 @@
   gap: var(--spacing-1-5);
 }
 
+.field input,
 .field select {
   min-height: var(--control-height);
   padding: var(--spacing-2) var(--spacing-3);
@@ -16,7 +17,17 @@
   background-color: var(--bg-surface-2);
 }
 
-.hint {
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+  border-color: var(--negative);
+}
+
+.field .error {
+  color: var(--negative);
+  line-height: var(--line-height-body);
+}
+
+.field .hint {
   color: var(--text-secondary);
   line-height: var(--line-height-body);
 }

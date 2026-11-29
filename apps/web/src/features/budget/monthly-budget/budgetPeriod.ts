@@ -1,38 +1,12 @@
 import type { MonthlyLedger } from '@cadran/api-client';
 import { isMonth, lastDayOfMonth, monthOf } from '@/lib/month';
+import { ANALYTIC_AXES } from '@/features/categories/category-axes';
 
 export type BudgetAxis = Exclude<MonthlyLedger['axis'], null>;
 export type ParsedBudgetMonth =
   { kind: 'valid'; month: string } | { kind: 'invalid' } | { kind: 'future' };
 
-// The generator (`@hey-api/openapi-ts`) emits `MonthlyLedger['axis']` as a
-// plain TypeScript union, not a runtime value: there is nothing to import an
-// array from. This tuple is therefore kept by hand, but `AssertBudgetAxesExhaustive`
-// below turns any drift from the generated union into a compile error instead
-// of a silently stale list.
-const BUDGET_AXES_TUPLE = [
-  'DISCRETIONARY',
-  'ESSENTIAL',
-  'FIXED',
-  'PERSONAL',
-  'PROFESSIONAL',
-  'VARIABLE',
-] as const;
-
-export const BUDGET_AXES: readonly BudgetAxis[] = BUDGET_AXES_TUPLE;
-
-type ListedAxis = (typeof BUDGET_AXES_TUPLE)[number];
-/** A generated axis this tuple forgot to list. */
-type MissingFromBudgetAxes = Exclude<BudgetAxis, ListedAxis>;
-/** A listed axis the generated union no longer has. */
-type StaleInBudgetAxes = Exclude<ListedAxis, BudgetAxis>;
-type AssertBudgetAxesExhaustive = [MissingFromBudgetAxes, StaleInBudgetAxes] extends [never, never]
-  ? true
-  : ['BUDGET_AXES_TUPLE is out of sync with the generated MonthlyLedger axis union', never];
-// Never read; its only purpose is the assignability check above. If the
-// generated axis union changes, this line stops compiling.
-const _budgetAxesExhaustive: AssertBudgetAxesExhaustive = true;
-void _budgetAxesExhaustive;
+export const BUDGET_AXES: readonly BudgetAxis[] = ANALYTIC_AXES;
 
 export function parseBudgetMonth(month: string, today: string): ParsedBudgetMonth {
   if (!isMonth(month)) return { kind: 'invalid' };

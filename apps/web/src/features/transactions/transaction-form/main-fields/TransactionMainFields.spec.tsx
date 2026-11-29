@@ -40,6 +40,7 @@ function renderFields(overrides: Partial<Parameters<typeof TransactionMainFields
       rawLabelLocked={false}
       resolvedAccountId="account-1"
       showErrors={false}
+      upcomingHintId="upcoming-hint"
       upcoming={false}
       values={values}
       {...overrides}

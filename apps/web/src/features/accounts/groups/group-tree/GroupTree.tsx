@@ -1,6 +1,6 @@
 import type { AccountGroup } from '@cadran/api-client';
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMoveFocus, type MoveDirection } from '@/hooks/use-move-focus';
 import { buildTree } from '@/lib/tree/buildTree';
 import { GroupTreeNode } from './GroupTreeNode';
 import tree from '@/components/ui/tree-list/TreeList.module.css';
@@ -25,33 +25,16 @@ export function GroupTree({
   onMove = () => undefined,
 }: GroupTreeProps) {
   const { t } = useTranslation();
-  const pendingFocus = useRef<{ id: string; direction: 'up' | 'down' } | null>(null);
   const order = groups.map((group) => group.id).join('|');
-
-  // Once the write settles (saved or refused), hand the focus back to the control that was used: it
-  // was disabled during the request and a moved row is re-inserted by the refetch.
-  useEffect(() => {
-    const target = pendingFocus.current;
-    if (target === null || moveDisabled) {
-      return;
-    }
-    const preferred = document.querySelector<HTMLButtonElement>(
-      `[data-move="${target.id}:${target.direction}"]`,
-    );
-    const other = document.querySelector<HTMLButtonElement>(
-      `[data-move="${target.id}:${target.direction === 'up' ? 'down' : 'up'}"]`,
-    );
-    (preferred && !preferred.disabled ? preferred : other)?.focus();
-    pendingFocus.current = null;
-  }, [order, moveDisabled]);
+  const focus = useMoveFocus(order, moveDisabled);
 
   function move(
     group: AccountGroup,
-    direction: 'up' | 'down',
+    direction: MoveDirection,
     beforeGroupId: string | null,
     siblingIds: string[],
   ) {
-    pendingFocus.current = { id: group.id, direction };
+    focus.remember(group.id, direction);
     onMove(group, beforeGroupId, siblingIds);
   }
 
@@ -61,6 +44,7 @@ export function GroupTree({
     <ul aria-label={t('accountGroups.list.caption')} className={`${tree.tree} ${tree.branch}`}>
       {roots.map((node) => (
         <GroupTreeNode
+          buttonRef={focus.buttonRef}
           key={node.item.id}
           moveDisabled={moveDisabled}
           node={node}

@@ -1,4 +1,5 @@
 import { unwrap, problemError } from '@/lib/apiRequest';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import {
@@ -15,15 +16,8 @@ import { budgetErrorKind } from '@/features/budget/budgetError';
 import { useSaveRecapPreferences } from '@/features/budget/monthly-budget/monthly-recap/useMonthlyRecap';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import styles from './RecapPreferencesModal.module.css';
+import { ANALYTIC_AXES } from '@/features/categories/category-axes';
 
-const axes: AnalyticAxes = [
-  'DISCRETIONARY',
-  'ESSENTIAL',
-  'FIXED',
-  'PERSONAL',
-  'PROFESSIONAL',
-  'VARIABLE',
-];
 const CATEGORY_PAGE_SIZE = 100;
 const MAX_VISIBLE_CATEGORIES = 100;
 
@@ -45,22 +39,17 @@ export function RecapPreferencesModal({
   const categories = useQuery({
     queryKey: ['categories', 'recap-preferences', representedCategoryIds],
     queryFn: async ({ signal }) => {
-      const items = [];
-      let total = 0;
-
-      for (let page = 1; page === 1 || items.length < total; page += 1) {
-        const result = await listCategories({
-          query: { includeArchived: true, page, pageSize: CATEGORY_PAGE_SIZE },
-          signal,
-        });
-        const data = unwrap(result, problemError);
-
-        total = data.total;
-        items.push(...data.items);
-        if (data.items.length === 0 && items.length < total) {
-          throw new Error('recap-categories');
-        }
-      }
+      const items = await fetchAllPages(
+        async (page) =>
+          unwrap(
+            await listCategories({
+              query: { includeArchived: true, page, pageSize: CATEGORY_PAGE_SIZE },
+              signal,
+            }),
+            problemError,
+          ),
+        { maxPages: 10 },
+      );
 
       return items.filter((category) => representedCategoryIds.includes(category.id));
     },
@@ -158,7 +147,7 @@ export function RecapPreferencesModal({
               content: (
                 <fieldset disabled={save.isPending}>
                   <div className={styles.options}>
-                    {axes.map((axis) => (
+                    {ANALYTIC_AXES.map((axis) => (
                       <label key={axis}>
                         <input
                           checked={visibleAxes.includes(axis)}

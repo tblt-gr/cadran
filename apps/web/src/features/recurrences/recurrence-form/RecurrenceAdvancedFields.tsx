@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import type { FormValues } from './recurrenceFormValues';
 
 interface RecurrenceAdvancedFieldsProps {
@@ -19,25 +20,32 @@ export function RecurrenceAdvancedFields({
 
   return (
     <>
-      <label>
-        <span>{t('recurrences.fields.counterparty')}</span>
-        <input
-          onChange={(event) => onChange('counterparty', event.target.value)}
-          value={counterparty}
-        />
-      </label>
-      <label>
-        <span>{t('recurrences.fields.tolerance')}</span>
-        <input
-          aria-invalid={toleranceInvalid ? true : undefined}
-          autoComplete="off"
-          inputMode="decimal"
-          onChange={(event) => onChange('amountTolerance', event.target.value)}
-          spellCheck={false}
-          value={amountTolerance}
-        />
-        {toleranceInvalid ? <small>{t('recurrences.validation.tolerance')}</small> : null}
-      </label>
+      <FormField label={t('recurrences.fields.counterparty')}>
+        {({ fieldId }) => (
+          <input
+            id={fieldId}
+            onChange={(event) => onChange('counterparty', event.target.value)}
+            value={counterparty}
+          />
+        )}
+      </FormField>
+      <FormField
+        error={toleranceInvalid ? t('recurrences.validation.tolerance') : undefined}
+        label={t('recurrences.fields.tolerance')}
+      >
+        {({ fieldId, describedBy }) => (
+          <input
+            aria-describedby={describedBy}
+            aria-invalid={toleranceInvalid ? true : undefined}
+            autoComplete="off"
+            id={fieldId}
+            inputMode="decimal"
+            onChange={(event) => onChange('amountTolerance', event.target.value)}
+            spellCheck={false}
+            value={amountTolerance}
+          />
+        )}
+      </FormField>
     </>
   );
 }

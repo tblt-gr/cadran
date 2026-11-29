@@ -1,6 +1,7 @@
 import { unwrap } from '@/lib/apiRequest';
 import { listPortfolioOperations, type PortfolioOperation } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 
 const PAGE_SIZE = 100;
@@ -11,28 +12,28 @@ const MAX_PAGES = 100;
 export function useDayOperations(accountId: string, tradeDate: string) {
   return useQuery({
     queryKey: ['portfolio-operation-day', accountId, tradeDate],
-    queryFn: async ({ signal }) => {
-      const items: PortfolioOperation[] = [];
-      for (let page = 1; page <= MAX_PAGES; page += 1) {
-        const result = await listPortfolioOperations({
-          path: { accountId },
-          query: {
-            from: tradeDate,
-            to: tradeDate,
-            page,
-            pageSize: PAGE_SIZE,
-            includeVoided: false,
-          },
-          signal,
-        });
-        const data = unwrap(result, operationRequestError);
-        items.push(...data.items);
-        if (items.length >= data.total) return activeInOrder(items);
-        if (data.items.length === 0) break;
-      }
-      // Reordering a partial day would be wrong: fail instead of returning what was read.
-      throw new Error('The operation day listing is incomplete.');
-    },
+    // Reordering a partial day would be wrong: `fetchAllPages` fails instead of returning it.
+    queryFn: async ({ signal }) =>
+      activeInOrder(
+        await fetchAllPages(
+          async (page) =>
+            unwrap(
+              await listPortfolioOperations({
+                path: { accountId },
+                query: {
+                  from: tradeDate,
+                  to: tradeDate,
+                  page,
+                  pageSize: PAGE_SIZE,
+                  includeVoided: false,
+                },
+                signal,
+              }),
+              operationRequestError,
+            ),
+          { maxPages: MAX_PAGES },
+        ),
+      ),
   });
 }
 

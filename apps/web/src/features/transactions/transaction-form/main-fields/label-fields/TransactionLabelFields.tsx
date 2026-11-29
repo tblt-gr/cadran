@@ -67,12 +67,12 @@ export function TransactionLabelFields({
       <label>
         <span>{t('transactions.fields.rawLabel')}</span>
         <input
-          aria-describedby="transaction-raw-label-hint"
+          aria-describedby={`${errorId}-rawLabelHint`}
           aria-label={t('transactions.fields.rawLabel')}
           readOnly
           value={values.rawLabel}
         />
-        <small className={styles.hint} id="transaction-raw-label-hint">
+        <small className={styles.hint} id={`${errorId}-rawLabelHint`}>
           {t('transactions.form.rawLabelLocked')}
         </small>
       </label>

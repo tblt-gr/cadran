@@ -5,6 +5,7 @@ import type {
   Transaction,
   UpdateTransactionRequest,
 } from '@cadran/api-client';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SplitAxes } from '@/features/transactions/split-editor/split-axes/SplitAxes';
 import type { TransactionErrorKind } from '@/features/transactions/transactionError';
@@ -49,6 +50,7 @@ export function TransactionForm({
   transaction,
 }: TransactionFormProps) {
   const { t } = useTranslation();
+  const upcomingHintId = useId();
   const {
     advancedOpen,
     amountAssetCode,
@@ -109,6 +111,7 @@ export function TransactionForm({
           resolvedAccountId={resolved.accountId}
           showErrors={showErrors}
           upcoming={upcoming}
+          upcomingHintId={upcomingHintId}
           values={values}
         />
 
@@ -176,6 +179,7 @@ export function TransactionForm({
 
           stateLockedHint={stateLocked ? t('transactions.form.stateLocked') : null}
           statePlanned={upcoming}
+          upcomingHintId={upcomingHintId}
           values={resolved}
         />
       </FormGrid>

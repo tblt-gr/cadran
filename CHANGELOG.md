@@ -17,6 +17,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - Show a metric policy that cannot be loaded as unavailable instead of version 1, and translate
   the built-in policy name.
 - Speed up transaction search by label and keep rule previews from blocking other edits.
+- Announce form errors and hints to screen readers on more forms and list the analytic axes in the
+  same order everywhere.
 
 ### Fixed
 

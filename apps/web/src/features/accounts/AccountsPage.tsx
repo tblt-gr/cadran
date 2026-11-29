@@ -11,10 +11,8 @@ import { AccountsTabs } from './accounts-tabs/AccountsTabs';
 import { AccountsPageActions } from './accounts-page-actions/AccountsPageActions';
 import { AccountOverview } from './account-overview/AccountOverview';
 import { useLiveAccount } from './useLiveAccount';
-import { useAccountsPageMutations } from './useAccountsPageMutations';
+import { useAccountActionModals } from './useAccountActionModals';
 import styles from './AccountsPage.module.css';
-
-type Editor = Account | 'create' | null;
 
 export function AccountsPage() {
   const { t } = useTranslation();
@@ -23,58 +21,20 @@ export function AccountsPage() {
   const [reordering, setReordering] = useState(false);
   const [grouping, setGrouping] = useGroupingMode('cadran.accounts.grouping', 'PARENT');
   const [view, setView] = useAccountsView();
-  const [editor, setEditor] = useState<Editor>(null);
-  const [archiving, setArchiving] = useState<Account | null>(null);
   const [inspecting, setInspecting] = useState<Account | null>(null);
-  const [recording, setRecording] = useState<Account | null>(null);
   const [reconciling, setReconciling] = useState<Account | null>(null);
-  const [saved, setSaved] = useState<
-    'saved' | 'archived' | 'claimed' | 'withdrawn' | 'recorded' | 'reconciled' | null
-  >(null);
-
-  const { save, archive } = useAccountsPageMutations({
-    editor,
-    closeEditor: () => setEditor(null),
-    closeArchive: () => setArchiving(null),
-    notify: setSaved,
-  });
-
-  function closeEditor() {
-    setEditor(null);
-    save.reset();
-  }
-
-  function closeArchive() {
-    setArchiving(null);
-    archive.reset();
-  }
-
-  function openRecording(account: Account) {
-    setSaved(null);
-    setRecording(account);
-  }
+  const modals = useAccountActionModals();
+  const { toast, setToast, openEditor, openArchive, openRecording } = modals;
 
   function openReconciling(account: Account) {
-    setSaved(null);
+    setToast(null);
     setReconciling(account);
-  }
-
-  function openEditor(target: Exclude<Editor, null>) {
-    setSaved(null);
-    save.reset();
-    setEditor(target);
-  }
-
-  function openArchive(account: Account) {
-    setSaved(null);
-    archive.reset();
-    setArchiving(account);
   }
 
   // The modal must read the live row: a stale version would fail every retry.
   const reconcilingLive = useLiveAccount(reconciling);
   // Withdrawing a snapshot from the modal changes the version the form must present.
-  const recordingLive = useLiveAccount(recording);
+  const recordingLive = useLiveAccount(modals.recording);
 
   return (
     <div className={styles.page}>
@@ -87,32 +47,21 @@ export function AccountsPage() {
         onIncludeClosedChange={setIncludeClosed}
       />
 
-      {saved ? (
-        <Toast onDismiss={() => setSaved(null)}>{t(`accounts.toasts.${saved}`)}</Toast>
+      {toast ? (
+        <Toast onDismiss={() => setToast(null)}>{t(`accounts.toasts.${toast}`)}</Toast>
       ) : null}
 
       <AccountsPageModals
-        archive={archive}
-        archiving={archiving}
-        closeArchive={closeArchive}
-        closeEditor={closeEditor}
-        closeRecording={() => setRecording(null)}
-        editor={editor}
+        actions={{ ...modals.modalProps, recording: recordingLive }}
         inspecting={inspecting}
-        onOverrideRecorded={() => setSaved('claimed')}
-        onOverrideWithdrawn={() => setSaved('withdrawn')}
-        onRecorded={() => {
-          setRecording(null);
-          setSaved('recorded');
-        }}
+        onOverrideRecorded={() => setToast('claimed')}
+        onOverrideWithdrawn={() => setToast('withdrawn')}
         onReconciled={() => {
           setReconciling(null);
-          setSaved('reconciled');
+          setToast('reconciled');
         }}
         reconciling={reconciling}
         reconcilingLive={reconcilingLive}
-        recording={recordingLive}
-        save={save}
         setInspecting={setInspecting}
         setReconciling={setReconciling}
       />

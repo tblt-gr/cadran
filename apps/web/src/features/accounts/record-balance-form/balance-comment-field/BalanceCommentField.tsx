@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 
 interface BalanceCommentFieldProps {
   invalid: boolean;
@@ -21,7 +21,6 @@ export function BalanceCommentField({
       error={invalid ? t('accounts.balances.validation.comment') : undefined}
       hint={t('accounts.balances.commentHint')}
       label={t('accounts.balances.fields.comment')}
-      name="balance-comment"
     >
       {({ fieldId, describedBy }) => (
         <input

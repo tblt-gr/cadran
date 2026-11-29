@@ -3,7 +3,7 @@ import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import type { ProductRuleKind, RecordAccountRuleOverrideRequest } from '@cadran/api-client';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import type { AccountErrorKind } from '@/features/accounts/accountError';
 import { PeriodFields } from '@/features/product-models/period-fields/PeriodFields';
 import {
@@ -96,7 +96,6 @@ export function AccountRuleOverrideForm({
         error={showErrors && reasonInvalid ? t('accounts.overrides.errors.reason') : undefined}
         hint={t('accounts.overrides.reasonHint')}
         label={t('accounts.overrides.reason')}
-        name="override-reason"
       >
         {({ fieldId, describedBy }) => (
           <textarea

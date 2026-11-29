@@ -65,7 +65,7 @@ describe('GroupingFields', () => {
 
   it('loads every page of groups', async () => {
     api.listAccountGroups.mockImplementation(({ query }) =>
-      query.page === 1 ? page(groups.slice(0, 2), 1, 150) : page(groups.slice(2), 2, 150),
+      query.page === 1 ? page(groups.slice(0, 2), 1, 4) : page(groups.slice(2), 2, 4),
     );
     renderFields();
 

@@ -203,9 +203,9 @@ describe('category identity flow', () => {
     await datedListLoaded();
 
     const row = screen.getByText(/Déjeuner/, { selector: 'button' }).closest('li') as HTMLElement;
-    const pill = row.querySelector('[data-icon="none"]') as HTMLElement;
+    const pill = within(row).getByText('Restaurants').parentElement as HTMLElement;
 
-    expect(within(row).getByText('Restaurants')).toBeTruthy();
+    expect(row.querySelector('[data-icon]')).toBeNull();
     expect(pill.querySelector('svg')).toBeNull();
     expect(pill.getAttribute('style')).toBeNull();
   });

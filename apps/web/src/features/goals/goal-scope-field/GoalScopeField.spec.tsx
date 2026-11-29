@@ -45,10 +45,26 @@ describe('GoalScopeField', () => {
 
   it('loads and lists accounts for an account-scoped metric', async () => {
     api.listAccounts.mockResolvedValue({
-      data: { items: [{ id: 'a1', label: 'Compte courant' }] },
+      data: { items: [{ id: 'a1', label: 'Compte courant' }], total: 1 },
       response: new Response(null, { status: 200 }),
     });
     renderField({ scopeType: 'ACCOUNT' });
     await waitFor(() => expect(screen.getByText('Compte courant')).toBeTruthy());
+  });
+
+  it('lists the accounts beyond the first page', async () => {
+    api.listAccounts.mockImplementation(({ query }: { query: { page: number } }) =>
+      Promise.resolve({
+        data: {
+          items: [{ id: `a${query.page}`, label: `Compte ${query.page}` }],
+          total: 2,
+        },
+        response: new Response(null, { status: 200 }),
+      }),
+    );
+    renderField({ scopeType: 'ACCOUNT' });
+
+    expect(await screen.findByRole('option', { name: 'Compte 2' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Compte 1' })).toBeTruthy();
   });
 });

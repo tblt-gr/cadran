@@ -184,9 +184,8 @@ describe('AccountGroupsPage', () => {
       expect(screen.getByLabelText('Couleur du groupe').getAttribute('aria-invalid')).toBe('true'),
     );
     expect((screen.getByLabelText('Couleur du groupe') as HTMLInputElement).value).toBe('#000000');
-    expect(screen.getByLabelText('Couleur du groupe').getAttribute('aria-describedby')).toBe(
-      'account-group-color-error',
-    );
+    const describedBy = screen.getByLabelText('Couleur du groupe').getAttribute('aria-describedby');
+    expect(document.getElementById(describedBy ?? '')?.tagName).toBe('SMALL');
   });
 
   it('keeps archived groups read-only and never renders crafted markup', async () => {
@@ -606,7 +605,7 @@ describe('AccountGroupsPage mutations and failures', () => {
             items: [{ ...group, id: `parent-${query.page}`, label: `Parent ${query.page}` }],
             page: query.page,
             pageSize: 100,
-            total: 101,
+            total: 2,
           })
         : success({ items: [group], page: 1, pageSize: 50, total: 1 }),
     );

@@ -18,6 +18,7 @@ import { RuleConditions } from './conditionFields/RuleConditions';
 import { RuleSentence } from '@/features/categories/rules/rule-sentence/RuleSentence';
 import { validateRuleForm } from './ruleFormValidation';
 import styles from './RuleForm.module.css';
+import { toggleAxis } from '@/features/categories/category-axes';
 
 type RulePayload = CreateCategorizationRuleRequest | UpdateCategorizationRuleRequest;
 type Axis = AnalyticAxes[number];
@@ -79,12 +80,6 @@ export function RuleForm({ accounts, onSubmit, pending, rule, submitError }: Rul
   function toggleAccount(id: string) {
     setAccountScope((current) =>
       current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
-    );
-  }
-
-  function toggleAxis(axis: Axis) {
-    setTargetAxes((current) =>
-      current.includes(axis) ? current.filter((value) => value !== axis) : [...current, axis],
     );
   }
 
@@ -174,7 +169,7 @@ export function RuleForm({ accounts, onSubmit, pending, rule, submitError }: Rul
         onCounterpartyChange={setTargetCounterparty}
         onPriorityChange={setPriority}
         onToggleAccount={toggleAccount}
-        onToggleAxis={toggleAxis}
+        onToggleAxis={(axis) => setTargetAxes((current) => toggleAxis(current, axis))}
         priority={priority}
         priorityInvalid={showErrors && priorityInvalid}
         targetAxes={targetAxes}

@@ -5,25 +5,22 @@ import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CategoryPicker } from '@/features/categories/category-picker/CategoryPicker';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import styles from '@/features/goals/goal-form/GoalForm.module.css';
+import { ANALYTIC_AXES } from '@/features/categories/category-axes';
 
-const AXES = [
-  'ESSENTIAL',
-  'DISCRETIONARY',
-  'FIXED',
-  'VARIABLE',
-  'PERSONAL',
-  'PROFESSIONAL',
-] as const;
-
-function accounts(signal?: AbortSignal) {
-  return listAccounts({
-    query: { includeArchived: false, includeClosed: false, page: 1, pageSize: 100 },
-    signal,
-  }).then((result) => {
-    const data = unwrap(result, problemError);
-    return data.items as Account[];
-  });
+function accounts(signal?: AbortSignal): Promise<Account[]> {
+  return fetchAllPages(
+    async (page) =>
+      unwrap(
+        await listAccounts({
+          query: { includeArchived: false, includeClosed: false, page, pageSize: 100 },
+          signal,
+        }),
+        problemError,
+      ),
+    { maxPages: 10 },
+  );
 }
 
 interface Props {
@@ -82,7 +79,7 @@ export function GoalScopeField({
           value={scope}
         >
           <option value="">{t('goals.chooseScope')}</option>
-          {AXES.map((axis) => (
+          {ANALYTIC_AXES.map((axis) => (
             <option key={axis} value={axis}>
               {t(`categories.axes.${axis}`)}
             </option>

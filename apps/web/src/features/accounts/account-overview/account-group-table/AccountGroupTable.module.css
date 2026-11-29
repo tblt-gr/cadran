@@ -7,7 +7,7 @@
   overflow: hidden;
 }
 
-.group > .alert,
+.group > [role='alert'],
 .group > button {
   margin: var(--spacing-3) var(--spacing-4);
 }

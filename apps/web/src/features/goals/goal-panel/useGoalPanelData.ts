@@ -1,4 +1,5 @@
 import { unwrap } from '@/lib/apiRequest';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import {
   listGoalEvaluations,
   listGoals,
@@ -22,7 +23,7 @@ export type GoalPanelScope =
 // A page holds at most 100 goals and the list is oldest first: a recent goal can sit on a later
 // page, so the list is read page after page. The server evaluates at most 500 goals.
 const GOALS_PAGE_SIZE = 100;
-const MAX_GOAL_PAGES = 10;
+const MAX_GOAL_PAGES = 20;
 
 type GoalEvaluationGranularity = NonNullable<ListGoalEvaluationsData['query']['granularity']>;
 
@@ -124,19 +125,20 @@ function useGoalSummaries(enabled = true) {
   const goals = useQuery({
     enabled,
     queryKey: ['goals', 'panel'],
-    queryFn: async ({ signal }): Promise<GoalSummary[]> => {
-      const goals: GoalSummary[] = [];
-      for (let page = 1; page <= MAX_GOAL_PAGES; page += 1) {
-        const result = await listGoals({
-          query: { current: false, page, pageSize: GOALS_PAGE_SIZE },
-          signal,
-        });
-        const data = unwrap(result, goalRequestError);
-        goals.push(...data.items);
-        if (!(goals.length < (data.total ?? 0)) || data.items.length === 0) break;
-      }
-      return goals;
-    },
+    queryFn: ({ signal }): Promise<GoalSummary[]> =>
+      fetchAllPages(
+        async (page) => {
+          const data = unwrap(
+            await listGoals({
+              query: { current: false, page, pageSize: GOALS_PAGE_SIZE },
+              signal,
+            }),
+            goalRequestError,
+          );
+          return { items: data.items, total: data.total ?? 0 };
+        },
+        { maxPages: MAX_GOAL_PAGES },
+      ),
   });
   return {
     goals: goals.data,

@@ -52,7 +52,7 @@
 
 /* The essential fields: every direct block (category field, split notice, advanced section)
    spans both columns, as the form always did. */
-.essential > div {
+.essential > div:not([data-field]) {
   grid-column: 1 / -1;
 }
 

@@ -91,6 +91,7 @@ describe('GroupColorField', () => {
     renderField({ mode: 'CUSTOM', color: '#112233', invalid: true });
 
     expect(input().getAttribute('aria-invalid')).toBe('true');
-    expect(input().getAttribute('aria-describedby')).toBe('account-group-color-error');
+    const message = document.getElementById(input().getAttribute('aria-describedby') ?? '');
+    expect(message?.tagName).toBe('SMALL');
   });
 });

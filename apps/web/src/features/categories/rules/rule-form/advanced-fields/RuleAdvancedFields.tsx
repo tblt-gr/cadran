@@ -4,18 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { FormSection } from '@/components/ui/form-layout/FormSection';
 import formStyles from '@/features/categories/rules/rule-form/RuleForm.module.css';
 import { AccountScopeSelect } from './account-scope-select/AccountScopeSelect';
-import styles from './RuleAdvancedFields.module.css';
+import { CategoryAxesField } from '@/features/categories/category-form/category-axes-field/CategoryAxesField';
 
 type Axis = AnalyticAxes[number];
 
-const AXES: Axis[] = [
-  'ESSENTIAL',
-  'DISCRETIONARY',
-  'FIXED',
-  'VARIABLE',
-  'PERSONAL',
-  'PROFESSIONAL',
-];
 const DEFAULT_PRIORITY = '100';
 
 interface RuleAdvancedFieldsProps {
@@ -121,21 +113,13 @@ export function RuleAdvancedFields({
           {t('categorizationRules.fields.counterpartyHint')}
         </small>
       </label>
-      <fieldset data-span="full" className={formStyles.group}>
-        <legend>{t('categorizationRules.fields.axes')}</legend>
-        <div className={styles.axes}>
-          {AXES.map((axis) => (
-            <label className={formStyles.choice} key={axis}>
-              <input
-                checked={targetAxes.includes(axis)}
-                onChange={() => onToggleAxis(axis)}
-                type="checkbox"
-              />
-              <span>{t(`categories.axes.${axis}`)}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div data-span="full">
+        <CategoryAxesField
+          legend={t('categorizationRules.fields.axes')}
+          onToggle={onToggleAxis}
+          value={targetAxes}
+        />
+      </div>
     </FormSection>
   );
 }

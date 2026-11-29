@@ -75,7 +75,7 @@ describe('CategorizationRulesPage', () => {
     vi.clearAllMocks();
   });
   it.each(['Archiver', 'Désactiver'])('cancels %s without mutating a rule', async (action) => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );
@@ -89,7 +89,7 @@ describe('CategorizationRulesPage', () => {
     expect(api.updateCategorizationRule).not.toHaveBeenCalled();
   });
   it('shows the named skeleton only during the initial rules request', async () => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     let resolveRules: ((value: unknown) => void) | undefined;
     api.listCategorizationRules.mockImplementation(
       () =>
@@ -115,14 +115,14 @@ describe('CategorizationRulesPage', () => {
     expect(screen.queryByTestId('categorization-rules-skeleton')).toBeNull();
   });
   it('keeps an error distinct from the skeleton', async () => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockRejectedValue(new TypeError('offline'));
     renderPage();
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.queryByTestId('categorization-rules-skeleton')).toBeNull();
   });
   it('covers the empty state and opens the shared editor', async () => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [], page: 1, pageSize: 100, total: 0 }),
     );
@@ -134,7 +134,7 @@ describe('CategorizationRulesPage', () => {
     ).toBeNull();
   });
   it('renders stored labels as text and only enables application after a preview', async () => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );
@@ -167,7 +167,7 @@ describe('CategorizationRulesPage', () => {
     ).toBeTruthy();
   });
   it('does not describe an all-manual result as a zero-match preview', async () => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );
@@ -206,7 +206,7 @@ describe('CategorizationRulesPage', () => {
       transactionId: '00000000-0000-7000-8000-000000000011',
       ruleIds: ['00000000-0000-7000-8000-000000000012', '00000000-0000-7000-8000-000000000013'],
     };
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );
@@ -239,7 +239,7 @@ describe('CategorizationRulesPage', () => {
       transactionId: '00000000-0000-7000-8000-000000000011',
       ruleIds: ['00000000-0000-7000-8000-000000000012'],
     };
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );
@@ -270,7 +270,7 @@ describe('CategorizationRulesPage', () => {
       transactionId: '00000000-0000-7000-8000-000000000021',
       ruleIds: [rule.id, '00000000-0000-7000-8000-000000000099'],
     };
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );
@@ -300,7 +300,7 @@ describe('CategorizationRulesPage', () => {
   });
   it('refetches the rule list when a preview reports a deactivated rule', async () => {
     const deactivatedRule = { ...rule, active: false, deactivatedReason: 'USER' };
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules
       .mockImplementationOnce(() => success({ items: [rule], page: 1, pageSize: 100, total: 1 }))
       .mockImplementation(() =>
@@ -501,7 +501,7 @@ describe('CategorizationRulesPage', () => {
     );
   });
   it('requires a fresh preview when the apply token becomes stale', async () => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );
@@ -538,7 +538,7 @@ describe('CategorizationRulesPage', () => {
     expect(screen.queryByRole('button', { name: 'Appliquer cette prévisualisation' })).toBeNull();
   });
   it('explains a preview rejected for exceeding the safe execution limit', async () => {
-    api.listAccounts.mockImplementation(() => success({ items: [] }));
+    api.listAccounts.mockImplementation(() => success({ items: [], total: 0 }));
     api.listCategorizationRules.mockImplementation(() =>
       success({ items: [rule], page: 1, pageSize: 100, total: 1 }),
     );

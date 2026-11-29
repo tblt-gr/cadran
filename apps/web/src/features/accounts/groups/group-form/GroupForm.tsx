@@ -1,6 +1,7 @@
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
+import { FormField } from '@/components/ui/form-layout/FormField';
 import type {
   AccountGroup,
   CreateAccountGroupRequest,
@@ -80,17 +81,21 @@ export function GroupForm({ group, pending, submitError, limitReached, onSubmit 
       ) : null}
 
       <FormGrid className={styles.fields}>
-        <label htmlFor="account-group-label">
-          <span>{t('accountGroups.fields.label')}</span>
-          <input
-            aria-invalid={showErrors && labelInvalid}
-            id="account-group-label"
-            maxLength={80}
-            onChange={(event) => setLabel(event.target.value)}
-            value={label}
-          />
-          {showErrors && labelInvalid ? <small>{t('accountGroups.validation.label')}</small> : null}
-        </label>
+        <FormField
+          error={showErrors && labelInvalid ? t('accountGroups.validation.label') : undefined}
+          label={t('accountGroups.fields.label')}
+        >
+          {({ fieldId, describedBy }) => (
+            <input
+              aria-describedby={describedBy}
+              aria-invalid={showErrors && labelInvalid}
+              id={fieldId}
+              maxLength={80}
+              onChange={(event) => setLabel(event.target.value)}
+              value={label}
+            />
+          )}
+        </FormField>
 
         <GroupColorField
           color={colorChoice.color}

@@ -2,7 +2,7 @@ import type { AccountGroup } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
-import styles from './ParentGroupField.module.css';
+import { FormField } from '@/components/ui/form-layout/FormField';
 
 interface ParentGroupFieldProps {
   currentId?: string;
@@ -20,32 +20,38 @@ export function ParentGroupField({ currentId, onChange, value }: ParentGroupFiel
   const loading = undefined === candidates.data && !candidates.isError;
 
   return (
-    <label className={styles.field}>
-      <span>{t('accountGroups.fields.parent')}</span>
-      <select
-        disabled={loading || candidates.isError}
-        onChange={(event) =>
-          onChange(
-            event.target.value,
-            parents.find((parent) => parent.id === event.target.value) ?? null,
-          )
-        }
-        value={value}
-      >
-        <option value="">{t('accountGroups.form.noParent')}</option>
-        {parents.map((parent) => (
-          <option key={parent.id} value={parent.id}>
-            {parent.label}
-          </option>
-        ))}
-      </select>
-      {loading ? (
-        <small className={styles.hint} role="status">
-          {t('accountGroups.form.parentsLoading')}
-        </small>
-      ) : candidates.isError ? (
-        <small role="alert">{t('accountGroups.form.parentsError')}</small>
-      ) : null}
-    </label>
+    <FormField
+      error={
+        candidates.isError ? (
+          <span role="alert">{t('accountGroups.form.parentsError')}</span>
+        ) : undefined
+      }
+      hint={
+        loading ? <span role="status">{t('accountGroups.form.parentsLoading')}</span> : undefined
+      }
+      label={t('accountGroups.fields.parent')}
+    >
+      {({ fieldId, describedBy }) => (
+        <select
+          aria-describedby={describedBy}
+          disabled={loading || candidates.isError}
+          id={fieldId}
+          onChange={(event) =>
+            onChange(
+              event.target.value,
+              parents.find((parent) => parent.id === event.target.value) ?? null,
+            )
+          }
+          value={value}
+        >
+          <option value="">{t('accountGroups.form.noParent')}</option>
+          {parents.map((parent) => (
+            <option key={parent.id} value={parent.id}>
+              {parent.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </FormField>
   );
 }

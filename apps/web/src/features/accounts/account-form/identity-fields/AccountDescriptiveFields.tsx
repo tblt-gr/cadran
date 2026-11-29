@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FormField } from '@/features/accounts/account-form/form-field/FormField';
+import { FormField } from '@/components/ui/form-layout/FormField';
 
 interface AccountDescriptiveFieldsProps {
   identifierInvalid: boolean;
@@ -25,7 +25,6 @@ export function AccountDescriptiveFields({
         error={institutionInvalid ? t('accounts.validation.institution') : undefined}
         hint={institutionInvalid ? undefined : t('accounts.form.institutionHint')}
         label={t('accounts.fields.institution')}
-        name="institution"
       >
         {({ fieldId, describedBy }) => (
           <input
@@ -43,7 +42,6 @@ export function AccountDescriptiveFields({
         error={identifierInvalid ? t('accounts.validation.maskedIdentifier') : undefined}
         hint={t('accounts.form.maskedIdentifierHint')}
         label={t('accounts.fields.maskedIdentifier')}
-        name="masked-identifier"
       >
         {({ fieldId, describedBy }) => (
           <input

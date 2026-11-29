@@ -2,9 +2,7 @@ import type { Category } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
-import { canonicalCategoryColor } from '@/features/categories/category-color';
-import { categoryIcon } from '@/features/categories/category-icons';
-import { CategorySwatch } from '@/features/categories/category-swatch/CategorySwatch';
+import { CategoryMark, hasCategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { useCategoryIdentities } from '@/features/categories/useCategoryIdentities';
 import { FacetCount } from '@/features/transactions/transaction-filters/facet-count/FacetCount';
 import {
@@ -70,9 +68,7 @@ export function CategoryCheckboxTree({
 
   function renderNodes(nodes: TreeNode<Category>[]) {
     return nodes.map(({ item, children }) => {
-      const marked = Boolean(
-        categoryIcon(item.effectiveIcon) || canonicalCategoryColor(item.effectiveColor),
-      );
+      const marked = hasCategoryMark(item.effectiveIcon, item.effectiveColor);
       const count = optionCount(counts, item.id);
       return (
         <li key={item.id}>
@@ -85,7 +81,7 @@ export function CategoryCheckboxTree({
             {/* The category's mark, as in the picker: its icon in its colour, else a dot. */}
             <span aria-hidden="true" className={styles.markSlot}>
               {marked ? (
-                <CategorySwatch color={item.effectiveColor} icon={item.effectiveIcon} />
+                <CategoryMark color={item.effectiveColor} icon={item.effectiveIcon} />
               ) : (
                 <span className={`${styles.mark} ${styles.neutral}`} />
               )}

@@ -1,4 +1,5 @@
 import type { AccountGroup } from '@cadran/api-client';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canonicalGroupColor, NEW_GROUP_COLOR } from '@/features/accounts/group-color';
 import styles from './GroupColorField.module.css';
@@ -35,6 +36,7 @@ export function GroupColorField({
   onChange,
 }: GroupColorFieldProps) {
   const { t } = useTranslation();
+  const errorId = useId();
   const defaultMode: ColorMode = 'AUTO';
   const customColor = canonicalGroupColor(color) ?? customStart ?? NEW_GROUP_COLOR;
   // A sub-group whose shade is not known yet previews the parent color until it is saved.
@@ -55,7 +57,7 @@ export function GroupColorField({
 
   return (
     <fieldset
-      aria-describedby={invalid ? 'account-group-color-error' : undefined}
+      aria-describedby={invalid ? errorId : undefined}
       className={styles.field}
       disabled={disabled}
     >
@@ -63,9 +65,8 @@ export function GroupColorField({
       <div className={styles.controls}>
         <input
           aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? 'account-group-color-error' : undefined}
+          aria-describedby={invalid ? errorId : undefined}
           aria-label={t('accountGroups.fields.color')}
-          id="account-group-color"
           onChange={(event) =>
             onChange({ mode: 'CUSTOM', color: canonicalGroupColor(event.target.value) })
           }
@@ -92,9 +93,7 @@ export function GroupColorField({
           {t('accountGroups.form.useParentColor')}
         </button>
       ) : null}
-      {invalid ? (
-        <small id="account-group-color-error">{t('accountGroups.errors.color')}</small>
-      ) : null}
+      {invalid ? <small id={errorId}>{t('accountGroups.errors.color')}</small> : null}
       <p>{t('accountGroups.form.colorHelp')}</p>
     </fieldset>
   );

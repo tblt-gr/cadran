@@ -14,10 +14,3 @@
   width: 9rem;
   height: var(--spacing-4);
 }
-
-.moveButton {
-  width: var(--icon-size);
-  height: var(--icon-size);
-  min-height: var(--icon-size);
-  color: var(--text-primary);
-}
