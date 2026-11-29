@@ -8,7 +8,9 @@ use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\ExactDecimal;
 use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
+use App\Module\Reporting\Application\AnnualColumnDefinition;
 use App\Module\Reporting\Application\MonthFigures;
+use App\Module\Reporting\Application\MonthlyKpi;
 use App\Tests\Support\CapturesSnapshots;
 use App\Tests\Support\ClosesPeriods;
 use App\Tests\Support\WorkspaceFixture;
@@ -422,6 +424,25 @@ final class AnnualReportControllerTest extends WebTestCase
 
         self::assertNull($columns[0]['institution']);
         self::assertSame('Banque Exemple', $columns[1]['institution']);
+    }
+
+    public function testEveryColumnCarriesItsFormulaAndScope(): void
+    {
+        $this->signIn();
+        $this->seedYear();
+        $this->put(['cashIncome', 'account:'.self::ACCOUNT], 'exclude', 0);
+
+        $columns = self::rowsOf($this->annual($this->year)['columns']);
+
+        self::assertSame(MonthlyKpi::CASH_INCOME->formula(), $columns[0]['formula']);
+        self::assertSame(MonthlyKpi::CASH_INCOME->scope(), $columns[0]['scope']);
+        self::assertSame(AnnualColumnDefinition::of('account:'.self::ACCOUNT)->formula, $columns[1]['formula']);
+        self::assertSame(AnnualColumnDefinition::of('account:'.self::ACCOUNT)->scope, $columns[1]['scope']);
+
+        $this->client->request('DELETE', '/api/v1/session');
+        $this->signIn(WorkspaceFixture::OTHER_OWNER_EMAIL);
+        $this->client->request('GET', '/api/v1/reports/annual/'.$this->year.'/columns/account:'.self::ACCOUNT.'/explain');
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testAStoredColumnWhoseReferenceNoLongerResolvesStaysWithNullCells(): void

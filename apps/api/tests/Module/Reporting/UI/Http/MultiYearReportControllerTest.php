@@ -7,6 +7,7 @@ namespace App\Tests\Module\Reporting\UI\Http;
 use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
+use App\Module\Reporting\Application\AnnualColumnDefinition;
 use App\Tests\Support\ClosesPeriods;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
@@ -88,6 +89,30 @@ final class MultiYearReportControllerTest extends WebTestCase
                 self::cell($rows[1], $column)['value'],
             );
         }
+    }
+
+    public function testEveryColumnCarriesItsFormulaAndScope(): void
+    {
+        $this->signIn();
+        $this->seedYear($this->year);
+        $this->put(['cashIncome', 'account:'.self::ACCOUNT], 'exclude', 0);
+
+        $columns = $this->multiYear()['columns'];
+
+        self::assertIsArray($columns);
+        self::assertSame(
+            [AnnualColumnDefinition::of('cashIncome')->formula, AnnualColumnDefinition::of('account:'.self::ACCOUNT)->formula],
+            array_column($columns, 'formula'),
+        );
+        self::assertSame(
+            [AnnualColumnDefinition::of('cashIncome')->scope, AnnualColumnDefinition::of('account:'.self::ACCOUNT)->scope],
+            array_column($columns, 'scope'),
+        );
+
+        $this->client->request('DELETE', '/api/v1/session');
+        $this->signIn(WorkspaceFixture::OTHER_OWNER_EMAIL);
+        $this->client->request('GET', '/api/v1/reports/annual/'.$this->year.'/columns/account:'.self::ACCOUNT.'/explain');
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testAnnualFlowChartDoesNotDependOnSelectedColumns(): void

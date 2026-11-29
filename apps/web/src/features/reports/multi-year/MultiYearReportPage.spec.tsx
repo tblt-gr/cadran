@@ -354,6 +354,11 @@ describe('MultiYearReportPage', () => {
     const explanation = screen.getByRole('dialog', { name: 'Revenus' });
     expect(within(explanation).getByText(/de janvier 2024 à décembre 2026/i)).toBeTruthy();
     expect(within(explanation).getByText('Partielle')).toBeTruthy();
+    expect(within(explanation).getByText(/^Revenus = somme des entrées/)).toBeTruthy();
+    expect(within(explanation).getByText(/Total = somme des valeurs mensuelles/)).toBeTruthy();
+    expect(within(explanation).getByText(/^Revenus comptabilisés et non annulés/)).toBeTruthy();
+    const terms = Array.from(explanation.querySelectorAll('dt'), (term) => term.textContent);
+    expect(terms.slice(0, 4)).toEqual(['Formule', 'Règle d’agrégation', 'Périmètre', 'Qualité']);
     expect(within(explanation).getByText(/2026 : Tous les comptes/)).toBeTruthy();
     const september = within(explanation).getByRole('row', { name: /septembre 2026/i });
     expect(within(september).getByRole('link')).toBeTruthy();

@@ -5,7 +5,7 @@ import { Modal } from '@/components/ui/modal/Modal';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { useMonthlyKpiExplanation } from '@/features/reports/useMonthlyReport';
-import { formatAmount } from '@/lib/decimal';
+import { formatAmount, formatCalendarDay } from '@/lib/decimal';
 import type { RecapKpi } from './recapKpis';
 import styles from './MetricExplanationModal.module.css';
 
@@ -16,6 +16,9 @@ interface MetricExplanationModalProps {
   sourceTransactions?: MonthlyKpiSourceTransaction[];
   kpi: RecapKpi | null;
 }
+
+/** The net worth indicators never count planned transactions, unlike the flow ones. */
+const PLANNED_NEVER_COUNTED = new Set(['beginningNetWorth', 'endNetWorth', 'netWorthDelta']);
 
 function SourceTransactions({ transactions }: { transactions: MonthlyKpiSourceTransaction[] }) {
   const { i18n, t } = useTranslation();
@@ -47,14 +50,16 @@ function ExplanationSkeleton({ status }: { status: string }) {
     <>
       <SkeletonStatus>{status}</SkeletonStatus>
       <dl aria-busy="true" className={styles.details} data-testid="metric-explanation-skeleton">
-        {(['reports.formula', 'reports.period', 'reports.quality'] as const).map((key) => (
-          <Fragment key={key}>
-            <dt>{t(key)}</dt>
-            <dd>
-              <SkeletonBlock className={styles.skeletonLabel} />
-            </dd>
-          </Fragment>
-        ))}
+        {(['reports.formula', 'reports.scope', 'reports.period', 'reports.quality'] as const).map(
+          (key) => (
+            <Fragment key={key}>
+              <dt>{t(key)}</dt>
+              <dd>
+                <SkeletonBlock className={styles.skeletonLabel} />
+              </dd>
+            </Fragment>
+          ),
+        )}
       </dl>
     </>
   );
@@ -67,7 +72,7 @@ export function MetricExplanationModal({
   month,
   sourceTransactions,
 }: MetricExplanationModalProps) {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const explanation = useMonthlyKpiExplanation(month, kpi);
   const transactions = kpi
     ? (explanation.data?.sourceTransactions ?? [])
@@ -90,12 +95,38 @@ export function MetricExplanationModal({
               defaultValue: explanation.data.formula,
             })}
           </dd>
+          <dt>{t('reports.scope')}</dt>
+          <dd>
+            {t(`reports.scopes.${explanation.data.kpi}`, {
+              defaultValue: explanation.data.scope,
+            })}
+            {explanation.data.includesUpcoming ? (
+              <>
+                {' '}
+                {t(
+                  PLANNED_NEVER_COUNTED.has(explanation.data.kpi)
+                    ? 'reports.upcomingNote.excluded'
+                    : 'reports.upcomingNote.included',
+                )}
+              </>
+            ) : null}
+          </dd>
           <dt>{t('reports.period')}</dt>
           <dd>
-            {explanation.data.period.start} - {explanation.data.period.end}
+            <time dateTime={explanation.data.period.start}>
+              {formatCalendarDay(explanation.data.period.start, i18n.language)}
+            </time>
+            {' - '}
+            <time dateTime={explanation.data.period.end}>
+              {formatCalendarDay(explanation.data.period.end, i18n.language)}
+            </time>
           </dd>
           <dt>{t('reports.quality')}</dt>
-          <dd>{explanation.data.quality}</dd>
+          <dd>
+            {t(`reports.monthlyQuality.${explanation.data.quality}`, {
+              defaultValue: explanation.data.quality,
+            })}
+          </dd>
         </dl>
       ) : null}
       <section aria-labelledby="monthly-recap-source-transactions">

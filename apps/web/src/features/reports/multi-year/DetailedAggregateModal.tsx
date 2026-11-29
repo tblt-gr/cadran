@@ -4,6 +4,7 @@ import { Modal } from '@/components/ui/modal/Modal';
 import { useMetricPolicyLabel } from '@/features/metric-policy/useMetricPolicyLabel';
 import { AnnualCellValue } from '@/features/reports/annual/AnnualCellValue';
 import { annualCellHref } from '@/features/reports/annual/annualColumns';
+import { ColumnDefinitionFacts } from '@/features/reports/annual/ColumnDefinitionFacts';
 import styles from '@/features/reports/annual/AggregateExplainModal.module.css';
 import { monthName } from '@/lib/monthLabel';
 
@@ -29,10 +30,9 @@ export function DetailedAggregateModal({ annualReports, close, column, label, qu
           })}
         </p>
         <dl className={styles.facts}>
-          <dt>{t('reports.formula')}</dt>
-          <dd>{t(`reports.annual.formulas.${column.kind}`)}</dd>
+          <ColumnDefinitionFacts column={column} />
           <dt>{t('reports.quality')}</dt>
-          <dd>{t(`reports.multiYear.aggregateQuality.${quality}`, { defaultValue: quality })}</dd>
+          <dd>{t(`reports.qualityValues.${quality}`, { defaultValue: quality })}</dd>
           <dt>{t('reports.annual.policy')}</dt>
           <dd>
             {annualReports

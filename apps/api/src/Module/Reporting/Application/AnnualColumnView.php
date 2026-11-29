@@ -12,8 +12,27 @@ final readonly class AnnualColumnView
         public string $kind,
         public ?string $assetCode,
         public bool $known,
+        public string $formula,
+        public string $scope,
         public ?string $institution = null,
         public ?string $parentLabel = null,
     ) {
+    }
+
+    public static function of(AnnualColumn $column, ?string $assetCode): self
+    {
+        $definition = AnnualColumnDefinition::of($column->id);
+
+        return new self(
+            $column->id,
+            $column->label,
+            $column->kind->value,
+            $assetCode,
+            $column->known,
+            $definition->formula,
+            $definition->scope,
+            $column->institution,
+            $column->parentLabel,
+        );
     }
 }

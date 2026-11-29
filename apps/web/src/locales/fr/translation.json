@@ -483,7 +483,10 @@
         "MISSING_VALUATION": "Valorisation manquante",
         "MISSING_MONTH_VALUE": "Mois manquant",
         "ZERO_DENOMINATOR": "Dépenses totales nulles",
-        "NO_DATA": "Aucune donnée"
+        "NO_DATA": "Aucune donnée",
+        "FUTURE": "Mois à venir",
+        "NOT_IN_PROJECTION": "Absent de la projection du mois",
+        "NO_ELIGIBLE_ACCOUNT": "Aucun compte éligible"
       },
       "indicators": {
         "cashIncome": "Revenus",
@@ -573,7 +576,8 @@
       },
       "goalMarksToggle": "Repères d’objectifs",
       "goalMarksError": "Les repères d’objectifs n’ont pas pu être enregistrés.",
-      "preferencesError": "Les préférences du rapport n’ont pas pu être chargées."
+      "preferencesError": "Les préférences du rapport n’ont pas pu être chargées.",
+      "aggregationRule": "Règle d’agrégation"
     },
     "multiYear": {
       "title": "Rapport pluriannuel",
@@ -595,12 +599,6 @@
       "aggregatePeriod": "Période : de janvier {{from}} à décembre {{to}}.",
       "totalIncludesProvisional": "Le total inclut le mois en cours ; le réglage des mois incomplets concerne les statistiques.",
       "aggregateMixedPolicy": "Politiques multiples",
-      "aggregateQuality": {
-        "COMPLETE": "Complète",
-        "PARTIAL": "Partielle",
-        "PROVISIONAL": "Provisoire",
-        "EMPTY": "Aucune donnée"
-      },
       "detailedMixedPolicy": "Cette période couvre plusieurs versions de la politique d’indicateurs. Les valeurs restent rattachées à leur année d’origine.",
       "reasons": {
         "PARTIAL_YEAR": "Année partielle",
@@ -635,6 +633,53 @@
       "beginningNetWorth": "Patrimoine initial = somme des valorisations signées éligibles au dernier jour civil du mois précédent",
       "endNetWorth": "Patrimoine net = somme des valorisations signées éligibles au dernier jour effectif du mois",
       "netWorthDelta": "Variation du patrimoine = patrimoine final − patrimoine initial"
+    },
+    "scope": "Périmètre",
+    "scopes": {
+      "cashIncome": "Revenus comptabilisés et non annulés des comptes du périmètre de trésorerie de la politique d’indicateurs applicable, dans cet espace et ce mois",
+      "nonCashBenefits": "Revenus comptabilisés et non annulés des comptes hors périmètre de trésorerie de la politique d’indicateurs applicable, dans cet espace et ce mois",
+      "benefitSpending": "Dépenses, frais et remboursements comptabilisés et non annulés des comptes hors périmètre de trésorerie de la politique d’indicateurs applicable, dans cet espace et ce mois",
+      "budgetExpenses": "Dépenses, frais et remboursements comptabilisés et non annulés des comptes du périmètre de trésorerie, retenus par les catégories incluses au budget, dans cet espace et ce mois",
+      "uncategorizedExpenses": "Dépenses, frais et remboursements non ventilés, comptabilisés et non annulés, des comptes du périmètre de trésorerie, dans cet espace et ce mois",
+      "budgetSurplus": "Les revenus et les dépenses exacts de cet espace et de ce mois",
+      "savingsTransfers": "Virements entrants comptabilisés vers les comptes d’épargne ou de portefeuille, dans cet espace et ce mois",
+      "cashSavingsRate": "Les revenus et les dépenses exacts de cet espace et de ce mois",
+      "savingsInflows": "Paires de virements complètes, du même jour et du même actif, qui franchissent la limite de l’épargne ou du portefeuille, dans cet espace et ce mois",
+      "savingsWithdrawals": "Paires de virements complètes, du même jour et du même actif, qui franchissent la limite de l’épargne ou du portefeuille, dans cet espace et ce mois",
+      "netSavingsTransfers": "Paires de virements complètes, du même jour et du même actif, qui franchissent la limite de l’épargne ou du portefeuille, dans cet espace et ce mois",
+      "netSavingsRate": "L’épargne nette par virements et les revenus exacts de cet espace et de ce mois",
+      "beginningNetWorth": "Comptes éligibles de cet espace et leur dernière valorisation valide au dernier jour civil du mois précédent",
+      "endNetWorth": "Comptes éligibles de cet espace et leur dernière valorisation valide au dernier jour du mois, ou au jour courant de l’espace tant que le mois est en cours",
+      "netWorthDelta": "Le patrimoine initial et le patrimoine final exacts de cet espace et de ce mois",
+      "axis": "Ventilations comptabilisées et non annulées de dépenses, frais et remboursements, dans les catégories incluses au budget, sur les comptes du périmètre de trésorerie, dans cet espace et ce mois",
+      "category": "Montants comptabilisés et non annulés classés dans la catégorie ou l’une de ses sous-catégories, sur les comptes du périmètre de trésorerie, dans cet espace et ce mois",
+      "group": "Comptes éligibles du groupe et de ses sous-groupes, selon l’arbre des groupes actuel, et leur dernière valorisation valide dans cet espace",
+      "account": "Le seul compte de la colonne et ses valorisations dans cet espace, jusqu’à la fin du mois ou au jour courant de l’espace tant que le mois est en cours"
+    },
+    "columnFormulas": {
+      "axis": "Dépenses de l’axe = opposé de la somme signée des ventilations de dépenses portant cet axe analytique ; les axes peuvent se recouper et ne s’additionnent pas",
+      "category": "Total de la catégorie = somme signée des montants de la catégorie et de ses sous-catégories ; une catégorie de dépense est affichée en opposé, les remboursements la réduisent",
+      "group": "Valeur du groupe = somme des valorisations signées des comptes éligibles du groupe et de ses sous-groupes au dernier jour effectif du mois",
+      "account": "Valeur du compte = dernière valorisation valide du compte au dernier jour effectif du mois"
+    },
+    "qualityValues": {
+      "COMPLETE": "Complète",
+      "PARTIAL": "Partielle",
+      "PROVISIONAL": "Provisoire",
+      "EMPTY": "Aucune donnée"
+    },
+    "monthlyQuality": {
+      "CURRENT": "À jour",
+      "STALE": "Valorisation ancienne",
+      "MISSING": "Valorisation manquante",
+      "WITHIN_TARGET": "Sous la cible",
+      "ON_TARGET": "À la cible",
+      "OVER_TARGET": "Au-dessus de la cible",
+      "NON_CALCULABLE": "Non calculable"
+    },
+    "upcomingNote": {
+      "included": "Les opérations à venir planifiées sont comptées comme comptabilisées à leur date.",
+      "excluded": "Les opérations à venir planifiées ne sont jamais comptées."
     }
   },
   "states": {
