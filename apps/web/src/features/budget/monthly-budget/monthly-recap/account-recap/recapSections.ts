@@ -4,7 +4,10 @@ import type {
   NetWorthAmount,
   NetWorthShare,
 } from '@cadran/api-client';
-import { groupLabelParts, type GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import {
+  groupLabelParts,
+  type GroupingMode,
+} from '@/features/account-groups/grouping-mode/groupingMode';
 
 const MAX_DEPTH = 8;
 

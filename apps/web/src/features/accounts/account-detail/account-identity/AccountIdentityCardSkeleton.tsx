@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { AccountValuationCell } from '@/features/accounts/account-valuation-cell/AccountValuationCell';
-import { GroupMarker } from '@/features/accounts/group-marker/GroupMarker';
+import { GroupMarker } from '@/features/account-groups/group-marker/GroupMarker';
 import styles from './AccountIdentityCard.module.css';
 import skeletonStyles from './AccountIdentityCardSkeleton.module.css';
 

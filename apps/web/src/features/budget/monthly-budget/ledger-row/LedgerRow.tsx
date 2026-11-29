@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
-import { canonicalGroupColor } from '@/features/accounts/group-color';
+import { canonicalGroupColor } from '@/features/account-groups/group-color';
 import { CategoryMark, hasCategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { formatAmount, negateDecimal } from '@/lib/decimal';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';

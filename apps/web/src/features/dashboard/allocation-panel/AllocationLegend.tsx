@@ -1,13 +1,13 @@
-import { groupColor } from '@/features/accounts/group-color';
-import { GroupMarker } from '@/features/accounts/group-marker/GroupMarker';
+import { groupColor } from '@/features/account-groups/group-color';
+import { GroupMarker } from '@/features/account-groups/group-marker/GroupMarker';
 import type { NetWorthAllocationEntry, NetWorthReason } from '@cadran/api-client';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
 import { useTranslation } from 'react-i18next';
 import { AllocationLegend as Legend } from '@/components/ui/charts/allocation-legend/AllocationLegend';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
-import { NetWorthFigure } from '@/features/dashboard/net-worth-figure/NetWorthFigure';
+import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
 import { formatSharePercent } from '@/lib/formatSharePercent';
-import { allocationEntries } from '@/features/accounts/grouping-mode/allocationEntries';
+import { allocationEntries } from '@/features/account-groups/grouping-mode/allocationEntries';
 import styles from './AllocationPanel.module.css';
 
 interface AllocationLegendProps {

@@ -10,7 +10,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateGroupReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { GroupRequestError, groupRequestError } from './groupError';
+import { GroupRequestError, groupRequestError } from '@/features/account-groups/groupError';
 
 interface AccountGroupWritesOptions {
   /** The group being edited, 'create' for a new one, null when no editor is open. */

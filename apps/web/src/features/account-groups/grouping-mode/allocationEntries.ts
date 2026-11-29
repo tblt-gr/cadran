@@ -1,4 +1,7 @@
-import { groupLabelParts, type GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import {
+  groupLabelParts,
+  type GroupingMode,
+} from '@/features/account-groups/grouping-mode/groupingMode';
 import { isZeroDecimal } from '@/lib/decimal';
 
 /** The group figures both the Synthèse and the annual report carry, in their own amount and share types. */

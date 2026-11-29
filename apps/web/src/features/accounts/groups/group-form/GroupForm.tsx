@@ -9,7 +9,7 @@ import type {
 } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { GroupErrorKind } from '@/features/accounts/groups/groupError';
+import type { GroupErrorKind } from '@/features/account-groups/groupError';
 import { ParentGroupField } from '@/features/accounts/groups/parent-group-field/ParentGroupField';
 import {
   GroupColorField,

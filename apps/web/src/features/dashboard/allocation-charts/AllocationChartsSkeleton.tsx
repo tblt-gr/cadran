@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
-import { GroupingModeToggle } from '@/features/accounts/grouping-mode/GroupingModeToggle';
+import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import styles from './AllocationCharts.module.css';
 

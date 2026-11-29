@@ -1,7 +1,7 @@
 import { unwrap } from '@/lib/apiRequest';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 import { listAccountGroups, type AccountGroup } from '@cadran/api-client';
-import { groupRequestError } from '@/features/accounts/groups/groupError';
+import { groupRequestError } from '@/features/account-groups/groupError';
 
 const PAGE_SIZE = 100;
 

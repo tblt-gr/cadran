@@ -3,7 +3,7 @@ import type { Account } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { AccountRequestError } from '@/features/accounts/accountError';
 import { AccountsPageSkeleton } from '@/features/accounts/AccountsPageSkeleton';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
 import { AccountsState } from '@/features/accounts/accounts-state/AccountsState';
 import { GroupsCompositionCard } from '@/features/accounts/net-worth-composition/GroupsCompositionCard';
 import { NetWorthCompositionCard } from '@/features/accounts/net-worth-composition/NetWorthCompositionCard';

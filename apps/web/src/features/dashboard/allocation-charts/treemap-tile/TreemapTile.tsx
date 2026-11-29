@@ -1,4 +1,4 @@
-import { groupColor } from '@/features/accounts/group-color';
+import { groupColor } from '@/features/account-groups/group-color';
 import { formatSharePercent } from '@/lib/formatSharePercent';
 import { isSlice } from '@/features/dashboard/allocation-charts/allocationSlice';
 import styles from './TreemapTile.module.css';

@@ -3,7 +3,7 @@ import { moveAccountGroup, type AccountGroup, type AccountGroupMove } from '@cad
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateGroupReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { groupRequestError } from '@/features/accounts/groups/groupError';
+import { groupRequestError } from '@/features/account-groups/groupError';
 
 export interface GroupMove {
   group: AccountGroup;

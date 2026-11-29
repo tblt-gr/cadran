@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
+import { listAllAccountGroups } from '@/features/account-groups/listAllAccountGroups';
 
 /** Identity metadata includes archived groups and is independent of valuation eligibility. */
 export function useAccountGroupIdentities(enabled = true) {

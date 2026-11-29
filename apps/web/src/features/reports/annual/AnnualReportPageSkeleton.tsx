@@ -7,7 +7,7 @@ import {
   SkeletonStatus,
   SkeletonText,
 } from '@/components/ui/skeleton/Skeleton';
-import { GroupingModeToggle } from '@/features/accounts/grouping-mode/GroupingModeToggle';
+import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
 import { ChartFrame } from './ChartFrame';
 import { SUMMARY_ROW_IDS } from './annualColumns';
 import styles from './AnnualReportPage.module.css';

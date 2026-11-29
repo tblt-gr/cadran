@@ -1,6 +1,6 @@
 import type { MonthlyRecapNetWorth } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { NetWorthFigure } from '@/features/dashboard/net-worth-figure/NetWorthFigure';
+import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
 import { Icon } from '@/components/ui/icon/Icon';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { formatCalendarMonth, isZeroDecimal } from '@/lib/decimal';

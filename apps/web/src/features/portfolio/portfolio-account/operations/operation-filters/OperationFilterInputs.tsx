@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { InstrumentPicker } from '@/features/portfolio/instrument-picker/InstrumentPicker';
-import { OperationsToolbar } from '@/features/accounts/operations-toolbar/OperationsToolbar';
+import { OperationsToolbar } from '@/features/portfolio/portfolio-account/operations/operations-toolbar/OperationsToolbar';
 import { type OperationFilterValues } from './operationFilterValues';
 import { OperationTypeSelect } from './operation-type-select/OperationTypeSelect';
 

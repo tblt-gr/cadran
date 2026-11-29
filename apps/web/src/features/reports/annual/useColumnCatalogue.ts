@@ -1,9 +1,9 @@
 import { unwrap, problemError } from '@/lib/apiRequest';
 import { listAccounts, listCategories } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import { orderGroupsDepthFirst } from '@/features/accounts/groups/groupPaths';
+import { orderGroupsDepthFirst } from '@/features/account-groups/groupPaths';
 import { fetchAllPages } from '@/lib/fetchAllPages';
-import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
+import { listAllAccountGroups } from '@/features/account-groups/listAllAccountGroups';
 
 const PAGE_SIZE = 50;
 /** 1,000 entries of each kind. */

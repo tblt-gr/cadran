@@ -1,7 +1,7 @@
 import type { Account, AccountOverviewGroup } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { AccountList } from '@/features/accounts/account-list/AccountList';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
 import { useAllRows } from './useAllRows';
 
 interface AllAccountsTableProps {

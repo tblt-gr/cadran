@@ -1,10 +1,10 @@
 import type { AnnualCategoryShare, AnnualReport, Category } from '@cadran/api-client';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GroupingModeToggle } from '@/features/accounts/grouping-mode/GroupingModeToggle';
-import { allocationEntries } from '@/features/accounts/grouping-mode/allocationEntries';
-import { useGroupingMode } from '@/features/accounts/grouping-mode/useGroupingMode';
-import { canonicalGroupColor } from '@/features/accounts/group-color';
+import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
+import { allocationEntries } from '@/features/account-groups/grouping-mode/allocationEntries';
+import { useGroupingMode } from '@/features/account-groups/grouping-mode/useGroupingMode';
+import { canonicalGroupColor } from '@/features/account-groups/group-color';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { useCategoryIdentities } from '@/features/categories/useCategoryIdentities';
 import { SkeletonChartArea } from '@/components/ui/skeleton/Skeleton';

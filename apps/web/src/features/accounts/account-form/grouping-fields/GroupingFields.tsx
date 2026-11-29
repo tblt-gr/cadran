@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/ui/form-layout/FormField';
-import { ShareCell } from '@/features/accounts/groups/share-cell/ShareCell';
-import { orderGroupsDepthFirst } from '@/features/accounts/groups/groupPaths';
-import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
+import { ShareCell } from '@/features/account-groups/share-cell/ShareCell';
+import { orderGroupsDepthFirst } from '@/features/account-groups/groupPaths';
+import { listAllAccountGroups } from '@/features/account-groups/listAllAccountGroups';
 import styles from './GroupingFields.module.css';
 
 interface GroupingFieldsProps {

@@ -1,7 +1,7 @@
 import type { AnnualReport, MultiYearTopExpenseCategories } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock, SkeletonChartArea } from '@/components/ui/skeleton/Skeleton';
-import { GroupingModeToggle } from '@/features/accounts/grouping-mode/GroupingModeToggle';
+import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
 import { AnnualCharts } from '@/features/reports/annual/AnnualCharts';
 import { ChartFrame } from '@/features/reports/annual/ChartFrame';
 import styles from '@/features/reports/annual/AnnualCharts.module.css';
