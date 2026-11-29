@@ -69,6 +69,11 @@
   color: var(--text-secondary);
 }
 
+.replaced {
+  margin: var(--spacing-none);
+  padding-left: var(--spacing-4);
+}
+
 .values {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing-12) * 5)), 1fr));

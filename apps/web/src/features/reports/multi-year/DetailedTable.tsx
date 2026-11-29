@@ -1,20 +1,15 @@
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { GoalMark, GoalMarkedValue } from '@/features/goals/goal-mark/GoalMark';
-import { AnnualCellValue } from '@/features/reports/annual/AnnualCellValue';
 import { isEmptyState } from '@/features/reports/annual/annualRowLabels';
-import {
-  annualCellHref,
-  groupStartIds,
-  withoutLeadingEmptyMonths,
-} from '@/features/reports/annual/annualColumns';
+import { groupStartIds, withoutLeadingEmptyMonths } from '@/features/reports/annual/annualColumns';
 import { ColumnHeader } from '@/features/reports/annual/ColumnHeader';
 import { MonthLink } from '@/features/reports/annual/month-link/MonthLink';
+import { MonthCell } from '@/features/reports/annual/month-cell/MonthCell';
+import { SummaryFigure } from '@/features/reports/annual/summary-figure/SummaryFigure';
 import tableStyles from '@/features/reports/annual/AnnualReportTable.module.css';
 import localStyles from './ContinuousDetailedReport.module.css';
 import type { DetailedReportViewProps } from './detailedReportProps';
-import { DetailedAggregateFigure } from './DetailedAggregateFigure';
 import { MultiYearCellValue } from './MultiYearCellValue';
 import {
   MULTI_YEAR_DETAILED_AGGREGATE_ROW_IDS,
@@ -129,24 +124,13 @@ export function DetailedTable({
                               const marks = marksOf('months', row.month, column.id);
                               return (
                                 <td className={edge(column.id)} key={column.id}>
-                                  {row.state === 'FUTURE' ? (
-                                    <EmptyValue quiet label={t('reports.annual.future')} />
-                                  ) : row.state === 'NO_DATA' ? (
-                                    <EmptyValue quiet label={t('reports.annual.noData')} />
-                                  ) : (
-                                    <>
-                                      <GoalMarkedValue items={marks}>
-                                        <AnnualCellValue
-                                          assetCode={column.assetCode}
-                                          href={annualCellHref(column.id, row.month)}
-                                          kind={column.kind}
-                                          reason={cell?.reason ?? null}
-                                          value={cell?.value ?? null}
-                                        />
-                                      </GoalMarkedValue>
-                                      <GoalMark items={marks} period={row.month} />
-                                    </>
-                                  )}
+                                  <MonthCell
+                                    cell={cell}
+                                    column={column}
+                                    marks={marks}
+                                    month={row.month}
+                                    state={row.state}
+                                  />
                                 </td>
                               );
                             })}
@@ -168,11 +152,14 @@ export function DetailedTable({
                   const figure = multiYearDetailedAggregateFigure(aggregate, rowId);
                   return (
                     <td className={edge(column.id)} key={column.id}>
-                      <DetailedAggregateFigure
+                      <SummaryFigure
                         column={column}
                         figure={figure}
+                        marks={[]}
                         onExplain={onExplain}
+                        period={`${report.from}-${report.to}`}
                         rowId={rowId}
+                        showYear
                       />
                     </td>
                   );

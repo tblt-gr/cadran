@@ -1,10 +1,15 @@
 import type { GoalSummary } from '@cadran/api-client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { goalEvaluation } from '@/features/goals/goal-mark/goalEvaluationFixtures';
 import { GoalRow } from './GoalRow';
 
+vi.mock('@cadran/api-client', async (original) => ({
+  ...(await original<typeof import('@cadran/api-client')>()),
+  readGoal: vi.fn(() => new Promise(() => undefined)),
+}));
 afterEach(cleanup);
 it.each([
   ['MET', true, true],
@@ -107,12 +112,14 @@ it('renders the server start, dated valuation and behind pace for a yearly stock
     },
   });
   render(
-    <ul>
-      <GoalRow
-        row={{ evaluation, summary: null, replaced: [] }}
-        handlers={{ onEdit: vi.fn(), onHistory: vi.fn(), onStop: vi.fn(), onDelete: vi.fn() }}
-      />
-    </ul>,
+    <QueryClientProvider client={new QueryClient()}>
+      <ul>
+        <GoalRow
+          row={{ evaluation, summary: null, replaced: [{ id: 'g0', label: 'Ancien' }] }}
+          handlers={{ onEdit: vi.fn(), onHistory: vi.fn(), onStop: vi.fn(), onDelete: vi.fn() }}
+        />
+      </ul>
+    </QueryClientProvider>,
   );
   expect(screen.queryByText(/Départ 10/)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Expliquer l’objectif « Essentiel »' }));
@@ -124,6 +131,7 @@ it('renders the server start, dated valuation and behind pace for a yearly stock
       .getByRole('link', { name: 'Voir la composition du patrimoine net' })
       .getAttribute('href'),
   ).toBe('/accounts');
+  expect(screen.getByText('Ancien · Remplacé cette année par Essentiel')).toBeTruthy();
   expect(document.querySelector('[data-tone]')?.getAttribute('data-tone')).toBe('negative');
 });
 it('names an axis scope from the interface translations rather than the server label', () => {

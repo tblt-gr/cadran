@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { GoalDetailModal } from '@/features/goals/goal-detail/GoalDetailModal';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { useGoalSelection } from '@/features/goals/bulk-selection/goalSelectionContext';
+import { InfoButton } from '@/components/ui/info-button/InfoButton';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { formatEvaluationFigure } from '@/features/goals/goalFormat';
-import { GoalExplanation } from '@/features/goals/goal-explanation/GoalExplanation';
 import { GoalEvaluationBadge } from './GoalEvaluationBadge';
 import { goalTone, type GoalRowModel } from './goalPanelModel';
 import { GoalProgressBar } from './GoalProgressBar';
@@ -76,7 +76,12 @@ export function GoalRow({ row, handlers }: Props) {
           ) : (
             <SkeletonBlock className={styles.badgeBlock} />
           )}
-          <GoalExplanation evaluation={evaluation} replaced={row?.replaced ?? []} />
+          <InfoButton
+            aria-haspopup="dialog"
+            disabled={evaluation === null}
+            label={t('goals.panel.explain', { label: evaluation?.label ?? '' })}
+            onClick={() => setDetailsOpen(true)}
+          />
           {summary ? <GoalRowActions goal={summary} handlers={handlers} /> : null}
         </div>
       </div>
@@ -113,6 +118,7 @@ export function GoalRow({ row, handlers }: Props) {
           label={evaluation.label}
           evaluation={evaluation}
           period={row?.period ?? ''}
+          replaced={row?.replaced ?? []}
           close={() => setDetailsOpen(false)}
         />
       ) : null}

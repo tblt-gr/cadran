@@ -1,20 +1,28 @@
-import type { AnnualFlows, AnnualNetWorthSeries } from '@cadran/api-client';
+import type { AnnualNetWorthSeries } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { AnnualCellValue } from './AnnualCellValue';
+import { FLOW_SERIES_IDS, type FlowCells } from './chartGeometry';
 import { netWorthPoints } from './netWorthPoints';
 import styles from './AnnualCharts.module.css';
 import { monthName, shortMonthYearLabel } from '@/lib/monthLabel';
 
-export function FlowsDataTable({ flows }: { flows: AnnualFlows }) {
-  const { t, i18n } = useTranslation();
-  const ids = ['cashIncome', 'budgetExpenses', 'budgetSurplus'] as const;
+export interface FlowsTableRow {
+  assetCode: string | null;
+  cells: FlowCells;
+  key: string;
+  label: string;
+}
+
+/** The exact figures behind a flow chart, one row per month or per year. */
+export function FlowsDataTable({ header, rows }: { header: string; rows: FlowsTableRow[] }) {
+  const { t } = useTranslation();
 
   return (
     <table className={styles.data}>
       <thead>
         <tr>
-          <th scope="col">{t('reports.annual.month')}</th>
-          {ids.map((id) => (
+          <th scope="col">{header}</th>
+          {FLOW_SERIES_IDS.map((id) => (
             <th key={id} scope="col">
               {t(`reports.annual.indicators.${id}`)}
             </th>
@@ -22,16 +30,16 @@ export function FlowsDataTable({ flows }: { flows: AnnualFlows }) {
         </tr>
       </thead>
       <tbody>
-        {flows.months.map((row) => (
-          <tr key={row.month}>
-            <th scope="row">{monthName(row.month, i18n.language)}</th>
-            {ids.map((id) => (
+        {rows.map((row) => (
+          <tr key={row.key}>
+            <th scope="row">{row.label}</th>
+            {FLOW_SERIES_IDS.map((id) => (
               <td key={id}>
                 <AnnualCellValue
-                  assetCode={flows.assetCode}
+                  assetCode={row.assetCode}
                   kind="FLOW"
-                  reason={row[id].reason}
-                  value={row[id].value}
+                  reason={row.cells[id].reason}
+                  value={row.cells[id].value}
                 />
               </td>
             ))}

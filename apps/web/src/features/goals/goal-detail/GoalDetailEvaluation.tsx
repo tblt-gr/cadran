@@ -12,9 +12,11 @@ import { formatMonthLabel } from '@/lib/monthLabel';
 export function GoalDetailEvaluation({
   evaluation,
   period,
+  replaced,
 }: {
   evaluation: GoalEvaluation;
   period: string;
+  replaced: { id: string; label: string }[];
 }) {
   const { t, i18n } = useTranslation();
   const figure = (value: Parameters<typeof formatEvaluationFigure>[0]) =>
@@ -48,6 +50,20 @@ export function GoalDetailEvaluation({
       ) : null}
       {evaluation.reason ? <p>{t(`goals.panel.reasons.${evaluation.reason}`)}</p> : null}
       <GoalDetailCalculation evaluation={evaluation} />
+      {replaced.length > 0 ? (
+        <ul className={styles.replaced}>
+          {replaced.map((hidden) => (
+            <li key={hidden.id}>
+              {t(
+                evaluation.periodicity === 'YEARLY'
+                  ? 'goals.panel.replacedYear'
+                  : 'goals.panel.replaced',
+                { hidden: hidden.label, label: evaluation.label },
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

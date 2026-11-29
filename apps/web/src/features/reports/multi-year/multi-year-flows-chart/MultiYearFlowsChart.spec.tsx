@@ -1,26 +1,35 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
-import '@/i18n';
+import { expect, it } from 'vitest';
 import { annualReport } from '@/features/reports/annual/annualFixtures';
+import { flowEntries, multiYearFlows } from '@/features/reports/multi-year/multiYearChartData';
 import { multiYearReport } from '@/features/reports/multi-year/multiYearFixtures';
-import { flowEntries, FlowsDataTable } from './MultiYearFlowsChart';
 
-afterEach(cleanup);
-
-it('lists one row per year with the three flow columns', () => {
-  render(<FlowsDataTable byYear report={multiYearReport} />);
-  const table = screen.getByRole('table');
-  expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
-  expect(within(table).getAllByRole('row').length).toBe(multiYearReport.years.length + 1);
+it('gives one entry per year, each in the asset of its year, when grouped by year', () => {
+  const { entries, monthly } = multiYearFlows({
+    annualReports: [annualReport],
+    byYear: true,
+    report: multiYearReport,
+  });
+  expect(monthly).toBe(false);
+  expect(entries.map((entry) => entry.key)).toEqual(
+    multiYearReport.years.map((year) => String(year.year)),
+  );
+  expect(entries[0]?.assetCode).toBe(multiYearReport.years[0]?.flows.assetCode);
+  expect(entries[0]?.cashIncome).toEqual(multiYearReport.years[0]?.flows.cashIncome);
 });
 
-it('lists the months of the detailed range when not grouped by year', () => {
-  render(<FlowsDataTable annualReports={[annualReport]} byYear={false} report={multiYearReport} />);
-  expect(within(screen.getByRole('table')).getAllByRole('row').length).toBeGreaterThan(
-    multiYearReport.years.length + 1,
+it('gives the months of the detailed range when not grouped by year', () => {
+  const { entries, monthly } = multiYearFlows({
+    annualReports: [annualReport],
+    byYear: false,
+    report: multiYearReport,
+  });
+  expect(monthly).toBe(true);
+  expect(entries.map((entry) => entry.key)).toEqual(
+    annualReport.charts.flows.months.map((month) => month.month),
   );
 });
 
-it('has no monthly entries without detailed reports', () => {
+it('falls back to years without detailed reports', () => {
   expect(flowEntries(undefined)).toBeUndefined();
+  expect(multiYearFlows({ byYear: false, report: multiYearReport }).monthly).toBe(false);
 });

@@ -3,21 +3,21 @@ import { flowChartData, scaleForGeometry } from './chartGeometry';
 
 describe('chart geometry', () => {
   it('scales every flow series against one shared maximum', () => {
-    const months = [
+    const entries = [
       {
-        month: '2026-01',
+        key: '2026-01',
         cashIncome: { value: '2000', reason: null },
         budgetExpenses: { value: '1000', reason: null },
         budgetSurplus: { value: '-500', reason: null },
       },
       {
-        month: '2026-02',
+        key: '2026-02',
         cashIncome: { value: null, reason: 'FUTURE_MONTH' },
         budgetExpenses: { value: null, reason: 'FUTURE_MONTH' },
         budgetSurplus: { value: null, reason: 'FUTURE_MONTH' },
       },
     ];
-    const [first, second] = flowChartData(months);
+    const [first, second] = flowChartData(entries);
     expect(first).toMatchObject({ cashIncome: 1, budgetExpenses: -0.5, budgetSurplus: -0.25 });
     expect(second).toMatchObject({ cashIncome: null });
   });

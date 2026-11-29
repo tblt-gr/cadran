@@ -40,7 +40,7 @@ const detail: GoalDetail = {
   status: null,
   versions: [version],
 };
-function mount(evaluation = goalEvaluation()) {
+function mount(evaluation = goalEvaluation(), replaced: { id: string; label: string }[] = []) {
   return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -50,6 +50,7 @@ function mount(evaluation = goalEvaluation()) {
         label="Essentiel"
         period="2026-04"
         evaluation={evaluation}
+        replaced={replaced}
         close={vi.fn()}
       />
     </QueryClientProvider>,
@@ -225,5 +226,21 @@ it.each<[GoalMetric, GoalValueType]>([
     await screen.findByText('Version appliquée à cette période');
     expect(screen.queryByRole('heading', { name: 'Calendrier mensuel' })).toBeNull();
     expect(screen.queryByRole('table', { name: 'Calendrier mensuel de l’objectif' })).toBeNull();
+  },
+);
+
+it.each([
+  ['MONTHLY', 'Plafond · Remplacé ce mois-ci par Essentiel'],
+  ['YEARLY', 'Plafond · Remplacé cette année par Essentiel'],
+] as const)(
+  'lists under the calculation the goals a %s one replaced',
+  async (periodicity, text) => {
+    api.readGoal.mockResolvedValue(ok(detail));
+    mount(goalEvaluation({ periodicity }), [{ id: 'old', label: 'Plafond' }]);
+    const line = await screen.findByText(text);
+    const calculation = screen.getByRole('heading', { name: 'Comprendre le résultat' });
+    expect(
+      calculation.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   },
 );

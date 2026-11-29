@@ -3,9 +3,6 @@
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--spacing-4);
 }
-.flows {
-  width: 100%;
-}
 .netWorth {
   width: 100%;
 }
@@ -22,14 +19,4 @@
 .data th:first-child,
 .data td:first-child {
   text-align: left;
-}
-
-/* The bars take the same income and expense colours as every figure of the app, through the
-   stylesheet so the custom property always resolves. */
-.flows :global(.flow-bar-cashIncome) path {
-  fill: var(--positive);
-}
-
-.flows :global(.flow-bar-budgetExpenses) path {
-  fill: var(--negative);
 }

@@ -15,11 +15,13 @@ interface Props {
   label: string;
   period: string;
   evaluation: GoalEvaluation;
+  /** The goals this one stands in for over the period. */
+  replaced: { id: string; label: string }[];
   close: () => void;
 }
 
 /** Read-only details use the selected report evaluation, never the latest version's evaluation. */
-export function GoalDetailModal({ goalId, label, period, evaluation, close }: Props) {
+export function GoalDetailModal({ goalId, label, period, evaluation, replaced, close }: Props) {
   const { t } = useTranslation();
   const detail = useQuery({
     queryKey: ['goal', goalId],
@@ -51,7 +53,7 @@ export function GoalDetailModal({ goalId, label, period, evaluation, close }: Pr
           </div>
         ) : (
           <>
-            <GoalDetailEvaluation evaluation={evaluation} period={period} />
+            <GoalDetailEvaluation evaluation={evaluation} period={period} replaced={replaced} />
             <GoalDetailIdentity goal={detail.data ?? null} period={period} />
             <GoalDetailVersions
               goal={detail.data ?? null}

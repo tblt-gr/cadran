@@ -7,7 +7,7 @@ import {
   FLOW_CHART_COLORS,
   FLOW_CHART_STACK_OFFSET,
   FLOW_SURPLUS_SERIES,
-} from './FlowsChart';
+} from './flows-chart/FlowsComposedChart';
 import { annualReport } from './annualFixtures';
 import { multiYearReport } from '@/features/reports/multi-year/multiYearFixtures';
 import { netWorthAssetCode } from '@/features/reports/multi-year/multi-year-net-worth-chart/MultiYearNetWorthChart';

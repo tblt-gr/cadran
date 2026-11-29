@@ -10,6 +10,7 @@ import { useCategoryIdentities } from '@/features/categories/useCategoryIdentiti
 import { SkeletonChartArea } from '@/components/ui/skeleton/Skeleton';
 import { expenseTransactionsHref } from '@/features/budget/monthly-budget/expense-donut/expenseTransactionsHref';
 import { lazyComponent } from '@/lib/lazyComponent';
+import { monthName } from '@/lib/monthLabel';
 import { firstDataMonth, fromFirstDataMonth } from './annualColumns';
 import { FlowsDataTable, NetWorthDataTable } from './ChartDataTables';
 import { ChartFrame } from './ChartFrame';
@@ -53,7 +54,7 @@ export function AnnualCharts({
   /** How complete the top categories are, stated under their title unless complete. */
   topQuality?: string | null;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [mode, setMode] = useGroupingMode('cadran.reports.allocation.grouping', 'PRIMARY');
   const identities = useCategoryIdentities();
   const { topExpenseCategories: top, allocation } = report.charts;
@@ -104,7 +105,17 @@ export function AnnualCharts({
       {includeTrends ? (
         <>
           <ChartFrame
-            data={<FlowsDataTable flows={flows} />}
+            data={
+              <FlowsDataTable
+                header={t('reports.annual.month')}
+                rows={flows.months.map((month) => ({
+                  assetCode: flows.assetCode,
+                  cells: month,
+                  key: month.month,
+                  label: monthName(month.month, i18n.language),
+                }))}
+              />
+            }
             title={t('reports.annual.charts.flows')}
           >
             <Suspense fallback={<SkeletonChartArea />}>

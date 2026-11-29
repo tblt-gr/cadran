@@ -1,22 +1,18 @@
 import { MonthLink } from '@/features/reports/annual/month-link/MonthLink';
 import type { AnnualReport } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
-import { InfoButton } from '@/components/ui/info-button/InfoButton';
 import { GoalEvaluationsError } from '@/features/goals/goal-mark/GoalEvaluationsError';
-import { GoalMark, GoalMarkedValue } from '@/features/goals/goal-mark/GoalMark';
 import { marksFor } from '@/features/goals/goal-mark/goalMarks';
 import { useGoalMarks } from '@/features/reports/useGoalMarks';
-import { AnnualCellValue } from './AnnualCellValue';
 import {
   SUMMARY_ROW_IDS,
-  annualCellHref,
   groupStartIds,
   summaryFigure,
   withoutLeadingEmptyMonths,
 } from './annualColumns';
 import { ColumnHeader } from './ColumnHeader';
-import { useAnnualColumnLabel } from './columnLabel';
+import { MonthCell } from './month-cell/MonthCell';
+import { SummaryFigure } from './summary-figure/SummaryFigure';
 import { isEmptyState } from './annualRowLabels';
 import styles from './AnnualReportTable.module.css';
 import { monthName } from '@/lib/monthLabel';
@@ -33,7 +29,6 @@ export function AnnualReportTable({
   titleId = 'annual-table-title',
 }: AnnualReportTableProps) {
   const { t, i18n } = useTranslation();
-  const labelOf = useAnnualColumnLabel();
   const rows = withoutLeadingEmptyMonths(report.rows);
   const starts = groupStartIds(report.columns);
   const edge = (id: string) => (starts.has(id) ? styles.groupStart : undefined);
@@ -76,24 +71,13 @@ export function AnnualReportTable({
                     const marks = marksFor(goals.evaluations?.months, row.month, column.id);
                     return (
                       <td className={edge(column.id)} key={column.id}>
-                        {row.state === 'FUTURE' ? (
-                          <EmptyValue quiet label={t('reports.annual.future')} />
-                        ) : row.state === 'NO_DATA' ? (
-                          <EmptyValue quiet label={t('reports.annual.noData')} />
-                        ) : (
-                          <>
-                            <GoalMarkedValue items={marks}>
-                              <AnnualCellValue
-                                assetCode={column.assetCode}
-                                href={annualCellHref(column.id, row.month)}
-                                kind={column.kind}
-                                reason={cell?.reason ?? null}
-                                value={cell?.value ?? null}
-                              />
-                            </GoalMarkedValue>
-                            <GoalMark items={marks} period={row.month} />
-                          </>
-                        )}
+                        <MonthCell
+                          cell={cell}
+                          column={column}
+                          marks={marks}
+                          month={row.month}
+                          state={row.state}
+                        />
                       </td>
                     );
                   })}
@@ -114,27 +98,14 @@ export function AnnualReportTable({
                         : [];
                     return (
                       <td className={edge(column.id)} key={column.id}>
-                        <GoalMarkedValue items={marks}>
-                          <AnnualCellValue
-                            assetCode={column.assetCode}
-                            kind={column.kind}
-                            reason={figure.reason}
-                            value={figure.value}
-                          />
-                        </GoalMarkedValue>
-                        {figure.month ? (
-                          <small> ({monthName(figure.month, i18n.language)})</small>
-                        ) : null}
-                        {/* A goal's `i` replaces the calculation one on a marked total. */}
-                        {rowId === 'total' && figure.value !== null && marks.length === 0 ? (
-                          <InfoButton
-                            aria-haspopup="dialog"
-                            className={styles.explain}
-                            label={t('reports.annual.explainColumn', { column: labelOf(column) })}
-                            onClick={() => onExplain(column.id)}
-                          />
-                        ) : null}
-                        <GoalMark items={marks} period={String(report.year)} />
+                        <SummaryFigure
+                          column={column}
+                          figure={figure}
+                          marks={marks}
+                          onExplain={onExplain}
+                          period={String(report.year)}
+                          rowId={rowId}
+                        />
                       </td>
                     );
                   })}
