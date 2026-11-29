@@ -29,7 +29,8 @@ interface TransactionFormProps {
   submitError: TransactionErrorKind | null;
   submitErrorDay?: string | null;
   submitErrorDetail?: string | null;
-  transaction?: Transaction;
+  /** `null` is an edit whose row is still loading: every value is empty. */
+  transaction?: Transaction | null;
 }
 
 /**
@@ -100,6 +101,7 @@ export function TransactionForm({
           direction={direction}
           editing={editing}
           errors={errors}
+          loadingRow={transaction === null}
           insufficient={insufficient}
           onAccountChosen={markAccountChosen}
           onChange={set}
@@ -165,6 +167,7 @@ export function TransactionForm({
 
         <AdvancedTransactionFields
           errors={errors}
+          loadingRow={transaction === null}
           onChange={set}
           onToggle={setAdvancedOpen}
           open={advancedOpen}

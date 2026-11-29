@@ -5,3 +5,8 @@
   min-width: calc(var(--spacing-12) * 2);
   height: var(--font-size-label);
 }
+.heading {
+  width: calc(var(--spacing-12) * 4);
+  max-width: 100%;
+  height: var(--font-size-card-title);
+}

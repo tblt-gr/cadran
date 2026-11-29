@@ -4,6 +4,17 @@
 .panel tbody th {
   min-width: 13rem;
 }
+/* A pending value keeps the line box of the text it stands for, drawn a little shorter. */
+.block {
+  width: calc(var(--spacing-12) * 2);
+  max-width: 100%;
+  height: 1lh;
+  transform: scaleY(0.7);
+}
+.actionBlock {
+  width: var(--control-height);
+  height: var(--control-height);
+}
 .panel tbody th small,
 .sub {
   display: block;

@@ -56,3 +56,33 @@ it('says when an instrument has no identifier or class instead of leaving a blan
   expect(screen.getByText('Classe non renseignée')).toBeTruthy();
   expect(screen.getByText('Non renseignée')).toBeTruthy();
 });
+
+it('mirrors the loaded table while pending: same headings, no value', () => {
+  const shape = (table: HTMLElement) =>
+    [...table.querySelector('tbody tr')!.children].map(
+      (cell) =>
+        `${cell.tagName}.${cell.className}.${cell.querySelectorAll(':scope > small').length}`,
+    );
+  const loaded = render(
+    <InstrumentTable items={[instrument]} onEdit={vi.fn()} onStatus={vi.fn()} />,
+  );
+  const loadedHeadings = [...loaded.container.querySelectorAll('thead th')].map(
+    (heading) => heading.outerHTML,
+  );
+  const loadedShape = shape(screen.getByRole('table'));
+  cleanup();
+
+  render(<InstrumentTable items={null} />);
+
+  const skeleton = screen.getByTestId('instruments-skeleton');
+  expect(skeleton.getAttribute('aria-busy')).toBe('true');
+  expect(screen.getAllByRole('status').map((status) => status.textContent)).toEqual([
+    'Chargement des instruments…',
+  ]);
+  expect([...skeleton.querySelectorAll('thead th')].map((heading) => heading.outerHTML)).toEqual(
+    loadedHeadings,
+  );
+  expect(shape(skeleton.querySelector('table')!)).toEqual(loadedShape);
+  expect(skeleton.querySelectorAll('tbody tr')).toHaveLength(8);
+  expect(skeleton.querySelector('tbody')!.textContent).toBe('');
+});

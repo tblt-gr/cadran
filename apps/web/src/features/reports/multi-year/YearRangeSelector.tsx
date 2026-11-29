@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { GhostSelect } from '@/components/ui/ghost-select/GhostSelect';
 import styles from './YearRangeSelector.module.css';
 
-const MAX_SPAN_YEARS = 14;
+export const MAX_SPAN_YEARS = 14;
 
 interface YearRangeSelectorProps {
   from: number;

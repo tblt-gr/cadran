@@ -50,6 +50,12 @@ let rootState: {
   bodyOverflow: string;
 } | null = null;
 
+/**
+ * Opener of the last dialog to leave an empty stack. A dialog replacing it in the same commit (a
+ * pending modal giving way to its loaded form) mounts with no focused element and inherits it.
+ */
+let handedOver: HTMLElement | null = null;
+
 function topLayer(): DialogLayer | undefined {
   return layers[layers.length - 1];
 }
@@ -116,12 +122,14 @@ export function useDialogOverlay(close: () => void, returnFocus?: RefObject<HTML
 
   useEffect(() => {
     const layerContainer = container.current;
+    const focused =
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : handedOver;
     const layer: DialogLayer = {
       close: closeRef,
       container,
-      returnFocus:
-        returnFocusRef.current?.current ??
-        (document.activeElement instanceof HTMLElement ? document.activeElement : null),
+      returnFocus: returnFocusRef.current?.current ?? focused,
     };
 
     if (layers.length === 0) {
@@ -157,6 +165,10 @@ export function useDialogOverlay(close: () => void, returnFocus?: RefObject<HTML
         if (!rootState?.appShellWasInert) rootState?.appShell?.removeAttribute('inert');
         document.body.style.overflow = rootState?.bodyOverflow ?? '';
         rootState = null;
+        handedOver = layer.returnFocus;
+        window.requestAnimationFrame(() => {
+          handedOver = null;
+        });
       }
 
       restoreLayerFocus(layer);

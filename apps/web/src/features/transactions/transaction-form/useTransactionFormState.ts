@@ -33,10 +33,11 @@ interface TransactionFormStateInput {
   defaultAccountId?: string;
   defaults?: TransactionFormDefaults;
   onSubmit: (body: CreateTransactionRequest | UpdateTransactionRequest) => void;
-  transaction?: Transaction;
+  /** `undefined` creates; `null` edits a row that is still loading. */
+  transaction?: Transaction | null;
 }
 
-function savedCategoryOf(transaction: Transaction | undefined): SavedCategory | null {
+function savedCategoryOf(transaction: Transaction | null | undefined): SavedCategory | null {
   const split = transaction?.splits[0];
 
   return split
@@ -88,7 +89,7 @@ export function useTransactionFormState({
   );
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const withAccount =
-    !transaction && !accountChosen
+    transaction === undefined && !accountChosen
       ? {
           ...values,
           accountId:
@@ -152,6 +153,7 @@ export function useTransactionFormState({
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (transaction === null) return;
     if (Object.keys(errors).length > 0) {
       setShowErrors(true);
       // An invalid field must never stay folded out of sight.
@@ -174,7 +176,7 @@ export function useTransactionFormState({
     errors,
     markAccountChosen: () => setAccountChosen(true),
     preferredType: categoryTypeForAmount(signedAmount, values.nature),
-    rawLabelLocked: editing && transaction.source !== 'MANUAL',
+    rawLabelLocked: !!transaction && transaction.source !== 'MANUAL',
     resolved,
     savedCategory,
     set,
@@ -183,7 +185,7 @@ export function useTransactionFormState({
     shortfallDay,
     showErrors,
     signedAmount,
-    stateLocked: editing && transaction.state !== 'PENDING',
+    stateLocked: !!transaction && transaction.state !== 'PENDING',
     submit,
     upcoming,
     values,

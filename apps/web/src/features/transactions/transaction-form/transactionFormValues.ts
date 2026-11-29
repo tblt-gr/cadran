@@ -84,10 +84,15 @@ export function signedTransactionValues(values: TransactionFormValues): Transact
 }
 
 export function initialTransactionValues(
-  transaction: Transaction | undefined,
+  transaction: Transaction | null | undefined,
   accounts: Account[],
   today: string,
 ): TransactionFormValues {
+  // An edit whose row is still loading holds no value at all.
+  if (transaction === null) {
+    return { ...initialTransactionValues(undefined, [], ''), paymentMethod: '' };
+  }
+
   return formValues(transaction, accounts, today, standaloneNature(transaction?.nature));
 }
 
@@ -163,7 +168,7 @@ export function validateTransactionValues(
   draft: TransactionFormValues,
   accounts: Account[],
   today: string,
-  transaction?: Transaction,
+  transaction?: Transaction | null,
 ): TransactionFormErrors {
   const values = signedTransactionValues(draft);
   const errors: TransactionFormErrors = {};

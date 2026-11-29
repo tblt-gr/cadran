@@ -117,6 +117,9 @@ for (const width of [360, 768, 1440]) {
         await page.goto('/investments/instruments');
         const skeleton = page.getByTestId('instruments-skeleton');
         await expect(skeleton).toBeVisible();
+        await expect(skeleton.getByRole('status')).toHaveCount(1);
+        // Hidden headings leave the tree on phones, so the cells are counted, not the roles.
+        await expect(skeleton.locator('thead th')).toHaveCount(5);
         await expectFlushTable(skeleton.getByRole('table'));
         release();
         await settled(page);

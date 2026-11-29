@@ -14,26 +14,59 @@ import skeletonStyles from './MultiYearSkeleton.module.css';
 
 const noop = () => undefined;
 
+/** The column set is the user's own choice: four placeholders stand for it until it is known. */
+const PENDING_COLUMNS = 4;
+
+/** Years drawn when the range is not known yet (first visit, before the bounds answer). */
+const PENDING_YEARS = 3;
+
+interface DetailedReportSkeletonProps {
+  caption: string | null;
+  columns: MultiYearReport['columns'] | null;
+  years: readonly number[] | null;
+  /** False inside a skeleton that already announces the loading. */
+  announce?: boolean;
+}
+
+function Cell() {
+  return <SkeletonBlock className={skeletonStyles.cell} />;
+}
+
 /**
- * Mirrors ContinuousDetailedReport element for element while the annual
- * reports load: caption and the selected column labels are real, every month
- * and figure pending.
+ * Mirrors ContinuousDetailedReport element for element while the reports load: whatever is already
+ * known (caption, year labels, selected columns) is real, the rest pending.
  */
-export function DetailedReportSkeleton({ report }: { report: MultiYearReport }) {
+export function DetailedReportSkeleton({
+  announce = true,
+  caption,
+  columns,
+  years,
+}: DetailedReportSkeletonProps) {
   const { t } = useTranslation();
-  const caption = t('reports.multiYear.detailedCaption', { from: report.from, to: report.to });
+  const cells =
+    columns?.map((column) => ({ column, key: column.id })) ??
+    Array.from({ length: PENDING_COLUMNS }, (_, index) => ({ column: null, key: String(index) }));
+  const rows =
+    years?.map((year) => ({ year, key: String(year) })) ??
+    Array.from({ length: PENDING_YEARS }, (_, index) => ({ year: null, key: String(index) }));
+  const heading = (column: MultiYearReport['columns'][number] | null) =>
+    column ? <ColumnHeader column={column} /> : <Cell />;
 
   return (
-    <div aria-busy="true" className={styles.reports} data-testid="detailed-reports-skeleton">
-      <SkeletonStatus>{t('reports.loading')}</SkeletonStatus>
+    <div
+      aria-busy={announce || undefined}
+      className={styles.reports}
+      data-testid={announce ? 'detailed-reports-skeleton' : undefined}
+    >
+      {announce ? <SkeletonStatus>{t('reports.loading')}</SkeletonStatus> : null}
       <div className={localStyles.report}>
         <section
-          aria-labelledby="detailed-multi-year-skeleton-title"
+          aria-labelledby={caption === null ? undefined : 'detailed-multi-year-skeleton-title'}
           className={`card ${tableStyles.wrap}`}
         >
           <header className="sr-only">
             <h2 className={tableStyles.title} id="detailed-multi-year-skeleton-title">
-              {caption}
+              {caption ?? <Cell />}
             </h2>
           </header>
           <div className={`${tableStyles.scroll} ${localStyles.verticalScroll}`}>
@@ -41,27 +74,31 @@ export function DetailedReportSkeleton({ report }: { report: MultiYearReport }) 
               <thead>
                 <tr>
                   <th scope="col">{t('reports.annual.month')}</th>
-                  {report.columns.map((column) => (
-                    <th key={column.id} scope="col">
-                      <ColumnHeader column={column} />
+                  {cells.map(({ column, key }) => (
+                    <th key={key} scope="col">
+                      {heading(column)}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {report.years.map((year) => (
-                  <tr className={localStyles.yearRow} key={year.year}>
+                {rows.map(({ year, key }) => (
+                  <tr className={localStyles.yearRow} key={key}>
                     <th scope="row">
-                      <span className={localStyles.yearToggle}>
-                        <span aria-hidden="true" className={localStyles.chevron}>
-                          <Icon name="chevron-right" size={14} />
+                      {year === null ? (
+                        <Cell />
+                      ) : (
+                        <span className={localStyles.yearToggle}>
+                          <span aria-hidden="true" className={localStyles.chevron}>
+                            <Icon name="chevron-right" size={14} />
+                          </span>
+                          {year}
                         </span>
-                        {year.year}
-                      </span>
+                      )}
                     </th>
-                    {report.columns.map((column) => (
-                      <td key={column.id}>
-                        <SkeletonBlock className={skeletonStyles.cell} />
+                    {cells.map((cell) => (
+                      <td key={cell.key}>
+                        <Cell />
                       </td>
                     ))}
                   </tr>
@@ -71,9 +108,9 @@ export function DetailedReportSkeleton({ report }: { report: MultiYearReport }) 
                 {MULTI_YEAR_DETAILED_AGGREGATE_ROW_IDS.map((rowId) => (
                   <tr key={rowId}>
                     <th scope="row">{t(`reports.annual.summary.${rowId}`)}</th>
-                    {report.columns.map((column) => (
-                      <td key={column.id}>
-                        <SkeletonBlock className={skeletonStyles.cell} />
+                    {cells.map((cell) => (
+                      <td key={cell.key}>
+                        <Cell />
                       </td>
                     ))}
                   </tr>
@@ -83,28 +120,21 @@ export function DetailedReportSkeleton({ report }: { report: MultiYearReport }) 
           </div>
         </section>
         <ul aria-hidden="true" className={cardStyles.list}>
-          {report.years.map((year) => (
-            <li className={`card ${cardStyles.card} ${cardStyles.collapsible}`} key={year.year}>
+          {rows.map(({ year, key }) => (
+            <li className={`card ${cardStyles.card} ${cardStyles.collapsible}`} key={key}>
               <Disclosure
-                meta={
-                  <FlowSummary
-                    expenses={<SkeletonBlock className={skeletonStyles.cell} />}
-                    income={<SkeletonBlock className={skeletonStyles.cell} />}
-                  />
-                }
+                meta={<FlowSummary expenses={<Cell />} income={<Cell />} />}
                 onToggle={noop}
                 open={false}
                 spread
-                title={<h3>{year.year}</h3>}
+                title={<h3>{year ?? <Cell />}</h3>}
               >
                 <dl>
-                  {report.columns.map((column) => (
-                    <div key={column.id}>
-                      <dt>
-                        <ColumnHeader column={column} />
-                      </dt>
+                  {cells.map(({ column, key: cellKey }) => (
+                    <div key={cellKey}>
+                      <dt>{heading(column)}</dt>
                       <dd>
-                        <SkeletonBlock className={skeletonStyles.cell} />
+                        <Cell />
                       </dd>
                     </div>
                   ))}
@@ -120,12 +150,7 @@ export function DetailedReportSkeleton({ report }: { report: MultiYearReport }) 
           {MULTI_YEAR_DETAILED_AGGREGATE_ROW_IDS.map((rowId) => (
             <li className={`card ${cardStyles.card} ${cardStyles.collapsible}`} key={rowId}>
               <Disclosure
-                meta={
-                  <FlowSummary
-                    expenses={<SkeletonBlock className={skeletonStyles.cell} />}
-                    income={<SkeletonBlock className={skeletonStyles.cell} />}
-                  />
-                }
+                meta={<FlowSummary expenses={<Cell />} income={<Cell />} />}
                 onToggle={noop}
                 open={false}
                 spread

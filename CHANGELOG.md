@@ -19,6 +19,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- Show faithful loading states for instruments, the multi-year and monthly recap reports, movement edits and performance explanations, and keep focus on the opener when a loading dialog is replaced.
 - Use the workspace day for dates, day headings and transaction period filters, and fix the shifted date of a category redirection.
 - Open addresses ending with a slash on their page, show "page not found" for a malformed account
   link, and keep the breadcrumb of a budget month being redirected.

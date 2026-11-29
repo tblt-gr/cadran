@@ -33,6 +33,8 @@ interface TransactionMainFieldsProps {
   direction: AmountDirection | null;
   editing: boolean;
   errors: TransactionFormErrors;
+  /** The edited row is still loading: no choice may read as its value. */
+  loadingRow?: boolean;
   /**
    * The amount would put the account below zero: `refused` once the server said so (the input then
    * takes focus), otherwise a client hint. `day` is the first negative day when known.
@@ -61,6 +63,7 @@ export function TransactionMainFields({
   editing,
   errors,
   insufficient,
+  loadingRow = false,
   onAccountChosen,
   onChange: set,
   rawLabelLocked,
@@ -212,8 +215,9 @@ export function TransactionMainFields({
           aria-describedby={showErrors && errors.nature ? `${errorId}-nature` : undefined}
           aria-invalid={showErrors && errors.nature ? true : undefined}
           onChange={(event) => set('nature', event.target.value as TransactionFormValues['nature'])}
-          value={values.nature}
+          value={loadingRow ? '' : values.nature}
         >
+          {loadingRow ? <option value="" /> : null}
           {NATURES.map((nature) => (
             <option key={nature} value={nature}>
               {t(`transactions.natures.${nature}`)}

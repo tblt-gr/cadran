@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import styles from './RuleAccountsNotice.module.css';
 
 interface RuleAccountsNoticeProps {
@@ -22,11 +23,8 @@ export function RuleAccountsNotice({
   const { t } = useTranslation();
 
   if (isPending) {
-    return (
-      <section className={styles.referencesState} role="status">
-        <p>{t('categorizationRules.references.loading')}</p>
-      </section>
-    );
+    // Announced only: the loaded state draws nothing, so no box may appear and then vanish.
+    return <SkeletonStatus>{t('categorizationRules.references.loading')}</SkeletonStatus>;
   }
 
   if (!isError) return null;

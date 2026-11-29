@@ -9,6 +9,8 @@ import styles from './AdvancedTransactionFields.module.css';
 
 interface AdvancedTransactionFieldsProps {
   errors: TransactionFormErrors;
+  /** The edited row is still loading: no choice may read as its value. */
+  loadingRow?: boolean;
   onChange: <K extends LabelledField>(field: K, value: TransactionFormValues[K]) => void;
   onToggle: (open: boolean) => void;
   open: boolean;
@@ -34,6 +36,7 @@ function filled(field: LabelledField, values: Pick<TransactionFormValues, Labell
  */
 export function AdvancedTransactionFields({
   errors,
+  loadingRow = false,
   onChange,
   onToggle,
   open,
@@ -44,11 +47,11 @@ export function AdvancedTransactionFields({
   values,
 }: AdvancedTransactionFieldsProps) {
   const { t } = useTranslation();
-  const filledNames = [
-    ...LABELLED_FIELDS.filter((field) => filled(field, values)).map((field) =>
-      t(`transactions.fields.${field}`),
-    ),
-  ];
+  const filledNames = loadingRow
+    ? []
+    : LABELLED_FIELDS.filter((field) => filled(field, values)).map((field) =>
+        t(`transactions.fields.${field}`),
+      );
 
   return (
     <FormSection
@@ -84,8 +87,9 @@ export function AdvancedTransactionFields({
           onChange={(event) =>
             onChange('state', event.target.value as TransactionFormValues['state'])
           }
-          value={values.state}
+          value={loadingRow ? '' : values.state}
         >
+          {loadingRow ? <option value="" /> : null}
           <option value="PENDING">{t('transactions.states.PENDING')}</option>
           <option disabled={statePlanned} value="BOOKED">
             {t('transactions.states.BOOKED')}

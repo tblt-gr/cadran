@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@/i18n';
 import { AccountRecap } from './AccountRecap';
-import { MonthlyRecapSkeleton } from '@/features/budget/monthly-budget/monthly-recap/MonthlyRecapSkeleton';
 
 const share = { ratio: null, percent: null, percentDisplay: null, reason: null };
 
@@ -47,6 +46,12 @@ function renderRecap(accounts: MonthlyRecapAccount[], groups: MonthlyRecapGroup[
       groups={groups}
       previousAsOf="2026-02-28"
     />,
+  );
+}
+
+function renderPending() {
+  return render(
+    <AccountRecap accounts={null} currentAsOf={null} groups={null} previousAsOf={null} />,
   );
 }
 
@@ -95,7 +100,7 @@ describe('AccountRecap', () => {
     renderRecap([account('a', 'Compte courant', 'Banque Exemple')]);
     const loaded = screen.getByRole('link', { name: 'Compte courant' }).closest('th')!;
     cleanup();
-    const { container } = render(<MonthlyRecapSkeleton status="Chargement" />);
+    const { container } = renderPending();
     const row = container.querySelector('tbody:last-of-type tr:not(:first-child) th')!;
 
     const shape = (cell: Element) =>
@@ -198,11 +203,21 @@ describe('AccountRecap', () => {
       ).toBe('false');
     });
 
-    it('mirrors the toggle, disabled, in the skeleton', () => {
-      render(<MonthlyRecapSkeleton status="Chargement" />);
+    it.each([
+      ['PRIMARY', 'true'],
+      ['PARENT', 'false'],
+    ])('shows the real chrome and the persisted %s toggle while pending', (mode, pressed) => {
+      window.localStorage.setItem('cadran.budget.recap.grouping', mode);
+      renderPending();
 
       const toggle = screen.getByRole('button', { name: 'Détailler par sous-groupe' });
       expect((toggle as HTMLButtonElement).disabled).toBe(true);
+      expect(toggle.getAttribute('aria-pressed')).toBe(pressed);
+      const fold = screen.getByRole('button', { name: 'Replier tous les groupes' });
+      expect((fold as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByRole('table', { name: /compte/i })).toBeTruthy();
+      expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
+      expect(document.querySelector('tbody')!.textContent).toBe('');
     });
   });
 
