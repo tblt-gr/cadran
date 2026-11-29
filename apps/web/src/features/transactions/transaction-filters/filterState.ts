@@ -11,8 +11,6 @@ import { normalizeDecimalInput } from '@/lib/decimalInput';
 import { isMonth, lastDayOfMonth, monthOf, previousMonth } from '@/lib/month';
 import { ANALYTIC_AXES, type AnalyticAxis } from '@/features/categories/category-axes';
 
-export type TransactionAxis = AnalyticAxis;
-
 /**
  * `all` carries no date bound; it is the default and is not one of the labelled presets.
  * `month` carries one calendar month in {@link TransactionFilterState.month}.
@@ -56,7 +54,7 @@ export interface TransactionFilterState {
   categoryType: '' | CategoryType;
   categoryId: string[];
   includeDescendants: boolean;
-  axis: TransactionAxis[];
+  axis: AnalyticAxis[];
   /** Empty means both directions. */
   direction: '' | TransactionDirection;
   /** Unsigned: the API compares the absolute value of the amount. */
@@ -175,7 +173,7 @@ export function decodeFilters(params: URLSearchParams, today: string): Transacti
       : '',
     categoryId: keepIdentifiers(params.getAll('categoryId')),
     includeDescendants: params.get('includeDescendants') === '1',
-    axis: keepKnown<TransactionAxis>(params.getAll('axis'), ANALYTIC_AXES),
+    axis: keepKnown<AnalyticAxis>(params.getAll('axis'), ANALYTIC_AXES),
     direction: (DIRECTIONS as readonly string[]).includes(direction ?? '')
       ? (direction as TransactionDirection)
       : '',
