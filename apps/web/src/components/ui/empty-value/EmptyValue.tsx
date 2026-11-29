@@ -6,8 +6,8 @@ interface EmptyValueProps {
   /** More specific cause, joined to the label for assistive technology and the tooltip. */
   reason?: string | null;
   /**
-   * A bare "-" in the surrounding colour, named only by an `aria-label`: no tooltip, no hidden
-   * reason. For dense report tables, where the cause is explained elsewhere.
+   * A bare "-" in the surrounding colour, named by an `aria-label`, with no tooltip; the reason
+   * stays as visually hidden text. For dense report tables.
    */
   quiet?: boolean;
 }
@@ -19,9 +19,12 @@ interface EmptyValueProps {
 export function EmptyValue({ label, reason = null, quiet = false }: EmptyValueProps) {
   if (quiet) {
     return (
-      <span aria-label={label} className={styles.quiet} role="img">
-        -
-      </span>
+      <>
+        <span aria-label={label} className={styles.quiet} role="img">
+          -
+        </span>
+        {reason ? <span className="sr-only">{reason}</span> : null}
+      </>
     );
   }
   const title = reason ? `${label} : ${reason}` : label;

@@ -57,6 +57,7 @@ it('replaces the calculation button of a marked total by the goal one', () => {
 it('offers nothing to explain on a total that is not calculable', () => {
   const { container } = mount({ figure: { value: null, reason: 'UNKNOWN_REASON', month: null } });
   expect(screen.getByRole('img', { name: 'Non calculable' })).toBeTruthy();
+  expect(screen.getByText('UNKNOWN_REASON').className).toContain('sr-only');
   expect(screen.queryByRole('button')).toBeNull();
   expect(container.textContent).not.toMatch(/0/);
 });

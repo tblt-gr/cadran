@@ -229,8 +229,10 @@ describe('MultiYearReportPage', () => {
     const table = await screen.findByRole('table', { name: /rapport détaillé/i });
     fireEvent.click(screen.getByRole('button', { name: /afficher l’évolution/i }));
     expect(within(table).getAllByText(/\+2\s?000,00\s?€/).length).toBeGreaterThan(0);
-    // The ratio failed on its own: a bare dash in its place, no explanatory text.
-    expect(within(table).queryByText(/valeur nulle l.année précédente/i)).toBeNull();
+    // The ratio failed on its own: a bare dash in its place, its reason only as hidden text.
+    expect(within(table).getByText(/valeur nulle l.année précédente/i).className).toContain(
+      'sr-only',
+    );
     expect(within(table).getAllByLabelText('Évolution en pourcentage').length).toBeGreaterThan(0);
   });
 

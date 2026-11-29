@@ -38,6 +38,7 @@ export function FlowsDataTable({ header, rows }: { header: string; rows: FlowsTa
                 <AnnualCellValue
                   assetCode={row.assetCode}
                   kind="FLOW"
+                  quiet={false}
                   reason={row.cells[id].reason}
                   value={row.cells[id].value}
                 />

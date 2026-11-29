@@ -37,12 +37,15 @@ it('links the value of a month to its source', () => {
 });
 
 it.each([{ value: null, reason: 'UNKNOWN_REASON' }, undefined])(
-  'never shows zero for the cell %o that is not calculable',
+  'never shows zero for the cell %o that is not calculable, and keeps its reason hidden',
   (missing) => {
     const { container } = render(
       <MonthCell cell={missing} column={column} marks={[]} month="2026-04" state="COMPLETE" />,
     );
-    expect(screen.getByRole('img', { name: 'Non calculable' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Non calculable' }).textContent).toBe('-');
+    if (missing) {
+      expect(screen.getByText('UNKNOWN_REASON').className).toContain('sr-only');
+    }
     expect(container.textContent).not.toMatch(/0/);
     expect(screen.queryByRole('link')).toBeNull();
   },
