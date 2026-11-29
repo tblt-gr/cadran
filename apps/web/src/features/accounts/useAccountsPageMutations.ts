@@ -2,15 +2,13 @@ import { unwrap } from '@/lib/apiRequest';
 import {
   archiveAccount,
   createAccount,
-  recordAccountBalance,
   updateAccount,
   type Account,
   type CreateAccountRequest,
-  type RecordAccountBalanceRequest,
   type UpdateAccountRequest,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { invalidateAccountBalances } from './invalidateAccountBalances';
+import { invalidateAccountReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { navigateFromPage } from '@/hooks/use-client-navigation';
 import { accountRequestError, AccountRequestError } from './accountError';
@@ -18,43 +16,31 @@ import { accountRequestError, AccountRequestError } from './accountError';
 type Editor = Account | 'create' | null;
 
 /**
- * The three mutations AccountsPage offers: create/edit, archive and record a
- * balance. Grouped here because they share the same invalidation (the account
- * list) and the same stale-state recovery: a stale version or an already
- * archived account means the list is behind the server, so the next attempt
- * should read current data instead of failing the same way again.
+ * The two mutations AccountsPage offers: create/edit and archive. Grouped here
+ * because they share the same invalidation and the same stale-state recovery:
+ * a stale version or an already archived account means the list is behind the
+ * server, so the next attempt should read current data instead of failing the
+ * same way again.
  */
 export function useAccountsPageMutations({
   editor,
   closeEditor,
   closeArchive,
-  closeRecording,
   notify,
 }: {
   editor: Editor;
   closeEditor: () => void;
   closeArchive: () => void;
-  closeRecording: () => void;
-  notify: (message: 'saved' | 'archived' | 'recorded') => void;
+  notify: (message: 'saved' | 'archived') => void;
 }) {
   const queryClient = useQueryClient();
-
-  // The accounts overview joins the portfolios list by account id: refresh both together.
-  function invalidateAccountLists() {
-    return Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['accounts'] }),
-      queryClient.invalidateQueries({ queryKey: ['account'] }),
-      queryClient.invalidateQueries({ queryKey: ['portfolios', 'overview'] }),
-      queryClient.invalidateQueries({ queryKey: ['holdings'] }),
-    ]);
-  }
 
   async function refreshOnStaleState(error: unknown) {
     if (
       error instanceof AccountRequestError &&
       (error.kind === 'stale' || error.kind === 'archived')
     ) {
-      await invalidateAccountLists();
+      await invalidateAccountReads(queryClient);
     }
   }
 
@@ -77,7 +63,7 @@ export function useAccountsPageMutations({
       const creating = editor === 'create';
       closeEditor();
       notify('saved');
-      await invalidateAccountLists();
+      await invalidateAccountReads(queryClient);
       // A new securities account is empty: land where its held positions are entered.
       if (creating && account?.kind === 'PORTFOLIO' && account.valuationMode === 'PORTFOLIO')
         navigateFromPage(`/portfolios/${account.id}?tab=positions`);
@@ -98,35 +84,9 @@ export function useAccountsPageMutations({
     onSuccess: async () => {
       closeArchive();
       notify('archived');
-      await invalidateAccountLists();
+      await invalidateAccountReads(queryClient);
     },
   });
 
-  const recordBalance = useMutation({
-    mutationFn: async ({
-      account,
-      body,
-    }: {
-      account: Account;
-      body: RecordAccountBalanceRequest;
-    }) => {
-      const result = await withCsrfRetry(() =>
-        recordAccountBalance({ path: { id: account.id }, body }),
-      );
-      return unwrap(result, accountRequestError);
-    },
-    onError: refreshOnStaleState,
-    onSuccess: async () => {
-      closeRecording();
-      notify('recorded');
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['accounts'] }),
-        queryClient.invalidateQueries({ queryKey: ['portfolios', 'overview'] }),
-        queryClient.invalidateQueries({ queryKey: ['holdings'] }),
-        invalidateAccountBalances(queryClient),
-      ]);
-    },
-  });
-
-  return { save, archive, recordBalance };
+  return { save, archive };
 }

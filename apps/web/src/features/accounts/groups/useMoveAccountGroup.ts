@@ -1,6 +1,7 @@
 import { unwrap } from '@/lib/apiRequest';
 import { moveAccountGroup, type AccountGroup, type AccountGroupMove } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { invalidateGroupReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { groupRequestError } from '@/features/accounts/groups/groupError';
 
@@ -10,16 +11,6 @@ export interface GroupMove {
   /** The active sibling order the tree displayed, moved group included. */
   expectedSiblingIds: string[];
 }
-
-/** Every list that orders groups: the tree, the overview, the allocation, the recap and the report columns. */
-const ORDERED_QUERIES = [
-  'account-groups',
-  'accounts',
-  'net-worth',
-  'monthly-recap',
-  'monthly-ledger',
-  'annual-report-catalogue',
-];
 
 /**
  * Saves one reorder step. Nothing is optimistic: the tree keeps the last saved order until the
@@ -41,9 +32,7 @@ export function useMoveAccountGroup(
       return unwrap(result, groupRequestError);
     },
     onSuccess: async (moved, variables) => {
-      await Promise.all(
-        ORDERED_QUERIES.map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
-      );
+      await invalidateGroupReads(queryClient);
       onMoved(variables.group, moved);
     },
   });

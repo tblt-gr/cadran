@@ -1,9 +1,4 @@
-import type {
-  Account,
-  CreateAccountRequest,
-  RecordAccountBalanceRequest,
-  UpdateAccountRequest,
-} from '@cadran/api-client';
+import type { Account, CreateAccountRequest, UpdateAccountRequest } from '@cadran/api-client';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { AccountActionsModals } from '@/features/accounts/account-actions-menu/AccountActionsModals';
 import { AccountRulesModals } from '@/features/accounts/account-rules/AccountRulesModals';
@@ -25,13 +20,12 @@ export function AccountsPageModals({
   closeRecording,
   editor,
   inspecting,
-  onBalanceCorrected,
   onOverrideRecorded,
   onOverrideWithdrawn,
+  onRecorded,
   onReconciled,
   reconciling,
   reconcilingLive,
-  recordBalance,
   recording,
   save,
   setInspecting,
@@ -44,18 +38,12 @@ export function AccountsPageModals({
   closeRecording: () => void;
   editor: Editor;
   inspecting: Account | null;
-  onBalanceCorrected: () => void;
   onOverrideRecorded: () => void;
   onOverrideWithdrawn: () => void;
+  onRecorded: () => void;
   onReconciled: () => void;
   reconciling: Account | null;
   reconcilingLive: Account | null;
-  recordBalance: UseMutationResult<
-    unknown,
-    unknown,
-    { account: Account; body: RecordAccountBalanceRequest },
-    unknown
-  >;
   recording: Account | null;
   save: UseMutationResult<unknown, unknown, CreateAccountRequest | UpdateAccountRequest, unknown>;
   setInspecting: (account: Account | null) => void;
@@ -70,8 +58,7 @@ export function AccountsPageModals({
         closeEditor={closeEditor}
         closeRecording={closeRecording}
         editor={editor}
-        onBalanceCorrected={onBalanceCorrected}
-        recordBalance={recordBalance}
+        onRecorded={onRecorded}
         recording={recording}
         save={save}
       />

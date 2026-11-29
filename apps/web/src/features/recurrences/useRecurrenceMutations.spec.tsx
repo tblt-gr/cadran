@@ -89,8 +89,9 @@ describe('useRecurrenceMutations', () => {
     expect(call.headers['Idempotency-Key']).toMatch(/^[0-9a-f-]{36}$/);
     expect(callbacks.onSaved).toHaveBeenCalledOnce();
     await waitFor(() => expect(invalidated()).toContain('accounts'));
-    expect(invalidated()).toEqual(expect.arrayContaining(['recurrences', 'recurrence-candidates']));
-    expect(invalidated()).not.toContain('transactions');
+    expect(invalidated()).toEqual(
+      expect.arrayContaining(['recurrences', 'recurrence-candidates', 'transactions']),
+    );
   });
 
   it('marks a confirmed candidate at once and also refreshes transactions when it is automatic', async () => {

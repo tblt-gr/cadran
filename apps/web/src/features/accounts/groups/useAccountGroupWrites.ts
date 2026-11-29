@@ -7,7 +7,8 @@ import {
   type CreateAccountGroupRequest,
   type UpdateAccountGroupRequest,
 } from '@cadran/api-client';
-import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { invalidateGroupReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { GroupRequestError, groupRequestError } from './groupError';
 
@@ -18,21 +19,13 @@ interface AccountGroupWritesOptions {
   onArchived: () => void;
 }
 
-async function invalidateGroupViews(queryClient: QueryClient) {
-  await queryClient.invalidateQueries({ queryKey: ['account-groups'] });
-  await queryClient.invalidateQueries({ queryKey: ['net-worth'] });
-  await queryClient.invalidateQueries({ queryKey: ['accounts'] });
-  await queryClient.invalidateQueries({ queryKey: ['monthly-recap'] });
-  await queryClient.invalidateQueries({ queryKey: ['monthly-ledger'] });
-}
-
 /** Create, update and archive writes of the groups page, with the views a group feeds refreshed. */
 export function useAccountGroupWrites({ editor, onSaved, onArchived }: AccountGroupWritesOptions) {
   const queryClient = useQueryClient();
 
   async function refreshOnStaleState(error: unknown) {
     if (error instanceof GroupRequestError && error.kind === 'stale') {
-      await queryClient.invalidateQueries({ queryKey: ['account-groups'] });
+      await invalidateGroupReads(queryClient);
     }
   }
 
@@ -54,7 +47,7 @@ export function useAccountGroupWrites({ editor, onSaved, onArchived }: AccountGr
     },
     onSuccess: async () => {
       onSaved();
-      await invalidateGroupViews(queryClient);
+      await invalidateGroupReads(queryClient);
     },
     onError: (error) => {
       void refreshOnStaleState(error);
@@ -73,7 +66,7 @@ export function useAccountGroupWrites({ editor, onSaved, onArchived }: AccountGr
     },
     onSuccess: async () => {
       onArchived();
-      await invalidateGroupViews(queryClient);
+      await invalidateGroupReads(queryClient);
     },
     onError: (error) => {
       void refreshOnStaleState(error);

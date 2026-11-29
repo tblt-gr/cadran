@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { QUERY_FAMILIES, UPCOMING_FAMILIES } from './lib/queryFamilies';
 
 function sources(directory: string): string[] {
   return readdirSync(directory).flatMap((entry) => {
@@ -68,5 +69,43 @@ describe('the workspace day and months have one home', () => {
     );
 
     expect(outsideLib).toEqual([]);
+  });
+});
+
+describe('query invalidation names have one registry', () => {
+  const code = files.filter(({ path }) => /\.tsx?$/.test(path) && !path.startsWith('lib/testing/'));
+  // A key written as a literal, as a `…Key` / `…_KEY` constant, or as the local `queryKey`.
+  const keyPattern =
+    /(?:queryKey\s*[:=]|(?:Key|KEY)\s*=)(?:\s*\([^)]*\)\s*=>|[^;[\]{}]*?\?)?\s*\[([^\]]*)/g;
+  const keys = code.flatMap(({ path, text }) =>
+    [...text.matchAll(keyPattern)].flatMap(([, content = '']) => {
+      const family = /^\s*'([^']+)'/.exec(content)?.[1];
+      return family ? [{ path, family, content }] : [];
+    }),
+  );
+  // An invalidation names a family without reading it, so it does not count as a use.
+  const invalidating =
+    /(?:invalidate|cancel|refetch|remove)Queries\(\s*\{\s*queryKey:\s*\[[^\]]*\]/g;
+  const read = code.flatMap(({ text }) =>
+    [...text.replace(invalidating, '').matchAll(keyPattern)].flatMap(
+      ([, content = '']) => /^\s*'([^']+)'/.exec(content)?.[1] ?? [],
+    ),
+  );
+
+  it('registers every family a key names', () => {
+    const registered: readonly string[] = QUERY_FAMILIES;
+    expect(keys.filter(({ family }) => !registered.includes(family))).toEqual([]);
+  });
+
+  it('registers no family that no query uses', () => {
+    expect(QUERY_FAMILIES.filter((family) => !read.includes(family))).toEqual([]);
+  });
+
+  it('refreshes every read keyed on the upcoming preference', () => {
+    const upcoming: readonly string[] = UPCOMING_FAMILIES;
+    const keyed = keys.filter(({ content }) => content.includes('includeUpcoming'));
+
+    expect(keyed.length).toBeGreaterThan(0);
+    expect(keyed.filter(({ family }) => !upcoming.includes(family))).toEqual([]);
   });
 });

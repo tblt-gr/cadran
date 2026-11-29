@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { useActiveBudgetAccounts } from '@/features/budget/monthly-budget/budget-creation-modals/useActiveBudgetAccounts';
 import { TransactionEditor } from '@/features/transactions/transaction-editor/TransactionEditor';
@@ -69,7 +69,7 @@ export function MovementEditModal({ close, onSaved, transactionId }: MovementEdi
     onSuccess: async () => {
       close();
       await onSaved();
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient);
     },
     onError: async (error) => {
       if (error instanceof TransactionRequestError && error.kind === 'stale') {

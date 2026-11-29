@@ -2,29 +2,8 @@ import { isOk } from '@/lib/apiRequest';
 import { materializeRecurrences } from '@cadran/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-
-/** Everything a created or booked transaction moves: lists, balances, ledgers and reports. */
-const LEDGER_QUERY_FAMILIES = [
-  'transactions',
-  'accounts',
-  'account',
-  'account-balances',
-  'account-movements',
-  'net-worth',
-  'net-worth-history',
-  'monthly-ledger',
-  'monthly-ledger-movements',
-  'monthly-bounds',
-  'monthly-recap',
-  'monthly-report',
-  'period-status',
-  'annual-report',
-  'multi-year-report',
-  'goal-evaluations',
-  'recurrences',
-  'recurrence-occurrences',
-];
 
 /**
  * Asks the server once per application load to create the current month's transactions of the
@@ -46,9 +25,7 @@ export function useMaterializeRecurrences(): void {
         if (!isOk(result)) return;
         if (result.data.transactionsCreated + result.data.transactionsBooked === 0) return;
 
-        await Promise.all(
-          LEDGER_QUERY_FAMILIES.map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
-        );
+        await invalidateLedgerReads(queryClient);
       } catch {
         // Silent by design: nothing is lost, the next load runs the same idempotent call.
       }

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsTabs } from '@/components/layout/settings-tabs/SettingsTabs';
 import { Toast } from '@/components/ui/toast/Toast';
-import { BudgetRequestError } from '@/features/budget/budgetError';
+import { InterfacePreferencesError } from './interfacePreferencesError';
 import { InterfaceSettingsCard } from './InterfaceSettingsCard';
 import { AboutCard } from './AboutCard';
 import { LanguageCard } from './LanguageCard';
@@ -42,7 +42,8 @@ export function InterfaceSettingsPage() {
     );
   };
   const failure =
-    save.error instanceof BudgetRequestError && save.error.kind === 'conflict'
+    save.error instanceof InterfacePreferencesError &&
+    (save.error.kind === 'stale' || save.error.kind === 'conflict')
       ? 'settings.interface.stale'
       : 'settings.interface.saveError';
 

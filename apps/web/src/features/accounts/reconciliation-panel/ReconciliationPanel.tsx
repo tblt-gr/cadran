@@ -8,7 +8,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { accountRequestError, AccountRequestError } from '@/features/accounts/accountError';
 import { PendingTransactionsTable } from './pending-transactions/PendingTransactionsTable';
@@ -96,14 +96,10 @@ export function ReconciliationPanel({ account, onReconciled }: ReconciliationPan
       );
       return unwrap(result, accountRequestError);
     },
-    onError: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      await queryClient.invalidateQueries({ queryKey: ['account-reconciliation', account.id] });
-    },
+    // A refused resolution means the reading is behind the ledger.
+    onError: () => invalidateLedgerReads(queryClient),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      await queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient);
       onReconciled();
     },
   });

@@ -1,3 +1,4 @@
+import { invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import { unwrap } from '@/lib/apiRequest';
 import {
   correctPortfolioOperation,
@@ -17,7 +18,6 @@ import {
   operationRequestError,
 } from '@/features/portfolio/portfolio-account/operations/operationError';
 import { OperationForm } from './OperationForm';
-import { invalidatePortfolioAccount } from './invalidatePortfolioAccount';
 
 interface Submission {
   request: PortfolioOperationRequest;
@@ -71,7 +71,7 @@ export function OperationFormModal({
     },
     onSuccess: async () => {
       onSaved();
-      await invalidatePortfolioAccount(client, account.id);
+      await invalidatePortfolioReads(client, account.id, { operations: true });
     },
     onError: async (error) => {
       if (!isStaleOperationError(error)) return;

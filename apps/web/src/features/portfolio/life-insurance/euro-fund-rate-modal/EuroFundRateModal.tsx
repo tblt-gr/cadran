@@ -24,7 +24,7 @@ export function EuroFundRateModal({
     accountId,
     (body: LifeInsuranceEuroFundRateInput) => recordEuroFundRate({ path: { accountId }, body }),
     onClose,
-    [['instruments'], ['instrument-picker'], ['euro-fund-picker']],
+    ['instruments', 'instrument-picker', 'euro-fund-picker'],
   );
   return (
     <Modal intent="create" title={t('portfolio.lifeInsurance.rates.add')} close={onClose}>

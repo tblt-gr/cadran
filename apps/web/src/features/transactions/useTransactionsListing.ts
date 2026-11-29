@@ -69,7 +69,6 @@ export function useTransactionsListing() {
     },
     accountsPending: accounts.isPending,
     bulkQuery,
-    activeAccountOptions,
     categorization,
     filtersRevision,
     impossible,

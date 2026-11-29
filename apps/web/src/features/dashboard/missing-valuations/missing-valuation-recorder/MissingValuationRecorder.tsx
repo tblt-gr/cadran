@@ -1,24 +1,11 @@
-import { unwrap } from '@/lib/apiRequest';
 import { RecordBalanceFormSkeleton } from '@/features/accounts/record-balance-form/RecordBalanceFormSkeleton';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
-import {
-  recordAccountBalance,
-  type Account,
-  type RecordAccountBalanceRequest,
-} from '@cadran/api-client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { useRecordAccountBalance } from '@/features/accounts/useRecordAccountBalance';
 import { useTranslation } from 'react-i18next';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { useAccountDetail } from '@/features/accounts/account-detail/useAccountDetail';
-import {
-  accountErrorDay,
-  accountErrorKind,
-  accountRequestError,
-  AccountRequestError,
-} from '@/features/accounts/accountError';
+import { accountErrorDay, accountErrorKind } from '@/features/accounts/accountError';
 import { RecordBalanceForm } from '@/features/accounts/record-balance-form/RecordBalanceForm';
-import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import styles from './MissingValuationRecorder.module.css';
 
@@ -41,33 +28,10 @@ export function MissingValuationRecorder({
   onRecorded,
 }: MissingValuationRecorderProps) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const account = useAccountDetail(accountId);
   const href = `/accounts/${accountId}`;
 
-  const record = useMutation({
-    mutationFn: async ({
-      target,
-      body,
-    }: {
-      target: Account;
-      body: RecordAccountBalanceRequest;
-    }) => {
-      const result = await withCsrfRetry(() =>
-        recordAccountBalance({ path: { id: target.id }, body }),
-      );
-      return unwrap(result, accountRequestError);
-    },
-    onError: async (error) => {
-      if (error instanceof AccountRequestError && error.kind === 'stale') {
-        await queryClient.invalidateQueries({ queryKey: ['account', accountId] });
-      }
-    },
-    onSuccess: async () => {
-      onRecorded();
-      await invalidateAccountBalances(queryClient);
-    },
-  });
+  const record = useRecordAccountBalance(onRecorded);
 
   const back = (
     <button className="secondary-action" onClick={onBack} type="button">
@@ -128,7 +92,7 @@ export function MissingValuationRecorder({
         account={account.data}
         onCancel={onBack}
         onCorrected={onRecorded}
-        onSubmit={(body) => record.mutate({ target: account.data, body })}
+        onSubmit={(body) => record.mutate({ accountId: account.data.id, body })}
         pending={record.isPending}
         submitError={accountErrorKind(record.error, record.isError)}
         submitErrorDay={accountErrorDay(record.error)}

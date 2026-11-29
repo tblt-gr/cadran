@@ -123,6 +123,11 @@ function renderPage() {
   };
 }
 
+/** The accounts are read once the register skeleton has gone: a creation form defaults from them. */
+async function loaded() {
+  await waitFor(() => expect(screen.queryByTestId('transaction-day-list-skeleton')).toBeNull());
+}
+
 describe('TransactionsPage', () => {
   afterEach(() => {
     cleanup();
@@ -193,6 +198,7 @@ describe('TransactionsPage', () => {
       }),
     );
     renderPage();
+    await loaded();
     fireEvent.click(await screen.findByRole('button', { name: 'Nouveau virement' }));
     const dialog = screen.getByRole('dialog', { name: 'Nouveau virement' });
     expect((within(dialog).getByLabelText('Compte source') as HTMLSelectElement).disabled).toBe(
@@ -869,6 +875,7 @@ describe('TransactionsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Aucune transaction' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la première transaction' }));
     expect(screen.getByRole('dialog', { name: 'Nouvelle transaction' })).toBeTruthy();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
     fireEvent.change(screen.getByLabelText('Montant'), { target: { value: '-42.90' } });
     fireEvent.change(screen.getByLabelText('Libellé'), {
       target: { value: 'CB CARREFOUR 1234' },
@@ -883,6 +890,37 @@ describe('TransactionsPage', () => {
       rawLabel: 'CB CARREFOUR 1234',
     });
     expect(await screen.findByText('La transaction a été enregistrée.')).toBeTruthy();
+    expect(screen.getAllByText('La transaction a été enregistrée.')).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('mounts one dialog and shows one toast for a create from the header', async () => {
+    api.listAccounts.mockImplementation(() =>
+      success({ items: [account], page: 1, pageSize: 100, total: 1 }),
+    );
+    api.listTransactions.mockImplementation(() =>
+      success({ items: [transaction], nextCursor: null }),
+    );
+    api.listCategories.mockImplementation(() =>
+      success({ items: [], page: 1, pageSize: 50, total: 0 }),
+    );
+    api.createTransaction.mockImplementation(({ body }) =>
+      success({ ...transaction, ...body, splits: [] }, 201),
+    );
+    renderPage();
+
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle transaction' }));
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText('Montant'), { target: { value: '-5' } });
+    fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: 'Pain' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByText('La transaction a été enregistrée.')).toBeTruthy();
+    expect(screen.getAllByText('La transaction a été enregistrée.')).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // One reload of the first page after the write, never a second one from the ledger event.
+    expect(api.listTransactions).toHaveBeenCalledTimes(2);
   });
 
   it('folds the rarely used fields, names the filled ones and opens them on an error', async () => {
@@ -1493,6 +1531,7 @@ describe('TransactionsPage', () => {
     );
     renderPage();
 
+    await loaded();
     fireEvent.click(await screen.findByRole('button', { name: 'Nouveau virement' }));
     const dialog = screen.getByRole('dialog', { name: 'Nouveau virement' });
     expect(within(dialog).queryByLabelText('Montant reçu')).toBeNull();
@@ -1524,10 +1563,12 @@ describe('TransactionsPage', () => {
       }),
     );
     expect(await screen.findByText('Le virement a été enregistré.')).toBeTruthy();
+    expect(screen.getAllByText('Le virement a été enregistré.')).toHaveLength(1);
 
     // Reopening and pairing with the CHF account now asks for the target amount too.
     fireEvent.click(screen.getByRole('button', { name: 'Nouveau virement' }));
     const reopened = screen.getByRole('dialog', { name: 'Nouveau virement' });
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
     fireEvent.change(within(reopened).getByLabelText('Compte de destination'), {
       target: { value: chfAccount.id },
     });
@@ -1861,6 +1902,7 @@ describe('primary account creation defaults', () => {
       success({ items: [], page: 1, pageSize: 50, total: 0 }),
     );
     renderPage();
+    await loaded();
     fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle transaction' }));
     expect(
       (

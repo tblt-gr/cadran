@@ -1,3 +1,4 @@
+import type { QueryFamily } from '@/lib/queryFamilies';
 import { unwrap } from '@/lib/apiRequest';
 import {
   createGoal,
@@ -34,7 +35,7 @@ export interface GoalCreateDefaults {
 }
 
 /** Report data that shows a goal's evaluation or the figures it is compared with. */
-const WRITE_INVALIDATIONS = [
+const WRITE_INVALIDATIONS: readonly QueryFamily[] = [
   'goal-evaluations',
   'goals',
   'goal',

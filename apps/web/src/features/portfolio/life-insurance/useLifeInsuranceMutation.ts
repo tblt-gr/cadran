@@ -1,7 +1,9 @@
 import { assertOk, problemError, ProblemError } from '@/lib/apiRequest';
 import i18n from '@/i18n';
+import type { QueryFamily } from '@/lib/queryFamilies';
+import { invalidateFamilies, invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import type { ParseKeys } from 'i18next';
-import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 type Result = { data?: unknown; response?: Response; error?: unknown };
 const messageCodes = new Set([
   'stale_contract_version',
@@ -27,14 +29,10 @@ export function useLifeInsuranceMutation<T>(
   accountId: string,
   action: (body: T) => Promise<Result>,
   onSaved: () => void,
-  relatedQueryKeys: readonly QueryKey[] = [],
+  relatedFamilies: readonly QueryFamily[] = [],
 ) {
   const client = useQueryClient();
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: ['life-insurance-contract', accountId] }),
-      client.invalidateQueries({ queryKey: ['life-insurance-summary', accountId] }),
-    ]);
+  const refresh = () => invalidatePortfolioReads(client, accountId, { operations: true });
   return useMutation({
     mutationFn: async (body: T) => {
       const result = await action(body);
@@ -42,10 +40,7 @@ export function useLifeInsuranceMutation<T>(
       return result.data;
     },
     onSuccess: async () => {
-      await Promise.all([
-        refresh(),
-        ...relatedQueryKeys.map((queryKey) => client.invalidateQueries({ queryKey })),
-      ]);
+      await Promise.all([refresh(), invalidateFamilies(client, relatedFamilies)]);
       onSaved();
     },
     onError: async (error) => {

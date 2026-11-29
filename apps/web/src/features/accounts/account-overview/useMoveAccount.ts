@@ -1,6 +1,7 @@
 import { unwrap } from '@/lib/apiRequest';
 import { moveAccount, type Account } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { invalidateAccountReads } from '@/lib/queryInvalidation';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { accountRequestError } from '@/features/accounts/accountError';
 
@@ -29,7 +30,7 @@ export function useMoveAccount(onMoved: (account: Account) => void) {
       return unwrap(result, accountRequestError);
     },
     onSuccess: async (_moved, variables) => {
-      await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      await invalidateAccountReads(queryClient);
       onMoved(variables.account);
     },
   });

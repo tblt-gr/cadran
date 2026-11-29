@@ -32,11 +32,10 @@ export function AccountsPage() {
     'saved' | 'archived' | 'claimed' | 'withdrawn' | 'recorded' | 'reconciled' | null
   >(null);
 
-  const { save, archive, recordBalance } = useAccountsPageMutations({
+  const { save, archive } = useAccountsPageMutations({
     editor,
     closeEditor: () => setEditor(null),
     closeArchive: () => setArchiving(null),
-    closeRecording: () => setRecording(null),
     notify: setSaved,
   });
 
@@ -50,14 +49,8 @@ export function AccountsPage() {
     archive.reset();
   }
 
-  function closeRecording() {
-    setRecording(null);
-    recordBalance.reset();
-  }
-
   function openRecording(account: Account) {
     setSaved(null);
-    recordBalance.reset();
     setRecording(account);
   }
 
@@ -103,22 +96,21 @@ export function AccountsPage() {
         archiving={archiving}
         closeArchive={closeArchive}
         closeEditor={closeEditor}
-        closeRecording={closeRecording}
+        closeRecording={() => setRecording(null)}
         editor={editor}
         inspecting={inspecting}
-        onBalanceCorrected={() => {
-          closeRecording();
-          setSaved('recorded');
-        }}
         onOverrideRecorded={() => setSaved('claimed')}
         onOverrideWithdrawn={() => setSaved('withdrawn')}
+        onRecorded={() => {
+          setRecording(null);
+          setSaved('recorded');
+        }}
         onReconciled={() => {
           setReconciling(null);
           setSaved('reconciled');
         }}
         reconciling={reconciling}
         reconcilingLive={reconcilingLive}
-        recordBalance={recordBalance}
         recording={recordingLive}
         save={save}
         setInspecting={setInspecting}

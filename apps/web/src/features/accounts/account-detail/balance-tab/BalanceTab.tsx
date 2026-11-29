@@ -6,7 +6,7 @@ import { useArrivalAction } from '@/features/accounts/account-actions-menu/useAr
 import { OperationsState } from '@/features/portfolio/portfolio-account/operations/OperationsState';
 import { useBalanceSnapshots } from '@/features/accounts/record-balance-form/balance-snapshots/useBalanceSnapshots';
 import { useBalanceWithdrawal } from '@/features/accounts/record-balance-form/balance-snapshots/useBalanceWithdrawal';
-import { RecordBalanceModal } from './RecordBalanceModal';
+import { RecordBalanceModal } from '@/features/accounts/record-balance-modal/RecordBalanceModal';
 import { InsufficientBalanceMessage } from '@/features/transactions/insufficient-balance/InsufficientBalanceMessage';
 import styles from './BalanceTab.module.css';
 

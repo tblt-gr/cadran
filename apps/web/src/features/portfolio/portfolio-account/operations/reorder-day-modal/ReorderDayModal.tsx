@@ -1,3 +1,4 @@
+import { invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import { assertOk } from '@/lib/apiRequest';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { reorderPortfolioOperations } from '@cadran/api-client';
@@ -56,34 +57,15 @@ export function ReorderDayModal({ accountId, tradeDate, onClose, onSaved }: Prop
       );
       assertOk(result, operationRequestError);
 
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ['portfolio-summary', accountId] }),
-        client.invalidateQueries({ queryKey: ['life-insurance-summary', accountId] }),
-        client.invalidateQueries({ queryKey: ['portfolio-allocation', accountId] }),
-        client.invalidateQueries({ queryKey: ['portfolio-valuation-history', accountId] }),
-        client.invalidateQueries({ queryKey: ['portfolio-performance', accountId] }),
-        client.invalidateQueries({ queryKey: ['portfolio-performance-annual', accountId] }),
-        client.invalidateQueries({ queryKey: ['portfolios'] }),
-        client.invalidateQueries({ queryKey: ['holdings'] }),
-        client.invalidateQueries({ queryKey: ['instrument-holding'] }),
-        client.invalidateQueries({ queryKey: ['portfolio-operation-day', accountId, tradeDate] }),
-        client.invalidateQueries({ queryKey: ['portfolio-operations', accountId] }),
-        client.invalidateQueries({ queryKey: ['portfolio-operation'] }),
-        client.invalidateQueries({ queryKey: ['portfolio-positions', accountId] }),
-        client.invalidateQueries({ queryKey: ['portfolio-position-lots', accountId] }),
-      ]);
+      await invalidatePortfolioReads(client, accountId, { operations: true });
       onSaved();
       onClose();
     } catch (refusal) {
       if (refusal instanceof OperationRequestError && refusal.code === 'stale_operation_order') {
         setError(t('portfolio.account.reorder.changed'));
-        await day.refetch();
+        // The event refetches the day too, so the draft resets onto the server order.
+        await invalidatePortfolioReads(client, accountId, { operations: true });
         setDraft(null);
-        await Promise.all([
-          client.invalidateQueries({ queryKey: ['portfolio-operations', accountId] }),
-          client.invalidateQueries({ queryKey: ['portfolio-positions', accountId] }),
-          client.invalidateQueries({ queryKey: ['portfolio-position-lots', accountId] }),
-        ]);
         onSaved();
         return;
       }

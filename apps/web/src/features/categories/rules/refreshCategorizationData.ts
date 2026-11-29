@@ -1,16 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { invalidateClassificationReads } from '@/lib/queryInvalidation';
 
-/**
- * Invalidates every view a rule write can affect: the rule list itself, and
- * every transaction list a resolved or reverted categorization may have
- * changed.
- */
+/** A rule write can re-classify history: every view that shows a classification is refreshed. */
 export function useRefreshCategorizationData() {
   const queryClient = useQueryClient();
-  return async function refresh() {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['categorization-rules'] }),
-      queryClient.invalidateQueries({ queryKey: ['transactions'] }),
-    ]);
-  };
+  return () => invalidateClassificationReads(queryClient);
 }

@@ -1,3 +1,4 @@
+import { invalidateClassificationReads } from '@/lib/queryInvalidation';
 import { unwrap } from '@/lib/apiRequest';
 import {
   archiveCategory,
@@ -65,9 +66,7 @@ export function useCategoryLifecycle(onApplied: (outcome: LifecycleOutcome) => v
       onApplied(
         deleted ? (operation === 'MERGE' ? 'deletedTransferred' : 'deletedKept') : 'applied',
       );
-      await queryClient.invalidateQueries({ queryKey: ['categories'] });
-      await queryClient.invalidateQueries({ queryKey: ['category-impact'] });
-      await queryClient.invalidateQueries({ queryKey: ['category-candidates'] });
+      await invalidateClassificationReads(queryClient);
     },
   });
 

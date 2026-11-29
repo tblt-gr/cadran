@@ -6,7 +6,7 @@ import {
   type BulkEditResult,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { classifyProblem } from '@/lib/apiProblem';
@@ -87,9 +87,7 @@ export function useBulkEdit({ reloadAfterWrite }: UseBulkEditOptions) {
     },
     onSuccess: async () => {
       submission.release();
-      await queryClient.invalidateQueries({ queryKey: ['transactions', 'count'] });
-      await reloadAfterWrite();
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient, reloadAfterWrite);
     },
   });
 }

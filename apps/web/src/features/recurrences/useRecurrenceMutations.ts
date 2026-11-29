@@ -15,7 +15,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateFamilies, invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import type { Editor } from './recurrenceEditorState';
@@ -96,15 +96,13 @@ export function useRecurrenceMutations({
       }
       onSaved();
       setNotice(t('recurrences.toasts.saved'));
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['recurrences'] }),
-        queryClient.invalidateQueries({ queryKey: ['recurrence-candidates'] }),
-      ]);
+      await invalidateFamilies(queryClient, ['recurrence-candidates']);
       // Saving an automatic recurrence materialises its month on the server: the ledger moved.
       if (saved.autoCreate || !editor || editor === 'create' || !('id' in editor)) {
-        await invalidateAccountBalances(queryClient);
+        await invalidateLedgerReads(queryClient);
+      } else {
+        await invalidateFamilies(queryClient, ['recurrences']);
       }
-      if (saved.autoCreate) await queryClient.invalidateQueries({ queryKey: ['transactions'] });
     },
   });
 
