@@ -1028,12 +1028,16 @@ components:
       $ref: components/schemas/MultiYearDetailedAggregate.yaml
     MultiYearReport:
       $ref: components/schemas/MultiYearReport.yaml
+    MultiYearTopExpenseCategories:
+      $ref: components/schemas/MultiYearTopExpenseCategories.yaml
     NetWorthReason:
       $ref: components/schemas/NetWorthReason.yaml
     NetWorthAmount:
       $ref: components/schemas/NetWorthAmount.yaml
     NetWorthDelta:
       $ref: components/schemas/NetWorthDelta.yaml
+    NetWorthChange:
+      $ref: components/schemas/NetWorthChange.yaml
     NetWorthContribution:
       $ref: components/schemas/NetWorthContribution.yaml
     NetWorthAllocationEntry:

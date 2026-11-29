@@ -87,6 +87,7 @@ test.describe('dashboard', () => {
       await option.click();
       await expect(option).toHaveAttribute('aria-pressed', 'true');
       const history = (await response.json()) as {
+        points: { change: { amount: unknown; ratePercentDisplay: string | null } }[];
         delta: {
           comparedOn: string;
           amount: {
@@ -99,6 +100,9 @@ test.describe('dashboard', () => {
       };
       await settled(page);
       const delta = history.delta;
+      // The last point is the requested day: its server change is the headline comparison.
+      expect(history.points.at(-1)?.change.amount).toEqual(delta.amount);
+      expect(history.points.at(-1)?.change.ratePercentDisplay).toBe(delta.ratePercentDisplay);
       // The compared day is no longer written: the chart axis already shows the period bounds.
       await expect(card.getByText(/^depuis le /)).toHaveCount(0);
       if (delta.amount !== null) {

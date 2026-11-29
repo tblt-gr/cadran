@@ -6,6 +6,7 @@ namespace App\Tests\Module\Reporting\Application;
 
 use App\Module\Accounts\Domain\CalendarMonth;
 use App\Module\Foundation\Domain\DecimalValue;
+use App\Module\Foundation\Domain\ExactDecimal;
 use App\Module\Reporting\Application\AllocationFigure;
 use App\Module\Reporting\Application\AnnualAllocationItemView;
 use App\Module\Reporting\Application\AnnualAllocationView;
@@ -56,6 +57,33 @@ final class AnnualChartsTest extends TestCase
         self::assertSame(['Categorie 7', 'Categorie 8'], array_map(static fn (AnnualCategoryShareView $i): string => $i->label, $chart->other->items));
         self::assertSame(['110', '3.15'], array_map(static fn (AnnualCategoryShareView $i): string => $i->total, $chart->other->items));
         self::assertStringStartsWith('0.1099', $chart->other->items[0]->share);
+    }
+
+    /** Each of the n rounded shares is off by half a unit of scale 24 at most. */
+    public function testTheSharesSumToOneWithinTheRoundingOfScaleTwentyFour(): void
+    {
+        $random = new \Random\Randomizer(new \Random\Engine\Mt19937(47));
+        for ($run = 0; $run < 200; ++$run) {
+            $ids = array_map(static fn (int $n): string => 'c'.$n, range(1, $random->getInt(1, 10)));
+            $cells = [];
+            $total = '0';
+            foreach ($ids as $id) {
+                $amount = $random->getInt(1, 1_000_000_000).'.'.str_pad((string) $random->getInt(0, 99), 2, '0', STR_PAD_LEFT);
+                $cells['ownCategory:'.$id] = new MonthlyMetricView($amount, 'EUR', null);
+                $total = ExactDecimal::addForResponse($total, $amount);
+            }
+
+            $chart = AnnualCharts::rankedCategories([$this->month(1, $cells, $ids)], new AnnualCatalogue(array_combine($ids, $ids), [], []), $total, 'EUR', null);
+
+            $slices = [...$chart->items, ...(null === $chart->other ? [] : [$chart->other])];
+            $sum = '0';
+            foreach ($slices as $slice) {
+                $sum = ExactDecimal::addForResponse($sum, $slice->share);
+            }
+            $gap = ExactDecimal::subtractForResponse($sum, '1');
+            $bound = ExactDecimal::multiplyCanonicalForResponse('0.000000000000000000000001', DecimalValue::fromString((string) count($slices)));
+            self::assertLessThanOrEqual(0, ExactDecimal::compareForResponse(ltrim($gap, '-'), $bound), $total.' gives '.$sum);
+        }
     }
 
     public function testANullOrZeroBudgetTotalGivesNoChartAndAReason(): void

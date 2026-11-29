@@ -44,11 +44,14 @@ export function AnnualCharts({
   includeTrends = true,
   period,
   report,
+  topQuality = null,
 }: {
   includeTrends?: boolean;
   /** The days the figures cover, for the links to their transactions; the report's year when absent. */
   period?: { from: string; to: string };
   report: AnnualReport;
+  /** How complete the top categories are, stated under their title unless complete. */
+  topQuality?: string | null;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useGroupingMode('cadran.reports.allocation.grouping', 'PRIMARY');
@@ -117,6 +120,11 @@ export function AnnualCharts({
         </>
       ) : null}
       <ChartFrame title={t('reports.annual.charts.topCategories')}>
+        {topQuality !== null && topQuality !== 'COMPLETE' ? (
+          <p className={styles.quality}>
+            {`${t('reports.quality')} : ${t(`reports.multiYear.aggregateQuality.${topQuality}`, { defaultValue: topQuality })}`}
+          </p>
+        ) : null}
         {top.reason !== null || top.assetCode === null ? (
           <p>{reasonText(top.reason)}</p>
         ) : (

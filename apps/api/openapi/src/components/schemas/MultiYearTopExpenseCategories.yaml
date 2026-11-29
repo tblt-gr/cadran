@@ -1,0 +1,32 @@
+description: >-
+  The top spending categories over every month of the range. The fields mean what
+  they mean in the annual chart; a range that cannot be summed has no item and
+  carries its reason.
+type: object
+additionalProperties: false
+required:
+  - items
+  - other
+  - reason
+  - assetCode
+  - quality
+properties:
+  assetCode:
+    type:
+      - string
+      - 'null'
+  items:
+    type: array
+    maxItems: 6
+    items:
+      $ref: ./AnnualCategoryShare.yaml
+  other:
+    oneOf:
+      - $ref: ./AnnualOtherCategories.yaml
+      - type: 'null'
+  reason:
+    type:
+      - string
+      - 'null'
+  quality:
+    $ref: ./AnnualAggregateQuality.yaml

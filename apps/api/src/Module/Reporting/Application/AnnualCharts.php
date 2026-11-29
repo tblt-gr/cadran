@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Module\Reporting\Application;
 
-use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\ExactDecimal;
 use App\Module\Reporting\Domain\Aggregation\Aggregate;
 use App\Module\Reporting\Domain\Aggregation\AggregateReason;
@@ -21,12 +20,28 @@ final class AnnualCharts
     /** @param list<AnnualMonth> $months */
     public static function topExpenseCategories(array $months, AnnualCatalogue $catalogue, Aggregate $budgetExpenses): AnnualTopCategoriesView
     {
-        $total = $budgetExpenses->total;
-        $asset = $budgetExpenses->asset?->toString();
+        return self::rankedCategories(
+            $months,
+            $catalogue,
+            $budgetExpenses->total?->toString(),
+            $budgetExpenses->asset?->toString(),
+            $budgetExpenses->totalReason?->value,
+        );
+    }
+
+    /**
+     * The largest spending categories of the months and the rest as "other", each with its share of
+     * `$total`, which must cover exactly those months. A null total gives no chart and `$reason`.
+     * The arithmetic is response-only: a range of years may exceed the storage width.
+     *
+     * @param list<AnnualMonth> $months
+     */
+    public static function rankedCategories(array $months, AnnualCatalogue $catalogue, ?string $total, ?string $asset, ?string $reason): AnnualTopCategoriesView
+    {
         if (null === $total) {
-            return new AnnualTopCategoriesView([], null, $budgetExpenses->totalReason?->value, $asset);
+            return new AnnualTopCategoriesView([], null, $reason, $asset);
         }
-        if (ExactDecimal::isZero($total)) {
+        if (ExactDecimal::isZeroForResponse($total)) {
             return new AnnualTopCategoriesView([], null, AggregateReason::ZERO_DENOMINATOR->value, $asset);
         }
 
@@ -46,21 +61,20 @@ final class AnnualCharts
 
                     return new AnnualTopCategoriesView([], null, AggregateReason::MISSING_MONTH_VALUE->value, $asset);
                 }
-                $amounts[$id][] = DecimalValue::fromString($cell->value);
+                $amounts[$id] = isset($amounts[$id]) ? ExactDecimal::addForResponse($amounts[$id], $cell->value) : $cell->value;
             }
         }
         $totals = [];
-        foreach ($amounts as $id => $values) {
-            $sum = ExactDecimal::sum(...$values);
-            if (!ExactDecimal::isZero($sum)) {
+        foreach ($amounts as $id => $sum) {
+            if (!ExactDecimal::isZeroForResponse($sum)) {
                 $totals[] = [(string) $id, $sum, $catalogue->categoryLabel((string) $id) ?? AnnualCatalogue::UNKNOWN_LABEL, $catalogue->categoryColor((string) $id)];
             }
         }
-        usort($totals, static fn (array $a, array $b): int => [$b[1]->compareTo($a[1]), $a[2], $a[0]] <=> [0, $b[2], $b[0]]);
+        usort($totals, static fn (array $a, array $b): int => [ExactDecimal::compareForResponse($b[1], $a[1]), $a[2], $a[0]] <=> [0, $b[2], $b[0]]);
 
         $items = [];
         foreach (array_slice($totals, 0, self::TOP_CATEGORIES) as [$id, $sum, $label, $color]) {
-            $items[] = new AnnualCategoryShareView($id, $label, $color, $sum->toString(), ExactDecimal::divide($sum, $total)->toString());
+            $items[] = new AnnualCategoryShareView($id, $label, $color, $sum, ExactDecimal::divideForResponse($sum, $total));
         }
         $rest = array_slice($totals, self::TOP_CATEGORIES);
         $other = [] === $rest ? null : self::other($rest, $total);
@@ -174,15 +188,16 @@ final class AnnualCharts
         return null;
     }
 
-    /** @param list<array{string, DecimalValue, string, ?string}> $rest */
-    private static function other(array $rest, DecimalValue $total): AnnualCategoryShareView
+    /** @param list<array{string, string, string, ?string}> $rest */
+    private static function other(array $rest, string $total): AnnualCategoryShareView
     {
-        $sum = ExactDecimal::sum(...array_map(static fn (array $entry): DecimalValue => $entry[1], $rest));
+        $sum = '0';
         $items = [];
         foreach ($rest as [$id, $amount, $label, $color]) {
-            $items[] = new AnnualCategoryShareView($id, $label, $color, $amount->toString(), ExactDecimal::divide($amount, $total)->toString());
+            $sum = ExactDecimal::addForResponse($sum, $amount);
+            $items[] = new AnnualCategoryShareView($id, $label, $color, $amount, ExactDecimal::divideForResponse($amount, $total));
         }
 
-        return new AnnualCategoryShareView(null, 'Other', null, $sum->toString(), ExactDecimal::divide($sum, $total)->toString(), $items);
+        return new AnnualCategoryShareView(null, 'Other', null, $sum, ExactDecimal::divideForResponse($sum, $total), $items);
     }
 }

@@ -227,6 +227,34 @@ final class NetWorthControllerTest extends WebTestCase
         self::assertSame('12500.00', self::nested($points[2], 'total', 'value'));
     }
 
+    public function testEveryHistoryPointPublishesItsChangeFromTheComparedDayOfThisWorkspaceOnly(): void
+    {
+        $this->signIn();
+        $this->insertAccount(self::CASH, WorkspaceFixture::OWN_WORKSPACE, 'Compte courant');
+        $this->insertSnapshot(self::CASH, '2026-06-30', '1200.00');
+        $this->insertSnapshot(self::CASH, '2026-07-31', '1245.00');
+        $this->insertSnapshot(self::CASH, '2026-08-31', '1000.00');
+        $this->insertAccount(self::FOREIGN, WorkspaceFixture::OTHER_WORKSPACE, 'Private label');
+        $this->insertSnapshot(self::FOREIGN, '2026-08-31', '999999.00', WorkspaceFixture::OTHER_WORKSPACE);
+
+        $history = $this->read('/api/v1/net-worth/history?asOf=2026-09-30&months=3');
+        $points = $this->rows($history, 'points');
+        $changes = array_map(static function (array $point): array {
+            $change = self::fields((array) $point['change']);
+
+            return [self::nested($change, 'amount', 'value'), $change['ratePercentDisplay'], $change['rateReason']];
+        }, $points);
+
+        // The compared day is 2026-06-30 (1200.00); the month ends drawn are July to September.
+        self::assertSame([['45.00', '3.75', null], ['-200.00', '-16.67', null], ['-200.00', '-16.67', null]], $changes);
+        $delta = self::fields((array) $history['delta']);
+        $last = self::fields((array) $points[2]['change']);
+        foreach (['amount', 'amountReason', 'ratePercentDisplay', 'rateReason'] as $field) {
+            self::assertSame($delta[$field], $last[$field]);
+        }
+        self::assertStringNotContainsString('999999', (string) $this->client->getResponse()->getContent());
+    }
+
     public function testNamedHistoryPeriodsAndLegacyMetadata(): void
     {
         $this->signIn();

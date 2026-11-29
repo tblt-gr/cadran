@@ -23,6 +23,7 @@ final readonly class MultiYearReportView
         public array $summary,
         public string $quality,
         public array $detailedPeriod,
+        public MultiYearTopCategoriesView $topExpenseCategories,
     ) {
     }
 }

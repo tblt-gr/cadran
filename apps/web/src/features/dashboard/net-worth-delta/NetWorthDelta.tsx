@@ -1,7 +1,7 @@
 import { AMOUNT_MASK, areAmountsHidden } from '@/lib/amountPrivacy';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { shownAmount } from '@/lib/shownAmount';
-import type { NetWorthDelta as Delta } from '@cadran/api-client';
+import type { NetWorthChange } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
 import { formatAmount } from '@/lib/decimal';
@@ -17,7 +17,7 @@ const ACCESSIBLE_LABEL = {
 } as const;
 
 interface NetWorthDeltaProps {
-  delta: Delta;
+  delta: NetWorthChange;
 }
 
 /**

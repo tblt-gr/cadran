@@ -8,6 +8,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Changed
 
+- Compute the hovered net-worth movement and the multi-year top expense categories on the server.
 - Open annual reports and goal previews faster by loading months in one batch.
 - Show one goal status everywhere, including the correction preview, and judge a running minimum
   only when its period ends.

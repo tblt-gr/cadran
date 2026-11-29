@@ -80,14 +80,18 @@ final readonly class ReadNetWorthHistory
         $set = $this->contributions->on($workspace, $readDates);
         $references = new NetWorthAssetReferences($this->assets);
 
+        $previous = NetWorthCalculator::compute($set->on($comparedOn), $comparedOn);
         $points = [];
         foreach ($dates as $date) {
             $netWorth = NetWorthCalculator::compute($set->on($date), $date);
-            $points[] = NetWorthPointView::fromNetWorth($netWorth, $references->for($netWorth->asset));
+            $points[] = NetWorthPointView::fromNetWorth(
+                $netWorth,
+                $references->for($netWorth->asset),
+                NetWorthDelta::between($netWorth, $previous),
+            );
         }
 
         $current = NetWorthCalculator::compute($set->on($requestedOn), $requestedOn);
-        $previous = NetWorthCalculator::compute($set->on($comparedOn), $comparedOn);
         $delta = NetWorthDeltaView::fromDelta(
             NetWorthDelta::between($current, $previous),
             $previous,

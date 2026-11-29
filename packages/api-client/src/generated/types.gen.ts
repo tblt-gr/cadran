@@ -4076,6 +4076,18 @@ export type MultiYearReport = {
     detailedPeriod: {
         [key: string]: MultiYearDetailedAggregate;
     };
+    topExpenseCategories: MultiYearTopExpenseCategories;
+};
+
+/**
+ * The top spending categories over every month of the range. The fields mean what they mean in the annual chart; a range that cannot be summed has no item and carries its reason.
+ */
+export type MultiYearTopExpenseCategories = {
+    assetCode: string | null;
+    items: Array<AnnualCategoryShare>;
+    other: AnnualOtherCategories | null;
+    reason: string | null;
+    quality: AnnualAggregateQuality;
 };
 
 /**
@@ -4112,6 +4124,19 @@ export type NetWorthDelta = {
     ratePercent: string | null;
     /**
      * The percent rounded at the presentation boundary, two decimals, HALF_UP. A change rate is almost never a terminating decimal, so the exact figure above stays available while this is what a screen shows; the interface rounds nothing itself.
+     */
+    ratePercentDisplay: string | null;
+    rateReason: NetWorthReason | null;
+};
+
+/**
+ * The movement from the compared day of the history to one of its points. The amount and the rate carry their own reason, because they fail for different causes.
+ */
+export type NetWorthChange = {
+    amount: NetWorthAmount | null;
+    amountReason: NetWorthReason | null;
+    /**
+     * The change in percent, two decimals, HALF_UP.
      */
     ratePercentDisplay: string | null;
     rateReason: NetWorthReason | null;
@@ -4192,6 +4217,7 @@ export type NetWorthPoint = {
     total: NetWorthAmount | null;
     reason: NetWorthReason | null;
     quality: ValuationQuality;
+    change: NetWorthChange;
 };
 
 export type NetWorthHistory = {

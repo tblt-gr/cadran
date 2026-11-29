@@ -26,6 +26,11 @@
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-card);
 }
+.quality {
+  margin: var(--spacing-none) var(--spacing-none) var(--spacing-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+}
 .plot {
   min-width: 0;
   overflow-x: hidden;

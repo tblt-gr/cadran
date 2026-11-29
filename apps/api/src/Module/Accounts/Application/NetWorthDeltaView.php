@@ -6,6 +6,7 @@ namespace App\Module\Accounts\Application;
 
 use App\Module\Accounts\Domain\NetWorth;
 use App\Module\Accounts\Domain\NetWorthDelta;
+use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\ExactDecimal;
 use App\Module\Foundation\Domain\RoundingMode;
 
@@ -74,9 +75,7 @@ final readonly class NetWorthDeltaView
             amountReason: $delta->amountReason?->value,
             rate: $delta->rate?->toString(),
             ratePercent: $delta->ratePercent?->toString(),
-            ratePercentDisplay: null === $delta->ratePercent
-                ? null
-                : ExactDecimal::round($delta->ratePercent, self::RATE_DISPLAY_SCALE, RoundingMode::HALF_UP)->toString(),
+            ratePercentDisplay: self::displayRate($delta->ratePercent),
             rateReason: $delta->rateReason?->value,
             previousQuality: $previous->quality->value,
             previousStalestAgeDays: $previous->stalestAgeDays,
@@ -86,5 +85,13 @@ final readonly class NetWorthDeltaView
             currentSourceAccountIds: $currentSourceAccountIds,
             previousStaleValuations: $previousStaleValuations,
         );
+    }
+
+    /** The presentation rounding of a change rate, shared by the headline and every curve point. */
+    public static function displayRate(?DecimalValue $ratePercent): ?string
+    {
+        return null === $ratePercent
+            ? null
+            : ExactDecimal::round($ratePercent, self::RATE_DISPLAY_SCALE, RoundingMode::HALF_UP)->toString();
     }
 }

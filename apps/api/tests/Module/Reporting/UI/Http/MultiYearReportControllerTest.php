@@ -797,6 +797,106 @@ final class MultiYearReportControllerTest extends WebTestCase
         self::assertSame(sprintf('%d-01', $this->year), $maximum['month']);
     }
 
+    /**
+     * Reference: A 300 and B 100 the first year, A 100 and C 200 the second. The whole is 700, so
+     * A 400, C 200 and B 100 are 4/7, 2/7 and 1/7 of it.
+     */
+    public function testTheTopCategoriesOfTheRangeAddEachCategoryOverEveryYear(): void
+    {
+        $this->signIn();
+        $this->seedTopCategories();
+
+        $top = self::fields($this->multiYear($this->year - 1, $this->year)['topExpenseCategories']);
+
+        self::assertNull($top['reason']);
+        self::assertSame('EUR', $top['assetCode']);
+        self::assertNull($top['other']);
+        $items = self::rowsOf($top['items']);
+        self::assertSame(['A', 'C', 'B'], array_column($items, 'label'));
+        self::assertDecimal('400', $items[0]['total']);
+        self::assertDecimal('200', $items[1]['total']);
+        self::assertDecimal('100', $items[2]['total']);
+        self::assertSame(
+            ['0.571428571428571428571429', '0.285714285714285714285714', '0.142857142857142857142857'],
+            array_column($items, 'share'),
+        );
+    }
+
+    public function testAYearWithoutDataMakesTheRangeTopCategoriesPartial(): void
+    {
+        $this->signIn();
+        $this->seedTopCategories();
+
+        $top = self::fields($this->multiYear($this->year - 2, $this->year)['topExpenseCategories']);
+
+        self::assertSame('PARTIAL', $top['quality']);
+        self::assertNull($top['reason']);
+        self::assertCount(3, self::rowsOf($top['items']));
+    }
+
+    public function testARangeMixingAssetsHasNoTopCategoryAndSaysWhy(): void
+    {
+        $this->signIn();
+        $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->category(self::CATEGORY, 'Loyer');
+        $this->transaction($this->nextSuffix(), self::ACCOUNT, '-100.00', 'EXPENSE', ($this->year - 1).'-01-10', split: self::CATEGORY);
+        $this->transaction($this->nextSuffix(), self::ACCOUNT, '-100.00', 'EXPENSE', $this->year.'-01-10', split: self::CATEGORY, asset: 'USD');
+
+        $this->put(['budgetExpenses'], 'exclude', 0);
+        $multi = $this->multiYear($this->year - 1, $this->year);
+        $top = self::fields($multi['topExpenseCategories']);
+        $whole = self::fields(self::fields($multi['detailedPeriod'])['budgetExpenses']);
+
+        // A month holding two units has no total of its own, so the range cannot be summed either.
+        self::assertNull($whole['total']);
+        self::assertSame($whole['totalReason'], $top['reason']);
+        self::assertSame([], $top['items']);
+        self::assertNull($top['other']);
+        self::assertSame('PARTIAL', $top['quality']);
+    }
+
+    public function testARangeWithoutSpendingHasNoTopCategoryRatherThanZeroShares(): void
+    {
+        $this->signIn();
+        $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->transaction($this->nextSuffix(), self::ACCOUNT, '1000.00', 'INCOME', $this->year.'-01-10');
+
+        $top = self::fields($this->multiYear($this->year, $this->year)['topExpenseCategories']);
+
+        self::assertSame('ZERO_DENOMINATOR', $top['reason']);
+        self::assertSame([], $top['items']);
+    }
+
+    public function testAnotherWorkspaceNeverSeesTheOwnWorkspaceTopCategories(): void
+    {
+        $this->signIn();
+        $this->seedTopCategories();
+        $this->account(self::OTHER_ACCOUNT, WorkspaceFixture::OTHER_WORKSPACE, 'Secret', 'CURRENT');
+        $this->transaction($this->nextSuffix(), self::OTHER_ACCOUNT, '999.00', 'INCOME', $this->year.'-02-10', WorkspaceFixture::OTHER_WORKSPACE);
+
+        $this->client->request('DELETE', '/api/v1/session');
+        $this->signIn(WorkspaceFixture::OTHER_OWNER_EMAIL);
+        $top = self::fields($this->multiYear($this->year - 1, $this->year)['topExpenseCategories']);
+
+        self::assertSame([], $top['items']);
+        self::assertSame('ZERO_DENOMINATOR', $top['reason']);
+        self::assertStringNotContainsString('00000000-0000-7000-8000-0000000000c', (string) json_encode($top));
+    }
+
+    private function seedTopCategories(): void
+    {
+        $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $a = '00000000-0000-7000-8000-0000000000c1';
+        $b = '00000000-0000-7000-8000-0000000000c2';
+        $c = '00000000-0000-7000-8000-0000000000c3';
+        $this->category($a, 'A');
+        $this->category($b, 'B');
+        $this->category($c, 'C');
+        foreach ([[$this->year - 1, $a, '-300.00'], [$this->year - 1, $b, '-100.00'], [$this->year, $a, '-100.00'], [$this->year, $c, '-200.00']] as [$year, $category, $amount]) {
+            $this->transaction($this->nextSuffix(), self::ACCOUNT, $amount, 'EXPENSE', $year.'-01-10', split: $category);
+        }
+    }
+
     private function seedYear(int $year): void
     {
         if (!$this->connection->fetchOne('SELECT 1 FROM account_financial_accounts WHERE id = ?', [self::ACCOUNT])) {

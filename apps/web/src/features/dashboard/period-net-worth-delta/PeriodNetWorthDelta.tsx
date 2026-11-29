@@ -1,4 +1,4 @@
-import type { NetWorthDelta as Delta } from '@cadran/api-client';
+import type { NetWorthChange } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { NetWorthDelta } from '@/features/dashboard/net-worth-delta/NetWorthDelta';
@@ -6,7 +6,7 @@ import deltaStyles from '@/features/dashboard/net-worth-delta/NetWorthDelta.modu
 import styles from './PeriodNetWorthDelta.module.css';
 
 interface Props {
-  delta: Delta | null;
+  delta: NetWorthChange | null;
   pending: boolean;
   fetching: boolean;
 }

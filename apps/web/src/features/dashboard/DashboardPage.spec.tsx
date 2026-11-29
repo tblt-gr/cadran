@@ -118,6 +118,17 @@ const netWorth: NetWorth = {
   ],
 };
 
+function change(value: string, rate: string | null, rateReason: 'NEGATIVE_BASE' | null = null) {
+  return { amount: amount(value), amountReason: null, ratePercentDisplay: rate, rateReason };
+}
+
+const missingChange = {
+  amount: null,
+  amountReason: 'MISSING_VALUATION',
+  ratePercentDisplay: null,
+  rateReason: 'MISSING_VALUATION',
+} as const;
+
 const history: NetWorthHistory = {
   asOf: '2026-09-05',
   granularity: 'MONTH',
@@ -126,9 +137,28 @@ const history: NetWorthHistory = {
   firstDataMonth: '2026-07',
   truncated: false,
   points: [
-    { on: '2026-07-31', total: null, reason: 'MISSING_VALUATION', quality: 'MISSING' },
-    { on: '2026-08-31', total: amount('122940.00'), reason: null, quality: 'STALE' },
-    { on: '2026-09-05', total: amount('124680.00'), reason: null, quality: 'CURRENT' },
+    {
+      on: '2026-07-31',
+      total: null,
+      reason: 'MISSING_VALUATION',
+      quality: 'MISSING',
+      change: missingChange,
+    },
+    {
+      on: '2026-08-31',
+      total: amount('122940.00'),
+      reason: null,
+      quality: 'STALE',
+      // Not derivable from the figures on screen: the card must print what the server sent.
+      change: change('77.00', '9.99'),
+    },
+    {
+      on: '2026-09-05',
+      total: amount('124680.00'),
+      reason: null,
+      quality: 'CURRENT',
+      change: change('1740.00', '1.42'),
+    },
   ],
 };
 
@@ -538,8 +568,41 @@ describe('DashboardPage', () => {
     // The hovered day, its value and the movement since the compared day replace the headline.
     expect(card.textContent).toContain('31 août 2026');
     expect(card.textContent).toContain(`122${NARROW}940,00${NBSP}€`);
+    expect(
+      within(card).getByRole('img', { name: `Hausse de 77,00${NBSP}€` }).textContent,
+    ).toContain(`77,00${NBSP}€`);
+    expect(card.textContent).toMatch(/9,99\s%/);
     fireEvent.mouseLeave(screen.getByRole('button', { name: /31\/08\/2026/ }).parentElement!);
     expect(card.textContent).toBe(headline);
+  });
+
+  it.each([
+    [change('50.00', null, 'NEGATIVE_BASE'), 'Taux non calculable sur une base négative'],
+    [
+      {
+        amount: null,
+        amountReason: 'MIXED_ASSETS',
+        ratePercentDisplay: null,
+        rateReason: 'MIXED_ASSETS',
+      } as const,
+      'Les comptes inclus sont libellés dans plusieurs unités',
+    ],
+  ])('states the server reason of a hovered point', async (hovered, reason) => {
+    api.readNetWorth.mockReturnValue(success(netWorth));
+    api.readNetWorthHistory.mockReturnValue(
+      success({
+        ...history,
+        points: [history.points[0]!, { ...history.points[1]!, change: hovered }],
+      } satisfies NetWorthHistory),
+    );
+
+    renderDashboard();
+    await loaded();
+    await screen.findByRole('img', { name: /Évolution du patrimoine net/ });
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /31\/08\/2026/ }));
+
+    const card = screen.getByRole('region', { name: 'Patrimoine net' });
+    expect(within(card).getAllByText(reason, { exact: false }).length).toBeGreaterThan(0);
   });
 
   it('offers a tabular alternative that names an uncomputable month instead of showing zero', async () => {
@@ -562,9 +625,27 @@ describe('DashboardPage', () => {
       success({
         ...history,
         points: [
-          { on: '2026-07-31', total: null, reason: 'NO_ELIGIBLE_ACCOUNT', quality: 'MISSING' },
-          { on: '2026-08-31', total: null, reason: 'MISSING_VALUATION', quality: 'MISSING' },
-          { on: '2026-09-05', total: amount('124680.00'), reason: null, quality: 'CURRENT' },
+          {
+            on: '2026-07-31',
+            total: null,
+            reason: 'NO_ELIGIBLE_ACCOUNT',
+            quality: 'MISSING',
+            change: missingChange,
+          },
+          {
+            on: '2026-08-31',
+            total: null,
+            reason: 'MISSING_VALUATION',
+            quality: 'MISSING',
+            change: missingChange,
+          },
+          {
+            on: '2026-09-05',
+            total: amount('124680.00'),
+            reason: null,
+            quality: 'CURRENT',
+            change: change('1740.00', '1.42'),
+          },
         ],
       } satisfies NetWorthHistory),
     );

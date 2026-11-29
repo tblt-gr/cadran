@@ -37,6 +37,10 @@ final class MultiYearReportRepresentation
             'summary' => (object) array_map(self::summaryCell(...), $report->summary),
             'quality' => $report->quality,
             'detailedPeriod' => (object) array_map(self::detailedAggregate(...), $report->detailedPeriod),
+            'topExpenseCategories' => [
+                ...AnnualReportRepresentation::topCategories($report->topExpenseCategories->categories),
+                'quality' => $report->topExpenseCategories->quality,
+            ],
         ];
     }
 
