@@ -12,16 +12,17 @@ import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import { TransactionSubmitError } from '@/features/transactions/submit-error/TransactionSubmitError';
 import type { TransactionErrorKind } from '@/features/transactions/transactionError';
 import {
-  initialTransactionValues,
+  initialRefundEditValues,
   transactionRequest,
   validateTransactionValues,
 } from '@/features/transactions/transaction-form/transactionFormValues';
+import { formatAmount } from '@/lib/decimal';
 import styles from './RefundEditForm.module.css';
 import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface Props {
   accounts: Account[];
-  transaction?: Transaction;
+  transaction: Transaction;
   onSubmit: (body: CreateTransactionRequest | UpdateTransactionRequest) => void;
   pending: boolean;
   submitError: TransactionErrorKind | null;
@@ -38,17 +39,10 @@ export function RefundEditForm({
   submitErrorDay,
   submitErrorDetail,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const today = useWorkspaceToday();
-  const [values, setValues] = useState(() =>
-    initialTransactionValues(
-      transaction ? { ...transaction, nature: 'ADJUSTMENT' } : undefined,
-      accounts,
-      today,
-    ),
-  );
+  const [values, setValues] = useState(() => initialRefundEditValues(transaction, accounts, today));
   const [showErrors, setShowErrors] = useState(false);
-  if (!transaction) return null;
   // Allocation is echoed from the saved transaction, never rebuilt from category defaults.
   const errors = validateTransactionValues(
     { ...values, splitMode: false, categoryId: '' },
@@ -78,7 +72,6 @@ export function RefundEditForm({
           nature: 'REFUND',
           version: transaction.version,
           userLabel: transaction.userLabel,
-          state: transaction.state === 'PENDING' ? 'PENDING' : 'BOOKED',
           amount: transaction.amount,
           categoryId: null,
           splits: transaction.splits.map((split) => ({
@@ -106,7 +99,10 @@ export function RefundEditForm({
           <select
             aria-invalid={showErrors && errors.accountId ? true : undefined}
             value={values.accountId}
-            onChange={(event) => setValues({ ...values, accountId: event.target.value })}
+            onChange={(event) => {
+              const accountId = event.target.value;
+              setValues((current) => ({ ...current, accountId }));
+            }}
           >
             {eligible.map((account) => (
               <option key={account.id} value={account.id}>
@@ -122,7 +118,10 @@ export function RefundEditForm({
               type={field === 'bookedOn' ? 'date' : 'text'}
               value={values[field]}
               aria-invalid={showErrors && errors[field] ? true : undefined}
-              onChange={(event) => setValues({ ...values, [field]: event.target.value })}
+              onChange={(event) => {
+                const value = event.target.value;
+                setValues((current) => ({ ...current, [field]: value }));
+              }}
             />
             {showErrors && errors[field] ? (
               <small role="alert">{t(`transactions.validation.${field}`)}</small>
@@ -131,7 +130,15 @@ export function RefundEditForm({
         ))}
         <label>
           <span>{t('transactions.fields.amount')}</span>
-          <input disabled value={transaction.amount.value} aria-describedby="refund-fixed-hint" />
+          <input
+            disabled
+            value={formatAmount(
+              transaction.amount.value,
+              transaction.amount.assetCode,
+              i18n.language,
+            )}
+            aria-describedby="refund-fixed-hint"
+          />
         </label>
       </FormGrid>
       <p id="refund-fixed-hint">{t('transactions.form.refundFixed')}</p>
@@ -139,7 +146,11 @@ export function RefundEditForm({
         {transaction.splits.map((split) => (
           <label key={split.id}>
             <span>{split.categoryLabel}</span>
-            <input disabled value={split.amount.value} aria-describedby="refund-fixed-hint" />
+            <input
+              disabled
+              value={formatAmount(split.amount.value, split.amount.assetCode, i18n.language)}
+              aria-describedby="refund-fixed-hint"
+            />
           </label>
         ))}
       </FormGrid>

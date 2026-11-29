@@ -24,13 +24,20 @@ export function EuroFundPicker({
     queryKey: ['euro-fund-picker', assetCode, q, page],
     queryFn: async ({ signal }) => {
       const result = await listInstruments({
-        query: { currencyCode: assetCode, q: q || undefined, status: 'all', pageSize: 50, page },
+        query: {
+          currencyCode: assetCode,
+          instrumentType: 'EURO_FUND',
+          q: q || undefined,
+          status: 'all',
+          pageSize: 50,
+          page,
+        },
         signal,
       });
       return unwrap(result, problemError);
     },
   });
-  const funds = query.data?.items.filter((i) => i.instrumentType === 'EURO_FUND') ?? [];
+  const funds = query.data?.items ?? [];
   return (
     <div className={styles.form}>
       <label>

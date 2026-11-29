@@ -69,6 +69,8 @@ function setup(editor: Editor = 'create') {
   return { ...hook, callbacks, invalidated, queryClient };
 }
 
+type Hook = ReturnType<typeof useRecurrenceMutations>;
+
 describe('useRecurrenceMutations', () => {
   afterEach(() => {
     cleanup();
@@ -284,5 +286,68 @@ describe('useRecurrenceMutations', () => {
 
     expect(callbacks.onRestored).not.toHaveBeenCalled();
     expect(result.current.notice).toBeNull();
+  });
+
+  const actions = [
+    {
+      action: 'archive',
+      mock: api.archiveRecurrence,
+      run: (hook: Hook) => hook.archive.mutate(recurrence),
+    },
+    {
+      action: 'restore',
+      mock: api.restoreRecurrence,
+      run: (hook: Hook) => hook.restore.mutate(recurrence),
+    },
+    {
+      action: 'dismiss',
+      mock: api.dismissRecurrenceCandidate,
+      run: (hook: Hook) => hook.dismiss.mutate(candidate),
+    },
+    {
+      action: 'undoDismissal',
+      mock: api.restoreRecurrenceCandidate,
+      run: (hook: Hook) => hook.undoDismissal.mutate(candidate),
+    },
+  ];
+
+  it.each(actions)(
+    'reports a failed $action by kind and clears it on a retry',
+    async ({ action, mock, run }) => {
+      const { result } = setup();
+      const failures = [
+        {
+          kind: 'stale',
+          answer: () => refused(409, { type: '/problems/stale-version' }),
+        },
+        {
+          kind: 'notFound',
+          answer: () => refused(404, { type: '/problems/recurrences.not_found' }),
+        },
+        { kind: 'network', answer: () => Promise.reject(new TypeError('offline')) },
+      ];
+
+      for (const { kind, answer } of failures) {
+        mock.mockImplementation(answer);
+        act(() => run(result.current));
+        await waitFor(() => expect(result.current.actionError).toEqual({ action, kind }));
+      }
+
+      mock.mockImplementation(() => ok(recurrence));
+      act(() => run(result.current));
+      await waitFor(() => expect(result.current.actionError).toBeNull());
+    },
+  );
+
+  it('clears the message of one action when another succeeds', async () => {
+    api.archiveRecurrence.mockImplementation(() => refused(500));
+    api.restoreRecurrence.mockImplementation(() => ok(recurrence));
+    const { result } = setup();
+    act(() => result.current.archive.mutate(recurrence));
+    await waitFor(() => expect(result.current.actionError?.action).toBe('archive'));
+
+    act(() => result.current.restore.mutate(recurrence));
+
+    await waitFor(() => expect(result.current.actionError).toBeNull());
   });
 });

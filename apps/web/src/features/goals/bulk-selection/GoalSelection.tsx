@@ -1,5 +1,5 @@
 import type { GoalSummary } from '@cadran/api-client';
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BulkGoalLifecycleDialog } from './BulkGoalLifecycleDialog';
 import type { GoalBulkAction } from './BulkGoalLifecycleForm';
@@ -31,7 +31,22 @@ export function GoalSelection({
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [action, setAction] = useState<GoalBulkAction | null>(null);
   const focusAfterSave = useRef(false);
-  const [ids, setIds] = useState<string[]>([]);
+  const [sources, setSources] = useState<ReadonlyMap<string, readonly string[]>>(new Map());
+  // A source is emptied rather than removed, so that it keeps its place in the display order.
+  const register = useCallback(
+    (source: string, ids: readonly string[]) =>
+      setSources((current) => new Map(current).set(source, ids)),
+    [],
+  );
+  const known = new Set(goals?.map((goal) => goal.id));
+  const ids = Array.from(new Set(Array.from(sources.values()).flat()))
+    .filter((id) => known.has(id))
+    .slice(0, 100);
+  // A goal that left the screen is deselected at once: a bulk action never reaches it.
+  const shown = new Set(ids);
+  if (Array.from(selected).some((id) => !shown.has(id))) {
+    setSelected(new Set(Array.from(selected).filter((id) => shown.has(id))));
+  }
   useEffect(() => {
     if (action !== null || !focusAfterSave.current) return;
     focusAfterSave.current = false;
@@ -51,38 +66,13 @@ export function GoalSelection({
       else if (next.size < 100) next.add(id);
       return next;
     });
-  useEffect(() => {
-    const container = root.current;
-    if (!container) return;
-    const update = () => {
-      const rows = container.querySelectorAll<HTMLElement>('[data-goal-id]');
-      const visible = Array.from(
-        new Set(
-          Array.from(rows)
-            .filter((row) => !row.closest('details:not([open])'))
-            .map((row) => row.dataset.goalId!)
-            .filter((id) => goals?.some((goal) => goal.id === id)),
-        ),
-      ).slice(0, 100);
-      setIds((current) => (current.join() === visible.join() ? current : visible));
-    };
-    // Disclosure contents remain mounted; the selection scope follows actual displayed rows.
-    const observer = new MutationObserver(update);
-    observer.observe(container, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['open'],
-    });
-    queueMicrotask(update);
-    return () => observer.disconnect();
-  }, [goals]);
   const allSelected = ids.length > 0 && ids.every((id) => selected.has(id));
   return (
     <GoalSelectionContext.Provider
       value={{
         active,
         selected,
+        register,
         toggle,
         ready,
         allSelected,
@@ -116,7 +106,7 @@ export function GoalSelection({
         <BulkGoalLifecycleDialog
           action={action}
           close={() => setAction(null)}
-          goals={(goals ?? []).filter((goal) => selected.has(goal.id))}
+          goals={(goals ?? []).filter((goal) => selected.has(goal.id) && shown.has(goal.id))}
           month={month}
           year={year}
           onSaved={() => {

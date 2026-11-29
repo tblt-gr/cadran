@@ -33,6 +33,9 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - Label the links of cash reconciliation warnings with the Operations tab they open.
 - Make action menus and the operation type filter usable by keyboard and screen reader, and stop a
   drag or text selection from closing a dialog and losing the entry.
+- Fix euro-fund search, the transfer account list beyond 100 accounts, instrument filters lost on
+  reload, refund drafts lost on tab focus, silent recurrence errors and hidden goals kept in bulk
+  actions.
 
 ### Security
 

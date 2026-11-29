@@ -19,7 +19,18 @@ import { invalidateAccountBalances } from '@/features/accounts/invalidateAccount
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import type { Editor } from './recurrenceEditorState';
-import { recurrenceErrorKind, recurrenceRequestError } from './recurrenceError';
+import {
+  recurrenceErrorKind,
+  recurrenceRequestError,
+  type RecurrenceErrorKind,
+} from './recurrenceError';
+
+export type RecurrenceAction = 'archive' | 'restore' | 'dismiss' | 'undoDismissal';
+
+export interface RecurrenceActionError {
+  action: RecurrenceAction;
+  kind: RecurrenceErrorKind;
+}
 
 interface UseRecurrenceMutationsOptions {
   /** The editor the create/edit mutation is bound to: `null`/`'create'` picks the create call. */
@@ -47,6 +58,16 @@ export function useRecurrenceMutations({
   // A candidate that became a recurrence leaves the suggestions at once, whatever the detection
   // answers on its next refresh.
   const [confirmed, setConfirmed] = useState<ReadonlySet<string>>(new Set());
+
+  const [actionError, setActionError] = useState<RecurrenceActionError | null>(null);
+  /** One message for the four row actions: a new attempt or a success clears it. */
+  function reportingErrors(action: RecurrenceAction) {
+    return {
+      onMutate: () => setActionError(null),
+      onError: (error: unknown) =>
+        setActionError({ action, kind: recurrenceErrorKind(error, true) ?? 'network' }),
+    };
+  }
 
   const submission = useSubmissionKey();
   const save = useMutation({
@@ -88,6 +109,7 @@ export function useRecurrenceMutations({
   });
 
   const dismiss = useMutation({
+    ...reportingErrors('dismiss'),
     mutationFn: async (candidate: RecurrenceCandidate) => {
       const result = await withCsrfRetry(() =>
         dismissRecurrenceCandidate({
@@ -98,6 +120,7 @@ export function useRecurrenceMutations({
       return candidate;
     },
     onSuccess: async (candidate) => {
+      setActionError(null);
       setDismissed(candidate);
       setNotice(t('recurrences.toasts.dismissed'));
       await queryClient.invalidateQueries({ queryKey: ['recurrence-candidates'] });
@@ -105,6 +128,7 @@ export function useRecurrenceMutations({
   });
 
   const undoDismissal = useMutation({
+    ...reportingErrors('undoDismissal'),
     mutationFn: async (candidate: RecurrenceCandidate) => {
       const result = await withCsrfRetry(() =>
         restoreRecurrenceCandidate({
@@ -114,6 +138,7 @@ export function useRecurrenceMutations({
       assertOk(result, recurrenceRequestError);
     },
     onSuccess: async () => {
+      setActionError(null);
       setDismissed(null);
       setNotice(t('recurrences.toasts.restored'));
       await queryClient.invalidateQueries({ queryKey: ['recurrence-candidates'] });
@@ -121,6 +146,7 @@ export function useRecurrenceMutations({
   });
 
   const restore = useMutation({
+    ...reportingErrors('restore'),
     mutationFn: async (recurrence: Recurrence) => {
       const result = await withCsrfRetry(() =>
         restoreRecurrence({
@@ -131,6 +157,7 @@ export function useRecurrenceMutations({
       return unwrap(result, recurrenceRequestError);
     },
     onSuccess: async () => {
+      setActionError(null);
       onRestored();
       setNotice(t('recurrences.toasts.unarchived'));
       await queryClient.invalidateQueries({ queryKey: ['recurrences'] });
@@ -138,6 +165,7 @@ export function useRecurrenceMutations({
   });
 
   const archive = useMutation({
+    ...reportingErrors('archive'),
     mutationFn: async (recurrence: Recurrence) => {
       const result = await withCsrfRetry(() =>
         archiveRecurrence({
@@ -148,6 +176,7 @@ export function useRecurrenceMutations({
       return unwrap(result, recurrenceRequestError);
     },
     onSuccess: async () => {
+      setActionError(null);
       onArchived();
       setNotice(t('recurrences.toasts.archived'));
       await queryClient.invalidateQueries({ queryKey: ['recurrences'] });
@@ -155,6 +184,7 @@ export function useRecurrenceMutations({
   });
 
   return {
+    actionError,
     archive,
     confirmed,
     dismiss,

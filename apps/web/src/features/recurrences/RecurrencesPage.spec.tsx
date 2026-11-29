@@ -662,4 +662,87 @@ describe('RecurrencesPage', () => {
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['transactions'] }));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['net-worth'] });
   });
+
+  describe('failed row actions', () => {
+    const followed = { ...archivedRecurrence, archivedAt: null };
+    function refused(status: number, type: string) {
+      return Promise.resolve({
+        data: undefined,
+        error: { status, type },
+        response: new Response('{}', { status }),
+      });
+    }
+    function answer(candidates: RecurrenceCandidate[], items: Recurrence[]) {
+      api.detectRecurrenceCandidates.mockImplementation(() =>
+        success({ items: candidates, partial: false }),
+      );
+      api.listRecurrences.mockImplementation(() =>
+        success({ items, page: 1, pageSize: 100, total: items.length }),
+      );
+      api.listAccounts.mockImplementation(() =>
+        success({ items: [account], page: 1, pageSize: 100, total: 1 }),
+      );
+    }
+    const alertText = async () => (await screen.findByRole('alert')).textContent;
+    const cleared = () => waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+
+    it('announces a stale archive and clears it once a retry succeeds', async () => {
+      answer([], [followed]);
+      api.archiveRecurrence
+        .mockImplementationOnce(() => refused(409, '/problems/stale-version'))
+        .mockImplementation(() => success(followed));
+      renderPage();
+
+      await chooseAction(/^Archiver/);
+      expect(await alertText()).toBe(
+        'La récurrence a été modifiée par une autre requête. Rechargez-la puis réessayez.',
+      );
+      await chooseAction(/^Archiver/);
+      await cleared();
+    });
+
+    it('announces a restore of a missing recurrence', async () => {
+      answer([], []);
+      api.listRecurrences.mockImplementation(({ query }) => {
+        const items = query.includeArchived ? [archivedRecurrence] : [];
+        return success({ items, page: 1, pageSize: 100, total: items.length });
+      });
+      api.restoreRecurrence.mockImplementation(() =>
+        refused(404, '/problems/recurrences.not_found'),
+      );
+      renderPage();
+      await waitFor(() => expect(screen.queryByTestId('recurrences-skeleton')).toBeNull());
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Voir les récurrences archivées' }),
+      );
+      await chooseAction(/^Restaurer/);
+      expect(await alertText()).toBe('Cette récurrence n’existe plus.');
+    });
+
+    it('announces a dismissal lost on the network', async () => {
+      answer([candidate], []);
+      api.dismissRecurrenceCandidate.mockRejectedValue(new TypeError('offline'));
+      renderPage();
+
+      await chooseAction(/^Masquer/);
+      expect(await alertText()).toBe('La proposition n’a pas pu être masquée.');
+    });
+
+    it('announces a failed undo and clears it once a retry succeeds', async () => {
+      answer([candidate], []);
+      api.dismissRecurrenceCandidate.mockImplementation(() => success({}));
+      api.restoreRecurrenceCandidate
+        .mockRejectedValueOnce(new TypeError('offline'))
+        .mockImplementation(() => success({}));
+      renderPage();
+
+      await chooseAction(/^Masquer/);
+      const undo = await screen.findByRole('button', { name: 'Annuler le masquage' });
+      fireEvent.click(undo);
+      expect(await alertText()).toBe('La proposition n’a pas pu être rétablie.');
+      fireEvent.click(undo);
+      await cleared();
+    });
+  });
 });

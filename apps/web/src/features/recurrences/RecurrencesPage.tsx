@@ -38,6 +38,7 @@ export function RecurrencesPage() {
   } = listing;
 
   const {
+    actionError,
     archive,
     confirmed,
     dismiss,
@@ -118,6 +119,15 @@ export function RecurrencesPage() {
           recurrence={editor !== 'create' && 'id' in editor ? editor : undefined}
           submitError={submitErrorKind ? t(`recurrences.errors.${submitErrorKind}`) : null}
         />
+      ) : null}
+      {actionError ? (
+        <p className="form-alert" role="alert">
+          {actionError.kind === 'forbidden' ||
+          actionError.kind === 'notFound' ||
+          actionError.kind === 'stale'
+            ? t(`recurrences.errors.${actionError.kind}`)
+            : t(`recurrences.actionErrors.${actionError.action}`)}
+        </p>
       ) : null}
       {loading ? (
         <RecurrencesPageSkeleton status={t('recurrences.loading')} />

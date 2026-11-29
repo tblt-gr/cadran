@@ -16,23 +16,15 @@ import { InstrumentsPageSkeleton } from './InstrumentsPageSkeleton';
 import { InstrumentStatusModal } from './instrument-status-dialog/InstrumentStatusModal';
 import { InstrumentTable } from './instrument-table/InstrumentTable';
 import { instrumentRequestError } from './instrumentError';
+import { instrumentFiltersHref, readInstrumentUrlFilters } from './instrumentUrlFilters';
 import styles from './InstrumentsPage.module.css';
 
 type Editor = 'create' | Instrument | null;
 const PER_PAGE = 20;
 
-function readUrlFilters(): { q: string; status: InstrumentStatusFilter } {
-  const params = new URLSearchParams(window.location.search);
-  const status = params.get('status');
-  return {
-    q: params.get('q') ?? '',
-    status: status === 'inactive' || status === 'all' ? status : 'active',
-  };
-}
-
 export function InstrumentsPage() {
   const { t } = useTranslation();
-  const initial = readUrlFilters();
+  const initial = readInstrumentUrlFilters(window.location.search);
   const [editor, setEditor] = useState<Editor>(null);
   const [statusTarget, setStatusTarget] = useState<Instrument | null>(null);
   const [staleNotice, setStaleNotice] = useState(false);
@@ -48,7 +40,7 @@ export function InstrumentsPage() {
   useEffect(() => {
     function applyUrlFilters() {
       if (window.location.pathname !== '/investments/instruments') return;
-      const next = readUrlFilters();
+      const next = readInstrumentUrlFilters(window.location.search);
       setEditor(null);
       setStatus(next.status);
       setQ(next.q);
@@ -57,6 +49,15 @@ export function InstrumentsPage() {
     window.addEventListener('popstate', applyUrlFilters);
     return () => window.removeEventListener('popstate', applyUrlFilters);
   }, []);
+  useEffect(() => {
+    const { pathname, search, hash } = window.location;
+    if (pathname !== '/investments/instruments') return;
+    const href = instrumentFiltersHref(window.location, { q: query, status });
+    // Replaced, not pushed: filtering adds no history entry.
+    if (href !== `${pathname}${search}${hash}`) {
+      window.history.replaceState(window.history.state, '', href);
+    }
+  }, [query, status]);
   const instruments = useIncrementalList({
     queryKey: ['instruments', status, query],
     request: async ({ signal, page, revision }) => {
