@@ -20,6 +20,7 @@ import { PlaceholderPage } from '@/features/not-found/PlaceholderPage';
 import { useMaterializeRecurrences } from '@/features/recurrences/useMaterializeRecurrences';
 import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { getRouteTitleKey } from '@/lib/navigation';
+import { normalizePath } from '@/lib/routeTable';
 import { DashboardPageFallback } from '@/features/dashboard/DashboardPageFallback';
 import {
   buildAuthenticatedRoutes,
@@ -33,7 +34,7 @@ import {
  * probe. Rendered by AuthGate only for an authenticated request.
  */
 export function AuthenticatedApp() {
-  const [path, setPath] = useState(() => window.location.pathname);
+  const [path, setPath] = useState(() => normalizePath(window.location.pathname));
   const [isNavigating, startTransition] = useTransition();
   // AuthGate only renders this tree once the session query already resolved
   // to an authenticated, workspace-bound user, so this read is a cache hit:
@@ -69,6 +70,15 @@ export function AuthenticatedApp() {
     window.scrollTo(0, 0);
   }, [path]);
 
+  // The page already renders the canonical path; show it in the address bar too. Absolute, so a
+  // path starting with two slashes stays on this origin.
+  useLayoutEffect(() => {
+    const { origin, pathname, search, hash } = window.location;
+    const canonical = normalizePath(pathname);
+    if (canonical === pathname) return;
+    window.history.replaceState(window.history.state, '', `${origin}${canonical}${search}${hash}`);
+  }, []);
+
   // A path change is a transition: React keeps the page on screen until the
   // next page's chunk is ready, so in-app navigation never flashes a fallback.
   const navigateTo = useCallback(
@@ -80,7 +90,7 @@ export function AuthenticatedApp() {
 
   useEffect(() => {
     function updatePath() {
-      navigateTo(window.location.pathname);
+      navigateTo(normalizePath(window.location.pathname));
     }
 
     window.addEventListener('popstate', updatePath);

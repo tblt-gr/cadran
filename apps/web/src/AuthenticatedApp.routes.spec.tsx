@@ -87,8 +87,12 @@ describe('AuthenticatedApp route table', () => {
     }>;
     expect(element.props.to).toBe('/investments/instruments');
     expect(element.props.keepParams).toEqual(['q', 'status']);
-    const account = matchAuthenticatedRoute(routes, '/portfolios/abc');
-    expect(account?.match[1]).toBe('abc');
+    const account = matchAuthenticatedRoute(
+      routes,
+      '/portfolios/00000000-0000-7000-8000-000000000001',
+    );
+    expect(account?.match[1]).toBe('00000000-0000-7000-8000-000000000001');
+    expect(matchAuthenticatedRoute(routes, '/portfolios/abc')).toBeNull();
   });
 
   it('serves the positions and instruments tabs under /investments', () => {

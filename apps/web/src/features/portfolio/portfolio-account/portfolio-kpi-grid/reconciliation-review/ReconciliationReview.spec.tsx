@@ -7,7 +7,7 @@ afterEach(cleanup);
 function renderReview(code: string, count = 2, onClose = vi.fn()) {
   render(
     <ReconciliationReview
-      accountId="a"
+      accountId="00000000-0000-7000-8000-000000000001"
       asOf="2026-03-10"
       onClose={onClose}
       warnings={[{ code, count }]}
@@ -88,7 +88,7 @@ describe('ReconciliationReview', () => {
     expect(item.textContent).toContain(hint);
     expect(item.textContent).not.toContain(code);
     expect(within(item).getByRole('link').getAttribute('href')).toBe(
-      `/portfolios/a?tab=${tab}&asOf=2026-03-10`,
+      `/portfolios/00000000-0000-7000-8000-000000000001?tab=${tab}&asOf=2026-03-10`,
     );
   });
 
@@ -103,7 +103,7 @@ describe('ReconciliationReview', () => {
   });
 
   it('closes and navigates in the page to the tab of the point', () => {
-    window.history.replaceState({}, '', '/portfolios/a');
+    window.history.replaceState({}, '', '/portfolios/00000000-0000-7000-8000-000000000001');
     const close = vi.fn();
     renderReview('CASH_DIFFERENCE', 1, close);
     expect(screen.getByRole('dialog', { name: '1 point à vérifier' })).toBeTruthy();

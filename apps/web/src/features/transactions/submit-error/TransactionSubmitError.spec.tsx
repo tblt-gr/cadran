@@ -8,14 +8,18 @@ afterEach(cleanup);
 describe('TransactionSubmitError', () => {
   it('links a portfolio-mode refusal to the portfolio of the account', () => {
     render(
-      <TransactionSubmitError accountId="a-1" className="x" kind="portfolioOperationsRequired" />,
+      <TransactionSubmitError
+        accountId="00000000-0000-7000-8000-000000000001"
+        className="x"
+        kind="portfolioOperationsRequired"
+      />,
     );
 
     expect(screen.getByRole('alert').textContent).toContain(
       'Ce compte est suivi en mode portefeuille : enregistrez une opération de portefeuille.',
     );
     expect(screen.getByRole('link', { name: 'Ouvrir le portefeuille' }).getAttribute('href')).toBe(
-      '/portfolios/a-1',
+      '/portfolios/00000000-0000-7000-8000-000000000001',
     );
   });
 

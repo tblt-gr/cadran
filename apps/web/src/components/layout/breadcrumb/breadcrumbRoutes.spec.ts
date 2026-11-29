@@ -14,6 +14,8 @@ const t = ((key: string) =>
 const parentHref = (path: string, account: Parameters<typeof breadcrumbItems>[2] = null) =>
   backTarget(breadcrumbItems(path, t, account), path)?.href ?? null;
 
+const ID = '00000000-0000-7000-8000-000000000001';
+
 describe('backTarget', () => {
   it.each([
     ['/', null],
@@ -41,9 +43,9 @@ describe('backTarget', () => {
   });
 
   it('goes from an account or an instrument to its list', () => {
-    expect(parentHref('/accounts/abc', { label: 'Livret', pending: false })).toBe('/accounts');
-    expect(parentHref('/portfolios/abc', { label: 'PEA', pending: false })).toBe('/accounts');
-    expect(parentHref('/investments/instruments/abc', { label: 'ETF', pending: true })).toBe(
+    expect(parentHref(`/accounts/${ID}`, { label: 'Livret', pending: false })).toBe('/accounts');
+    expect(parentHref(`/portfolios/${ID}`, { label: 'PEA', pending: false })).toBe('/accounts');
+    expect(parentHref(`/investments/instruments/${ID}`, { label: 'ETF', pending: true })).toBe(
       '/investments/instruments',
     );
   });
@@ -54,9 +56,9 @@ describe('detailBackTarget', () => {
     detailBackTarget(breadcrumbItems(path, t, { label: 'X', pending: false }), path)?.href ?? null;
 
   it.each([
-    ['/accounts/abc', '/accounts'],
-    ['/portfolios/abc', '/accounts'],
-    ['/investments/instruments/abc', '/investments/instruments'],
+    [`/accounts/${ID}`, '/accounts'],
+    [`/portfolios/${ID}`, '/accounts'],
+    [`/investments/instruments/${ID}`, '/investments/instruments'],
   ])('goes from the detail page %s to %s', (path, expected) => {
     expect(detail(path)).toBe(expected);
   });
@@ -73,8 +75,39 @@ describe('detailBackTarget', () => {
     '/transactions',
     '/transactions/categories/rules',
     '/parameters/profile',
+    '/portfolios/instruments',
+    '/accounts/not-a-uuid',
     '/unknown',
   ])('has no arrow on %s', (path) => {
     expect(detail(path)).toBeNull();
+  });
+});
+
+describe('month trail', () => {
+  const trail = (path: string) => breadcrumbItems(path, t, null, 'fr').map((item) => item.label);
+
+  it.each(['/budget/2026/03', '/budget/2026/3'])('names the month of %s', (path) => {
+    expect(trail(path)).toEqual(['Accueil', 'Budget', '2026', 'Mars']);
+  });
+
+  it.each(['/budget/2026/0', '/budget/2026/13', '/budget/2026/-1'])(
+    'stops at the year while %s is being redirected',
+    (path) => {
+      expect(trail(path)).toEqual(['Accueil', 'Budget', '2026']);
+    },
+  );
+});
+
+describe('legacy URL trail', () => {
+  it.each([
+    ['/portfolios', '/accounts'],
+    ['/portfolios/instruments', '/investments/instruments'],
+    ['/categories', '/transactions/categories'],
+    ['/catalog', '/parameters/catalog'],
+    ['/settings/profile', '/parameters/profile'],
+    ['/goals', '/budget'],
+    ['/budget/plans', '/budget'],
+  ])('shows %s as %s', (legacy, destination) => {
+    expect(breadcrumbItems(legacy, t, null)).toEqual(breadcrumbItems(destination, t, null));
   });
 });

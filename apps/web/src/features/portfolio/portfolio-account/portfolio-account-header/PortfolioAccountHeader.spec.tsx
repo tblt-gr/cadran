@@ -33,7 +33,7 @@ function stubPhone(phone: boolean) {
 function renderHeader() {
   render(
     <QueryClientProvider client={createQueryClient()}>
-      <AppShell path="/portfolios/e1" setPath={vi.fn()}>
+      <AppShell path="/portfolios/00000000-0000-7000-8000-000000000001" setPath={vi.fn()}>
         <PortfolioAccountHeader
           account={account}
           accountId={account.id}

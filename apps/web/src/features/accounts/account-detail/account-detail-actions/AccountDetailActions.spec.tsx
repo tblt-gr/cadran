@@ -33,7 +33,7 @@ function stubPhone(phone: boolean) {
 function renderActions(tab: 'operations' | 'account', onAddTransfer = vi.fn()) {
   render(
     <QueryClientProvider client={createQueryClient()}>
-      <AppShell path="/accounts/abc" setPath={vi.fn()}>
+      <AppShell path="/accounts/00000000-0000-7000-8000-000000000001" setPath={vi.fn()}>
         <AccountDetailActions
           account={account}
           creatable
