@@ -29,7 +29,7 @@ export function ArchiveAccountDialog({
   return (
     <div className={styles.dialog}>
       {submitError ? (
-        <p className={styles.alert} role="alert">
+        <p className="form-alert" role="alert">
           {t(`accounts.errors.${submitError}`)}
         </p>
       ) : null}

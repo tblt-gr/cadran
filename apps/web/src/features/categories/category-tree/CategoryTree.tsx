@@ -3,7 +3,7 @@ import type { CategoryDialogOperation } from '@/features/categories/category-lif
 import { useTranslation } from 'react-i18next';
 import { buildTree } from '@/lib/tree/buildTree';
 import { CategoryTreeNode } from './CategoryTreeNode';
-import styles from './CategoryTree.module.css';
+import tree from '@/components/ui/tree-list/TreeList.module.css';
 
 interface CategoryTreeProps {
   categories: Category[];
@@ -15,7 +15,7 @@ export function CategoryTree({ categories, onEdit, onLifecycle }: CategoryTreePr
   const { t } = useTranslation();
 
   return (
-    <ul aria-label={t('categories.list.caption')} className={`${styles.tree} ${styles.branch}`}>
+    <ul aria-label={t('categories.list.caption')} className={`${tree.tree} ${tree.branch}`}>
       {buildTree(categories).map((node) => (
         <CategoryTreeNode
           key={node.item.id}

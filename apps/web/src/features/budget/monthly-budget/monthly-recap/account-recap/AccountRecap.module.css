@@ -1,50 +1,17 @@
-.panel {
-  padding: var(--spacing-none);
-  overflow: hidden;
-}
-
 .tableScroll {
   overflow-x: auto;
 }
 
-.panel table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.panel th,
-.panel td {
-  padding: var(--spacing-3) var(--spacing-4);
+/* One body per group: the last row of each keeps its rule, unlike the shared table. Zero
+   specificity on the row so the phone layout can still drop the cell borders. */
+.panel :where(tbody tr:last-child) > * {
   border-bottom: var(--border-line-subtle);
-  text-align: left;
-  vertical-align: middle;
-}
-
-.panel thead th {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.panel tbody th {
-  color: var(--text-primary);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-normal);
-}
-
-.panel td {
-  color: var(--text-secondary);
-  font-size: var(--font-size-label);
 }
 
 .groupRow th,
 .groupRow td {
   background: var(--bg-surface-2);
   color: var(--text-primary);
-  font-weight: var(--font-weight-medium);
-}
-
-.panel tbody .groupRow th {
   font-weight: var(--font-weight-medium);
 }
 

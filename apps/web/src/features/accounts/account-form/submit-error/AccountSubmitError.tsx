@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { AccountErrorKind } from '@/features/accounts/accountError';
 import { InsufficientBalanceMessage } from '@/features/transactions/insufficient-balance/InsufficientBalanceMessage';
-import styles from './AccountSubmitError.module.css';
 
 interface AccountSubmitErrorProps {
   error: AccountErrorKind;
@@ -14,7 +13,7 @@ export function AccountSubmitError({ error, day }: AccountSubmitErrorProps) {
   const { t } = useTranslation();
 
   return (
-    <p className={styles.alert} role="alert">
+    <p className="form-alert" role="alert">
       {error === 'insufficientBalance' ? (
         <InsufficientBalanceMessage date={day} write="reconfiguration" />
       ) : (

@@ -103,7 +103,7 @@ export function RecurrenceForm({
     <ModalForm className={styles.form} noValidate onSubmit={submit}>
       <p className={styles.forecast}>{t('recurrences.form.forecast')}</p>
       {submitError ? (
-        <p className={styles.alert} role="alert">
+        <p className="form-alert" role="alert">
           {submitError}
         </p>
       ) : null}

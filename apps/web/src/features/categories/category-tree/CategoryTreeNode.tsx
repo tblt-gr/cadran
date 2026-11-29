@@ -8,7 +8,7 @@ import { CategoryLabel } from '@/features/categories/category-label/CategoryLabe
 import { CategoryRedirection } from './category-redirection/CategoryRedirection';
 import type { TreeNode } from '@/lib/tree/buildTree';
 import { CategoryTreeActions } from './CategoryTreeActions';
-import styles from './CategoryTree.module.css';
+import tree from '@/components/ui/tree-list/TreeList.module.css';
 
 interface CategoryTreeNodeProps {
   node: TreeNode<Category>;
@@ -34,8 +34,8 @@ export function CategoryTreeNode({
     .join(', ');
 
   return (
-    <li className={styles.node}>
-      <div className={styles.row} data-archived={archived}>
+    <li className={tree.node}>
+      <div className={tree.row} data-archived={archived}>
         {children.length > 0 ? (
           <button
             aria-controls={childrenId}
@@ -44,7 +44,7 @@ export function CategoryTreeNode({
               count: children.length,
               label: category.label,
             })}
-            className={`icon-ghost ${styles.toggle}`}
+            className={`icon-ghost ${tree.toggle}`}
             data-expanded={expanded}
             onClick={() => setExpanded((current) => !current)}
             type="button"
@@ -52,13 +52,13 @@ export function CategoryTreeNode({
             <Icon name="chevron-right" size={16} />
           </button>
         ) : (
-          <span aria-hidden="true" className={styles.toggleSpacer} />
+          <span aria-hidden="true" className={tree.toggleSpacer} />
         )}
-        <div className={styles.summary}>
+        <div className={tree.summary}>
           <CategoryLabel color={category.effectiveColor} icon={category.effectiveIcon}>
             {category.label}
           </CategoryLabel>
-          <p className={styles.meta}>
+          <p className={tree.meta}>
             <span className="sr-only">{t('categories.tree.level', { depth: category.depth })}</span>
             {children.length > 0 ? (
               <span>{t('categories.tree.childCount', { count: children.length })}</span>
@@ -80,7 +80,7 @@ export function CategoryTreeNode({
         <CategoryTreeActions category={category} onEdit={onEdit} onLifecycle={onLifecycle} />
       </div>
       {children.length > 0 ? (
-        <ul className={styles.branch} hidden={!expanded} id={childrenId}>
+        <ul className={tree.branch} hidden={!expanded} id={childrenId}>
           {expanded
             ? children.map((child) => (
                 <CategoryTreeNode

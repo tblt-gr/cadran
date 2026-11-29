@@ -8,11 +8,11 @@ export function CategorizationRulesPageSkeleton({ status }: { status: string }) 
   return (
     <div
       aria-busy="true"
-      className={`card ${styles.panel}`}
+      className={`card data-panel ${styles.panel}`}
       data-testid="categorization-rules-skeleton"
     >
       <SkeletonStatus>{status}</SkeletonStatus>
-      <div className={styles.scroll}>
+      <div className="data-scroll">
         <table>
           <caption className="sr-only">{t('categorizationRules.list.caption')}</caption>
           <thead>

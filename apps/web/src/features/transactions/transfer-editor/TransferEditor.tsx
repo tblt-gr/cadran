@@ -4,7 +4,6 @@ import { Modal } from '@/components/ui/modal/Modal';
 import type { TransactionErrorKind } from '@/features/transactions/transactionError';
 import { TransferForm, type TransferFormDefaults } from './TransferForm';
 import { useTransferSubmit } from './useTransferSubmit';
-import formStyles from '@/features/transactions/transaction-form/TransactionForm.module.css';
 
 interface TransferEditorProps {
   accounts: Account[];
@@ -41,7 +40,7 @@ export function TransferEditor({
       title={t('transactions.transfer.title')}
     >
       {refreshError ? (
-        <div className={formStyles.alert} role="alert">
+        <div className="form-alert" role="alert">
           <p>{refreshError.message}</p>
           <button className="secondary-action" onClick={refreshError.retry} type="button">
             {t('foundation.retry')}

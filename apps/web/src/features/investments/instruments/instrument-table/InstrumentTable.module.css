@@ -1,31 +1,8 @@
-.panel {
-  padding: var(--spacing-none);
-  overflow: hidden;
-}
-.scroll {
-  overflow-x: auto;
-}
 .panel table {
-  width: 100%;
   min-width: 44rem;
-  border-collapse: collapse;
-}
-.panel th,
-.panel td {
-  padding: var(--spacing-3) var(--spacing-4);
-  border-bottom: var(--border-line-subtle);
-  text-align: left;
-  vertical-align: middle;
-}
-.panel thead th {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 .panel tbody th {
   min-width: 13rem;
-  color: var(--text-primary);
-  font-size: var(--font-size-body);
 }
 .panel tbody th small,
 .sub {
@@ -34,13 +11,6 @@
   color: var(--text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-normal);
-}
-.panel td {
-  color: var(--text-secondary);
-  font-size: var(--font-size-label);
-}
-.panel tbody tr:last-child > * {
-  border-bottom: var(--border-none);
 }
 @media (max-width: 22.5rem) {
   .panel tbody th {

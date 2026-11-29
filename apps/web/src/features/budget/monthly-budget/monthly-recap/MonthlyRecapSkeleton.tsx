@@ -99,7 +99,7 @@ function MonthlyRecapPlaceholder({
       </div>
       <div className={styles.column}>
         <div className={styles.accounts}>
-          <section className={`card ${accountStyles.panel}`}>
+          <section className={`card data-panel ${accountStyles.panel}`}>
             <div className={accountStyles.heading}>
               <div className={accountStyles.titleGroup}>
                 <h3 id="monthly-recap-accounts-title">

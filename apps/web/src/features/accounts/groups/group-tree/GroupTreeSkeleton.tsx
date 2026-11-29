@@ -1,5 +1,6 @@
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { useTranslation } from 'react-i18next';
+import tree from '@/components/ui/tree-list/TreeList.module.css';
 import styles from './GroupTree.module.css';
 
 const ROWS = 6;
@@ -11,23 +12,20 @@ export function GroupTreeSkeleton({ status }: { status: string }) {
   return (
     <div aria-busy="true" data-testid="account-groups-skeleton">
       <SkeletonStatus>{status}</SkeletonStatus>
-      <ul
-        aria-label={t('accountGroups.list.caption')}
-        className={`${styles.tree} ${styles.branch}`}
-      >
+      <ul aria-label={t('accountGroups.list.caption')} className={`${tree.tree} ${tree.branch}`}>
         {Array.from({ length: ROWS }, (_, row) => (
-          <li className={styles.node} key={row}>
-            <div className={styles.row}>
-              <span aria-hidden="true" className={styles.toggleSpacer} />
-              <div className={styles.summary}>
+          <li className={tree.node} key={row}>
+            <div className={tree.row}>
+              <span aria-hidden="true" className={tree.toggleSpacer} />
+              <div className={tree.summary}>
                 <p className={styles.identity}>
                   <SkeletonBlock className={styles.skeletonLabel} />
                 </p>
-                <p className={styles.meta}>
-                  <SkeletonBlock className={styles.skeletonMeta} />
+                <p className={tree.meta}>
+                  <SkeletonBlock className={tree.skeletonMeta} />
                 </p>
               </div>
-              <SkeletonBlock className={styles.skeletonAction} />
+              <SkeletonBlock className={tree.skeletonAction} />
             </div>
           </li>
         ))}

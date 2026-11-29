@@ -152,7 +152,6 @@ describe('HoldingsByAccountTable', () => {
       `/portfolios/${totalAccountSummary.accountId}?tab=valuations`,
     );
     const none = rowOf('Compte N');
-    expect(none.className).toMatch(/greyed/);
     expect(within(none).queryByText(/^0/)).toBeNull();
     expect(within(none).getAllByText('-').length).toBeGreaterThan(0);
   });

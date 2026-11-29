@@ -30,7 +30,7 @@ export function VoidTransactionDialog({
     <div className={styles.dialog}>
       {submitError ? (
         <TransactionSubmitError
-          className={styles.alert}
+          className="form-alert"
           day={submitErrorDay}
           detail={submitErrorDetail}
           kind={submitError}

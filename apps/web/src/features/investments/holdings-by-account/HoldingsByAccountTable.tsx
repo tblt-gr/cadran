@@ -26,8 +26,8 @@ export function HoldingsByAccountTable({ holdings }: { holdings: Holdings | null
   ];
 
   return (
-    <div className={`card ${styles.panel}`}>
-      <div className={styles.scroll}>
+    <div className={`card data-panel data-panel-stacked ${styles.panel}`}>
+      <div className="data-scroll">
         <table>
           <caption className="sr-only">{t('investments.byAccount.caption')}</caption>
           <thead>

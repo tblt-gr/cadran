@@ -164,8 +164,102 @@
   letter-spacing: var(--letter-spacing-card);
 }
 
+/* A plate that holds a data table edge to edge. Declared after `.card`, so its padding wins. */
+.data-panel {
+  padding: var(--spacing-none);
+  overflow: hidden;
+}
+
+.data-scroll {
+  overflow-x: auto;
+}
+
+/* Zero specificity: a feature table states its deviations with a plain `.panel th` rule. */
+:where(.data-panel table) {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+:where(.data-panel :is(th, td)) {
+  padding: var(--spacing-3) var(--spacing-4);
+  border-bottom: var(--border-line-subtle);
+  text-align: left;
+  vertical-align: middle;
+}
+
+:where(.data-panel tbody th) {
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-normal);
+}
+
+:where(.data-panel td) {
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+}
+
+:where(.data-panel tbody tr:last-child > *) {
+  border-bottom: var(--border-none);
+}
+
+/* Below tablet width each row becomes a card and each cell a labelled line (`data-label`). */
+@media (max-width: 47.999rem) {
+  :where(.data-panel-stacked :is(table, tbody, tr)) {
+    display: block;
+  }
+
+  :where(.data-panel-stacked thead) {
+    position: absolute;
+    width: var(--border-width-thin);
+    height: var(--border-width-thin);
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  :where(.data-panel-stacked tbody tr) {
+    padding: var(--spacing-3) var(--spacing-4);
+    border-bottom: var(--border-line-subtle);
+  }
+
+  :where(.data-panel-stacked tbody tr:last-child) {
+    border-bottom: var(--border-none);
+  }
+
+  :where(.data-panel-stacked tbody :is(th, td)) {
+    display: grid;
+    min-width: 0;
+    padding: var(--spacing-2) var(--spacing-none);
+    border-bottom: var(--border-none);
+    grid-template-columns: minmax(7rem, 40%) minmax(0, 1fr);
+    column-gap: var(--spacing-3);
+  }
+
+  :where(.data-panel-stacked tbody th) {
+    display: block;
+  }
+
+  :where(.data-panel-stacked tbody td[data-label])::before {
+    content: attr(data-label);
+    color: var(--text-secondary);
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
 .money {
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The blocking refusal of a form or a dialog. */
+.form-alert {
+  margin: var(--spacing-none);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: var(--border-line-subtle);
+  border-color: var(--negative);
+  border-radius: var(--radius-control);
+  color: var(--negative);
+  background: var(--negative-soft);
 }
 
 /* The meta layer: dates, counts, comparisons and axis labels, set apart from the figures. */

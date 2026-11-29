@@ -105,7 +105,7 @@ export function FromProductForm({
         </div>
       ) : null}
       {submitError ? (
-        <p className={styles.alert} role="alert">
+        <p className="form-alert" role="alert">
           {t(`productModels.errors.${submitError}`)}
         </p>
       ) : null}
