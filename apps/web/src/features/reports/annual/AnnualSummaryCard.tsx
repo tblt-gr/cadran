@@ -2,15 +2,12 @@ import type { AnnualReport, GoalPeriodEvaluation } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure/Disclosure';
-import { InfoButton } from '@/components/ui/info-button/InfoButton';
-import { GoalMark, GoalMarkedValue } from '@/features/goals/goal-mark/GoalMark';
 import { marksFor } from '@/features/goals/goal-mark/goalMarks';
 import { AnnualCellValue } from './AnnualCellValue';
 import { SUMMARY_ROW_IDS, summaryFigure } from './annualColumns';
 import { ColumnHeader } from './ColumnHeader';
-import { useAnnualColumnLabel } from './columnLabel';
 import styles from './AnnualMonthCards.module.css';
-import { monthName } from '@/lib/monthLabel';
+import { SummaryFigure } from './summary-figure/SummaryFigure';
 
 interface AnnualSummaryCardProps {
   column: AnnualReport['columns'][number];
@@ -21,8 +18,7 @@ interface AnnualSummaryCardProps {
 
 /** One column of the year summary, folded on its total like a month card. */
 export function AnnualSummaryCard({ column, onExplain, report, years }: AnnualSummaryCardProps) {
-  const { t, i18n } = useTranslation();
-  const labelOf = useAnnualColumnLabel();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const aggregate = report.aggregates[column.id];
   if (!aggregate) return null;
@@ -60,24 +56,14 @@ export function AnnualSummaryCard({ column, onExplain, report, years }: AnnualSu
               <div key={rowId}>
                 <dt>{t(`reports.annual.summary.${rowId}`)}</dt>
                 <dd>
-                  <GoalMarkedValue items={marks}>
-                    <AnnualCellValue
-                      assetCode={column.assetCode}
-                      kind={column.kind}
-                      reason={figure.reason}
-                      value={figure.value}
-                    />
-                  </GoalMarkedValue>
-                  {figure.month ? <small> ({monthName(figure.month, i18n.language)})</small> : null}
-                  <GoalMark items={marks} period={period} />
-                  {rowId === 'total' && figure.value !== null && marks.length === 0 ? (
-                    <InfoButton
-                      aria-haspopup="dialog"
-                      className={styles.explain}
-                      label={t('reports.annual.explainColumn', { column: labelOf(column) })}
-                      onClick={() => onExplain(column.id)}
-                    />
-                  ) : null}
+                  <SummaryFigure
+                    column={column}
+                    figure={figure}
+                    marks={marks}
+                    onExplain={onExplain}
+                    period={period}
+                    rowId={rowId}
+                  />
                 </dd>
               </div>
             );

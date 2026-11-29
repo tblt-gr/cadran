@@ -1,4 +1,4 @@
-import type { AnnualFlowMonth } from '@cadran/api-client';
+import type { AnnualCell, AnnualFlowMonth } from '@cadran/api-client';
 import { compareUnsignedDecimals, decimalRatioForGeometry } from '@/lib/decimal';
 
 function magnitude(value: string): string {
@@ -32,24 +32,35 @@ export function prefersReducedMotion(): boolean {
 
 export const FLOW_SERIES_IDS = ['cashIncome', 'budgetExpenses', 'budgetSurplus'] as const;
 
+export type FlowCells = Record<(typeof FLOW_SERIES_IDS)[number], AnnualCell>;
+
+/** One time bucket of the flow chart: `YYYY-MM` for a month, `YYYY` for a whole year. */
+export type FlowEntry = FlowCells & { key: string };
+
+export type FlowPoint = Record<(typeof FLOW_SERIES_IDS)[number], number | null> & { key: string };
+
+export function flowEntry(month: AnnualFlowMonth): FlowEntry {
+  return { ...month, key: month.month };
+}
+
 /** One shared scale for the income/expense bars and surplus trajectory; expenses always sit below zero. */
-export function flowChartData(months: AnnualFlowMonth[]) {
+export function flowChartData(entries: readonly FlowEntry[]): FlowPoint[] {
   const scaled = scaleForGeometry(
-    months.flatMap((month) =>
+    entries.flatMap((entry) =>
       FLOW_SERIES_IDS.map((id) => {
-        const value = month[id].value;
+        const { value } = entry[id];
         return id === 'budgetExpenses' && value !== null && !value.startsWith('-')
           ? `-${value}`
           : value;
       }),
     ),
   );
-  return months.map((month, index) => ({
-    month: month.month.slice(5),
-    ...Object.fromEntries(
-      FLOW_SERIES_IDS.map((id, s) => [id, scaled[index * FLOW_SERIES_IDS.length + s]]),
-    ),
-  }));
+  return entries.map((entry, index) => {
+    const [cashIncome = null, budgetExpenses = null, budgetSurplus = null] = scaled.slice(
+      index * FLOW_SERIES_IDS.length,
+    );
+    return { key: entry.key, cashIncome, budgetExpenses, budgetSurplus };
+  });
 }
 
 /**

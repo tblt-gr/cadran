@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure/Disclosure';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
-import { GoalMark, GoalMarkedValue } from '@/features/goals/goal-mark/GoalMark';
 import { marksFor } from '@/features/goals/goal-mark/goalMarks';
 import { AnnualCellValue } from './AnnualCellValue';
-import { annualCellHref } from './annualColumns';
 import { flowSummaryOf } from './flow-summary/flowSummaryOf';
 import { ColumnHeader } from './ColumnHeader';
 import { isEmptyState } from './annualRowLabels';
 import styles from './AnnualMonthCards.module.css';
+import { MonthCell } from './month-cell/MonthCell';
 import { monthName } from '@/lib/monthLabel';
 
 interface AnnualMonthCardProps {
@@ -84,16 +83,13 @@ export function AnnualMonthCard({ columns, label, marksOf, months, row }: Annual
                   <ColumnHeader column={column} />
                 </dt>
                 <dd>
-                  <GoalMarkedValue items={marks}>
-                    <AnnualCellValue
-                      assetCode={column.assetCode}
-                      href={annualCellHref(column.id, row.month)}
-                      kind={column.kind}
-                      reason={row.cells[column.id]?.reason ?? null}
-                      value={row.cells[column.id]?.value ?? null}
-                    />
-                  </GoalMarkedValue>
-                  <GoalMark items={marks} period={row.month} />
+                  <MonthCell
+                    cell={row.cells[column.id]}
+                    column={column}
+                    marks={marks}
+                    month={row.month}
+                    state={row.state}
+                  />
                 </dd>
               </div>
             );

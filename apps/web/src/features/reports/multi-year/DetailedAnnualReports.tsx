@@ -1,40 +1,29 @@
-import type { AnnualReport, MultiYearReport } from '@cadran/api-client';
-import { useQueries } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import type { MultiYearReport } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { AnnualRequestError } from '@/features/reports/annual/useAnnualReport';
-import { annualReportQueryOptions } from '@/features/reports/annual/useAnnualReport';
 import { ContinuousDetailedReport } from './ContinuousDetailedReport';
 import { DetailedReportSkeleton } from './DetailedReportSkeleton';
 import styles from './DetailedAnnualReports.module.css';
+import type { DetailedAnnualReportsResult } from './useDetailedAnnualReports';
 
 interface DetailedAnnualReportsProps {
+  detailed: DetailedAnnualReportsResult;
   expanded: boolean;
   showChanges: boolean;
-  onReportsReady: (reports: AnnualReport[] | null, failed: boolean) => void;
   report: MultiYearReport;
 }
 
 /** Reuses annual endpoints, then flattens their server-supplied monthly rows into one chronology. */
 export function DetailedAnnualReports({
+  detailed,
   expanded,
-  onReportsReady,
   report,
   showChanges,
 }: DetailedAnnualReportsProps) {
   const { t } = useTranslation();
-  const results = useQueries({
-    queries: report.years.map((year) => annualReportQueryOptions(year.year, 'exclude')),
-  });
-  const annualReports = results.flatMap((result) => (result.data ? [result.data] : []));
-  const complete = annualReports.length === report.years.length;
-  const failed = !complete && results.some((result) => result.isError);
+  const { pending, reports, results } = detailed;
 
-  useEffect(() => {
-    onReportsReady(complete ? annualReports : null, failed);
-  }, [annualReports, complete, failed, onReportsReady]);
-
-  if (results.some((result) => result.isPending)) {
+  if (pending) {
     return (
       <DetailedReportSkeleton
         caption={t('reports.multiYear.detailedCaption', { from: report.from, to: report.to })}
@@ -44,7 +33,7 @@ export function DetailedAnnualReports({
     );
   }
 
-  if (!complete) {
+  if (reports === null) {
     return (
       <div className={styles.reports}>
         {report.years.map((year, index) => {
@@ -75,7 +64,7 @@ export function DetailedAnnualReports({
   return (
     <div className={styles.reports}>
       <ContinuousDetailedReport
-        annualReports={annualReports}
+        annualReports={reports}
         initiallyExpanded={expanded}
         key={String(expanded)}
         report={report}

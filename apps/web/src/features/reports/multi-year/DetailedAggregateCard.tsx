@@ -5,8 +5,8 @@ import { Disclosure } from '@/components/ui/disclosure/Disclosure';
 import { AnnualCellValue } from '@/features/reports/annual/AnnualCellValue';
 import { ColumnHeader } from '@/features/reports/annual/ColumnHeader';
 import { flowSummaryOf } from '@/features/reports/annual/flow-summary/flowSummaryOf';
+import { SummaryFigure } from '@/features/reports/annual/summary-figure/SummaryFigure';
 import cardStyles from '@/features/reports/annual/AnnualMonthCards.module.css';
-import { DetailedAggregateFigure } from './DetailedAggregateFigure';
 import {
   multiYearDetailedAggregateFigure,
   type MultiYearDetailedAggregateRowId,
@@ -60,11 +60,14 @@ export function DetailedAggregateCard({
                   <ColumnHeader column={column} />
                 </dt>
                 <dd>
-                  <DetailedAggregateFigure
+                  <SummaryFigure
                     column={column}
                     figure={multiYearDetailedAggregateFigure(aggregate, rowId)}
+                    marks={[]}
                     onExplain={onExplain}
+                    period={`${report.from}-${report.to}`}
                     rowId={rowId}
+                    showYear
                   />
                 </dd>
               </div>

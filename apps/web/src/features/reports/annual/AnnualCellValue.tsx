@@ -8,17 +8,26 @@ interface AnnualCellValueProps {
   /** Source of the figure; omitted for aggregates, which open their own explanation. */
   href?: string;
   kind: 'FLOW' | 'STOCK' | 'RATE';
+  /** False in a data table, where a missing value also names its reason in a tooltip. */
+  quiet?: boolean;
   reason: string | null;
   value: string | null;
 }
 
 /** Formats one exact backend value; a missing value shows a dash and keeps its reason as hidden text. */
-export function AnnualCellValue({ assetCode, href, kind, reason, value }: AnnualCellValueProps) {
+export function AnnualCellValue({
+  assetCode,
+  href,
+  kind,
+  quiet = true,
+  reason,
+  value,
+}: AnnualCellValueProps) {
   const { t, i18n } = useTranslation();
   if (value === null) {
     return (
       <EmptyValue
-        quiet
+        quiet={quiet}
         label={t('reports.annual.notCalculable')}
         reason={reason ? t(`reports.annual.reasons.${reason}`, { defaultValue: reason }) : null}
       />

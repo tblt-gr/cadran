@@ -340,6 +340,7 @@ describe('GoalPanel monthly', () => {
         years: [],
       }),
     );
+    api.readGoal.mockImplementation(() => ok({ ...cap, versions: [cap.currentVersion] }));
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={queryClient}>
@@ -359,7 +360,7 @@ describe('GoalPanel monthly', () => {
     fireEvent.click(within(row).getByRole('button', { name: /^Expliquer l’objectif/ }));
     const details = screen.getByRole('dialog', { name: /^Détails de l’objectif/ });
     expect(details.textContent).toMatch(/Dépassement de 50,00/);
-    expect(details.textContent).toMatch(/Version 1/);
+    await within(details).findByRole('heading', { name: 'Version 1' });
     expect(document.querySelector(`[data-goal-id="${g1.id}"]`)).not.toBe(document.activeElement);
   });
 
@@ -383,6 +384,7 @@ describe('GoalPanel monthly', () => {
         ],
       }),
     );
+    api.readGoal.mockImplementation(() => ok({ ...g2, versions: [g2.currentVersion] }));
     renderPanel({ kind: 'month', month: '2026-08' });
 
     await loaded();

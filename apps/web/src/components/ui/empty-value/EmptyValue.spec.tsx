@@ -22,4 +22,12 @@ describe('EmptyValue', () => {
 
     expect(container.firstElementChild?.getAttribute('title')).toBe('À venir');
   });
+
+  it('keeps a quiet dash without tooltip while its reason stays as hidden text', () => {
+    const { container } = render(<EmptyValue label="Non calculable" quiet reason="Revenus nuls" />);
+
+    expect(screen.getByRole('img', { name: 'Non calculable' }).textContent).toBe('-');
+    expect(screen.getByText('Revenus nuls').className).toContain('sr-only');
+    expect(container.querySelector('[title]')).toBeNull();
+  });
 });

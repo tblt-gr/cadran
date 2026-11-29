@@ -270,7 +270,8 @@ describe('AnnualReportPage', () => {
     expect(rows.length).toBe(2);
     expect(rows[1]?.textContent).toContain('Crypto');
     expect(within(rows[1]!).getAllByText('-').length).toBe(2);
-    expect(within(rows[1]!).queryByText(/Valorisation manquante/)).toBeNull();
+    for (const reason of within(rows[1]!).queryAllByText(/Valorisation manquante/))
+      expect(reason.className).toContain('sr-only');
   });
 
   it('starts at the first month with data, when data entry began mid-year', async () => {

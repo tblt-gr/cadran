@@ -1,12 +1,12 @@
 import { QueryState } from '@/components/ui/query-state/QueryState';
-import type { AnnualReport } from '@cadran/api-client';
-import { Suspense, useCallback, useState, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lazyComponent } from '@/lib/lazyComponent';
 import { useHeaderTitle } from '@/components/layout/header/HeaderTitleContext';
 import { DetailedAnnualReports } from './DetailedAnnualReports';
 import { MultiYearOverview } from './MultiYearOverview';
 import { MultiYearChartsSkeleton, MultiYearSkeleton } from './MultiYearSkeleton';
+import { useDetailedAnnualReports } from './useDetailedAnnualReports';
 import { MultiYearRequestError, useMultiYearReport } from './useMultiYearReport';
 
 import styles from './MultiYearReportPage.module.css';
@@ -32,22 +32,9 @@ export function MultiYearReportPage({
   year,
 }: MultiYearReportPageProps) {
   const { t } = useTranslation();
-  const [detailedReports, setDetailedReports] = useState<AnnualReport[] | null>(null);
-  const [detailedFailed, setDetailedFailed] = useState(false);
-
-  const setReportsReady = useCallback((reports: AnnualReport[] | null, failed: boolean) => {
-    setDetailedFailed(failed);
-    setDetailedReports((current) =>
-      current !== null &&
-      reports !== null &&
-      current.length === reports.length &&
-      current.every((item, index) => item === reports[index])
-        ? current
-        : reports,
-    );
-  }, []);
   const bounds = useMultiYearReport();
   const report = useMultiYearReport(range?.from, range?.to);
+  const detailed = useDetailedAnnualReports(report.data?.years.map((item) => item.year) ?? []);
   const kind = report.error instanceof MultiYearRequestError ? report.error.kind : 'network';
   // A range the selector itself cannot construct was still refused by the backend: the
   // toolbar selector stays usable, so the error is only a message, not a replaced screen.
@@ -91,25 +78,23 @@ export function MultiYearReportPage({
     content = (
       <>
         <DetailedAnnualReports
+          detailed={detailed}
           expanded={expanded}
-          onReportsReady={setReportsReady}
           report={report.data}
           showChanges={showChanges}
         />
-        {!detailedFailed ? (
+        {!detailed.failed ? (
           <>
-            {detailedReports &&
-            detailedReports.length === report.data.years.length &&
-            detailedReports.every((item, index) => item.year === report.data.years[index]?.year) ? (
+            {detailed.reports ? (
               <Suspense fallback={<MultiYearChartsSkeleton />}>
-                <MultiYearCharts annualReports={detailedReports} report={report.data} />
+                <MultiYearCharts annualReports={detailed.reports} report={report.data} />
               </Suspense>
             ) : (
               <MultiYearChartsSkeleton />
             )}
             <MultiYearOverview
               from={report.data.from}
-              reports={detailedReports}
+              reports={detailed.reports}
               to={report.data.to}
               topExpenseCategories={report.data.topExpenseCategories}
             />

@@ -8,7 +8,7 @@ describe('flowTooltipLines', () => {
   it('shows the month label first, then income, expenses and balance as exact figures', () => {
     const lines = flowTooltipLines(
       {
-        month: '2026-03',
+        key: '2026-03',
         cashIncome: { value: '2000.10', reason: null },
         budgetExpenses: { value: '1000.05', reason: null },
         budgetSurplus: { value: '1000.05', reason: null },
@@ -29,7 +29,7 @@ describe('flowTooltipLines', () => {
   it('keeps the month and names a figure that is not calculable instead of showing zero', () => {
     const lines = flowTooltipLines(
       {
-        month: '2026-12',
+        key: '2026-12',
         cashIncome: { value: null, reason: 'FUTURE_MONTH' },
         budgetExpenses: { value: null, reason: 'FUTURE_MONTH' },
         budgetSurplus: { value: null, reason: 'FUTURE_MONTH' },

@@ -4984,7 +4984,6 @@
       "progressButton": "Goals: {{met}} of {{total}} met",
       "yearsRange": "{{from}} to {{to}}",
       "emptyYearlyGoal": "No yearly goals for this year.",
-      "version": "Version {{versionNo}}",
       "start": "Start {{start}}",
       "explain": "Explain goal \"{{label}}\"",
       "details": "Details of goal \"{{label}}\""

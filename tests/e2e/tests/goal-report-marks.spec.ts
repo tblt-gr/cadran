@@ -39,6 +39,33 @@ const exceeded = {
   withinTolerance: false,
 };
 
+const version = {
+  versionNo: 1,
+  effectiveFrom: '2026-01',
+  valueType: 'AMOUNT',
+  targetAmount: '1200.00',
+  ratio: null,
+  tolerance: '0',
+  schedule: null,
+};
+
+const detail = {
+  id: exceeded.goalId,
+  label: exceeded.label,
+  periodicity: 'MONTHLY',
+  startPeriod: '2026-01',
+  endPeriod: null,
+  metric: 'TOTAL_SPENDING',
+  direction: 'CEILING',
+  scope: { type: 'WORKSPACE', label: 'Espace', archived: false },
+  assetCode: 'EUR',
+  currentVersion: version,
+  version: 1,
+  warnings: [],
+  status: null,
+  versions: [version],
+};
+
 test.describe('goal marks in the annual report', () => {
   test('a marked cell and its explanation pass the accessibility audit', async ({ page }) => {
     await page.route('**/api/v1/reports/annual/preferences', async (route) => {
@@ -51,6 +78,10 @@ test.describe('goal marks in the annual report', () => {
         contentType: 'application/json',
         json: { months: months.map((period) => ({ period, items: [exceeded] })), years: [] },
       }),
+    );
+    // The `i` of the goal row reads the goal itself: the stubbed one does not exist on the server.
+    await page.route(`**/api/v1/goals/${exceeded.goalId}`, (route) =>
+      route.fulfill({ contentType: 'application/json', json: detail }),
     );
     await page.goto('/budget/2026');
     await settled(page);

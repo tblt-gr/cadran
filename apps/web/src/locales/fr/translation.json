@@ -4984,7 +4984,6 @@
       "progressButton": "Objectifs : {{met}} sur {{total}} atteints",
       "yearsRange": "{{from}} à {{to}}",
       "emptyYearlyGoal": "Aucun objectif annuel pour cette année.",
-      "version": "Version {{versionNo}}",
       "start": "Départ {{start}}",
       "explain": "Expliquer l’objectif « {{label}} »",
       "details": "Détails de l’objectif « {{label}} »"
