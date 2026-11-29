@@ -9,7 +9,7 @@ import { RecapPreferencesModal } from './recap-preferences/RecapPreferencesModal
 import { TotalsCard } from './totals-card/TotalsCard';
 import { useMonthlyRecap, useRecapPreferences } from './useMonthlyRecap';
 import { WealthCard } from './wealth-card/WealthCard';
-import { MonthlyRecapSkeleton, TotalsCardPlaceholder } from './MonthlyRecapSkeleton';
+import { TotalsCardPlaceholder } from './totals-card/TotalsCardPlaceholder';
 import styles from './MonthlyRecap.module.css';
 
 export function MonthlyRecap({
@@ -31,11 +31,30 @@ export function MonthlyRecap({
   const owner = session.data?.workspace?.role === 'OWNER';
   if (recap.isPending && recap.data === undefined)
     return (
-      <MonthlyRecapSkeleton
-        leading={leading}
-        status={t('budget.monthly.recap.loading')}
-        announce={announce}
-      />
+      // Keyed apart from the loaded aside: the account table sets its folding when it mounts.
+      <aside
+        aria-busy="true"
+        aria-label={t('budget.monthly.recap.label')}
+        className={styles.recap}
+        data-testid="monthly-recap-skeleton"
+        key="pending"
+      >
+        {announce ? <SkeletonStatus>{t('budget.monthly.recap.loading')}</SkeletonStatus> : null}
+        <div className={styles.column}>
+          <div className={styles.wealth}>
+            <WealthCard netWorth={null} provisional={false} />
+          </div>
+          <div className={styles.totals}>
+            <TotalsCardPlaceholder />
+          </div>
+        </div>
+        <div className={styles.column}>
+          <div className={styles.accounts}>
+            <AccountRecap accounts={null} currentAsOf={null} groups={null} previousAsOf={null} />
+          </div>
+          {leading ? <div className={styles.leading}>{leading}</div> : null}
+        </div>
+      </aside>
     );
   if (recap.isError || !recap.data)
     return (

@@ -8,14 +8,16 @@ import { useGroupingMode } from '@/features/accounts/grouping-mode/useGroupingMo
 import styles from './AccountRecap.module.css';
 import { AccountBalanceHeading } from './AccountBalanceHeading';
 import { AccountRow } from './AccountRow';
+import { RecapPendingRows } from './RecapPendingRows';
 import { RecapSectionRows } from './RecapSectionRows';
 import { recapSections } from './recapSections';
 
+/** Every value is `null` while the recap loads: the chrome is real, the rows pending. */
 interface AccountRecapProps {
-  accounts: MonthlyRecapAccount[];
-  currentAsOf: string;
-  groups: MonthlyRecapGroup[];
-  previousAsOf: string;
+  accounts: MonthlyRecapAccount[] | null;
+  currentAsOf: string | null;
+  groups: MonthlyRecapGroup[] | null;
+  previousAsOf: string | null;
 }
 
 /** Oldest valuation age among the stale balances, shown once beside the title. */
@@ -35,17 +37,19 @@ function oldestStaleAge(accounts: MonthlyRecapAccount[]): number | null {
  */
 export function AccountRecap({ accounts, currentAsOf, groups, previousAsOf }: AccountRecapProps) {
   const { t } = useTranslation();
-  const staleAge = oldestStaleAge(accounts);
+  const pending = accounts === null || groups === null;
+  const staleAge = oldestStaleAge(accounts ?? []);
   const staleLabel =
     staleAge === null ? undefined : t('budget.monthly.recap.accounts.stale', { days: staleAge });
   const [mode, setMode] = useGroupingMode('cadran.budget.recap.grouping', 'PRIMARY');
-  const { sections, ungrouped } = recapSections(groups, accounts, mode);
+  const { sections, ungrouped } = recapSections(groups ?? [], accounts ?? [], mode);
   // Folded groups by id: every group starts open, or folded on a phone; one control opens or folds them all.
   const phone = useMediaQuery('(max-width: 47.999rem)');
   const [folded, setFolded] = useState<ReadonlySet<string>>(
     () => new Set(phone ? sections.map((section) => section.groupId) : []),
   );
-  const allOpen = sections.every((section) => !folded.has(section.groupId));
+  // Pending rows follow the loaded default: folded on a phone.
+  const allOpen = pending ? !phone : sections.every((section) => !folded.has(section.groupId));
   const toggleSection = (groupId: string) =>
     setFolded((current) => {
       const next = new Set(current);
@@ -75,10 +79,11 @@ export function AccountRecap({ accounts, currentAsOf, groups, previousAsOf }: Ac
           )}
         </div>
         <div className={styles.headingActions}>
-          {sections.length > 0 ? (
+          {pending || sections.length > 0 ? (
             <button
               aria-label={toggleAllLabel}
               className="icon-ghost"
+              disabled={pending}
               onClick={toggleAll}
               title={toggleAllLabel}
               type="button"
@@ -86,10 +91,10 @@ export function AccountRecap({ accounts, currentAsOf, groups, previousAsOf }: Ac
               <Icon name={allOpen ? 'chevrons-up' : 'chevrons-down'} size={16} />
             </button>
           ) : null}
-          <GroupingModeToggle mode={mode} onChange={setMode} />
+          <GroupingModeToggle disabled={pending} mode={mode} onChange={setMode} />
         </div>
       </div>
-      {accounts.length === 0 ? (
+      {accounts?.length === 0 ? (
         <p className={styles.empty}>{t('budget.monthly.recap.accounts.empty')}</p>
       ) : (
         <div className={styles.tableScroll}>
@@ -109,6 +114,7 @@ export function AccountRecap({ accounts, currentAsOf, groups, previousAsOf }: Ac
                 </th>
               </tr>
             </thead>
+            {pending ? <RecapPendingRows folded={phone} /> : null}
             {sections.map((section) => (
               <RecapSectionRows
                 expanded={!folded.has(section.groupId)}

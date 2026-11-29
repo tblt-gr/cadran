@@ -184,6 +184,17 @@
   width: calc(var(--spacing-12) * 1.5);
   height: var(--font-size-body);
 }
+/* A pending value keeps the line box of the text it stands for, drawn a little shorter. */
+.skeletonName,
+.skeletonValue {
+  width: calc(var(--spacing-12) * 2);
+  max-width: 100%;
+  height: 1lh;
+  transform: scaleY(0.7);
+}
+.skeletonValue {
+  width: var(--spacing-12);
+}
 
 .panel tbody a {
   display: block;

@@ -92,6 +92,7 @@ describe('MultiYearReportPage', () => {
       screen.getByTestId('multi-year-report-skeleton').querySelectorAll('[role="status"]'),
     ).toHaveLength(1);
     expect(document.querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(screen.getByTestId('multi-year-report-skeleton').getAttribute('aria-busy')).toBe('true');
     resolve(ok(multiYearReport));
     await screen.findByRole('table', { name: /rapport détaillé/i });
     expect(screen.queryByTestId('multi-year-report-skeleton')).toBeNull();

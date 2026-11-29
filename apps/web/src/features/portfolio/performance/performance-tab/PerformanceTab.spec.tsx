@@ -310,6 +310,7 @@ describe('PerformanceTab', () => {
     const row = screen.getByRole('row', { name: /^janvier/ });
     fireEvent.click(within(row).getByRole('button', { name: /Gain total/ }));
     expect(await screen.findByRole('dialog', { name: 'Gain total' })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('explanation-skeleton')).toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'Valorisation du 31/12/2025' }));
     expect(screen.queryByRole('dialog', { name: 'Gain total' })).toBeNull();
     const params = new URLSearchParams(window.location.search);

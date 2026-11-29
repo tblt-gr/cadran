@@ -12,7 +12,6 @@ import {
 } from './instrument-filters/InstrumentFilters';
 import { InstrumentEditorModal } from './instrument-editor-modal/InstrumentEditorModal';
 import { InstrumentState } from './instrument-state/InstrumentState';
-import { InstrumentsPageSkeleton } from './InstrumentsPageSkeleton';
 import { InstrumentStatusModal } from './instrument-status-dialog/InstrumentStatusModal';
 import { InstrumentTable } from './instrument-table/InstrumentTable';
 import { instrumentRequestError } from './instrumentError';
@@ -118,7 +117,7 @@ export function InstrumentsPage() {
         </label>
       </section>
       {instruments.isPending && instruments.data === undefined ? (
-        <InstrumentsPageSkeleton status={t('portfolio.instruments.loading')} />
+        <InstrumentTable items={null} />
       ) : instruments.isError && !instruments.data ? (
         <InstrumentState
           error

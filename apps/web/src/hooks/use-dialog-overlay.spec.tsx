@@ -108,3 +108,31 @@ it('ignores an Escape already handled by an inner widget or confirming a composi
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(close).toHaveBeenCalledOnce();
 });
+
+it('hands the opener over to the dialog that replaces another one', async () => {
+  function Swap({ step }: { step: 'closed' | 'pending' | 'loaded' }) {
+    return (
+      <>
+        <button type="button">Opener</button>
+        {step === 'closed' ? null : (
+          <Dialog key={step}>
+            <button type="button">{step}</button>
+          </Dialog>
+        )}
+      </>
+    );
+  }
+  const { rerender } = render(<Swap step="closed" />);
+  const opener = screen.getByRole('button', { name: 'Opener' });
+  opener.focus();
+  rerender(<Swap step="pending" />);
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'pending' })),
+  );
+  rerender(<Swap step="loaded" />);
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'loaded' })),
+  );
+  rerender(<Swap step="closed" />);
+  await waitFor(() => expect(document.activeElement).toBe(opener));
+});

@@ -7,10 +7,12 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
+import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { useActiveBudgetAccounts } from '@/features/budget/monthly-budget/budget-creation-modals/useActiveBudgetAccounts';
 import { TransactionEditor } from '@/features/transactions/transaction-editor/TransactionEditor';
+import { TransactionForm } from '@/features/transactions/transaction-form/TransactionForm';
 import {
   listReferencedAccounts,
   mergeAccountOptions,
@@ -20,6 +22,9 @@ import {
   transactionErrorKind,
   transactionRequestError,
 } from '@/features/transactions/transactionError';
+import styles from './MovementEditModal.module.css';
+
+const noop = () => undefined;
 
 interface MovementEditModalProps {
   close: () => void;
@@ -95,7 +100,19 @@ export function MovementEditModal({ close, onSaved, transactionId }: MovementEdi
             </button>
           </div>
         ) : (
-          <p aria-live="polite">{t('budget.monthly.movements.editLoading')}</p>
+          // A refund is only known once loaded: the standard form stands in until then.
+          <div aria-busy="true" className={styles.frozen} data-testid="movement-edit-skeleton">
+            <SkeletonStatus>{t('budget.monthly.movements.editLoading')}</SkeletonStatus>
+            <fieldset aria-hidden="true" className={styles.frozen} disabled inert>
+              <TransactionForm
+                accounts={[]}
+                onSubmit={noop}
+                pending={false}
+                submitError={null}
+                transaction={null}
+              />
+            </fieldset>
+          </div>
         )}
       </Modal>
     );

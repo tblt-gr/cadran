@@ -35,7 +35,13 @@ export function DetailedAnnualReports({
   }, [annualReports, complete, failed, onReportsReady]);
 
   if (results.some((result) => result.isPending)) {
-    return <DetailedReportSkeleton report={report} />;
+    return (
+      <DetailedReportSkeleton
+        caption={t('reports.multiYear.detailedCaption', { from: report.from, to: report.to })}
+        columns={report.columns}
+        years={report.years.map((year) => year.year)}
+      />
+    );
   }
 
   if (!complete) {

@@ -2,6 +2,7 @@ import type { PortfolioOverviewSource } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { PerformanceExplanationModal } from '@/features/portfolio/performance/performance-explanation-modal/PerformanceExplanationModal';
+import { PerformanceExplanationSkeleton } from '@/features/portfolio/performance/performance-explanation-modal/PerformanceExplanationSkeleton';
 import type { FigureKey } from '@/features/portfolio/performance/performanceFigures';
 import { usePortfolioPerformance } from '@/features/portfolio/performance/usePortfolioPerformance';
 
@@ -49,9 +50,5 @@ export function MonthExplanation({
       </Modal>
     );
   }
-  return (
-    <p className="sr-only" role="status">
-      {t('portfolio.performance.monthExplanation.loading')}
-    </p>
-  );
+  return <PerformanceExplanationSkeleton figure={figure} onClose={onClose} />;
 }

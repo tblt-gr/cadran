@@ -453,9 +453,12 @@ describe('CategorizationRulesPage', () => {
     );
     renderPage();
 
-    expect(
-      await screen.findByText('Chargement des comptes disponibles pour la portée de la règle…'),
-    ).toBeTruthy();
+    const status = await screen.findByText(
+      'Chargement des comptes disponibles pour la portée de la règle…',
+    );
+    // Announced only: the loaded state draws nothing, so no box may appear.
+    expect(status.className).toBe('sr-only');
+    expect(status.closest('section')).toBeNull();
     await screen.findByRole('heading', { name: 'Aucune règle' });
     expect(screen.getByRole('button', { name: 'Nouvelle règle' }).hasAttribute('disabled')).toBe(
       true,

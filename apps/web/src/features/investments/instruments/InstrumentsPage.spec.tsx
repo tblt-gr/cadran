@@ -130,9 +130,11 @@ describe('InstrumentsPage', () => {
     const { queryClient } = renderPage();
 
     expect(screen.getByTestId('instruments-skeleton')).toBeTruthy();
-    expect(
-      screen.getByTestId('instruments-skeleton').querySelectorAll('[role="status"]'),
-    ).toHaveLength(1);
+    const skeleton = screen.getByTestId('instruments-skeleton');
+    expect(skeleton.getAttribute('aria-busy')).toBe('true');
+    expect(skeleton.querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(screen.getByRole('table', { name: 'Instruments' })).toBeTruthy();
+    expect(skeleton.querySelectorAll('thead th')).toHaveLength(5);
     resolveInstruments?.(await success({ items: [instrument], page: 1, pageSize: 20, total: 1 }));
     expect(await screen.findByText(instrument.name)).toBeTruthy();
     expect(screen.queryByTestId('instruments-skeleton')).toBeNull();
