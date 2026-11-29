@@ -1,16 +1,11 @@
-import type {
-  Account,
-  CreateAccountRequest,
-  RecordAccountBalanceRequest,
-  UpdateAccountRequest,
-} from '@cadran/api-client';
+import type { Account, CreateAccountRequest, UpdateAccountRequest } from '@cadran/api-client';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { AccountEditor } from '@/features/accounts/account-editor/AccountEditor';
 import { AccountWizard } from '@/features/accounts/account-wizard/AccountWizard';
 import { ArchiveAccountDialog } from '@/features/accounts/archive-account-dialog/ArchiveAccountDialog';
-import { RecordBalanceForm } from '@/features/accounts/record-balance-form/RecordBalanceForm';
+import { RecordBalanceModal } from '@/features/accounts/record-balance-modal/RecordBalanceModal';
 import { accountErrorDay, accountErrorKind } from '@/features/accounts/accountError';
 
 type Editor = Account | 'create' | null;
@@ -26,8 +21,7 @@ export function AccountActionsModals({
   closeEditor,
   closeRecording,
   editor,
-  onBalanceCorrected,
-  recordBalance,
+  onRecorded,
   recording,
   save,
 }: {
@@ -37,13 +31,7 @@ export function AccountActionsModals({
   closeEditor: () => void;
   closeRecording: () => void;
   editor: Editor;
-  onBalanceCorrected: () => void;
-  recordBalance: UseMutationResult<
-    unknown,
-    unknown,
-    { account: Account; body: RecordAccountBalanceRequest },
-    unknown
-  >;
+  onRecorded: () => void;
   recording: Account | null;
   save: UseMutationResult<unknown, unknown, CreateAccountRequest | UpdateAccountRequest, unknown>;
 }) {
@@ -80,23 +68,12 @@ export function AccountActionsModals({
       ) : null}
 
       {recording ? (
-        <Modal
-          intent="create"
+        <RecordBalanceModal
+          account={recording}
           close={closeRecording}
-          title={t('accounts.balances.title', { label: recording.label })}
-        >
-          <RecordBalanceForm
-            account={recording}
-            key={recording.id}
-            onCancel={closeRecording}
-            onCorrected={onBalanceCorrected}
-            onSubmit={(body) => recordBalance.mutate({ account: recording, body })}
-            pending={recordBalance.isPending}
-            submitError={accountErrorKind(recordBalance.error, recordBalance.isError)}
-            submitErrorDay={accountErrorDay(recordBalance.error)}
-            valuation={recording.valuation}
-          />
-        </Modal>
+          key={recording.id}
+          onRecorded={onRecorded}
+        />
       ) : null}
 
       {archiving ? (

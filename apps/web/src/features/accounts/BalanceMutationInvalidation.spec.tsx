@@ -17,7 +17,7 @@ import { useRecurrenceMutations } from '@/features/recurrences/useRecurrenceMuta
 import { BudgetCreationModals } from '@/features/budget/monthly-budget/budget-creation-modals/BudgetCreationModals';
 import { MovementEditModal } from '@/features/budget/monthly-budget/movement-edit-modal/MovementEditModal';
 import { useAccountRules } from './account-rules/useAccountRules';
-import { invalidateAccountBalances } from './invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 
 const api = vi.hoisted(() => ({
   createTransaction: vi.fn(),
@@ -102,7 +102,7 @@ afterEach(() => {
 describe('balance query invalidation after movement writes', () => {
   it('invalidates every account/report prefix, including filtered historical reads', async () => {
     const { queryClient } = setup();
-    await invalidateAccountBalances(queryClient);
+    await invalidateLedgerReads(queryClient);
     expectBalancesInvalidated(queryClient);
   });
 
@@ -132,30 +132,24 @@ describe('balance query invalidation after movement writes', () => {
     },
   );
 
-  it.each(['transaction', 'transfer', 'complete transfer'] as const)(
-    'account detail: %s',
-    async (operation) => {
-      const { queryClient, wrapper } = setup();
-      const { result } = renderHook(
-        () =>
-          useAccountDetailMutations({
-            accountId: 'account',
-            onTransactionSaved: vi.fn(),
-            onTransferSaved: vi.fn(),
-            reloadAfterWrite: reload,
-          }),
-        { wrapper },
-      );
-      await act(async () => {
-        if (operation === 'transaction')
-          await result.current.saveTransaction.mutateAsync({} as never);
-        else if (operation === 'transfer')
-          await result.current.saveTransfer.mutateAsync({} as never);
-        else await result.current.completeTransfer();
-      });
-      expectBalancesInvalidated(queryClient);
-    },
-  );
+  it.each(['transaction', 'transfer'] as const)('account detail: %s', async (operation) => {
+    const { queryClient, wrapper } = setup();
+    const { result } = renderHook(
+      () =>
+        useAccountDetailMutations({
+          onTransactionSaved: vi.fn(),
+          onTransferSaved: vi.fn(),
+          reloadAfterWrite: reload,
+        }),
+      { wrapper },
+    );
+    await act(async () => {
+      if (operation === 'transaction')
+        await result.current.saveTransaction.mutateAsync({} as never);
+      else await result.current.saveTransfer.mutateAsync({} as never);
+    });
+    expectBalancesInvalidated(queryClient);
+  });
 
   it.each(['confirm', 'edit'] as const)('recurrences: %s', async (operation) => {
     const { queryClient, wrapper } = setup();

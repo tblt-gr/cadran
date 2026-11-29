@@ -1,3 +1,4 @@
+import { invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import { unwrap } from '@/lib/apiRequest';
 import {
   recordPortfolioValuation,
@@ -13,7 +14,6 @@ import { Modal } from '@/components/ui/modal/Modal';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { formatCalendarNumericDay } from '@/lib/decimal';
-import { refreshValuations } from '@/features/portfolio/valuations/refreshValuations';
 import { useValuationDraft } from '@/features/portfolio/valuations/useValuations';
 import {
   isStaleValuationError,
@@ -88,12 +88,12 @@ export function ValuationModal({
     onSuccess: async (valuation) => {
       client.setQueryData(['portfolio-valuation', valuation.id], valuation);
       onSaved(valuation);
-      await refreshValuations(client, account.id);
+      await invalidatePortfolioReads(client, account.id, { valuations: true });
     },
     onError: async (error) => {
       if (!isStaleValuationError(error)) return;
       onStale();
-      await refreshValuations(client, account.id);
+      await invalidatePortfolioReads(client, account.id, { valuations: true });
     },
   });
 

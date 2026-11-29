@@ -1,3 +1,4 @@
+import { invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import { assertOk } from '@/lib/apiRequest';
 import { withdrawPortfolioValuation, type PortfolioValuationSummary } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -10,7 +11,6 @@ import {
   valuationRequestError,
   valuationSaveMessage,
 } from '@/features/portfolio/valuations/valuationError';
-import { refreshValuations } from '@/features/portfolio/valuations/refreshValuations';
 import { WithdrawValuationDialog } from './WithdrawValuationDialog';
 
 /** The mutation lives here so its error is discarded whenever the modal closes. */
@@ -38,12 +38,12 @@ export function WithdrawValuationModal({
     },
     onSuccess: async () => {
       onClose();
-      await refreshValuations(client, valuation.accountId);
+      await invalidatePortfolioReads(client, valuation.accountId, { valuations: true });
     },
     onError: async (error) => {
       if (!isStaleValuationError(error)) return;
       onStale();
-      await refreshValuations(client, valuation.accountId);
+      await invalidatePortfolioReads(client, valuation.accountId, { valuations: true });
     },
   });
 

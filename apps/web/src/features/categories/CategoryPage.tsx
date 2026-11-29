@@ -1,3 +1,4 @@
+import { invalidateClassificationReads } from '@/lib/queryInvalidation';
 import { QueryState } from '@/components/ui/query-state/QueryState';
 import { unwrap } from '@/lib/apiRequest';
 import {
@@ -73,13 +74,8 @@ export function CategoryPage() {
     onSuccess: async () => {
       setEditor(null);
       setSaved('saved');
-      // A category carries its colour and icon into every transaction row that
-      // references it, so a recoloured category invalidates those rows too.
-      await Promise.all(
-        [['categories'], ['category-candidates'], ['transactions']].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey }),
-        ),
-      );
+      // A category carries its colour and icon into every row and report that references it.
+      await invalidateClassificationReads(queryClient);
     },
   });
 

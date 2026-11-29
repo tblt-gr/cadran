@@ -45,10 +45,9 @@ function setup(reloadAfterWrite: () => Promise<void> = vi.fn().mockResolvedValue
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
-  const hook = renderHook(
-    () => useAccountDetailMutations({ accountId: 'a1', reloadAfterWrite, ...callbacks }),
-    { wrapper },
-  );
+  const hook = renderHook(() => useAccountDetailMutations({ reloadAfterWrite, ...callbacks }), {
+    wrapper,
+  });
 
   return { ...hook, callbacks };
 }

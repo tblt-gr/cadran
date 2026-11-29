@@ -10,7 +10,7 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { TransactionEditor } from '@/features/transactions/transaction-editor/TransactionEditor';
@@ -62,7 +62,7 @@ export function BudgetCreationModals({
   async function refreshReads() {
     try {
       await onSaved();
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient);
     } catch {
       // The write is committed; the reads refresh on their next trigger.
     }

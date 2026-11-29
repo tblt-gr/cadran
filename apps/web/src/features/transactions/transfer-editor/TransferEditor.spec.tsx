@@ -77,13 +77,6 @@ describe('TransferEditor into a portfolio', () => {
       bookedOn: '2026-03-10',
     });
   });
-  it('still completes when refreshing the reads fails', async () => {
-    const { onSaved, client } = setup();
-    vi.spyOn(client, 'invalidateQueries').mockRejectedValue(new Error('Read failed'));
-    submit();
-    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
   it('blocks a second submit while the first one is in flight', async () => {
     let resolve!: (value: Transfer) => void;
     const { onSubmit, onSaved } = setup();
@@ -105,25 +98,6 @@ describe('TransferEditor into a portfolio', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
     expect(onSaved).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Montant (EUR)') as HTMLInputElement).disabled).toBe(false);
-  });
-  it('refreshes account, budget, net worth and portfolio reads after the transfer', async () => {
-    const { client, onSaved } = setup();
-    const keys = [
-      'transactions',
-      'account',
-      'accounts',
-      'monthly-ledger',
-      'monthly-recap',
-      'net-worth',
-      'portfolio-cash',
-      'portfolio-operations',
-      'portfolio-summary',
-      'holdings',
-    ];
-    for (const key of keys) client.setQueryData([key], { cached: true });
-    submit();
-    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
-    for (const key of keys) expect(client.getQueryState([key])?.isInvalidated).toBe(true);
   });
 });
 

@@ -9,7 +9,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { accountRequestError } from '@/features/accounts/accountError';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads, invalidateRecordedBalanceReads } from '@/lib/queryInvalidation';
 
 export function useBalanceSnapshots(accountId: string) {
   return useQuery({
@@ -38,7 +38,7 @@ export function useWithdrawBalance(accountId: string) {
       return unwrap(result, accountRequestError);
     },
     onSuccess: async () => {
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient);
     },
   });
 }
@@ -64,10 +64,10 @@ export function useCorrectBalance(accountId: string) {
     },
     // A stale or refused correction means the list on screen is out of date.
     onError: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['account-balances', accountId] });
+      await invalidateRecordedBalanceReads(queryClient, accountId);
     },
     onSuccess: async () => {
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient);
     },
   });
 }

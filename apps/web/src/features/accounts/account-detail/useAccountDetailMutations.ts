@@ -6,7 +6,7 @@ import {
   type CreateTransferRequest,
 } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { transactionRequestError } from '@/features/transactions/transactionError';
@@ -14,17 +14,13 @@ import { useSubmissionKey } from '@/hooks/use-submission-key';
 
 /**
  * The two writes a detail page can trigger for its account: a prefilled
- * transaction and a transfer. Both refresh the account, its movements and the shared balance
- * and report queries, so that
- * invalidation is composed once here rather than duplicated per mutation.
+ * transaction and a transfer. Both raise the same ledger event.
  */
 export function useAccountDetailMutations({
-  accountId,
   reloadAfterWrite,
   onTransactionSaved,
   onTransferSaved,
 }: {
-  accountId: string;
   reloadAfterWrite: () => Promise<void>;
   onTransactionSaved: () => void;
   onTransferSaved: () => void;
@@ -38,9 +34,7 @@ export function useAccountDetailMutations({
   /** Follow-up reads: a failure here must not surface as a failed, retryable write. */
   async function refreshAfterWrite() {
     try {
-      await queryClient.invalidateQueries({ queryKey: ['account', accountId] });
-      await reloadAfterWrite();
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient, reloadAfterWrite);
     } catch {
       // The write is committed; the reads refresh on their next trigger.
     }
@@ -80,9 +74,6 @@ export function useAccountDetailMutations({
     transferDraft,
     saveTransaction,
     saveTransfer,
-    completeTransfer: async () => {
-      onTransferSaved();
-      await invalidateAccountBalances(queryClient);
-    },
+    completeTransfer: onTransferSaved,
   };
 }

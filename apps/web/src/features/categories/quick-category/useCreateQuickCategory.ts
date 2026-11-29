@@ -1,3 +1,4 @@
+import { invalidateClassificationReads } from '@/lib/queryInvalidation';
 import { unwrap } from '@/lib/apiRequest';
 import {
   createCategory,
@@ -29,10 +30,7 @@ export function useCreateQuickCategory() {
     },
     onSuccess: (category) => {
       writeCategoryToOpenQueries(queryClient, category);
-      void Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['categories'] }),
-        queryClient.invalidateQueries({ queryKey: ['category-candidates'] }),
-      ]);
+      void invalidateClassificationReads(queryClient);
     },
   });
 

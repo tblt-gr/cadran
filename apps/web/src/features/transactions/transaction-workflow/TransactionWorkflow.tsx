@@ -4,7 +4,7 @@ import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toast } from '@/components/ui/toast/Toast';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import { TransactionModals } from '@/features/transactions/transaction-modals/TransactionModals';
 import type { Editor, Saved } from '@/features/transactions/transactionEditorState';
 import { useTransactionMutations } from '@/features/transactions/useTransactionMutations';
@@ -16,24 +16,41 @@ import { PendingReconciliation } from './pending-reconciliation/PendingReconcili
 
 type Target = { action: TransactionAction; transaction: Transaction } | null;
 
-/** Both lists compose this controller, so actions cannot bypass their shared writes or guards. */
+/** What a list gets to open the creation modals this controller owns. */
+export interface TransactionCreateActions {
+  openCreate: () => void;
+  openTransfer: () => void;
+}
+
+/**
+ * Both lists compose this controller, so actions cannot bypass their shared writes or guards. It
+ * is the only owner of the transaction mutations, their toast and their modals.
+ */
 export function TransactionWorkflow({
   accounts,
   transactions,
   reloadAfterWrite,
+  defaultAccountId,
   children,
 }: {
   accounts: Account[];
   transactions: Transaction[];
   reloadAfterWrite: () => Promise<void>;
-  children: ReactNode;
+  /** The account a new transaction opens on. */
+  defaultAccountId?: string;
+  children: (actions: TransactionCreateActions) => ReactNode;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [target, setTarget] = useState<Target>(null);
+  const [creating, setCreating] = useState<'transaction' | 'transfer' | null>(null);
   const returnControl = useRef<HTMLElement | null>(null);
   const editor: Editor =
-    target?.action === 'edit' && target.transaction.transferId === null ? target.transaction : null;
+    creating === 'transaction'
+      ? 'create'
+      : target?.action === 'edit' && target.transaction.transferId === null
+        ? target.transaction
+        : null;
   const months = [...new Set(transactions.map((transaction) => transaction.bookedOn.slice(0, 7)))];
   const periods = useQueries({
     queries: months.map((period) => ({
@@ -62,18 +79,44 @@ export function TransactionWorkflow({
     return () => window.cancelAnimationFrame(frame);
   }, [target]);
 
+  /** A created row has no trigger to give focus back to: its modal restores focus itself. */
+  function finish() {
+    setCreating(null);
+    if (target !== null) close();
+  }
+
   const mutations = useTransactionMutations({
     editor,
-    onSaved: close,
+    onSaved: finish,
     onVoided: close,
-    onTransferSaved: close,
+    onTransferSaved: finish,
     reloadAfterWrite,
   });
   async function refresh(toast: Saved = null) {
-    await reloadAfterWrite();
-    await invalidateAccountBalances(queryClient);
-    await queryClient.invalidateQueries({ queryKey: ['transaction-refundable'] });
+    await invalidateLedgerReads(queryClient, reloadAfterWrite);
     if (toast) mutations.setSaved(toast);
+  }
+  function openCreate() {
+    mutations.setSaved(null);
+    mutations.save.reset();
+    mutations.transactionDraft.release();
+    setCreating('transaction');
+  }
+  function openTransfer() {
+    mutations.setSaved(null);
+    mutations.transferSave.reset();
+    mutations.transferDraft.release();
+    setCreating('transfer');
+  }
+  function closeEditor() {
+    finish();
+    mutations.save.reset();
+    mutations.transactionDraft.release();
+  }
+  function closeTransferEditor() {
+    setCreating(null);
+    mutations.transferSave.reset();
+    mutations.transferDraft.release();
   }
   function open(action: TransactionAction, transaction: Transaction) {
     if (action === 'duplicate') {
@@ -111,16 +154,17 @@ export function TransactionWorkflow({
       {mutations.duplicateError ? (
         <p role="alert">{t(`transactions.errors.${mutations.duplicateError}`)}</p>
       ) : null}
-      {children}
+      {children({ openCreate, openTransfer })}
       <TransactionModals
         accountOptions={accounts}
         activeAccountOptions={activeAccounts}
+        defaultAccountId={defaultAccountId}
         editor={editor}
-        closeEditor={close}
+        closeEditor={closeEditor}
         save={mutations.save}
         submitError={mutations.submitError}
-        transferEditorOpen={false}
-        closeTransferEditor={close}
+        transferEditorOpen={creating === 'transfer'}
+        closeTransferEditor={closeTransferEditor}
         transferSave={mutations.transferSave}
         onTransferSaved={mutations.completeTransfer}
         voiding={

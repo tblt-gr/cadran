@@ -37,13 +37,13 @@ function renderModal(onSaved = vi.fn()) {
       />
     </QueryClientProvider>,
   );
-  return { onSaved };
+  return { client, onSaved };
 }
 
 beforeEach(() => {
   api.listPortfolioOperations.mockImplementation(() => response([buy, sell]));
   api.reorderPortfolioOperations.mockImplementation(() =>
-    Promise.resolve({ data: undefined, response: new Response('', { status: 204 }) }),
+    Promise.resolve({ data: undefined, response: new Response(null, { status: 204 }) }),
   );
 });
 afterEach(() => {
@@ -65,6 +65,23 @@ describe('ReorderDayModal', () => {
       'sell-1',
       'buy-1',
     ]);
+  });
+
+  it('refreshes the account, contract and transfer reads the new order moves', async () => {
+    const { client, onSaved } = renderModal();
+    const families = [
+      'account',
+      'life-insurance-contract',
+      'full-surrender-positions',
+      'portfolio-transfer-candidates',
+    ];
+    for (const family of families) client.setQueryData([family, 'account-1'], {});
+    fireEvent.click(await screen.findByRole('button', { name: 'Descendre Achat' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer l’ordre' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    for (const family of families)
+      expect(client.getQueryState([family, 'account-1'])?.isInvalidated, family).toBe(true);
   });
 
   it('reports a stale set, refetches it and resets the displayed order', async () => {

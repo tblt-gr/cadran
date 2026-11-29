@@ -1,3 +1,4 @@
+import { invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import { unwrap } from '@/lib/apiRequest';
 import { voidPortfolioOperation, type PortfolioOperation } from '@cadran/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -23,25 +24,7 @@ export function VoidOperationModal({
 }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: ['portfolio-summary', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['life-insurance-summary', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolio-allocation', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolio-valuation-history', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolio-performance', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolio-performance-annual', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolios'] }),
-      client.invalidateQueries({ queryKey: ['holdings'] }),
-      client.invalidateQueries({ queryKey: ['instrument-holding'] }),
-      client.invalidateQueries({ queryKey: ['portfolio-cash', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['life-insurance-contract', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolio-positions', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['full-surrender-positions', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolio-operations', operation.accountId] }),
-      client.invalidateQueries({ queryKey: ['portfolio-operation', operation.id] }),
-      client.invalidateQueries({ queryKey: ['portfolio-transfer-candidates'] }),
-    ]);
+  const refresh = () => invalidatePortfolioReads(client, operation.accountId, { operations: true });
   const voidOperation = useMutation({
     mutationFn: async (reason: string) => {
       const result = await withCsrfRetry(() =>

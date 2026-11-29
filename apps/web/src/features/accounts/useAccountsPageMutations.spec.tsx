@@ -9,7 +9,6 @@ import { useAccountsPageMutations } from './useAccountsPageMutations';
 const api = vi.hoisted(() => ({
   archiveAccount: vi.fn(),
   createAccount: vi.fn(),
-  recordAccountBalance: vi.fn(),
   updateAccount: vi.fn(),
 }));
 
@@ -34,7 +33,6 @@ function setup() {
         editor: 'create',
         closeEditor: vi.fn(),
         closeArchive: vi.fn(),
-        closeRecording: vi.fn(),
         notify: vi.fn(),
       }),
     { wrapper },
@@ -48,7 +46,7 @@ afterEach(() => {
 });
 
 describe('useAccountsPageMutations', () => {
-  it('refreshes the portfolios list after creating an account, so a new investment joins fresh data', async () => {
+  it('refreshes net worth and the annual report after creating an account', async () => {
     api.createAccount.mockImplementation(() => success({ id: 'new' }));
     const { hook, invalidate } = setup();
 
@@ -56,11 +54,11 @@ describe('useAccountsPageMutations', () => {
       await hook.result.current.save.mutateAsync({} as never);
     });
 
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['accounts'] });
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['portfolios', 'overview'] });
+    for (const family of ['accounts', 'net-worth', 'annual-report'])
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: [family] });
   });
 
-  it('refreshes the portfolios list after archiving an account', async () => {
+  it('refreshes net worth after archiving an account', async () => {
     api.archiveAccount.mockImplementation(() => success({ id: 'a' }));
     const { hook, invalidate } = setup();
 
@@ -68,7 +66,7 @@ describe('useAccountsPageMutations', () => {
       await hook.result.current.archive.mutateAsync({ id: 'a', version: 1 } as Account);
     });
 
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['portfolios', 'overview'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['net-worth'] });
   });
 
   it('opens the positions tab of a new securities account', async () => {

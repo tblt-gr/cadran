@@ -15,7 +15,7 @@ import { useRef, useState } from 'react';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { invalidateAccountBalances } from '@/features/accounts/invalidateAccountBalances';
+import { invalidateLedgerReads } from '@/lib/queryInvalidation';
 import type { Editor, Saved } from './transactionEditorState';
 import {
   TransactionRequestError,
@@ -63,8 +63,7 @@ export function useTransactionMutations({
   /** Follow-up reads: a failure here must not surface as a failed, retryable write. */
   async function refreshReads() {
     try {
-      await reloadAfterWrite();
-      await invalidateAccountBalances(queryClient);
+      await invalidateLedgerReads(queryClient, reloadAfterWrite);
     } catch {
       // The write is committed; the reads refresh on their next trigger.
     }
@@ -125,8 +124,7 @@ export function useTransactionMutations({
     },
     onError: refreshOnStaleTransaction,
     onSuccess: async () => {
-      await reloadAfterWrite();
-      await invalidateAccountBalances(queryClient);
+      await refreshReads();
       onVoided();
       setSaved('voided');
     },
@@ -143,8 +141,7 @@ export function useTransactionMutations({
     },
     onSuccess: async () => {
       setSaved('duplicated');
-      await reloadAfterWrite();
-      await invalidateAccountBalances(queryClient);
+      await refreshReads();
     },
     onSettled: (_data, _error, transaction) => {
       duplicatingIdsRef.current.delete(transaction.id);

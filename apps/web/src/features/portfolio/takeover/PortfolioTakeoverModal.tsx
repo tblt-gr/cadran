@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { invalidatePortfolioAccount } from '@/features/portfolio/portfolio-account/operations/operation-form/invalidatePortfolioAccount';
+import { invalidatePortfolioReads } from '@/lib/queryInvalidation';
 import { DiscardTakeoverDialog } from './DiscardTakeoverDialog';
 import { PortfolioTakeoverForm } from './PortfolioTakeoverForm';
 import { takeoverRequestError, takeoverSaveMessage, TakeoverRequestError } from './takeoverError';
@@ -49,15 +49,11 @@ export function PortfolioTakeoverModal({
     },
     onSuccess: async (takeover) => {
       onSaved(takeover.takenOverOn);
-      await Promise.all([
-        invalidatePortfolioAccount(client, account.id),
-        client.invalidateQueries({ queryKey: ['portfolio-valuations', account.id] }),
-        client.invalidateQueries({ queryKey: ['portfolio-takeover', account.id] }),
-        client.invalidateQueries({ queryKey: ['accounts'] }),
-        client.invalidateQueries({ queryKey: ['net-worth'] }),
-        client.invalidateQueries({ queryKey: ['holdings'] }),
-        client.invalidateQueries({ queryKey: ['instrument-holding'] }),
-      ]);
+      await invalidatePortfolioReads(client, account.id, {
+        operations: true,
+        valuations: true,
+        takeover: true,
+      });
     },
   });
 

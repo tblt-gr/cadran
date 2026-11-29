@@ -91,7 +91,6 @@ export function AccountLedger({
 
   const { saveTransaction, saveTransfer, completeTransfer, transactionDraft, transferDraft } =
     useAccountDetailMutations({
-      accountId: account.id,
       reloadAfterWrite,
       onTransactionSaved: () => {
         onEditorChange(null);
@@ -180,23 +179,25 @@ export function AccountLedger({
             transactions={items}
             reloadAfterWrite={reloadAfterWrite}
           >
-            <AccountMovementsSection
-              bulk={bulk}
-              bulkMode={bulkMode}
-              canCreate={creatable}
-              displayedPageHasMore={Boolean(displayedPage?.nextCursor)}
-              impossible={impossible}
-              items={items}
-              loadingMore={transactions.isFetching && !transactions.isPending}
-              onCreate={() => onEditorChange('transaction')}
-              onLoadMore={loadMore}
-              onReloadFromFirstPage={reloadFromFirstPage}
-              onResetFilters={resetFilters}
-              queue={filters.categorization === 'NONE'}
-              staleCursorError={staleCursorError}
-              transactions={transactions}
-              unauthorized={unauthorized}
-            />
+            {() => (
+              <AccountMovementsSection
+                bulk={bulk}
+                bulkMode={bulkMode}
+                canCreate={creatable}
+                displayedPageHasMore={Boolean(displayedPage?.nextCursor)}
+                impossible={impossible}
+                items={items}
+                loadingMore={transactions.isFetching && !transactions.isPending}
+                onCreate={() => onEditorChange('transaction')}
+                onLoadMore={loadMore}
+                onReloadFromFirstPage={reloadFromFirstPage}
+                onResetFilters={resetFilters}
+                queue={filters.categorization === 'NONE'}
+                staleCursorError={staleCursorError}
+                transactions={transactions}
+                unauthorized={unauthorized}
+              />
+            )}
           </TransactionWorkflow>
         </TransactionFilters>
       ) : null}

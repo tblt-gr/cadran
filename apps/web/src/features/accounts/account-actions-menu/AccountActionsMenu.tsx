@@ -48,11 +48,10 @@ export function AccountActionsMenu({
   const [archiving, setArchiving] = useState<Account | null>(null);
   const [recording, setRecording] = useState<Account | null>(null);
   const [saved, setSaved] = useState<'saved' | 'archived' | 'recorded' | null>(null);
-  const { save, archive, recordBalance } = useAccountsPageMutations({
+  const { save, archive } = useAccountsPageMutations({
     editor: editing,
     closeEditor: () => setEditing(null),
     closeArchive: () => setArchiving(null),
-    closeRecording: () => setRecording(null),
     notify: setSaved,
   });
 
@@ -98,17 +97,12 @@ export function AccountActionsMenu({
           setEditing(null);
           save.reset();
         }}
-        closeRecording={() => {
-          setRecording(null);
-          recordBalance.reset();
-        }}
+        closeRecording={() => setRecording(null)}
         editor={editing}
-        onBalanceCorrected={() => {
+        onRecorded={() => {
           setRecording(null);
-          recordBalance.reset();
           setSaved('recorded');
         }}
-        recordBalance={recordBalance}
         recording={recording}
         save={save}
       />
