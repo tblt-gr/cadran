@@ -25,7 +25,7 @@ describe('back arrow', () => {
     stubPhone(true);
     const navigate = vi.fn();
     render(
-      <AppShell path="/accounts/abc" setPath={navigate}>
+      <AppShell path="/accounts/00000000-0000-7000-8000-000000000001" setPath={navigate}>
         <p>Content</p>
       </AppShell>,
     );
@@ -51,7 +51,7 @@ describe('back arrow', () => {
     expect(screen.queryByRole('link', { name: /^Retour/ })).toBeNull();
     stubPhone(false);
     rerender(
-      <AppShell path="/accounts/abc" setPath={vi.fn()}>
+      <AppShell path="/accounts/00000000-0000-7000-8000-000000000001" setPath={vi.fn()}>
         <p>Content</p>
       </AppShell>,
     );

@@ -54,7 +54,11 @@ describe('AppShell', () => {
     ['non-calculable', false, 'Non calculable'],
   ])('keeps navigation selection independent of %s page content', (_state, busy, content) => {
     render(
-      <AppShell isNavigating={busy} path="/life-insurance/contract-id" setPath={vi.fn()}>
+      <AppShell
+        isNavigating={busy}
+        path="/portfolios/00000000-0000-7000-8000-000000000001"
+        setPath={vi.fn()}
+      >
         <p>{content}</p>
       </AppShell>,
     );

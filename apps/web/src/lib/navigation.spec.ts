@@ -13,12 +13,11 @@ describe('navigationItems', () => {
   });
 
   it.each([
-    ['/accounts/account-id', '/accounts'],
+    ['/accounts/00000000-0000-7000-8000-000000000001', '/accounts'],
     ['/accounts/groups', '/accounts'],
-    ['/portfolios/portfolio-id', '/accounts'],
+    ['/portfolios/00000000-0000-7000-8000-000000000001', '/accounts'],
     ['/investments', '/investments'],
     ['/investments/instruments', '/investments'],
-    ['/life-insurance/contract-id', '/accounts'],
     ['/budget/2026', '/budget'],
     ['/budget/2026/10', '/budget'],
     ['/transactions', '/budget'],
@@ -35,7 +34,12 @@ describe('navigationItems', () => {
   it.each([
     '/unknown',
     '/transactions/unknown',
-    '/accounts/id/unknown',
+    '/accounts/00000000-0000-7000-8000-000000000001/unknown',
+    '/accounts/not-a-uuid',
+    '/portfolios/not-a-uuid',
+    '/budget/unknown',
+    '/parameters/unknown',
+    '/life-insurance/00000000-0000-7000-8000-000000000001',
     '/reports',
     '/reports/annual/2026',
   ])('does not select a destination for unrelated route %s', (path) => {

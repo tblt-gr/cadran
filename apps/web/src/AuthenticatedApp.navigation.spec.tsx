@@ -243,6 +243,33 @@ describe('AuthenticatedApp lazy navigation', () => {
     expect(window.location.pathname).toBe('/');
   });
 
+  it.each([
+    ['/accounts/', '/accounts', 'Contenu des comptes'],
+    ['/investments//?year=2026#top', '/investments?year=2026#top', 'Contenu des investissements'],
+  ])('renders %s as its page and shows the canonical %s', async (entered, canonical, content) => {
+    window.history.replaceState({}, '', entered);
+    renderApp();
+    await act(async () => {
+      gates.accounts.open();
+      gates.investments.open();
+    });
+
+    await screen.findByText(content);
+    const { pathname, search, hash } = window.location;
+    expect(`${pathname}${search}${hash}`).toBe(canonical);
+  });
+
+  it('shows the 404 page for an account id that is not a UUID, without asking the API', async () => {
+    window.history.replaceState({}, '', '/accounts/not-a-uuid');
+    renderApp();
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Page introuvable' })).toBeTruthy();
+    const fetched = vi
+      .mocked(fetch)
+      .mock.calls.map(([input]) => String((input as Request).url ?? input));
+    expect(fetched.filter((url) => url.includes('not-a-uuid'))).toEqual([]);
+  });
+
   describe('chunk load failure', () => {
     beforeEach(() => {
       // React logs every error it hands to a boundary.

@@ -10,6 +10,7 @@ import { RouteSuspense } from '@/components/layout/route-suspense/RouteSuspense'
 import { RouteLoadErrorState } from '@/features/foundation/RouteLoadErrorState';
 import { PlaceholderPage } from '@/features/not-found/PlaceholderPage';
 import { getRouteTitleKey } from '@/lib/navigation';
+import { normalizePath } from '@/lib/routeTable';
 import { DashboardPageFallback } from '@/features/dashboard/DashboardPageFallback';
 
 const noop = () => undefined;
@@ -21,7 +22,7 @@ const noop = () => undefined;
  * requested before authentication is known; navigation stays inert until then.
  */
 export function SessionProbeSkeleton() {
-  const path = window.location.pathname;
+  const path = normalizePath(window.location.pathname);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const matched = matchAuthenticatedRoute(buildAuthenticatedRoutes(timeZone), path);
   const isDashboard = path === '/';
