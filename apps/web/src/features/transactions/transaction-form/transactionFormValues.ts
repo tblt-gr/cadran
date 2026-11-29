@@ -88,12 +88,32 @@ export function initialTransactionValues(
   accounts: Account[],
   today: string,
 ): TransactionFormValues {
+  return formValues(transaction, accounts, today, standaloneNature(transaction?.nature));
+}
+
+/**
+ * The editable part of a saved refund. The server freezes its amount and splits, so the draft
+ * takes the adjustment nature, which puts no sign rule on them.
+ */
+export function initialRefundEditValues(
+  transaction: Transaction,
+  accounts: Account[],
+  today: string,
+): TransactionFormValues {
+  return formValues(transaction, accounts, today, 'ADJUSTMENT');
+}
+
+function formValues(
+  transaction: Transaction | undefined,
+  accounts: Account[],
+  today: string,
+  nature: TransactionFormValues['nature'],
+): TransactionFormValues {
   // A saved split was accepted only with a category matching the transaction sign,
   // and a used category can no longer change type: the sign tells its type.
   const savedCategoryType =
     transaction === undefined ? null : categoryTypeForAmount(transaction.amount.value);
 
-  const nature = standaloneNature(transaction?.nature);
   // Amounts are shown the way they are typed: an expense without its minus.
   const direction = resolveDirection(nature, null);
 

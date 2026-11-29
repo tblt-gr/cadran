@@ -1,11 +1,9 @@
-import { unwrap } from '@/lib/apiRequest';
 import { MonthStepper } from '@/features/transactions/month-stepper/MonthStepper';
 import { TransactionFilters } from '@/features/transactions/transaction-filters/TransactionFilters';
 import { useTransactionFilters } from '@/features/transactions/transaction-filters/useTransactionFilters';
-import { listAccounts, type Account, type CreateTransactionRequest } from '@cadran/api-client';
+import { type Account, type CreateTransactionRequest } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { accountRequestError } from '@/features/accounts/accountError';
 import {
   BulkSelectionPen,
   BulkSelectionToolbar,
@@ -18,6 +16,7 @@ import {
   transactionErrorDay,
   transactionErrorKind,
 } from '@/features/transactions/transactionError';
+import { listActiveAccounts } from '@/features/transactions/transactionAccounts';
 import { AccountMovementsSection } from '@/features/accounts/account-detail/account-movements-section/AccountMovementsSection';
 import { useAccountMovements } from '@/features/accounts/account-detail/account-movements/useAccountMovements';
 import { useAccountDetailMutations } from '@/features/accounts/account-detail/useAccountDetailMutations';
@@ -83,13 +82,7 @@ export function AccountLedger({
 
   const activeAccounts = useQuery({
     queryKey: ['accounts', 'account-detail-transfer'],
-    queryFn: async ({ signal }) => {
-      const result = await listAccounts({
-        query: { includeArchived: false, includeClosed: false, page: 1, pageSize: 100 },
-        signal,
-      });
-      return unwrap(result, accountRequestError);
-    },
+    queryFn: ({ signal }) => listActiveAccounts(signal),
   });
   const transferAccounts = [
     account,

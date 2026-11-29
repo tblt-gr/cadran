@@ -41,7 +41,14 @@ export function TransactionEditor({
   const { t } = useTranslation();
   const creating = transaction === undefined;
 
-  const Form = transaction?.nature === 'REFUND' ? RefundEditForm : TransactionForm;
+  const common = {
+    accounts,
+    onSubmit,
+    pending,
+    submitError,
+    submitErrorDay,
+    submitErrorDetail,
+  };
 
   return (
     <Modal
@@ -49,18 +56,17 @@ export function TransactionEditor({
       intent={creating ? 'create' : 'edit'}
       title={t(creating ? 'transactions.form.createTitle' : 'transactions.form.editTitle')}
     >
-      <Form
-        accounts={accounts}
-        defaults={defaults}
-        defaultAccountId={defaultAccountId}
-        key={creating ? 'create' : transaction.id}
-        onSubmit={onSubmit}
-        pending={pending}
-        submitError={submitError}
-        submitErrorDay={submitErrorDay}
-        submitErrorDetail={submitErrorDetail}
-        transaction={transaction}
-      />
+      {transaction?.nature === 'REFUND' ? (
+        <RefundEditForm {...common} key={transaction.id} transaction={transaction} />
+      ) : (
+        <TransactionForm
+          {...common}
+          defaults={defaults}
+          defaultAccountId={defaultAccountId}
+          key={creating ? 'create' : transaction.id}
+          transaction={transaction}
+        />
+      )}
     </Modal>
   );
 }

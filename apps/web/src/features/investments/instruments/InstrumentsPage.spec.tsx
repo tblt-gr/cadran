@@ -404,4 +404,39 @@ describe('InstrumentsPage', () => {
     expect(await screen.findByRole('button', { name: 'Enregistrer quand même' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Créer quand même' })).toBeNull();
   });
+
+  it('writes the filters to the URL without adding history and restores them', async () => {
+    setup();
+    window.history.replaceState({}, '', '/investments/instruments?keep=1#part');
+    const entries = window.history.length;
+    const first = renderPage();
+    await screen.findByText(instrument.name);
+
+    fireEvent.change(screen.getByLabelText('Rechercher un instrument'), {
+      target: { value: 'monde' },
+    });
+    await waitFor(() => expect(window.location.search).toBe('?keep=1&q=monde'));
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Tous' }));
+    await waitFor(() => expect(window.location.search).toBe('?keep=1&q=monde&status=all'));
+    expect(window.location.hash).toBe('#part');
+    expect(window.history.length).toBe(entries);
+
+    first.unmount();
+    renderPage();
+    expect((screen.getByLabelText('Rechercher un instrument') as HTMLInputElement).value).toBe(
+      'monde',
+    );
+    await waitFor(() =>
+      expect(api.listInstruments.mock.lastCall?.[0].query).toMatchObject({
+        q: 'monde',
+        status: 'all',
+      }),
+    );
+
+    fireEvent.change(screen.getByLabelText('Rechercher un instrument'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Actifs' }));
+    await waitFor(() => expect(window.location.search).toBe('?keep=1'));
+  });
 });

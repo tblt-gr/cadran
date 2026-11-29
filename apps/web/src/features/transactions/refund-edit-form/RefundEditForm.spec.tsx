@@ -1,7 +1,9 @@
 import type { Account, Transaction } from '@cadran/api-client';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { AMOUNT_MASK, setAmountsHidden } from '@/lib/amountPrivacy';
+import { formatAmount } from '@/lib/decimal';
 import { RefundEditForm } from './RefundEditForm';
 vi.mock('@/features/auth/useWorkspaceTimeZone', () => ({ useWorkspaceTimeZone: () => 'UTC' }));
 const account = {
@@ -49,7 +51,72 @@ const transaction = {
   reconciledIntoId: null,
 } as Transaction;
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setAmountsHidden(false);
+});
+
+const allocated = {
+  ...transaction,
+  splits: [
+    {
+      id: 'split',
+      categoryId: 'category',
+      categoryLabel: 'Courses',
+      amount: transaction.amount,
+      analyticAxes: [],
+      note: null,
+      categoryColor: null,
+      categoryIcon: null,
+    },
+  ],
+} as unknown as Transaction;
+
+function renderForm(value: Transaction, submit = vi.fn()) {
+  render(
+    <RefundEditForm
+      accounts={[account]}
+      transaction={value}
+      onSubmit={submit}
+      pending={false}
+      submitError={null}
+    />,
+  );
+  return submit;
+}
+
+const shown = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value;
+
+it('shows the frozen amounts formatted', () => {
+  renderForm(allocated);
+  const expected = formatAmount('1.50', 'EUR', 'fr');
+  expect(expected).not.toBe('1.50');
+  expect(shown('Montant')).toBe(expected);
+  expect(shown('Courses')).toBe(expected);
+});
+
+it('masks the frozen amounts when amounts are hidden', () => {
+  setAmountsHidden(true);
+  renderForm(allocated);
+  expect(shown('Montant')).toBe(AMOUNT_MASK);
+  expect(shown('Courses')).toBe(AMOUNT_MASK);
+});
+
+it('keeps two changes made before a render and the saved pending state', () => {
+  const submit = renderForm({ ...transaction, state: 'PENDING' });
+  act(() => {
+    fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: 'Correction' } });
+    fireEvent.change(screen.getByLabelText('Tiers'), { target: { value: 'Marchand' } });
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+  expect(submit).toHaveBeenCalledWith(
+    expect.objectContaining({
+      rawLabel: 'Correction',
+      counterparty: 'Marchand',
+      state: 'PENDING',
+    }),
+  );
+});
 it('edits metadata and account while retaining the refund amount and original', () => {
   const submit = vi.fn();
   render(

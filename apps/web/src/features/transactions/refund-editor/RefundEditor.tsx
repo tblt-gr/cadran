@@ -40,6 +40,11 @@ export function RefundEditor({ accounts, close, onSaved, transaction }: RefundEd
       });
       return unwrap(result, transactionRequestError);
     },
+    // A fresh proposal remounts the form and drops the draft: only an explicit invalidation may
+    // bring one, and a reopened editor never reuses a cached one.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    gcTime: 0,
   });
   // Lives in the editor, above the form that remounts with each fresh proposal.
   const submission = useSubmissionKey();

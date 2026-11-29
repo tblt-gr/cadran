@@ -4289,6 +4289,12 @@
       "save": "Save",
       "saving": "Saving…"
     },
+    "actionErrors": {
+      "archive": "The recurring transaction could not be archived.",
+      "restore": "The recurring transaction could not be restored.",
+      "dismiss": "The suggestion could not be hidden.",
+      "undoDismissal": "The suggestion could not be brought back."
+    },
     "errors": {
       "archived": "This recurring transaction is archived. Restore it before editing it.",
       "duplicate": "This recurrence already exists.",

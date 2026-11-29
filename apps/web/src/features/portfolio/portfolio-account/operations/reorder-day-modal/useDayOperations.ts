@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
 
 const PAGE_SIZE = 100;
+/** 10,000 operations a day. */
+const MAX_PAGES = 100;
 
 /** Reads the complete active set for a day, independently of table filters and pagination. */
 export function useDayOperations(accountId: string, tradeDate: string) {
@@ -11,9 +13,7 @@ export function useDayOperations(accountId: string, tradeDate: string) {
     queryKey: ['portfolio-operation-day', accountId, tradeDate],
     queryFn: async ({ signal }) => {
       const items: PortfolioOperation[] = [];
-      let page = 1;
-      let total = 0;
-      do {
+      for (let page = 1; page <= MAX_PAGES; page += 1) {
         const result = await listPortfolioOperations({
           path: { accountId },
           query: {
@@ -27,12 +27,17 @@ export function useDayOperations(accountId: string, tradeDate: string) {
         });
         const data = unwrap(result, operationRequestError);
         items.push(...data.items);
-        total = data.total;
-        page += 1;
-      } while (items.length < total);
-      return items
-        .filter((item) => item.state === 'ACTIVE')
-        .sort((left, right) => left.sequence - right.sequence);
+        if (items.length >= data.total) return activeInOrder(items);
+        if (data.items.length === 0) break;
+      }
+      // Reordering a partial day would be wrong: fail instead of returning what was read.
+      throw new Error('The operation day listing is incomplete.');
     },
   });
+}
+
+function activeInOrder(items: PortfolioOperation[]): PortfolioOperation[] {
+  return items
+    .filter((item) => item.state === 'ACTIVE')
+    .sort((left, right) => left.sequence - right.sequence);
 }

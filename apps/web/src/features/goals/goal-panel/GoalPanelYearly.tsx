@@ -23,7 +23,7 @@ export function GoalPanelYearly({ year, evaluations, goals, handlers }: Props) {
 
   if (evaluations === undefined || goals === undefined) {
     return (
-      <GoalPanelSection title={title}>
+      <GoalPanelSection goalIds={[]} title={title}>
         {skeletonRows.map((index) => (
           <GoalRow handlers={handlers} key={index} row={null} />
         ))}
@@ -37,7 +37,7 @@ export function GoalPanelYearly({ year, evaluations, goals, handlers }: Props) {
   );
   if (rows.length === 0) return <p className={styles.empty}>{t('goals.panel.emptyYear')}</p>;
   return (
-    <GoalPanelSection title={title}>
+    <GoalPanelSection goalIds={rows.map((row) => row.evaluation.goalId)} title={title}>
       {rows.map((row) => (
         <GoalRow handlers={handlers} key={row.evaluation.goalId} row={row} />
       ))}

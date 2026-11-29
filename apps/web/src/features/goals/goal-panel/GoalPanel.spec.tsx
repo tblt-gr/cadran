@@ -848,7 +848,8 @@ describe('GoalPanel multi-year', () => {
       true,
     );
     fireEvent.click(yearItem('2024').querySelector('summary')!);
-    await waitFor(() => expect(yearItem('2024').open).toBe(true));
+    // The opened year joins the scope once its toggle event has been handled.
+    await waitFor(() => expect(all).toHaveProperty('indeterminate', true));
     fireEvent.click(all);
     expect(screen.getByText('2 objectifs sélectionnés')).toBeTruthy();
     fireEvent.click(pen);
@@ -857,6 +858,31 @@ describe('GoalPanel multi-year', () => {
     ).toBeNull();
     fireEvent.click(pen);
     expect(screen.getByText('0 objectif sélectionné')).toBeTruthy();
+  });
+
+  it('deselects the goals of a collapsed year before a bulk stop', async () => {
+    answerPerYear({ '2024': [evaluation(g5)], '2026': [evaluation(g4)] });
+    api.bulkStopGoals.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+    renderPanel({ kind: 'years', years: [2024, 2026] });
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'Sélectionner les objectifs affichés' }));
+    const all = screen.getByRole('checkbox', { name: 'Sélectionner tous les objectifs affichés' });
+    fireEvent.click(all);
+    fireEvent.click(yearItem('2024').querySelector('summary')!);
+    await waitFor(() => expect(all).toHaveProperty('indeterminate', true));
+    fireEvent.click(all);
+    expect(screen.getByText('2 objectifs sélectionnés')).toBeTruthy();
+
+    fireEvent.click(yearItem('2024').querySelector('summary')!);
+    expect(await screen.findByText('1 objectif sélectionné')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Arrêter 1 objectif' }));
+    fireEvent.click(modal.getByRole('button', { name: 'Arrêter' }));
+    await waitFor(() => expect(api.bulkStopGoals).toHaveBeenCalledOnce());
+    expect(
+      api.bulkStopGoals.mock.calls[0]![0].body.items.map((item: { goalId: string }) => item.goalId),
+    ).toEqual([g4.id]);
   });
 
   it('asks for one year per request and lists one accordion item per year, the last one open', async () => {

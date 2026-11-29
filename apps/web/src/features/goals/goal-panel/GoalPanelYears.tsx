@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure/Disclosure';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
+import { VisibleGoals } from '@/features/goals/bulk-selection/VisibleGoals';
 import { buildRows, indexSummaries } from './goalPanelModel';
 import { GoalRow } from './GoalRow';
 import type { GoalRowHandlers } from './GoalRowActions';
@@ -65,6 +66,10 @@ export function GoalPanelYears({ years, evaluations, goals, handlers, onStop }: 
             spread
             title={String(year)}
           >
+            <VisibleGoals
+              ids={open.has(year) ? rows.map((row) => row.evaluation.goalId) : []}
+              source={`year-${year}`}
+            />
             {!loaded ? (
               <ul className={styles.rows}>
                 {skeletonRows.map((index) => (

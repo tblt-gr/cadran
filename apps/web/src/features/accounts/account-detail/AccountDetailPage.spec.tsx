@@ -1394,4 +1394,32 @@ describe('AccountDetailPage', () => {
       ).toBe('false'),
     );
   });
+
+  it('offers the 101st active account as a transfer destination', async () => {
+    const others = Array.from({ length: 100 }, (_, index) => ({
+      ...otherAccount,
+      id: `other-${index + 1}`,
+      label: `Compte ${index + 1}`,
+    }));
+    const all = [account, ...others];
+    api.listAccounts.mockImplementation(({ query }: { query: { page: number } }) =>
+      success({
+        items: all.slice((query.page - 1) * 100, query.page * 100),
+        page: query.page,
+        pageSize: 100,
+        total: all.length,
+      }),
+    );
+    renderPage();
+    await loaded();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nouveau virement' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nouveau virement' });
+
+    expect(
+      await within(within(dialog).getByLabelText('Compte de destination')).findByRole('option', {
+        name: 'Compte 100',
+      }),
+    ).toBeTruthy();
+  });
 });

@@ -1,6 +1,6 @@
 import type { Account, RefundableTransaction, Transaction } from '@cadran/api-client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { RefundEditor } from './RefundEditor';
@@ -40,7 +40,7 @@ const proposal: RefundableTransaction = {
 function renderEditor(onSaved: () => Promise<void> = vi.fn(), close: () => void = vi.fn()) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <RefundEditor
         accounts={[account]}
@@ -50,6 +50,7 @@ function renderEditor(onSaved: () => Promise<void> = vi.fn(), close: () => void 
       />
     </QueryClientProvider>,
   );
+  return { ...view, queryClient };
 }
 
 describe('RefundEditor', () => {
@@ -95,6 +96,32 @@ describe('RefundEditor', () => {
 
     await waitFor(() => expect(api.createTransactionRefund).toHaveBeenCalled());
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  });
+
+  it('keeps the draft on focus and reseeds it on an explicit invalidation', async () => {
+    api.getTransactionRefundable.mockResolvedValue({ response: { ok: true }, data: proposal });
+    const { queryClient } = renderEditor();
+    const label = (await screen.findByLabelText('Libellé')) as HTMLInputElement;
+    fireEvent.change(label, { target: { value: 'Brouillon' } });
+
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await act(() => Promise.resolve());
+
+    expect(api.getTransactionRefundable).toHaveBeenCalledTimes(1);
+    expect((screen.getByLabelText('Libellé') as HTMLInputElement).value).toBe('Brouillon');
+
+    // The proposal is stamped to the millisecond: a later answer must not share it.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await act(() => queryClient.invalidateQueries({ queryKey: ['transaction-refundable'] }));
+
+    await waitFor(() =>
+      expect((screen.getByLabelText('Libellé') as HTMLInputElement).value).not.toBe('Brouillon'),
+    );
+    expect(api.getTransactionRefundable).toHaveBeenCalledTimes(2);
+    focusManager.setFocused(undefined);
   });
 
   describe('idempotency', () => {

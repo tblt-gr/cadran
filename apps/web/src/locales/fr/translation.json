@@ -4289,6 +4289,12 @@
       "save": "Enregistrer",
       "saving": "Enregistrement…"
     },
+    "actionErrors": {
+      "archive": "La récurrence n’a pas pu être archivée.",
+      "restore": "La récurrence n’a pas pu être restaurée.",
+      "dismiss": "La proposition n’a pas pu être masquée.",
+      "undoDismissal": "La proposition n’a pas pu être rétablie."
+    },
     "errors": {
       "archived": "Cette récurrence est archivée. Restaurez-la avant de la modifier.",
       "duplicate": "Cette récurrence existe déjà.",
