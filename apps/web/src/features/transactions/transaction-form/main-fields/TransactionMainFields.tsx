@@ -1,18 +1,14 @@
 import type { Account, CreateTransactionRequest } from '@cadran/api-client';
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/ui/form-layout/FormField';
-import {
-  hasRecordedAmount,
-  SignedAmountHint,
-} from '@/components/ui/signed-amount-hint/SignedAmountHint';
 import { formatAmount } from '@/lib/decimal';
-import { InsufficientBalanceMessage } from '@/features/transactions/insufficient-balance/InsufficientBalanceMessage';
 import type { AmountDirection } from '@/lib/signedAmount';
 import type {
   TransactionFormErrors,
   TransactionFormValues,
 } from '@/features/transactions/transaction-form/transactionFormValues';
+import { TransactionAmountField } from './amount-field/TransactionAmountField';
 import { TransactionLabelFields } from './label-fields/TransactionLabelFields';
 import styles from './TransactionMainFields.module.css';
 
@@ -78,12 +74,6 @@ export function TransactionMainFields({
 }: TransactionMainFieldsProps) {
   const { t, i18n } = useTranslation();
   const errorId = useId();
-  const amountInput = useRef<HTMLInputElement>(null);
-  const refused = insufficient?.refused === true;
-
-  useEffect(() => {
-    if (refused) amountInput.current?.focus();
-  }, [refused]);
 
   // The exact balance the server reports for an account, when it can be calculated.
   const accountOptionLabel = (account: Account) => {
@@ -170,54 +160,14 @@ export function TransactionMainFields({
         values={values}
       />
 
-      <FormField
-        error={
-          (showErrors && errors.amountValue) || insufficient ? (
-            <>
-              {showErrors && errors.amountValue ? (
-                <span className={styles.line}>{t('transactions.validation.amount')}</span>
-              ) : null}
-              {insufficient ? (
-                <span className={styles.line}>
-                  <InsufficientBalanceMessage date={insufficient.day} />
-                </span>
-              ) : null}
-            </>
-          ) : undefined
-        }
-        label={t('transactions.fields.amount')}
-      >
-        {({ fieldId, describedBy }) => (
-          <>
-            <input
-              aria-describedby={
-                [
-                  hasRecordedAmount(values.amountValue) ? `${errorId}-amountHint` : null,
-                  describedBy,
-                ]
-                  .filter(Boolean)
-                  .join(' ') || undefined
-              }
-              aria-invalid={(showErrors && errors.amountValue) || insufficient ? true : undefined}
-              autoComplete="off"
-              id={fieldId}
-              inputMode="decimal"
-              onChange={(event) => set('amountValue', event.target.value)}
-              ref={amountInput}
-              spellCheck={false}
-              value={values.amountValue}
-            />
-            {/* Stays beside an overdraft warning: the figure is what caused it. */}
-            <SignedAmountHint
-              assetCode={amountAssetCode}
-              direction={direction}
-              id={`${errorId}-amountHint`}
-              recordedOnly
-              typed={values.amountValue}
-            />
-          </>
-        )}
-      </FormField>
+      <TransactionAmountField
+        assetCode={amountAssetCode}
+        direction={direction}
+        insufficient={insufficient}
+        invalid={showErrors && Boolean(errors.amountValue)}
+        onChange={(value) => set('amountValue', value)}
+        value={values.amountValue}
+      />
 
       <FormField
         error={showErrors && errors.nature ? t('transactions.validation.nature') : undefined}

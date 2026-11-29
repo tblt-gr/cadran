@@ -9,13 +9,9 @@ import type {
   RecurrenceCandidate,
   UpdateRecurrenceRequest,
 } from '@cadran/api-client';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRecurrenceCategory } from '@/features/recurrences/useRecurrenceCategory';
-import {
-  hasRecordedAmount,
-  SignedAmountHint,
-} from '@/components/ui/signed-amount-hint/SignedAmountHint';
 import { isCanonicalDecimal, isCanonicalUnsignedDecimal, isZeroDecimal } from '@/lib/decimal';
 import { toSignedAmount } from '@/lib/signedAmount';
 import {
@@ -26,6 +22,7 @@ import {
   type FormValues,
 } from './recurrenceFormValues';
 import { RecurrenceAdvancedFields } from './RecurrenceAdvancedFields';
+import { RecurrenceAmountField } from './RecurrenceAmountField';
 import { recurrenceRequest } from './recurrenceRequest';
 import { RecurrenceScheduleFields } from './RecurrenceScheduleFields';
 import { RecurrenceTransactionFields } from './RecurrenceTransactionFields';
@@ -50,7 +47,6 @@ export function RecurrenceForm({
   submitError,
 }: RecurrenceFormProps) {
   const { t } = useTranslation();
-  const amountHintId = useId();
   const [values, setValues] = useState(() => initialValues(accounts, candidate, recurrence));
   const [showErrors, setShowErrors] = useState(false);
   const editing = recurrence !== undefined;
@@ -164,39 +160,13 @@ export function RecurrenceForm({
             />
           )}
         </FormField>
-        <FormField
-          error={
-            showErrors && errors.expectedAmount ? t('recurrences.validation.amount') : undefined
-          }
-          // An invalid amount records nothing, so the figure and the error never compete.
-          hint={
-            hasRecordedAmount(values.expectedAmount) ? (
-              <SignedAmountHint
-                assetCode={
-                  accounts.find((account) => account.id === values.accountId)?.assetCode ?? ''
-                }
-                direction={direction}
-                id={amountHintId}
-                recordedOnly
-                typed={values.expectedAmount}
-              />
-            ) : undefined
-          }
-          label={t('recurrences.fields.amount')}
-        >
-          {({ fieldId, describedBy }) => (
-            <input
-              aria-describedby={describedBy}
-              aria-invalid={showErrors && errors.expectedAmount ? true : undefined}
-              autoComplete="off"
-              id={fieldId}
-              inputMode="decimal"
-              onChange={(event) => set('expectedAmount', event.target.value)}
-              spellCheck={false}
-              value={values.expectedAmount}
-            />
-          )}
-        </FormField>
+        <RecurrenceAmountField
+          assetCode={accounts.find((account) => account.id === values.accountId)?.assetCode ?? ''}
+          direction={direction}
+          invalid={showErrors && errors.expectedAmount}
+          onChange={(value) => set('expectedAmount', value)}
+          value={values.expectedAmount}
+        />
 
         <label>
           <span>{t('recurrences.fields.direction')}</span>
