@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --config vite.sw.config.ts && node scripts/write-sw-precache.mjs && node scripts/check-bundle-budget.mjs",
-    "lint": "oxlint && pnpm lint:css-tokens",
+    "lint": "oxlint && pnpm lint:css-tokens && pnpm lint:features",
     "lint:css-tokens": "node scripts/check-css-tokens.mjs",
+    "lint:features": "node scripts/check-feature-dependencies.mjs",
     "test": "vitest run",
     "typecheck": "tsc -b --pretty false",
     "preview": "vite preview"

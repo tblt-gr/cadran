@@ -11,8 +11,8 @@ import { GroupForm } from '@/features/accounts/groups/group-form/GroupForm';
 import { GroupPageActions } from '@/features/accounts/groups/group-page-actions/GroupPageActions';
 import { GroupTree } from '@/features/accounts/groups/group-tree/GroupTree';
 import { GroupTreeSkeleton } from '@/features/accounts/groups/group-tree/GroupTreeSkeleton';
-import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
-import { groupErrorKind, GroupRequestError } from '@/features/accounts/groups/groupError';
+import { listAllAccountGroups } from '@/features/account-groups/listAllAccountGroups';
+import { groupErrorKind, GroupRequestError } from '@/features/account-groups/groupError';
 import { GroupsState } from '@/features/accounts/groups/groups-state/GroupsState';
 import { useAccountGroupWrites } from '@/features/accounts/groups/useAccountGroupWrites';
 import {

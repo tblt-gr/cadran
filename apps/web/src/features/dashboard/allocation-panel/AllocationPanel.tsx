@@ -1,8 +1,8 @@
 import type { NetWorth } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GroupingModeToggle } from '@/features/accounts/grouping-mode/GroupingModeToggle';
-import { useGroupingMode } from '@/features/accounts/grouping-mode/useGroupingMode';
+import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
+import { useGroupingMode } from '@/features/account-groups/grouping-mode/useGroupingMode';
 import {
   AllocationCharts,
   type ChartView,

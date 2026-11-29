@@ -1,7 +1,7 @@
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { Icon } from '@/components/ui/icon/Icon';
 import { ColorDot } from '@/components/ui/color-dot/ColorDot';
-import { groupColor } from '@/features/accounts/group-color';
+import { groupColor } from '@/features/account-groups/group-color';
 import styles from './GroupMarker.module.css';
 
 function tileStyle(color: string) {

@@ -1,7 +1,7 @@
 import type { AccountGroup } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { listAllAccountGroups } from '@/features/accounts/groups/listAllAccountGroups';
+import { listAllAccountGroups } from '@/features/account-groups/listAllAccountGroups';
 import { FormField } from '@/components/ui/form-layout/FormField';
 
 interface ParentGroupFieldProps {

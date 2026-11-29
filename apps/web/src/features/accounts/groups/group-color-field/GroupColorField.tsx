@@ -1,7 +1,7 @@
 import type { AccountGroup } from '@cadran/api-client';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { canonicalGroupColor, NEW_GROUP_COLOR } from '@/features/accounts/group-color';
+import { canonicalGroupColor, NEW_GROUP_COLOR } from '@/features/account-groups/group-color';
 import styles from './GroupColorField.module.css';
 
 type ColorMode = AccountGroup['colorMode'];

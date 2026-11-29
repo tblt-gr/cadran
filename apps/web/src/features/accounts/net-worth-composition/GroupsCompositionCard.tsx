@@ -1,6 +1,6 @@
 import type { AccountOverviewComposition, AccountOverviewGroup } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { groupColor } from '@/features/accounts/group-color';
+import { groupColor } from '@/features/account-groups/group-color';
 import { NetWorthCompositionView } from './NetWorthCompositionView';
 import { useNetWorthComposition } from './useNetWorthComposition';
 

@@ -1,7 +1,7 @@
 import type { Account } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useGroupingMode } from './grouping-mode/useGroupingMode';
+import { useGroupingMode } from '@/features/account-groups/grouping-mode/useGroupingMode';
 import { useAccountsView } from './accounts-view/accountsView';
 import { AccountsViewBar } from './accounts-view-bar/AccountsViewBar';
 import { Icon } from '@/components/ui/icon/Icon';

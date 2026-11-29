@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon/Icon';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { FreshnessBadge } from '@/features/dashboard/freshness-badge/FreshnessBadge';
 import { PeriodNetWorthDelta } from '@/features/dashboard/period-net-worth-delta/PeriodNetWorthDelta';
-import { NetWorthFigure } from '@/features/dashboard/net-worth-figure/NetWorthFigure';
+import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
 import { WealthChart } from '@/features/dashboard/wealth-chart/WealthChart';
 import { WealthChartSkeleton } from '@/features/dashboard/wealth-chart/WealthChartSkeleton';
 import { NetWorthPeriodControl } from '@/features/dashboard/net-worth-period/NetWorthPeriodControl';

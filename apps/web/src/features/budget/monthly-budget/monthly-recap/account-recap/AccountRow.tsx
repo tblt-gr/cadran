@@ -1,7 +1,7 @@
 import type { MonthlyAccountValue } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
-import { ShareCell } from '@/features/accounts/groups/share-cell/ShareCell';
+import { ShareCell } from '@/features/account-groups/share-cell/ShareCell';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { formatAmount } from '@/lib/decimal';
 import styles from './AccountRecap.module.css';

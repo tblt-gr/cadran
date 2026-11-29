@@ -1,7 +1,7 @@
 import type { NetWorthAmount, NetWorthShare } from '@cadran/api-client';
-import { groupColor } from '@/features/accounts/group-color';
-import type { AllocationItem } from '@/features/accounts/grouping-mode/allocationEntries';
-import { allocationSize } from './allocationSize';
+import { groupColor } from '@/features/account-groups/group-color';
+import type { AllocationItem } from '@/features/account-groups/grouping-mode/allocationEntries';
+import { allocationSize } from '@/lib/allocationSize';
 
 export interface AllocationSlice {
   [key: string]: unknown;

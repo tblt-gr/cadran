@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
 import { AccountsViewSwitch } from '@/features/accounts/accounts-view/AccountsViewSwitch';
 import type { AccountsView } from '@/features/accounts/accounts-view/accountsView';
-import { GroupingModeToggle } from '@/features/accounts/grouping-mode/GroupingModeToggle';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
 import styles from './AccountsViewBar.module.css';
 
 interface AccountsViewBarProps {

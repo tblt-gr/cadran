@@ -5,7 +5,7 @@ import { Icon } from '@/components/ui/icon/Icon';
 import { MoveButtons } from '@/components/ui/move-buttons/MoveButtons';
 import type { useMoveFocus } from '@/hooks/use-move-focus';
 import { ColorDot } from '@/components/ui/color-dot/ColorDot';
-import { canonicalGroupColor } from '@/features/accounts/group-color';
+import { canonicalGroupColor } from '@/features/account-groups/group-color';
 import type { TreeNode } from '@/lib/tree/buildTree';
 import { GroupTreeActions } from './GroupTreeActions';
 import tree from '@/components/ui/tree-list/TreeList.module.css';

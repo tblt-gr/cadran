@@ -10,7 +10,7 @@ import {
   useMoveAccount,
   type AccountMove,
 } from '@/features/accounts/account-overview/useMoveAccount';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
 import { AccountGroupHeading } from './AccountGroupHeading';
 import { accountGroupName } from './accountGroupName';
 import styles from './AccountGroupTable.module.css';

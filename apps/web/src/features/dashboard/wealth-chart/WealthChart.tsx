@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { CurveChart, type CurvePoint } from '@/components/ui/charts/curve-chart/CurveChart';
 import { CurveChartSkeleton } from '@/components/ui/charts/curve-chart/CurveChartSkeleton';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
-import { NetWorthFigure } from '@/features/dashboard/net-worth-figure/NetWorthFigure';
+import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
 import {
   formatAmount,
   formatCalendarDay,

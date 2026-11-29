@@ -1,4 +1,4 @@
-import { GroupMarker } from '@/features/accounts/group-marker/GroupMarker';
+import { GroupMarker } from '@/features/account-groups/group-marker/GroupMarker';
 import type { Account } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';

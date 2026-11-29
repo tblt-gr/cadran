@@ -1,6 +1,6 @@
 import { unwrap } from '@/lib/apiRequest';
 import { readAccountOverview } from '@cadran/api-client';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
 import { useQuery } from '@tanstack/react-query';
 import { accountRequestError } from '@/features/accounts/accountError';
 

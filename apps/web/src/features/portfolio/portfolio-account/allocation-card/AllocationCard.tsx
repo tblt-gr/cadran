@@ -14,7 +14,7 @@ import {
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { formatAmount, formatCalendarNumericDay } from '@/lib/decimal';
 import { formatRatioPercentage, ratioToPercent } from '@/lib/formatRatioPercentage';
-import { sliceCaption } from '@/features/dashboard/allocation-charts/sliceCaption';
+import { sliceCaption } from '@/lib/sliceCaption';
 import type { AllocationBy } from '@/features/portfolio/usePortfolioOverview';
 import { reasonLabel } from '@/features/portfolio/portfolio-account/overviewLabels';
 import {

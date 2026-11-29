@@ -1,7 +1,7 @@
 import { unwrap } from '@/lib/apiRequest';
 import { readAccountOverviewRows, type AccountOverviewGroup } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
 import { accountRequestError } from '@/features/accounts/accountError';
 
 interface AllRowsScope {

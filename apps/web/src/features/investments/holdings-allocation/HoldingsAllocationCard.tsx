@@ -10,7 +10,7 @@ import {
   geometrySize,
   isNegativeRatio,
 } from '@/components/ui/charts/allocation-breakdown/signedRatio';
-import { sliceCaption } from '@/features/dashboard/allocation-charts/sliceCaption';
+import { sliceCaption } from '@/lib/sliceCaption';
 import { formatRatioPercentage, ratioToPercent } from '@/lib/formatRatioPercentage';
 import { holdingsMoney } from '@/features/investments/holdingsFormat';
 import { sliceLabel, type AllocationCriterion } from './allocationLabels';

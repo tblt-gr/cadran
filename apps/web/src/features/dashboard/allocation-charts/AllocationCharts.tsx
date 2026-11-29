@@ -1,6 +1,6 @@
 import type { NetWorthAllocationEntry, NetWorthAmount, NetWorthReason } from '@cadran/api-client';
-import type { GroupingMode } from '@/features/accounts/grouping-mode/groupingMode';
-import { allocationEntries } from '@/features/accounts/grouping-mode/allocationEntries';
+import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
+import { allocationEntries } from '@/features/account-groups/grouping-mode/allocationEntries';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Treemap } from 'recharts';
@@ -9,7 +9,7 @@ import { Icon } from '@/components/ui/icon/Icon';
 import { useBoxSize } from '@/hooks/use-box-size';
 import { formatAmount } from '@/lib/decimal';
 import { sliceFromEntry, type AllocationSlice } from './allocationSlice';
-import { sliceCaption } from './sliceCaption';
+import { sliceCaption } from '@/lib/sliceCaption';
 import { TreemapTile } from './treemap-tile/TreemapTile';
 import styles from './AllocationCharts.module.css';
 

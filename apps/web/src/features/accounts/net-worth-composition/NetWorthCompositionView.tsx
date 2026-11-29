@@ -3,12 +3,12 @@ import { Suspense, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
-import { ShareCell } from '@/features/accounts/groups/share-cell/ShareCell';
+import { ShareCell } from '@/features/account-groups/share-cell/ShareCell';
 import chartStyles from '@/features/accounts/group-composition/GroupComposition.module.css';
-import { NetWorthFigure } from '@/features/dashboard/net-worth-figure/NetWorthFigure';
+import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
 import { formatAmount } from '@/lib/decimal';
 import { lazyComponent } from '@/lib/lazyComponent';
-import { groupColor } from '@/features/accounts/group-color';
+import { groupColor } from '@/features/account-groups/group-color';
 import { shadeWithinGroups } from './sliceColors';
 import styles from './NetWorthCompositionCard.module.css';
 

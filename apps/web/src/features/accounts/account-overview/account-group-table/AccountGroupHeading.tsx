@@ -2,9 +2,9 @@ import type { AccountOverviewGroup } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { GroupCompositionButton } from '@/features/accounts/group-composition/GroupCompositionButton';
-import { GroupMarker } from '@/features/accounts/group-marker/GroupMarker';
-import { ShareCell } from '@/features/accounts/groups/share-cell/ShareCell';
-import { NetWorthFigure } from '@/features/dashboard/net-worth-figure/NetWorthFigure';
+import { GroupMarker } from '@/features/account-groups/group-marker/GroupMarker';
+import { ShareCell } from '@/features/account-groups/share-cell/ShareCell';
+import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
 import styles from './AccountGroupHeading.module.css';
 
 interface AccountGroupHeadingProps {
