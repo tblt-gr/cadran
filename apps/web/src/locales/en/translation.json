@@ -483,7 +483,10 @@
         "MISSING_VALUATION": "Missing valuation",
         "MISSING_MONTH_VALUE": "Missing month",
         "ZERO_DENOMINATOR": "Zero total spending",
-        "NO_DATA": "No data"
+        "NO_DATA": "No data",
+        "FUTURE": "Upcoming month",
+        "NOT_IN_PROJECTION": "Not in the month projection",
+        "NO_ELIGIBLE_ACCOUNT": "No eligible account"
       },
       "indicators": {
         "cashIncome": "Income",
@@ -573,7 +576,8 @@
       },
       "goalMarksToggle": "Goal markers",
       "goalMarksError": "The goal markers could not be saved.",
-      "preferencesError": "The report preferences could not be loaded."
+      "preferencesError": "The report preferences could not be loaded.",
+      "aggregationRule": "Aggregation rule"
     },
     "multiYear": {
       "title": "Multi-year report",
@@ -595,12 +599,6 @@
       "aggregatePeriod": "Period: from January {{from}} to December {{to}}.",
       "totalIncludesProvisional": "The total includes the current month; the incomplete months setting applies to the statistics.",
       "aggregateMixedPolicy": "Multiple policies",
-      "aggregateQuality": {
-        "COMPLETE": "Complete",
-        "PARTIAL": "Partial",
-        "PROVISIONAL": "Provisional",
-        "EMPTY": "No data"
-      },
       "detailedMixedPolicy": "This period covers several versions of the indicator policy. Values stay attached to their original year.",
       "reasons": {
         "PARTIAL_YEAR": "Partial year",
@@ -635,6 +633,53 @@
       "beginningNetWorth": "Opening net worth = sum of the eligible signed valuations on the last calendar day of the previous month",
       "endNetWorth": "Net worth = sum of the eligible signed valuations on the last effective day of the month",
       "netWorthDelta": "Net worth change = closing net worth − opening net worth"
+    },
+    "scope": "Scope",
+    "scopes": {
+      "cashIncome": "Posted, non-voided income on the accounts in the cash scope of the applicable indicator policy, in this workspace and month",
+      "nonCashBenefits": "Posted, non-voided income on the accounts outside the cash scope of the applicable indicator policy, in this workspace and month",
+      "benefitSpending": "Posted, non-voided expenses, fees and refunds on the accounts outside the cash scope of the applicable indicator policy, in this workspace and month",
+      "budgetExpenses": "Posted, non-voided expenses, fees and refunds on the accounts in the cash scope, retained by budget-included categories, in this workspace and month",
+      "uncategorizedExpenses": "Posted, non-voided unsplit expenses, fees and refunds on the accounts in the cash scope, in this workspace and month",
+      "budgetSurplus": "The exact income and spending of this workspace and month",
+      "savingsTransfers": "Posted incoming transfers to savings or portfolio accounts, in this workspace and month",
+      "cashSavingsRate": "The exact income and spending of this workspace and month",
+      "savingsInflows": "Complete transfer pairs, same day and same asset, that cross the savings or portfolio boundary, in this workspace and month",
+      "savingsWithdrawals": "Complete transfer pairs, same day and same asset, that cross the savings or portfolio boundary, in this workspace and month",
+      "netSavingsTransfers": "Complete transfer pairs, same day and same asset, that cross the savings or portfolio boundary, in this workspace and month",
+      "netSavingsRate": "The exact net savings by transfers and income of this workspace and month",
+      "beginningNetWorth": "Eligible accounts of this workspace and their latest valid valuation on the last calendar day of the previous month",
+      "endNetWorth": "Eligible accounts of this workspace and their latest valid valuation on the last day of the month, or on the current workspace day while the month is running",
+      "netWorthDelta": "The exact opening and closing net worth of this workspace and month",
+      "axis": "Posted, non-voided expense, fee and refund splits of budget-included categories on the accounts in the cash scope, in this workspace and month",
+      "category": "Posted, non-voided amounts classified in the category or one of its sub-categories, on the accounts in the cash scope, in this workspace and month",
+      "group": "Eligible accounts of the group and its sub-groups, in the current group tree, and their latest valid valuation in this workspace",
+      "account": "The one account of the column and its valuations in this workspace, up to the end of the month or the current workspace day while the month is running"
+    },
+    "columnFormulas": {
+      "axis": "Axis spending = opposite of the signed sum of the expense splits carrying this analytic axis; axes may overlap and do not add up to spending",
+      "category": "Category total = signed sum of the amounts of the category and its sub-categories; an expense category is shown as the opposite, so refunds reduce it",
+      "group": "Group value = sum of the signed valuations of the eligible accounts of the group and its sub-groups on the last effective day of the month",
+      "account": "Account value = latest valid valuation of the account on the last effective day of the month"
+    },
+    "qualityValues": {
+      "COMPLETE": "Complete",
+      "PARTIAL": "Partial",
+      "PROVISIONAL": "Provisional",
+      "EMPTY": "No data"
+    },
+    "monthlyQuality": {
+      "CURRENT": "Up to date",
+      "STALE": "Outdated valuation",
+      "MISSING": "Missing valuation",
+      "WITHIN_TARGET": "Within target",
+      "ON_TARGET": "On target",
+      "OVER_TARGET": "Over target",
+      "NON_CALCULABLE": "Not calculable"
+    },
+    "upcomingNote": {
+      "included": "Planned upcoming transactions are counted as posted on their date.",
+      "excluded": "Planned upcoming transactions are never counted."
     }
   },
   "states": {

@@ -3750,6 +3750,14 @@ export type AnnualColumn = {
      */
     known: boolean;
     /**
+     * What the column sums, in English: the formula of the monthly indicator for a fixed column, one sentence per type for an axis, category, group or account column.
+     */
+    formula: string;
+    /**
+     * Records and accounts the column reads, in English.
+     */
+    scope: string;
+    /**
      * Institution of an account column, shown under its label; null for any other column.
      */
     institution?: string | null;

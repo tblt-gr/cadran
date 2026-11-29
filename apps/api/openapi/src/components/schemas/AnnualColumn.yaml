@@ -6,6 +6,8 @@ required:
   - kind
   - assetCode
   - known
+  - formula
+  - scope
 properties:
   id:
     type: string
@@ -22,6 +24,15 @@ properties:
       False when the category, group or account of the column no longer resolves:
       its cells are then null and its label is a fallback.
     type: boolean
+  formula:
+    description: >-
+      What the column sums, in English: the formula of the monthly indicator
+      for a fixed column, one sentence per type for an axis, category, group or
+      account column.
+    type: string
+  scope:
+    description: Records and accounts the column reads, in English.
+    type: string
   institution:
     description: >-
       Institution of an account column, shown under its label; null for any

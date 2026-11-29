@@ -122,7 +122,7 @@ export function AnnualCharts({
       <ChartFrame title={t('reports.annual.charts.topCategories')}>
         {topQuality !== null && topQuality !== 'COMPLETE' ? (
           <p className={styles.quality}>
-            {`${t('reports.quality')} : ${t(`reports.multiYear.aggregateQuality.${topQuality}`, { defaultValue: topQuality })}`}
+            {`${t('reports.quality')} : ${t(`reports.qualityValues.${topQuality}`, { defaultValue: topQuality })}`}
           </p>
         ) : null}
         {top.reason !== null || top.assetCode === null ? (

@@ -1,12 +1,15 @@
+import type { AnnualColumn } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import styles from './AggregateExplainModal.module.css';
+import { ColumnDefinitionFacts } from './ColumnDefinitionFacts';
+import { ColumnPeriodFacts } from './ColumnPeriodFacts';
 import { monthName } from '@/lib/monthLabel';
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'));
 
 /** Mirrors the loaded explanation element for element: labels and months real, figures pending. */
-export function AggregateExplainSkeleton({ year }: { year: number }) {
+export function AggregateExplainSkeleton({ column, year }: { column: AnnualColumn; year: number }) {
   const { i18n, t } = useTranslation();
 
   return (
@@ -36,7 +39,9 @@ export function AggregateExplainSkeleton({ year }: { year: number }) {
         </tbody>
       </table>
       <dl className={styles.facts}>
-        <dt>{t('reports.formula')}</dt>
+        <ColumnDefinitionFacts column={column} />
+        <ColumnPeriodFacts year={year} />
+        <dt>{t('reports.quality')}</dt>
         <dd>
           <SkeletonBlock className={styles.skeletonValue} />
         </dd>

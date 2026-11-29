@@ -29,6 +29,8 @@ final class AnnualReportRepresentation
                 'kind' => $column->kind,
                 'assetCode' => $column->assetCode,
                 'known' => $column->known,
+                'formula' => $column->formula,
+                'scope' => $column->scope,
                 'institution' => $column->institution,
                 'parentLabel' => $column->parentLabel,
             ], $report->columns),

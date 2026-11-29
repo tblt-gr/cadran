@@ -154,8 +154,8 @@ describe('AnnualMonthCards collapsible months', () => {
     const report: AnnualReport = {
       ...annualReport,
       columns: [
-        { id: 'cashIncome', label: 'Revenus', kind: 'FLOW', assetCode: 'EUR', known: true },
-        { id: 'budgetExpenses', label: 'Dépenses', kind: 'FLOW', assetCode: 'EUR', known: true },
+        { ...annualReport.columns[0]!, id: 'cashIncome', label: 'Revenus' },
+        { ...annualReport.columns[0]!, id: 'budgetExpenses', label: 'Dépenses' },
       ],
       rows: annualReport.rows.map((row) => ({
         ...row,

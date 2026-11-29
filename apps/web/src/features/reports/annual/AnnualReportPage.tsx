@@ -64,9 +64,8 @@ export function AnnualReportPage({ year }: AnnualReportPageProps) {
         <AnnualCharts report={report.data} />
         {explainedColumn ? (
           <AggregateExplainModal
-            assetCode={explainedColumn.assetCode}
             close={() => setExplained(null)}
-            columnId={explainedColumn.id}
+            column={explainedColumn}
             columnLabel={labelOf(explainedColumn)}
             year={year}
           />

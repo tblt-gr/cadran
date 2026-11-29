@@ -1,8 +1,10 @@
 import type { AnnualReport, MultiYearReport } from '@cadran/api-client';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { CurveChart, type CurvePoint } from '@/components/ui/charts/curve-chart/CurveChart';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { formatAnnualValue } from '@/features/reports/annual/annualFormat';
+import { netWorthCurvePoint } from '@/features/reports/annual/netWorthCurvePoint';
 import { firstDataMonth, fromFirstDataMonth } from '@/features/reports/annual/annualColumns';
 import { netWorthPoints } from '@/features/reports/annual/netWorthPoints';
 import {
@@ -11,7 +13,7 @@ import {
   type MultiYearChartsProps,
 } from '@/features/reports/multi-year/multiYearChartData';
 import styles from '@/features/reports/multi-year/MultiYearCharts.module.css';
-import { monthName, shortMonthYearLabel } from '@/lib/monthLabel';
+import { monthYearLabel } from '@/lib/monthLabel';
 
 export function netWorthAssetCode(
   annualReports: AnnualReport[] | undefined,
@@ -26,9 +28,9 @@ export function netWorthAssetCode(
 }
 
 interface NetWorthRow {
-  isOpening: boolean;
   /** `YYYY-MM` for a month, null when the row is a whole year. */
   month: string | null;
+  reason: string | null;
   value: string | null;
   year: number | null;
 }
@@ -39,8 +41,8 @@ function netWorthRows(
 ): NetWorthRow[] {
   if (!annualReports) {
     return report.years.map((entry) => ({
-      isOpening: false,
       month: null,
+      reason: entry.cells[NET_WORTH_ID]?.reason ?? null,
       value: entry.cells[NET_WORTH_ID]?.value ?? null,
       year: entry.year,
     }));
@@ -60,12 +62,21 @@ function netWorthRows(
 
       return netWorthPoints({ months, opening: netWorth.opening });
     })
-    .map(({ isOpening, point }) => ({
-      isOpening,
+    .map(({ point }) => ({
       month: point.month,
+      reason: point.value.reason,
       value: point.value.value,
       year: null,
     }));
+}
+
+/** A month is named with its year, so two Januaries stay apart; a yearly row is its year. */
+function netWorthRowLabel(row: NetWorthRow, locale: string): string {
+  return row.month === null ? String(row.year) : monthYearLabel(row.month, locale);
+}
+
+function netWorthReason(t: TFunction, reason: string | null): string | null {
+  return reason ? t(`reports.annual.reasons.${reason}`, { defaultValue: reason }) : null;
 }
 
 export function NetWorthDataTable({ annualReports, report }: MultiYearChartsProps) {
@@ -85,16 +96,13 @@ export function NetWorthDataTable({ annualReports, report }: MultiYearChartsProp
       <tbody>
         {netWorthRows(annualReports, report).map((row) => (
           <tr key={row.month ?? row.year}>
-            <th scope="row">
-              {row.month === null
-                ? row.year
-                : row.isOpening
-                  ? shortMonthYearLabel(row.month, i18n.language)
-                  : monthName(row.month, i18n.language)}
-            </th>
+            <th scope="row">{netWorthRowLabel(row, i18n.language)}</th>
             <td>
               {row.value === null ? (
-                <EmptyValue quiet label={t('reports.annual.notCalculable')} />
+                <EmptyValue
+                  label={t('reports.annual.notCalculable')}
+                  reason={netWorthReason(t, row.reason)}
+                />
               ) : (
                 formatAnnualValue(row.value, 'STOCK', assetCode, i18n.language)
               )}
@@ -109,20 +117,17 @@ export function NetWorthDataTable({ annualReports, report }: MultiYearChartsProp
 export function MultiYearNetWorthChart({ annualReports, report }: MultiYearChartsProps) {
   const { t, i18n } = useTranslation();
   const assetCode = netWorthAssetCode(annualReports, report);
-  const points: CurvePoint[] = netWorthRows(annualReports, report).map((row) => {
-    const label = row.month ?? String(row.year);
-    const text =
-      row.value === null ? null : formatAnnualValue(row.value, 'STOCK', assetCode, i18n.language);
-
-    return {
-      axisLabel: label,
-      geometryValue: row.value,
-      hitLabel: text === null ? label : `${label}, ${text}`,
-      key: label,
-      tooltipTitle: label,
-      value: text === null ? <EmptyValue quiet label={t('reports.annual.notCalculable')} /> : text,
-    };
-  });
+  const points: CurvePoint[] = netWorthRows(annualReports, report).map((row) =>
+    netWorthCurvePoint({
+      assetCode,
+      key: row.month ?? String(row.year),
+      label: netWorthRowLabel(row, i18n.language),
+      locale: i18n.language,
+      notCalculable: t('reports.annual.notCalculable'),
+      reason: netWorthReason(t, row.reason),
+      value: row.value,
+    }),
+  );
 
   return (
     <div className={styles.netWorth}>

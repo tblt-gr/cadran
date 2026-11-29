@@ -30,8 +30,24 @@ export const annualReport: AnnualReport = {
   incompleteMonths: 'exclude',
   metricPolicy: { state: 'SINGLE', version: 1, label: 'All accounts', versions: [1] },
   columns: [
-    { id: 'cashIncome', label: 'Revenus', kind: 'FLOW', assetCode: 'EUR', known: true },
-    { id: 'cashSavingsRate', label: 'Taux d’épargne', kind: 'RATE', assetCode: null, known: true },
+    {
+      id: 'cashIncome',
+      label: 'Revenus',
+      kind: 'FLOW',
+      assetCode: 'EUR',
+      known: true,
+      formula: 'cash income (server text)',
+      scope: 'income scope (server text)',
+    },
+    {
+      id: 'cashSavingsRate',
+      label: 'Taux d’épargne',
+      kind: 'RATE',
+      assetCode: null,
+      known: true,
+      formula: 'savings rate (server text)',
+      scope: 'savings rate scope (server text)',
+    },
   ],
   rows: Array.from({ length: 12 }, (_, index) => {
     const state = index < 8 ? 'COMPLETE' : index === 8 ? 'PROVISIONAL' : 'FUTURE';

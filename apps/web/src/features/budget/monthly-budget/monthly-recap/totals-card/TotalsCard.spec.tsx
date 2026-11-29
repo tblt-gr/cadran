@@ -11,6 +11,7 @@ import { TotalsCard } from './TotalsCard';
 
 const api = vi.hoisted(() => ({
   listGoalEvaluations: vi.fn(),
+  explainMonthlyKpi: vi.fn(),
   readAnnualReportPreferences: vi.fn(),
   readMonthlyProjection: vi.fn(),
 }));
@@ -300,5 +301,78 @@ describe('TotalsCard goals', () => {
     expect(
       within(rowOf('Courses')).queryByRole('button', { name: /^Créer un objectif/ }),
     ).toBeNull();
+  });
+});
+
+const explanation = (overrides: Record<string, unknown> = {}) => ({
+  kpi: 'cashIncome',
+  formula: 'server formula',
+  scope: 'server scope',
+  period: { start: '2026-08-01', end: '2026-08-31' },
+  quality: 'STALE',
+  includesUpcoming: false,
+  sourceTransactions: [],
+  ...overrides,
+});
+
+async function openExplanation() {
+  renderCard();
+  fireEvent.click(await screen.findByRole('button', { name: 'Expliquer : Revenus' }));
+  return screen.getByRole('dialog');
+}
+
+describe('MetricExplanationModal', () => {
+  beforeEach(() => {
+    api.readAnnualReportPreferences.mockResolvedValue(ok(preferences(false)));
+  });
+
+  it('shows the scope, a dated period and a translated quality', async () => {
+    api.explainMonthlyKpi.mockResolvedValue(ok(explanation()));
+    const dialog = await openExplanation();
+
+    expect(await within(dialog).findByText(/^Revenus comptabilisés et non annulés/)).toBeTruthy();
+    const times = Array.from(dialog.querySelectorAll('time'), (time) => time.textContent);
+    expect(times).toEqual(['1 août 2026', '31 août 2026']);
+    expect(within(dialog).getByText('Valorisation ancienne')).toBeTruthy();
+    expect(dialog.textContent).not.toMatch(/STALE|2026-08-01|server scope/);
+  });
+
+  it('says that planned transactions are counted when they are', async () => {
+    api.explainMonthlyKpi.mockResolvedValue(ok(explanation({ includesUpcoming: true })));
+    const dialog = await openExplanation();
+
+    expect(
+      await within(dialog).findByText(/opérations à venir planifiées sont comptées/),
+    ).toBeTruthy();
+  });
+
+  it('falls back to the raw value of an unknown quality', async () => {
+    api.explainMonthlyKpi.mockResolvedValue(ok(explanation({ quality: 'SOMETHING_NEW' })));
+    const dialog = await openExplanation();
+
+    expect(await within(dialog).findByText('SOMETHING_NEW')).toBeTruthy();
+  });
+
+  it('draws each label once, before its pending value', async () => {
+    api.explainMonthlyKpi.mockReturnValue(new Promise(() => undefined));
+    const dialog = await openExplanation();
+
+    const skeleton = within(dialog).getByTestId('metric-explanation-skeleton');
+    expect(Array.from(skeleton.querySelectorAll('dt'), (term) => term.textContent)).toEqual([
+      'Formule',
+      'Périmètre',
+      'Période',
+      'Qualité',
+    ]);
+    expect(Array.from(skeleton.children, (child) => child.tagName)).toEqual([
+      'DT',
+      'DD',
+      'DT',
+      'DD',
+      'DT',
+      'DD',
+      'DT',
+      'DD',
+    ]);
   });
 });

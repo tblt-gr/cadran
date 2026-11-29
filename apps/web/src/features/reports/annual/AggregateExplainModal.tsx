@@ -1,35 +1,36 @@
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal/Modal';
+import type { AnnualColumn } from '@cadran/api-client';
 import { useMetricPolicyLabel } from '@/features/metric-policy/useMetricPolicyLabel';
 import { AggregateExplainSkeleton } from './AggregateExplainSkeleton';
 import { AnnualCellValue } from './AnnualCellValue';
+import { ColumnDefinitionFacts } from './ColumnDefinitionFacts';
+import { ColumnPeriodFacts } from './ColumnPeriodFacts';
 import { useAnnualColumnExplanation } from './useAnnualReport';
 import styles from './AggregateExplainModal.module.css';
 import { monthName } from '@/lib/monthLabel';
 
 interface AggregateExplainModalProps {
-  assetCode: string | null;
   close: () => void;
-  columnId: string;
+  column: AnnualColumn;
   columnLabel: string;
   year: number;
 }
 
 export function AggregateExplainModal({
-  assetCode,
   close,
-  columnId,
+  column,
   columnLabel,
   year,
 }: AggregateExplainModalProps) {
   const { t, i18n } = useTranslation();
   const policyLabelOf = useMetricPolicyLabel();
-  const explanation = useAnnualColumnExplanation(year, columnId);
+  const explanation = useAnnualColumnExplanation(year, column.id);
 
   return (
     <Modal close={close} intent="detail" title={columnLabel}>
       {explanation.isPending ? (
-        <AggregateExplainSkeleton year={year} />
+        <AggregateExplainSkeleton column={column} year={year} />
       ) : explanation.isError ? (
         <div role="alert">
           <p>{t('reports.explanationError')}</p>
@@ -58,7 +59,7 @@ export function AggregateExplainModal({
                   <th scope="row">{monthName(month.month, i18n.language)}</th>
                   <td>
                     <AnnualCellValue
-                      assetCode={assetCode}
+                      assetCode={column.assetCode}
                       kind={explanation.data.kind}
                       reason={month.reason}
                       value={month.value}
@@ -78,8 +79,14 @@ export function AggregateExplainModal({
             </tbody>
           </table>
           <dl className={styles.facts}>
-            <dt>{t('reports.formula')}</dt>
-            <dd>{t(`reports.annual.formulas.${explanation.data.kind}`)}</dd>
+            <ColumnDefinitionFacts column={column} />
+            <ColumnPeriodFacts year={year} />
+            <dt>{t('reports.quality')}</dt>
+            <dd>
+              {t(`reports.qualityValues.${explanation.data.aggregate.quality}`, {
+                defaultValue: explanation.data.aggregate.quality,
+              })}
+            </dd>
             <dt>{t('reports.annual.policy')}</dt>
             <dd>
               {explanation.data.policy.state === 'MIXED'
@@ -93,7 +100,7 @@ export function AggregateExplainModal({
                 <dt>{t('reports.annual.periodEnd')}</dt>
                 <dd>
                   <AnnualCellValue
-                    assetCode={assetCode}
+                    assetCode={column.assetCode}
                     kind={explanation.data.kind}
                     reason={null}
                     value={explanation.data.aggregate.periodEnd.value}

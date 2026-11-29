@@ -445,13 +445,48 @@ describe('AnnualReportPage', () => {
     const table = await screen.findByRole('table', { name: /rapport 2026/i });
     fireEvent.click(within(table).getAllByRole('button', { name: /expliquer.*revenus/i })[0]!);
     const dialog = await screen.findByRole('dialog');
-    // The formula is French text chosen by column kind, not the backend's English sentence.
+    // The column's formula, aggregation rule and scope are French texts, not server sentences.
     expect(await within(dialog).findByText(/Total = somme des valeurs mensuelles/)).toBeTruthy();
-    expect(within(dialog).queryByText(/annual total/)).toBeNull();
+    expect(within(dialog).getByText(/^Revenus = somme des entrées comptabilisées/)).toBeTruthy();
+    expect(within(dialog).getByText(/^Revenus comptabilisés et non annulés/)).toBeTruthy();
+    expect(within(dialog).queryByText(/annual total|server text/)).toBeNull();
+    const terms = Array.from(dialog.querySelectorAll('dt'), (term) => term.textContent);
+    expect(terms).toEqual([
+      'Formule',
+      'Règle d’agrégation',
+      'Périmètre',
+      'Période',
+      'Qualité',
+      'Politique',
+    ]);
+    const times = Array.from(dialog.querySelectorAll('time'), (time) => time.textContent);
+    expect(times).toEqual(['janv. 2026', 'déc. 2026']);
+    expect(within(dialog).getByText('Provisoire')).toBeTruthy();
     // Formula and policy sit under the months table.
     const months = within(dialog).getByRole('table');
     const formula = within(dialog).getByText('Formule');
     expect(months.compareDocumentPosition(formula) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('draws the known explanation rows while the figures load', async () => {
+    api.explainAnnualReportColumn.mockReturnValue(new Promise(() => undefined));
+    renderPage();
+    const table = await screen.findByRole('table', { name: /rapport 2026/i });
+    fireEvent.click(within(table).getAllByRole('button', { name: /expliquer.*revenus/i })[0]!);
+    const skeleton = within(screen.getByRole('dialog')).getByTestId('aggregate-explain-skeleton');
+    const pairs = Array.from(skeleton.querySelectorAll('dt'), (term) => [
+      term.textContent,
+      term.nextElementSibling?.textContent !== '',
+    ]);
+    expect(pairs.slice(0, 5)).toEqual([
+      ['Formule', true],
+      ['Règle d’agrégation', true],
+      ['Périmètre', true],
+      ['Période', true],
+      ['Qualité', false],
+    ]);
+    expect(pairs).toHaveLength(6);
+    expect(within(skeleton).getAllByText('Formule')).toHaveLength(1);
   });
 
   it('keeps the table title outside the horizontally scrolling region', async () => {
