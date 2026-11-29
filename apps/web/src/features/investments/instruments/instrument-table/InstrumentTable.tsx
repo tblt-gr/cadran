@@ -15,8 +15,8 @@ export function InstrumentTable({ items, onEdit, onStatus }: Props) {
   const { t } = useTranslation();
   const T = 'investments.instruments';
   return (
-    <div className={`card ${styles.panel}`}>
-      <div className={styles.scroll}>
+    <div className={`card data-panel ${styles.panel}`}>
+      <div className="data-scroll">
         <table>
           <caption className="sr-only">{t('investments.tabs.instruments')}</caption>
           <thead>

@@ -16,13 +16,3 @@
   color: var(--text-secondary);
   line-height: var(--line-height-body);
 }
-
-.alert {
-  margin: var(--spacing-none);
-  padding: var(--spacing-3) var(--spacing-4);
-  border: var(--border-line-subtle);
-  border-color: var(--negative);
-  border-radius: var(--radius-control);
-  color: var(--negative);
-  background: var(--negative-soft);
-}

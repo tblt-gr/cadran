@@ -86,7 +86,7 @@ export function TransactionForm({
       {submitError && !refused ? (
         <TransactionSubmitError
           accountId={resolved.accountId}
-          className={styles.alert}
+          className="form-alert"
           kind={submitError}
           detail={submitErrorDetail}
         />

@@ -8,9 +8,13 @@ export function InstrumentsPageSkeleton({ status }: { status: string }) {
   const { t } = useTranslation();
   const headers = ['name', 'isin', 'ticker', 'type', 'class', 'region', 'currency', 'status'];
   return (
-    <div aria-busy="true" className={`card ${styles.panel}`} data-testid="instruments-skeleton">
+    <div
+      aria-busy="true"
+      className={`card data-panel ${styles.panel}`}
+      data-testid="instruments-skeleton"
+    >
       <SkeletonStatus>{status}</SkeletonStatus>
-      <div className={styles.scroll}>
+      <div className="data-scroll">
         <table>
           <caption className="sr-only">{t('investments.tabs.instruments')}</caption>
           <thead>

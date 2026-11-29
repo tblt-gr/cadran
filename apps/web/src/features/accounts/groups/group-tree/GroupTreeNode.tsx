@@ -6,6 +6,7 @@ import { ColorDot } from '@/components/ui/color-dot/ColorDot';
 import { canonicalGroupColor } from '@/features/accounts/group-color';
 import type { TreeNode } from '@/lib/tree/buildTree';
 import { GroupTreeActions } from './GroupTreeActions';
+import tree from '@/components/ui/tree-list/TreeList.module.css';
 import styles from './GroupTree.module.css';
 
 interface GroupTreeNodeProps {
@@ -44,8 +45,8 @@ export function GroupTreeNode({
   const siblingIds = active.map((item) => item.id);
 
   return (
-    <li className={styles.node}>
-      <div className={styles.row} data-archived={archived} data-marker>
+    <li className={tree.node}>
+      <div className={tree.row} data-archived={archived} data-marker>
         {children.length > 0 ? (
           <button
             aria-controls={childrenId}
@@ -54,7 +55,7 @@ export function GroupTreeNode({
               count: children.length,
               label: group.label,
             })}
-            className={`icon-ghost ${styles.toggle}`}
+            className={`icon-ghost ${tree.toggle}`}
             data-expanded={expanded}
             onClick={() => setExpanded((current) => !current)}
             type="button"
@@ -62,14 +63,14 @@ export function GroupTreeNode({
             <Icon name="chevron-right" size={16} />
           </button>
         ) : (
-          <span aria-hidden="true" className={styles.toggleSpacer} />
+          <span aria-hidden="true" className={tree.toggleSpacer} />
         )}
-        <div className={styles.summary}>
+        <div className={tree.summary}>
           <p className={styles.identity}>
             <ColorDot color={canonicalGroupColor(group.resolvedColor)} />
             <span>{group.label}</span>
           </p>
-          <p className={styles.meta}>
+          <p className={tree.meta}>
             <span className="sr-only">{t('accountGroups.tree.level', { depth: group.depth })}</span>
             {children.length > 0 ? (
               <span>{t('accountGroups.tree.childCount', { count: children.length })}</span>
@@ -106,7 +107,7 @@ export function GroupTreeNode({
         <GroupTreeActions group={group} onArchive={onArchive} onEdit={onEdit} />
       </div>
       {children.length > 0 ? (
-        <ul className={styles.branch} hidden={!expanded} id={childrenId}>
+        <ul className={tree.branch} hidden={!expanded} id={childrenId}>
           {expanded
             ? children.map((child) => (
                 <GroupTreeNode

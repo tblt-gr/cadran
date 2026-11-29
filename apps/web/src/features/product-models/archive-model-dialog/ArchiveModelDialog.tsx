@@ -30,7 +30,7 @@ export function ArchiveModelDialog({
   return (
     <div className={styles.dialog}>
       {submitError ? (
-        <p className={styles.alert} role="alert">
+        <p className="form-alert" role="alert">
           {t(`productModels.errors.${submitError}`)}
         </p>
       ) : null}

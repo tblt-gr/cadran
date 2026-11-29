@@ -45,7 +45,7 @@ export function ReviewStep({
   return (
     <div className={styles.step}>
       {submitError ? (
-        <p className={styles.alert} role="alert">
+        <p className="form-alert" role="alert">
           {t(`accounts.errors.${submitError}`)}
         </p>
       ) : null}

@@ -61,7 +61,10 @@ export function AccountRecap({ accounts, currentAsOf, groups, previousAsOf }: Ac
   );
 
   return (
-    <section aria-labelledby="monthly-recap-accounts-title" className={`card ${styles.panel}`}>
+    <section
+      aria-labelledby="monthly-recap-accounts-title"
+      className={`card data-panel ${styles.panel}`}
+    >
       <div className={styles.heading}>
         <div className={styles.titleGroup}>
           <h3 id="monthly-recap-accounts-title">{t('budget.monthly.recap.accounts.title')}</h3>

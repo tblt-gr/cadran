@@ -29,8 +29,8 @@ export function InstrumentAccountsTable({ data }: { data: InstrumentHolding | nu
   const columns = columnKeys.map((key) => t(`investments.sheet.accounts.${key}`));
   const accounts = data ? data.accounts : [null, null];
   return (
-    <section className={`card ${styles.panel}`}>
-      <div className={styles.scroll}>
+    <section className={`card data-panel ${styles.panel}`}>
+      <div className="data-scroll">
         <table>
           <caption>{t('investments.sheet.accounts.caption')}</caption>
           <thead>

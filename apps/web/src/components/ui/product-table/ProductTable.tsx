@@ -30,9 +30,13 @@ export function ProductTablePanel({
   testId?: string;
 }) {
   return (
-    <div aria-busy={busy || undefined} className={`card ${styles.panel}`} data-testid={testId}>
+    <div
+      aria-busy={busy || undefined}
+      className={`card data-panel ${styles.panel}`}
+      data-testid={testId}
+    >
       {busy && status ? <SkeletonStatus>{status}</SkeletonStatus> : null}
-      <div className={styles.tableScroll}>
+      <div className="data-scroll">
         <table>
           <caption className="sr-only">{caption}</caption>
           <thead>

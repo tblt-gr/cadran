@@ -24,8 +24,8 @@ export function RuleList({
 }: RuleListProps) {
   const { t } = useTranslation();
   return (
-    <div aria-busy={busy || undefined} className={`card ${styles.panel}`}>
-      <div className={styles.scroll}>
+    <div aria-busy={busy || undefined} className={`card data-panel ${styles.panel}`}>
+      <div className="data-scroll">
         <table>
           <caption className="sr-only">{t('categorizationRules.list.caption')}</caption>
           <thead>

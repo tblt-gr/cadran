@@ -35,7 +35,7 @@ export function WithdrawOverrideDialog({
   return (
     <div className={styles.dialog}>
       {submitError ? (
-        <p className={styles.alert} role="alert">
+        <p className="form-alert" role="alert">
           {t(`accounts.overrides.errors.${submitError}`)}
         </p>
       ) : null}

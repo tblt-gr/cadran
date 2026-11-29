@@ -31,7 +31,7 @@ export function HoldingsByAccountRow({
 
   return (
     <>
-      <tr className={account.securitiesValue === null ? styles.greyed : undefined}>
+      <tr>
         <th scope="row">
           <a
             className={styles.account}

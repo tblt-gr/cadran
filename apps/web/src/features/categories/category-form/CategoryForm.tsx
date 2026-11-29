@@ -103,7 +103,7 @@ export function CategoryForm({
   return (
     <ModalForm className={styles.form} noValidate onSubmit={submit}>
       {submitError ? (
-        <p className={styles.alert} role="alert">
+        <p className="form-alert" role="alert">
           {t(`categories.errors.${submitError}`)}
         </p>
       ) : null}

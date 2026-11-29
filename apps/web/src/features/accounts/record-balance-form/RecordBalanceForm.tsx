@@ -155,7 +155,7 @@ export function RecordBalanceForm({
     <div className={styles.wrapper}>
       <ModalForm className={styles.form} noValidate onSubmit={submit}>
         {shownError && !refused ? (
-          <p className={styles.alert} role="alert">
+          <p className="form-alert" role="alert">
             {t(`accounts.balances.errors.${shownError}`)}
           </p>
         ) : null}

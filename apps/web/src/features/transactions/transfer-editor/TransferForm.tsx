@@ -96,7 +96,7 @@ export function TransferForm({
       {submitError && !refused ? (
         <TransactionSubmitError
           accountId={values.sourceAccountId}
-          className={formStyles.alert}
+          className="form-alert"
           kind={submitError}
         />
       ) : null}

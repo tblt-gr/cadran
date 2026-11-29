@@ -46,8 +46,8 @@ export function HoldingsTable({ holdings, sort, onSortChange }: HoldingsTablePro
   ];
 
   return (
-    <div className={`card ${styles.panel}`}>
-      <div className={styles.scroll}>
+    <div className={`card data-panel data-panel-stacked ${styles.panel}`}>
+      <div className="data-scroll">
         <table>
           <caption className="sr-only">{t('investments.table.caption')}</caption>
           <thead>
