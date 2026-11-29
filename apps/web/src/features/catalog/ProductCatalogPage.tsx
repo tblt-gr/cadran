@@ -9,9 +9,9 @@ import { CatalogFilters } from './catalog-filters/CatalogFilters';
 import { ProductCatalogTable } from './product-catalog-table/ProductCatalogTable';
 import { ProductCatalogPageSkeleton } from './ProductCatalogPageSkeleton';
 import { ProductRequestError, productRequestError } from './catalogError';
-import { todayInBrowser } from '@/lib/businessDay';
 import { formatCalendarDay } from '@/lib/decimal';
 import styles from './ProductCatalogPage.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 const PAGE_SIZE = 25;
 
@@ -25,7 +25,7 @@ const PAGE_SIZE = 25;
  */
 export function ProductCatalogPage() {
   const { i18n, t } = useTranslation();
-  const today = todayInBrowser();
+  const today = useWorkspaceToday();
   const [asOf, setAsOf] = useState(today);
 
   const catalogue = useIncrementalList({

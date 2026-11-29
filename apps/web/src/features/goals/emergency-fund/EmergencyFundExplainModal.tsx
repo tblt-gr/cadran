@@ -7,9 +7,9 @@ import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { formatCalendarDay } from '@/lib/decimal';
 import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
 import { formatCeiledFigure, formatFigure } from './formatFigure';
-import { formatGoalMonth } from '@/features/goals/goalMonth';
 import styles from './EmergencyFund.module.css';
 import { monthHref } from '@/features/budget/monthly-budget/budgetPeriod';
+import { monthYearLabel } from '@/lib/monthLabel';
 
 interface Props {
   close: () => void;
@@ -140,7 +140,7 @@ export function EmergencyFundExplainModal({ close, coverage }: Props) {
                             handleClientNavigation(event, monthHref(month.month, null))
                           }
                         >
-                          {formatGoalMonth(month.month, i18n.language)}
+                          {monthYearLabel(month.month, i18n.language)}
                         </a>
                       </th>
                       <td className="money">

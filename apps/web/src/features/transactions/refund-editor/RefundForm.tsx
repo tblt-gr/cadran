@@ -4,8 +4,6 @@ import { FormSection } from '@/components/ui/form-layout/FormSection';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import type { Account, CreateRefundRequest, RefundableTransaction } from '@cadran/api-client';
 import { useState } from 'react';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { useTranslation } from 'react-i18next';
 import {
   compareDecimals,
@@ -20,6 +18,7 @@ import type { TransactionErrorKind } from '@/features/transactions/transactionEr
 import { TransactionSubmitError } from '@/features/transactions/submit-error/TransactionSubmitError';
 import styles from './RefundForm.module.css';
 import { normalizeDecimalInput } from '@/lib/decimalInput';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface RefundFormProps {
   accounts: Account[];
@@ -39,7 +38,7 @@ export function RefundForm({
   submitErrorDetail,
 }: RefundFormProps) {
   const { i18n, t } = useTranslation();
-  const workspaceTimeZone = useWorkspaceTimeZone();
+  const today = useWorkspaceToday();
   const eligibleAccounts = accounts.filter(
     (account) => account.assetCode === proposal.refundable.assetCode,
   );
@@ -49,7 +48,7 @@ export function RefundForm({
       '',
   );
   const [amount, setAmount] = useState(proposal.refundable.value);
-  const [bookedOn, setBookedOn] = useState(() => workspaceToday(new Date(), workspaceTimeZone));
+  const [bookedOn, setBookedOn] = useState(today);
   const [rawLabel, setRawLabel] = useState('');
   const [counterparty, setCounterparty] = useState('');
   const [note, setNote] = useState('');

@@ -18,11 +18,10 @@ import { AccountIdentityCard } from './account-identity/AccountIdentityCard';
 import { AccountLedger, type LedgerEditor } from './account-ledger/AccountLedger';
 import { BalanceTab } from './balance-tab/BalanceTab';
 import { AccountHistoryPanel } from './account-history/AccountHistoryPanel';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { useAccountDetail } from './useAccountDetail';
 import styles from './AccountDetailPage.module.css';
 import { useBreadcrumbAccount } from '@/components/layout/breadcrumb/BreadcrumbContext';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 type Saved = 'transactionSaved' | 'transferSaved' | 'claimed' | 'withdrawn' | 'reconciled' | null;
 
@@ -42,7 +41,7 @@ interface AccountDetailPageProps {
 export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const today = workspaceToday(new Date(), useWorkspaceTimeZone());
+  const today = useWorkspaceToday();
   const [tab, setTab] = useState(activeAccountTab);
   useEffect(() => {
     const update = () => setTab(activeAccountTab());

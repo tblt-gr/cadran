@@ -3,17 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { ClosureBlockerAccounts } from './ClosureBlockerAccounts';
 import styles from './ClosureBlockerList.module.css';
+import { lastDayOfMonth } from '@/lib/month';
 
 /** Where each blocking condition is resolved; `period` is `YYYY-MM`. */
 function closureBlockerHref(condition: PeriodClosingCondition, period: string): string {
   if (condition !== 'PENDING_TRANSACTIONS') return '/accounts';
 
-  const [year, month] = period.split('-').map(Number) as [number, number];
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const params = new URLSearchParams({
     period: 'custom',
     from: `${period}-01`,
-    to: `${period}-${String(lastDay).padStart(2, '0')}`,
+    to: lastDayOfMonth(period),
     state: 'PENDING',
   });
 

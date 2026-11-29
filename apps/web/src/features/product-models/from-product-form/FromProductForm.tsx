@@ -15,8 +15,8 @@ import {
   VALUATION_MODES,
   valuationRequiredCapability,
 } from '@/features/product-models/model-form/modelFormValues';
-import { todayInBrowser } from '@/lib/businessDay';
 import styles from './FromProductForm.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface FromProductFormProps {
   /** A way to start the model differently: a secondary button at the left of the footer. */
@@ -41,7 +41,8 @@ export function FromProductForm({
   onSubmit,
 }: FromProductFormProps) {
   const { t } = useTranslation();
-  const [asOf] = useState(todayInBrowser);
+  const today = useWorkspaceToday();
+  const [asOf] = useState(today);
   const products = useCatalogProducts(asOf);
   const [name, setName] = useState('');
   const [productCode, setProductCode] = useState('');

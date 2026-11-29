@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { GoalMark, GoalMarkedValue } from '@/features/goals/goal-mark/GoalMark';
 import { AnnualCellValue } from '@/features/reports/annual/AnnualCellValue';
-import { isEmptyState, monthLabel } from '@/features/reports/annual/annualRowLabels';
+import { isEmptyState } from '@/features/reports/annual/annualRowLabels';
 import {
   annualCellHref,
   groupStartIds,
@@ -22,6 +22,7 @@ import {
 } from './multiYearDetailedAggregate';
 import { YearNotes } from './YearNotes';
 import { YearToggle } from './YearToggle';
+import { monthName } from '@/lib/monthLabel';
 
 interface DetailedTableProps extends DetailedReportViewProps {
   /** Rendered last inside the card, under the table. */
@@ -120,7 +121,7 @@ export function DetailedTable({
                           >
                             <th scope="row">
                               <MonthLink month={row.month}>
-                                {monthLabel(row.month, i18n.language)} {annualReport.year}
+                                {monthName(row.month, i18n.language)} {annualReport.year}
                               </MonthLink>
                             </th>
                             {columns.map((column) => {

@@ -33,6 +33,7 @@ function listProps(extra: { renderRow?: RenderDatedRow<Entry> } = {}) {
     loadingLabel: 'Chargement',
     nextLoadedLabel: 'Suivants',
     previousLoadedLabel: 'Précédents',
+    today: '2026-09-11',
     renderRow: extra.renderRow ?? defaultRow(),
   };
 }
@@ -117,6 +118,15 @@ describe('DatedList', () => {
     expect(within(first).getByText('Alpha')).toBeTruthy();
     expect(within(first).getByText('Bravo')).toBeTruthy();
     expect(within(first).queryByText('Charlie')).toBeNull();
+  });
+
+  it('marks only the days after the given day as upcoming', async () => {
+    render(<DatedList {...listProps()} items={entries} today="2026-09-10" />);
+    await datedListLoaded();
+
+    const [later, current] = screen.getAllByRole('heading');
+    expect(later!.getAttribute('data-future')).toBe('true');
+    expect(current!.getAttribute('data-future')).toBe('false');
   });
 
   it('uses the requested heading level', async () => {

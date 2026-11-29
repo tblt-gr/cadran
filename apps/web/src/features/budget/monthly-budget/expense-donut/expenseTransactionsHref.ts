@@ -4,6 +4,7 @@ import {
   encodeFilters,
 } from '@/features/transactions/transaction-filters/filterState';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
+import { lastDayOfMonth } from '@/lib/month';
 
 /** The transactions API accepts at most this many categories in one filter. */
 const MAX_CATEGORY_FILTER = 20;
@@ -39,9 +40,7 @@ export function expenseTransactionsHref(
 
 /** First and last day of a `YYYY-MM` month, as the transactions filter reads them. */
 export function monthBounds(month: string): { from: string; to: string } {
-  const [year, number] = month.split('-').map(Number) as [number, number];
-  const last = new Date(Date.UTC(year, number, 0)).getUTCDate();
-  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` };
+  return { from: `${month}-01`, to: lastDayOfMonth(month) };
 }
 
 /** The transactions list filtered on one analytic axis over a month. */

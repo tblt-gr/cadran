@@ -10,6 +10,8 @@ import {
 import { OperationDayList } from './OperationDayList';
 import type { OperationRowActions } from './OperationRowMenu';
 
+vi.mock('@/features/auth/useWorkspaceToday', () => ({ useWorkspaceToday: () => '2026-11-15' }));
+
 afterEach(() => {
   cleanup();
   setAmountsHidden(false);

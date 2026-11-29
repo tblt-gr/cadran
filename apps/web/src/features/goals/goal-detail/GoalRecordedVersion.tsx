@@ -5,8 +5,8 @@ import { Disclosure } from '@/components/ui/disclosure/Disclosure';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { formatAmount } from '@/lib/decimal';
 import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
-import { longMonthYear } from '@/features/goals/goal-panel/goalRecurrence';
 import styles from './GoalDetail.module.css';
+import { formatMonthLabel } from '@/lib/monthLabel';
 
 export function GoalRecordedVersion({
   version,
@@ -57,7 +57,7 @@ export function GoalRecordedVersion({
               <SkeletonBlock className={styles.block} />
             ) : (
               t('goals.detail.recordedFrom', {
-                period: longMonthYear(version.effectiveFrom, i18n.language),
+                period: formatMonthLabel(version.effectiveFrom, i18n.language),
               })
             )}
           </span>

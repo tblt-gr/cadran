@@ -1,5 +1,6 @@
 import { BUDGET_CONTEXT_PARAMS } from '@/features/budget/budget-navigation/budgetNavigation';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { useTransactionPages } from './transaction-list/useTransactionPages';
 import {
   isImpossibleCombination,
@@ -11,6 +12,7 @@ import {
   listReferencedAccounts,
   mergeAccountOptions,
 } from './transactionAccounts';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 /**
  * Filters, cursor paging and the three queries the transactions screen reads from: the
@@ -36,7 +38,11 @@ export function useTransactionsListing() {
   }
 
   const impossible = isImpossibleCombination(searchFilters);
-  const bulkQuery = toListTransactionsQuery(searchFilters, new Date());
+  const today = useWorkspaceToday();
+  const bulkQuery = useMemo(
+    () => toListTransactionsQuery(searchFilters, today),
+    [searchFilters, today],
+  );
   const accounts = useQuery({
     queryKey: ['accounts', { includeArchived: false, includeClosed: false, page: 1 }],
     queryFn: ({ signal }) => listActiveAccounts(signal),

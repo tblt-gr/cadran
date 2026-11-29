@@ -1,11 +1,13 @@
 import { unwrap } from '@/lib/apiRequest';
 import { countTransactions } from '@cadran/api-client';
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import {
   DEFAULT_FILTERS,
   toListTransactionsQuery,
 } from '@/features/transactions/transaction-filters/filterState';
 import { transactionRequestError } from '@/features/transactions/transactionError';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 /** Query key prefix of the reminder count, invalidated with the month's other queries. */
 export const uncategorizedCountKey = (month: string) =>
@@ -16,14 +18,21 @@ export const uncategorizedCountKey = (month: string) =>
  * reminder links to. Null while loading or on error: the reminder then renders nothing.
  */
 export function useUncategorizedCount(month: string | null): number | null {
+  const today = useWorkspaceToday();
+  const query = useMemo(
+    () =>
+      month === null
+        ? undefined
+        : toListTransactionsQuery(
+            { ...DEFAULT_FILTERS, period: 'month', month, categorization: 'NONE' },
+            today,
+          ),
+    [month, today],
+  );
   const count = useQuery({
     queryKey: uncategorizedCountKey(month ?? ''),
     queryFn: async ({ signal }) => {
-      const query = toListTransactionsQuery(
-        { ...DEFAULT_FILTERS, period: 'month', month: month!, categorization: 'NONE' },
-        new Date(),
-      );
-      const result = await countTransactions({ query, signal });
+      const result = await countTransactions({ query: query!, signal });
       const data = unwrap(result, transactionRequestError);
       return data.count;
     },

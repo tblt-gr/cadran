@@ -6,6 +6,7 @@ import type { BalanceWithdrawal } from '@/features/accounts/record-balance-form/
 import { dayHeadingLabel } from '@/features/transactions/transaction-list/transaction-day-list/dayHeadingLabel';
 import { BalanceDayRow } from './BalanceDayRow';
 import { BalanceDetailModal } from './BalanceDetailModal';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface Props {
   /** Newest first; `null` while loading, when the list mirrors its loaded markup. */
@@ -33,6 +34,7 @@ export function BalanceDayList({
   const { i18n, t } = useTranslation();
   const [detailId, setDetailId] = useState<string | null>(null);
   const detail = items?.find((snapshot) => snapshot.id === detailId) ?? null;
+  const today = useWorkspaceToday();
   const words = {
     today: t('transactions.list.today'),
     yesterday: t('transactions.list.yesterday'),
@@ -42,7 +44,7 @@ export function BalanceDayList({
     <>
       <DatedList
         announce={announce}
-        dayLabel={(day) => dayHeadingLabel(day, i18n.language, words)}
+        dayLabel={(day) => dayHeadingLabel(day, i18n.language, words, today)}
         getDay={(snapshot) => snapshot.asOf}
         getKey={(snapshot) => snapshot.id}
         headingLevel={headingLevel}
@@ -60,6 +62,7 @@ export function BalanceDayList({
           />
         )}
         skeletonTestId="balance-day-list-skeleton"
+        today={today}
       />
       {detail ? <BalanceDetailModal close={() => setDetailId(null)} snapshot={detail} /> : null}
     </>

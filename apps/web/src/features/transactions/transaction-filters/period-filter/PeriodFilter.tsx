@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import {
-  currentMonth,
-  type PeriodPreset,
-} from '@/features/transactions/transaction-filters/filterState';
+import { type PeriodPreset } from '@/features/transactions/transaction-filters/filterState';
 import styles from './PeriodFilter.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { monthOf } from '@/lib/month';
 
 const PRESETS: PeriodPreset[] = ['all', 'month', 'thisYear', 'custom'];
 
@@ -25,6 +24,7 @@ interface PeriodFilterProps extends PeriodValue {
  */
 export function PeriodFilter({ from, month, onChange, period, to }: PeriodFilterProps) {
   const { t } = useTranslation();
+  const currentMonth = monthOf(useWorkspaceToday());
   const value: PeriodValue = { from, month, period, to };
 
   return (
@@ -39,7 +39,7 @@ export function PeriodFilter({ from, month, onChange, period, to }: PeriodFilter
               onChange={() =>
                 onChange({
                   ...value,
-                  month: preset === 'month' ? month || currentMonth(new Date()) : month,
+                  month: preset === 'month' ? month || currentMonth : month,
                   period: preset,
                 })
               }

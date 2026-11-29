@@ -8,6 +8,8 @@ import { CategoryPicker } from '@/features/categories/category-picker/CategoryPi
 import { TransactionDayList } from '@/features/transactions/transaction-list/transaction-day-list/TransactionDayList';
 import { CategoryPage } from './CategoryPage';
 
+vi.mock('@/features/auth/useWorkspaceToday', () => ({ useWorkspaceToday: () => '2026-11-15' }));
+
 const api = vi.hoisted(() => ({ listCategories: vi.fn(), updateCategory: vi.fn() }));
 vi.mock('@cadran/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@cadran/api-client')>()),

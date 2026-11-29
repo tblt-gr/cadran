@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { monthLabel } from './annualRowLabels';
 import styles from './AggregateExplainModal.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'));
 
@@ -24,7 +24,7 @@ export function AggregateExplainSkeleton({ year }: { year: number }) {
         <tbody>
           {MONTHS.map((month) => (
             <tr key={month}>
-              <th scope="row">{monthLabel(`${year}-${month}`, i18n.language)}</th>
+              <th scope="row">{monthName(`${year}-${month}`, i18n.language)}</th>
               <td>
                 <SkeletonBlock className={styles.skeletonValue} />
               </td>

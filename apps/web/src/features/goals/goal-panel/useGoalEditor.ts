@@ -18,10 +18,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { idempotencyOptions } from '@/features/auth/apiOptions';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { useSubmissionKey } from '@/hooks/use-submission-key';
 import { goalErrorKind, goalRequestError } from '@/features/goals/goalError';
-import { currentMonthIn } from '@/features/goals/goalFormFields';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { monthOf } from '@/lib/month';
 
 /** What the goal form opens with when it creates a goal from the panel. */
 export interface GoalCreateDefaults {
@@ -60,7 +60,7 @@ export function useGoalWriteRefresh() {
  */
 export function useGoalEditor() {
   const refreshAfterWrite = useGoalWriteRefresh();
-  const workspaceMonth = currentMonthIn(useWorkspaceTimeZone());
+  const workspaceMonth = monthOf(useWorkspaceToday());
   const [creating, setCreating] = useState<GoalCreateDefaults | null>(null);
   const [editing, setEditing] = useState<GoalSummary | null>(null);
   const [historyTarget, setHistoryTarget] = useState<GoalSummary | null>(null);

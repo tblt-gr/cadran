@@ -1,5 +1,8 @@
-import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook as renderBareHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sessionQueryKey } from '@/features/auth/useSession';
 import { DEFAULT_FILTERS } from './filterState';
 import { useTransactionFilters } from './useTransactionFilters';
 
@@ -7,8 +10,24 @@ function setLocation(search: string) {
   window.history.replaceState({}, '', `/transactions${search}`);
 }
 
+/** A client holding the session the hook reads, or none while the session is still unknown. */
+function renderHook<T>(hook: () => T, timeZone: string | null = 'UTC') {
+  const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+  if (timeZone !== null) client.setQueryData(sessionQueryKey, { workspace: { timeZone } });
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client }, children);
+
+  return renderBareHook(hook, { wrapper });
+}
+
 describe('useTransactionFilters', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-31T23:30:00Z'));
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
     setLocation('');
   });
 
@@ -81,6 +100,28 @@ describe('useTransactionFilters', () => {
     expect(params.get('q')).toBe('loyer');
     expect(result.current.filters.period).toBe('month');
     expect(window.history.length).toBe(before);
+  });
+
+  it.each([
+    ['Pacific/Auckland', 'thisMonth', '2027-01'],
+    ['Pacific/Auckland', 'lastMonth', '2026-12'],
+    ['America/Los_Angeles', 'thisMonth', '2026-12'],
+    ['America/Los_Angeles', 'lastMonth', '2026-11'],
+  ])('resolves a legacy link in the month of %s (%s)', (timeZone, period, month) => {
+    setLocation(`?period=${period}`);
+
+    const { result } = renderHook(() => useTransactionFilters(), timeZone);
+
+    expect(result.current.filters.month).toBe(month);
+    expect(window.location.search).toBe(`?period=month&month=${month}`);
+  });
+
+  it('leaves a legacy link untouched while the session is unknown', () => {
+    setLocation('?period=thisMonth');
+
+    renderHook(() => useTransactionFilters(), null);
+
+    expect(window.location.search).toBe('?period=thisMonth');
   });
 
   it('pushes a history entry when asked to', () => {

@@ -8,6 +8,7 @@ import type {
 } from '@cadran/api-client';
 import { compareDecimals, isCanonicalDecimal } from '@/lib/decimal';
 import { normalizeDecimalInput } from '@/lib/decimalInput';
+import { isMonth, lastDayOfMonth, monthOf, previousMonth } from '@/lib/month';
 
 export type TransactionAxis =
   'DISCRETIONARY' | 'ESSENTIAL' | 'FIXED' | 'PERSONAL' | 'PROFESSIONAL' | 'VARIABLE';
@@ -39,7 +40,6 @@ const SOURCES: readonly TransactionSource[] = ['MANUAL', 'IMPORT', 'PROVIDER'];
 const PERIODS: readonly PeriodPreset[] = ['all', 'month', 'thisYear', 'custom'];
 const CATEGORY_TYPES: readonly CategoryType[] = ['INCOME', 'EXPENSE'];
 const DIRECTIONS: readonly TransactionDirection[] = ['INFLOW', 'OUTFLOW'];
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 // Mirrors the API's list query validation, so a hand-edited or outdated URL is cleaned on
 // load instead of turning every request into a 400 the retry button cannot get out of.
@@ -114,26 +114,6 @@ function keepIdentifiers(values: string[]): string[] {
   );
 }
 
-function pad(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
-function toIsoDate(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/** The `YYYY-MM` of the calendar month `today` falls in. */
-export function currentMonth(today: Date): string {
-  return `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
-}
-
-/** The month `offset` months before (negative) or after `month`, as `YYYY-MM`. */
-export function shiftMonth(month: string, offset: number): string {
-  const [year, index] = month.split('-').map(Number);
-
-  return currentMonth(new Date(year, index - 1 + offset, 1));
-}
-
 /** An unsigned amount bound the API accepts: canonical, `>= 0`, within `NUMERIC(50,24)` precision. */
 export function isValidAmountBound(value: string): boolean {
   if (value.startsWith('-') || !isCanonicalDecimal(value)) {
@@ -159,12 +139,9 @@ export function hasLegacyPeriod(params: URLSearchParams): boolean {
 /**
  * Pure decode of a filter set previously produced by {@link encodeFilters}. Unknown or malformed
  * values fall back to their default rather than throwing; the legacy `thisMonth` and `lastMonth`
- * periods become the equivalent `month`, relative to `today`.
+ * periods become the equivalent `month`, relative to `today`, the workspace day (`YYYY-MM-DD`).
  */
-export function decodeFilters(
-  params: URLSearchParams,
-  today: Date = new Date(),
-): TransactionFilterState {
+export function decodeFilters(params: URLSearchParams, today: string): TransactionFilterState {
   const period = params.get('period');
   const resolvedPeriod: PeriodPreset =
     period === 'thisMonth' || period === 'lastMonth'
@@ -172,18 +149,18 @@ export function decodeFilters(
       : period && (PERIODS as readonly string[]).includes(period)
         ? (period as PeriodPreset)
         : // A bare `month`, as the budget links to an account's operations, names that month.
-          period === null && MONTH.test(params.get('month') ?? '')
+          period === null && isMonth(params.get('month') ?? '')
           ? 'month'
           : 'all';
   const requestedMonth = params.get('month') ?? '';
   const month =
     period === 'thisMonth'
-      ? currentMonth(today)
+      ? monthOf(today)
       : period === 'lastMonth'
-        ? shiftMonth(currentMonth(today), -1)
-        : MONTH.test(requestedMonth)
+        ? previousMonth(monthOf(today))
+        : isMonth(requestedMonth)
           ? requestedMonth
-          : currentMonth(today);
+          : monthOf(today);
   const direction = params.get('direction');
   const from = params.get('from') ?? '';
   const to = params.get('to') ?? '';
@@ -276,26 +253,20 @@ export function encodeFilters(filters: TransactionFilterState): URLSearchParams 
   return params;
 }
 
-/** Resolves a period preset to an inclusive `[from, to]` bound, or `[null, null]` for `all`, as of `today`. */
+/** Resolves a period preset to an inclusive `[from, to]` bound, or `[null, null]` for `all`, as of the workspace day `today`. */
 export function resolvePeriod(
   filters: Pick<TransactionFilterState, 'period' | 'month' | 'from' | 'to'>,
-  today: Date,
+  today: string,
 ): { from: string | null; to: string | null } {
   switch (filters.period) {
     case 'all':
       return { from: null, to: null };
     case 'custom':
       return { from: filters.from || null, to: filters.to || null };
-    case 'month': {
-      const [year, index] = filters.month.split('-').map(Number);
-
-      return {
-        from: toIsoDate(new Date(year, index - 1, 1)),
-        to: toIsoDate(new Date(year, index, 0)),
-      };
-    }
+    case 'month':
+      return { from: `${filters.month}-01`, to: lastDayOfMonth(filters.month) };
     case 'thisYear':
-      return { from: toIsoDate(new Date(today.getFullYear(), 0, 1)), to: toIsoDate(today) };
+      return { from: `${today.slice(0, 4)}-01-01`, to: today };
   }
 }
 
@@ -355,7 +326,7 @@ export function normalizeAmountInput(raw: string): string {
  */
 export function toListTransactionsQuery(
   filters: TransactionFilterState,
-  today: Date,
+  today: string,
 ): NonNullable<ListTransactionsData['query']> {
   const { from, to } = resolvePeriod(filters, today);
   const amountBounds = hasAppliedAmountBounds(filters);

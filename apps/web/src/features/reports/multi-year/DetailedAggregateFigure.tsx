@@ -2,13 +2,13 @@ import type { AnnualColumn } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { InfoButton } from '@/components/ui/info-button/InfoButton';
 import { AnnualCellValue } from '@/features/reports/annual/AnnualCellValue';
-import { monthLabel } from '@/features/reports/annual/annualRowLabels';
 import { useAnnualColumnLabel } from '@/features/reports/annual/columnLabel';
 import tableStyles from '@/features/reports/annual/AnnualReportTable.module.css';
 import type {
   MULTI_YEAR_DETAILED_AGGREGATE_ROW_IDS,
   multiYearDetailedAggregateFigure,
 } from './multiYearDetailedAggregate';
+import { monthName } from '@/lib/monthLabel';
 
 interface DetailedAggregateFigureProps {
   column: AnnualColumn;
@@ -46,7 +46,7 @@ export function DetailedAggregateFigure({
       {figure.month ? (
         <small>
           {' '}
-          ({monthLabel(figure.month, i18n.language)} {figure.month.slice(0, 4)})
+          ({monthName(figure.month, i18n.language)} {figure.month.slice(0, 4)})
         </small>
       ) : null}
     </>

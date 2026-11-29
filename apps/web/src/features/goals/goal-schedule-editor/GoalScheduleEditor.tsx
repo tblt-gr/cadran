@@ -12,6 +12,7 @@ import {
 import { AmountInput } from '@/features/goals/AmountInput';
 import { goalErrorKind, goalRequestError, type GoalErrorKind } from '@/features/goals/goalError';
 import styles from './GoalScheduleEditor.module.css';
+import { monthNumberName } from '@/lib/monthLabel';
 
 export type GoalScheduleMode = 'LINEAR' | 'CUSTOM';
 
@@ -27,15 +28,6 @@ interface Props {
   onChange: (value: GoalScheduleValue) => void;
   targetAmount: string;
   value: GoalScheduleValue;
-}
-
-/** A reference year with no significance beyond giving `Intl` a date to name a month from. */
-const MONTH_NAME_YEAR = 2000;
-
-function monthName(index: number, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(MONTH_NAME_YEAR, index, 1)),
-  );
 }
 
 /** The exact sum of parts that are, so far, canonical decimals; blank or invalid entries count as zero. */
@@ -157,13 +149,13 @@ export function GoalScheduleEditor({ assetCode, disabled, onChange, targetAmount
           <div className={styles.months}>
             {Array.from({ length: 12 }, (_, index) => (
               <label key={index}>
-                <span>{monthName(index, i18n.language)}</span>
+                <span>{monthNumberName(index + 1, i18n.language)}</span>
                 <AmountInput
                   invalid={!hasDisplayPrecision(value.parts[index] ?? '', precision)}
                   onChange={(amount) => setPart(index, amount)}
                   value={value.parts[index] ?? ''}
                   aria-label={t('goals.schedule.monthLabel', {
-                    month: monthName(index, i18n.language),
+                    month: monthNumberName(index + 1, i18n.language),
                   })}
                   disabled={disabled}
                 />

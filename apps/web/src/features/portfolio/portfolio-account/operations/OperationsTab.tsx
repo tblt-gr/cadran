@@ -18,7 +18,6 @@ import { useOperations } from './useOperations';
 import { OperationRequestError } from './operationError';
 import { VoidOperationModal } from './void-operation-dialog/VoidOperationModal';
 import { ReorderDayModal } from './reorder-day-modal/ReorderDayModal';
-import { todayInBrowser } from '@/lib/businessDay';
 import styles from './OperationsTab.module.css';
 
 /** The Operations tab: filters, dated rows and the modify, detail and void modals. */
@@ -30,6 +29,7 @@ export function OperationsTab({
   onCreate,
   contractRequired = false,
   includeVoided = false,
+  today,
 }: {
   account: Account;
   asOf?: string;
@@ -40,6 +40,8 @@ export function OperationsTab({
   contractRequired?: boolean;
   /** Owned by the page header, which carries the toggle. */
   includeVoided?: boolean;
+  /** The workspace day, the default and latest date of the forms. */
+  today: string;
 }) {
   const { t } = useTranslation();
   const [chosen, setFilters] = useState<OperationFilterValues>(() => ({
@@ -141,7 +143,7 @@ export function OperationsTab({
           onClose={onCloseCreate}
           onSaved={onCloseCreate}
           onStale={() => setStale(true)}
-          today={todayInBrowser()}
+          today={today}
         />
       ) : null}
       {editing ? (
@@ -151,7 +153,7 @@ export function OperationsTab({
           onSaved={() => setEditing(null)}
           onStale={() => setStale(true)}
           operation={editing}
-          today={todayInBrowser()}
+          today={today}
         />
       ) : null}
       {voiding ? (

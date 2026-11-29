@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMonthlyBounds } from './useMonthlyBounds';
-import { isBeforeFirstDataMonth } from '@/lib/monthBounds';
+import { isBeforeFirstDataMonth } from '@/lib/month';
 
 interface BoundedMonthOptions {
   /** Syntactically valid, non-future month being shown; null when the route is not one. */

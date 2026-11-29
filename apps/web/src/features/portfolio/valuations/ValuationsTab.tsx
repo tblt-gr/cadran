@@ -3,10 +3,8 @@ import type { Account, PortfolioValuationSummary } from '@cadran/api-client';
 import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OperationsState } from '@/features/portfolio/portfolio-account/operations/OperationsState';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { useArrivalAction } from '@/features/accounts/account-actions-menu/useArrivalAction';
-import { lastDayOfMonth, parseMonthEnd } from '@/features/portfolio/month-end/monthEnd';
+import { parseMonthEnd } from '@/features/portfolio/month-end/monthEnd';
 import { usePortfolioSummary } from '@/features/portfolio/usePortfolioOverview';
 import { ValuationDetailModal } from './valuation-detail-modal/ValuationDetailModal';
 import { ValuationModal } from './valuation-modal/ValuationModal';
@@ -15,6 +13,8 @@ import { ValuationDayList } from './valuation-day-list/ValuationDayList';
 import { WithdrawValuationModal } from './withdraw-valuation-dialog/WithdrawValuationModal';
 import { useValuations } from './useValuations';
 import styles from './ValuationsTab.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { lastDayOfMonth } from '@/lib/month';
 
 type Dialog =
   | { kind: 'record'; valuedOn?: string }
@@ -44,8 +44,7 @@ export function ValuationsTab({
   onRecordClose?: () => void;
 }) {
   const { t } = useTranslation();
-  const timeZone = useWorkspaceTimeZone();
-  const today = workspaceToday(new Date(), timeZone);
+  const today = useWorkspaceToday();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [detailId, setDetailId] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('valuation'),

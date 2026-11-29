@@ -1,4 +1,5 @@
 import type { MonthlyLedger } from '@cadran/api-client';
+import { isMonth, lastDayOfMonth, monthOf } from '@/lib/month';
 
 export type BudgetAxis = Exclude<MonthlyLedger['axis'], null>;
 export type ParsedBudgetMonth =
@@ -33,22 +34,15 @@ type AssertBudgetAxesExhaustive = [MissingFromBudgetAxes, StaleInBudgetAxes] ext
 const _budgetAxesExhaustive: AssertBudgetAxesExhaustive = true;
 void _budgetAxesExhaustive;
 
-const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
-
 export function parseBudgetMonth(month: string, today: string): ParsedBudgetMonth {
-  if (!MONTH_PATTERN.test(month)) return { kind: 'invalid' };
-  if (month > today.slice(0, 7)) return { kind: 'future' };
+  if (!isMonth(month)) return { kind: 'invalid' };
+  if (month > monthOf(today)) return { kind: 'future' };
 
   return { kind: 'valid', month };
 }
 
 export function defaultDayForMonth(month: string, today: string): string {
-  if (month === today.slice(0, 7)) return today;
-
-  const [year, monthNumber] = month.split('-').map((part) => Number.parseInt(part, 10));
-  const lastDay = new Date(Date.UTC(year!, monthNumber!, 0)).getUTCDate();
-
-  return `${month}-${String(lastDay).padStart(2, '0')}`;
+  return month === monthOf(today) ? today : lastDayOfMonth(month);
 }
 
 export function readAxis(search: string): BudgetAxis | null {

@@ -1,3 +1,6 @@
+import { monthOf } from './month';
+import { formatMonthLabel } from './monthLabel';
+
 /**
  * Presentation of exact decimals.
  *
@@ -227,19 +230,9 @@ export function formatCalendarNumericDay(value: string): string {
   return `${day}/${month}/${year}`;
 }
 
-/**
- * Renders the month of an ISO 8601 calendar day, capitalised for a sentence
- * start. The day is read at midday UTC so a viewer's timezone can never shift
- * it into the previous month.
- */
+/** The month of an ISO 8601 calendar day, capitalised for a sentence start. */
 export function formatCalendarMonth(value: string, locale: string): string {
-  const label = new Intl.DateTimeFormat(locale, {
-    month: 'long',
-    timeZone: 'UTC',
-    year: 'numeric',
-  }).format(new Date(`${value}T12:00:00Z`));
-
-  return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
+  return formatMonthLabel(monthOf(value), locale);
 }
 
 const CANONICAL_UNSIGNED_DECIMAL = /^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;

@@ -1,9 +1,9 @@
 import type { AnnualFlows, AnnualNetWorthSeries } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { AnnualCellValue } from './AnnualCellValue';
-import { monthLabel, monthYearLabel } from './annualRowLabels';
 import { netWorthPoints } from './netWorthPoints';
 import styles from './AnnualCharts.module.css';
+import { monthName, shortMonthYearLabel } from '@/lib/monthLabel';
 
 export function FlowsDataTable({ flows }: { flows: AnnualFlows }) {
   const { t, i18n } = useTranslation();
@@ -24,7 +24,7 @@ export function FlowsDataTable({ flows }: { flows: AnnualFlows }) {
       <tbody>
         {flows.months.map((row) => (
           <tr key={row.month}>
-            <th scope="row">{monthLabel(row.month, i18n.language)}</th>
+            <th scope="row">{monthName(row.month, i18n.language)}</th>
             {ids.map((id) => (
               <td key={id}>
                 <AnnualCellValue
@@ -58,8 +58,8 @@ export function NetWorthDataTable({ netWorth }: { netWorth: AnnualNetWorthSeries
           <tr key={point.month}>
             <th scope="row">
               {isOpening
-                ? monthYearLabel(point.month, i18n.language)
-                : monthLabel(point.month, i18n.language)}
+                ? shortMonthYearLabel(point.month, i18n.language)
+                : monthName(point.month, i18n.language)}
             </th>
             <td>
               <AnnualCellValue

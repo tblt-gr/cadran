@@ -4,6 +4,7 @@ import { DatedList } from '@/components/ui/dated-list/DatedList';
 import { dayHeadingLabel } from '@/features/transactions/transaction-list/transaction-day-list/dayHeadingLabel';
 import { OperationDayRow } from './OperationDayRow';
 import type { OperationRowActions } from './OperationRowMenu';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 /** The operations of a portfolio grouped by trade day on the shared dated list. */
 export function OperationDayList({
@@ -15,6 +16,7 @@ export function OperationDayList({
   operations: PortfolioOperation[] | null;
 }) {
   const { i18n, t } = useTranslation();
+  const today = useWorkspaceToday();
   const words = {
     today: t('transactions.list.today'),
     yesterday: t('transactions.list.yesterday'),
@@ -22,7 +24,7 @@ export function OperationDayList({
 
   return (
     <DatedList
-      dayLabel={(day) => dayHeadingLabel(day, i18n.language, words)}
+      dayLabel={(day) => dayHeadingLabel(day, i18n.language, words, today)}
       getDay={(operation) => operation.tradeDate}
       getKey={(operation) => operation.id}
       items={operations}
@@ -32,6 +34,7 @@ export function OperationDayList({
       previousLoadedLabel={t('transactions.pagination.previousLoaded')}
       renderRow={(operation) => <OperationDayRow actions={actions} operation={operation} />}
       skeletonTestId="operations-skeleton"
+      today={today}
     />
   );
 }

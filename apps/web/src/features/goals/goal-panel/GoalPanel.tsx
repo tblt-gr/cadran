@@ -5,18 +5,18 @@ import { useTranslation } from 'react-i18next';
 import { Drawer } from '@/components/ui/drawer/Drawer';
 import { Toast } from '@/components/ui/toast/Toast';
 import { GoalSelection } from '@/features/goals/bulk-selection/GoalSelection';
-import { currentMonthIn } from '@/features/goals/goalFormFields';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { DeleteGoalDialog } from './DeleteGoalDialog';
 import { GoalEditorModals } from './GoalEditorModals';
 import { GoalPanelMonthly } from './GoalPanelMonthly';
 import { GoalPanelYearly } from './GoalPanelYearly';
 import { GoalPanelYears } from './GoalPanelYears';
-import { longMonthYear } from './goalRecurrence';
 import { StopGoalDialog } from './StopGoalDialog';
 import { useGoalEditor } from './useGoalEditor';
 import { useGoalPanelData, type GoalPanelScope } from './useGoalPanelData';
 import styles from './GoalPanel.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { monthOf, previousMonth } from '@/lib/month';
+import { formatMonthLabel } from '@/lib/monthLabel';
 
 interface Props {
   scope: GoalPanelScope;
@@ -28,7 +28,7 @@ interface Props {
 
 /** `Novembre 2026`, `2026`, `2024 à 2026` for a run of years, `2024, 2026` for scattered ones. */
 function scopePeriod(scope: GoalPanelScope, t: TFunction, locale: string): string {
-  if (scope.kind === 'month') return longMonthYear(scope.month, locale);
+  if (scope.kind === 'month') return formatMonthLabel(scope.month, locale);
   if (scope.kind === 'year') return String(scope.year);
   const years = scope.years;
   const first = years[0];
@@ -37,11 +37,6 @@ function scopePeriod(scope: GoalPanelScope, t: TFunction, locale: string): strin
   if (years.length === 1) return String(first);
   const contiguous = years.every((year, index) => year === first + index);
   return contiguous ? t('goals.panel.yearsRange', { from: first, to: last }) : years.join(', ');
-}
-
-function previousMonth(month: string): string {
-  const [year, number] = month.split('-').map(Number) as [number, number];
-  return number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, '0')}`;
 }
 
 /**
@@ -69,7 +64,7 @@ export function GoalPanel({ scope, close, returnFocus, focusGoalId = null }: Pro
     });
     return () => window.cancelAnimationFrame(frame);
   }, [ready, focusGoalId]);
-  const workspaceMonth = currentMonthIn(useWorkspaceTimeZone());
+  const workspaceMonth = monthOf(useWorkspaceToday());
   // `year` is the section a stop was opened from on the multi-year panel.
   const [stopTarget, setStopTarget] = useState<{ goal: GoalSummary; year: number | null } | null>(
     null,

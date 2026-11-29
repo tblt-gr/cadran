@@ -3,6 +3,7 @@ import { DatedList } from '@/components/ui/dated-list/DatedList';
 import { dayHeadingLabel } from '@/features/transactions/transaction-list/transaction-day-list/dayHeadingLabel';
 import { useTranslation } from 'react-i18next';
 import { ValuationDayRow, type ValuationRowActions } from './ValuationDayRow';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface ValuationDayListProps extends ValuationRowActions {
   /** Announced once while loading. */
@@ -14,13 +15,14 @@ interface ValuationDayListProps extends ValuationRowActions {
 /** Active valuations grouped by valuation date, newest first, on the shared dated list. */
 export function ValuationDayList({ loadingLabel, valuations, ...actions }: ValuationDayListProps) {
   const { t, i18n } = useTranslation();
+  const today = useWorkspaceToday();
   const words = {
     today: t('transactions.list.today'),
     yesterday: t('transactions.list.yesterday'),
   };
   return (
     <DatedList
-      dayLabel={(day) => dayHeadingLabel(day, i18n.language, words)}
+      dayLabel={(day) => dayHeadingLabel(day, i18n.language, words, today)}
       getDay={(valuation) => valuation.valuedOn}
       getKey={(valuation) => valuation.id}
       items={valuations}
@@ -30,6 +32,7 @@ export function ValuationDayList({ loadingLabel, valuations, ...actions }: Valua
       previousLoadedLabel={t('portfolio.valuations.list.previous')}
       renderRow={(valuation) => <ValuationDayRow {...actions} valuation={valuation} />}
       skeletonTestId="valuations-skeleton"
+      today={today}
     />
   );
 }

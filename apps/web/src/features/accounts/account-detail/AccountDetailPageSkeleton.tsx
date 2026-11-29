@@ -15,6 +15,7 @@ import type { Account } from '@cadran/api-client';
 import { AccountHistoryPanelSkeleton } from './account-history/AccountHistoryPanelSkeleton';
 import { valuedByPortfolio } from '@/features/portfolio/portfolioAccountHref';
 import styles from './AccountDetailPage.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 /** Mirrors AccountDetailPage element for element: only account values are pending. */
 export function AccountDetailPageSkeleton({
@@ -27,7 +28,8 @@ export function AccountDetailPageSkeleton({
   account?: Account | null;
 }) {
   const tab = activeAccountTab();
-  const filters = decodeFilters(new URLSearchParams(window.location.search));
+  const today = useWorkspaceToday();
+  const filters = decodeFilters(new URLSearchParams(window.location.search), today);
 
   return (
     <div aria-busy="true" className={styles.page} data-testid="account-detail-skeleton">

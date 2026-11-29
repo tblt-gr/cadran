@@ -2,9 +2,9 @@ import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import type { CategorizationApplyReport, CategorizationPreview } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { todayInBrowser } from '@/lib/businessDay';
 import type { CategorizationRuleErrorKind } from '@/features/categories/rules/categorizationRuleError';
 import styles from './RulePreviewDialog.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface RulePreviewDialogProps {
   applyError: CategorizationRuleErrorKind | null;
@@ -30,7 +30,7 @@ export function RulePreviewDialog({
   ruleLabelById = {},
 }: RulePreviewDialogProps) {
   const { t } = useTranslation();
-  const today = todayInBrowser();
+  const today = useWorkspaceToday();
   const [from, setFrom] = useState(`${today.slice(0, 4)}-01-01`);
   const [to, setTo] = useState(today);
   const [invalid, setInvalid] = useState(false);

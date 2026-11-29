@@ -4,7 +4,6 @@ import {
   initialSchedule,
   isRateMetric,
   lastGoalMonth,
-  monthsBefore,
   scopeFor,
   valueTypesFor,
 } from './goalFormFields';
@@ -55,15 +54,6 @@ describe('initialSchedule', () => {
       },
     } as Parameters<typeof initialSchedule>[0];
     expect(initialSchedule(goal)).toEqual({ mode: 'CUSTOM', parts: Array(12).fill('10.00') });
-  });
-});
-
-describe('monthsBefore', () => {
-  it('walks back across year boundaries', () => {
-    expect(monthsBefore('2026-09', 0)).toBe('2026-09');
-    expect(monthsBefore('2026-09', 8)).toBe('2026-01');
-    expect(monthsBefore('2026-09', 9)).toBe('2025-12');
-    expect(monthsBefore('2026-09', 119)).toBe('2016-10');
   });
 });
 

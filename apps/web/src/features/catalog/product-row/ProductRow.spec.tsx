@@ -1,8 +1,10 @@
 import type { Product, ProductRule } from '@cadran/api-client';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { ProductRow } from './ProductRow';
+
+vi.mock('@/features/auth/useWorkspaceTimeZone', () => ({ useWorkspaceTimeZone: () => 'UTC' }));
 
 const source = {
   publisher: 'Direction de l’information légale et administrative',

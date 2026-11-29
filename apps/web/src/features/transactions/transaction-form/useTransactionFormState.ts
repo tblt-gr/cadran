@@ -6,10 +6,9 @@ import type {
 } from '@cadran/api-client';
 import { useState, type FormEvent } from 'react';
 import { useCategoryDefaultAxes } from '@/features/categories/useCategoryDefaultAxes';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { addDecimals, negateDecimal } from '@/lib/decimal';
 import { isBalanceGuarded, wouldGoNegative } from '@/features/transactions/wouldGoNegative';
-import { isUpcomingDay, workspaceToday } from '@/lib/workspaceTime';
+import { isUpcomingDay } from '@/lib/workspaceTime';
 import { ADVANCED_FIELDS } from './advanced-fields/advancedFields';
 import type { SavedCategory } from './transaction-category-field/TransactionCategoryField';
 import {
@@ -21,6 +20,7 @@ import {
   validateTransactionValues,
   type TransactionFormValues,
 } from './transactionFormValues';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 export interface TransactionFormDefaults {
   bookedOn: string;
@@ -60,8 +60,7 @@ export function useTransactionFormState({
   onSubmit,
   transaction,
 }: TransactionFormStateInput) {
-  const workspaceTimeZone = useWorkspaceTimeZone();
-  const today = workspaceToday(new Date(), workspaceTimeZone);
+  const today = useWorkspaceToday();
   const [values, setValues] = useState(() => {
     const initial = initialTransactionValues(transaction, accounts, defaults?.bookedOn ?? today);
 

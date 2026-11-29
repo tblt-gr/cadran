@@ -9,8 +9,8 @@ import { AnnualCellValue } from './AnnualCellValue';
 import { SUMMARY_ROW_IDS, summaryFigure } from './annualColumns';
 import { ColumnHeader } from './ColumnHeader';
 import { useAnnualColumnLabel } from './columnLabel';
-import { monthLabel } from './annualRowLabels';
 import styles from './AnnualMonthCards.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 interface AnnualSummaryCardProps {
   column: AnnualReport['columns'][number];
@@ -68,9 +68,7 @@ export function AnnualSummaryCard({ column, onExplain, report, years }: AnnualSu
                       value={figure.value}
                     />
                   </GoalMarkedValue>
-                  {figure.month ? (
-                    <small> ({monthLabel(figure.month, i18n.language)})</small>
-                  ) : null}
+                  {figure.month ? <small> ({monthName(figure.month, i18n.language)})</small> : null}
                   <GoalMark items={marks} period={period} />
                   {rowId === 'total' && figure.value !== null && marks.length === 0 ? (
                     <InfoButton

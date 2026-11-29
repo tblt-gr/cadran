@@ -1,22 +1,9 @@
-const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
+import { MONTH_PATTERN } from '@/lib/month';
+import { monthName } from '@/lib/monthLabel';
 
 /** A `YYYY-MM` value, or null when the text is not a calendar month. */
 export function parseMonthEnd(value: string | null): string | null {
-  return value !== null && MONTH.test(value) ? value : null;
-}
-
-/** The last calendar day of a `YYYY-MM` month, by calendar arithmetic only. */
-export function lastDayOfMonth(month: string): string {
-  const [year, number] = month.split('-').map(Number) as [number, number];
-  const day = new Date(Date.UTC(year, number, 0)).getUTCDate();
-  return `${month}-${String(day).padStart(2, '0')}`;
-}
-
-/** The month name alone, lowercase, for use inside a sentence. */
-export function monthEndLabel(month: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
-    new Date(`${month}-01T12:00:00Z`),
-  );
+  return value !== null && MONTH_PATTERN.test(value) ? value : null;
 }
 
 /** The path that opens the valuation modal of a due month. */
@@ -28,6 +15,6 @@ export function monthEndPath(accountId: string, month: string): string {
 export function dueMonthLabel(month: string, dueMonths: readonly string[], locale: string): string {
   const years = new Set(dueMonths.map((due) => due.slice(0, 4)));
   return years.size > 1
-    ? `${monthEndLabel(month, locale)} ${month.slice(0, 4)}`
-    : monthEndLabel(month, locale);
+    ? `${monthName(month, locale)} ${month.slice(0, 4)}`
+    : monthName(month, locale);
 }

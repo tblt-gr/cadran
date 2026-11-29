@@ -28,10 +28,7 @@ vi.mock('@cadran/api-client', async (importOriginal) => ({
 // of about the day the suite happens to run on.
 const TODAY = '2026-09-03';
 
-vi.mock('@/lib/businessDay', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/businessDay')>()),
-  todayInBrowser: () => TODAY,
-}));
+vi.mock('@/features/auth/useWorkspaceToday', () => ({ useWorkspaceToday: () => TODAY }));
 
 const account = {
   id: '00000000-0000-7000-8000-0000000000d1',

@@ -1,23 +1,26 @@
 import { defaultRangeExtractor, useWindowVirtualizer, windowScroll } from '@tanstack/react-virtual';
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import { todayInBrowser } from '@/lib/businessDay';
 import type { DatedListLayout, DatedRowSelection } from './datedListTypes';
 import { groupByDay } from './groupByDay';
 import styles from './DatedList.module.css';
 
-/** Rows of an average card: the estimate before a block is measured. */
+/** Rows per measured block: small enough that one huge day never fills the DOM. */
+const BLOCK_SIZE = 25;
+/** Height of an average row: the estimate used before a block is measured. */
 const ESTIMATED_ROW_HEIGHT = 76;
+/** Height of a day heading until the first mounted one is measured. */
+const ESTIMATED_HEADING_HEIGHT = 34;
 
 /** Small measured blocks also bound the DOM when a single day contains thousands of rows. */
 function itemBlocks<T>(items: readonly T[], getDay: (item: T) => string) {
   return groupByDay(items, getDay).flatMap((group, dayIndex) => {
     const blocks = [];
-    for (let start = 0; start < group.items.length; start += 25) {
+    for (let start = 0; start < group.items.length; start += BLOCK_SIZE) {
       blocks.push({
         day: group.day,
         dayIndex,
         heading: start === 0,
-        items: group.items.slice(start, start + 25),
+        items: group.items.slice(start, start + BLOCK_SIZE),
       });
     }
     return blocks;
@@ -42,14 +45,14 @@ export function VirtualDatedDays<T>({
   previousLoadedLabel,
   renderRow,
   selection,
+  today,
 }: VirtualDatedDaysProps<T>) {
-  const today = todayInBrowser();
   const Heading = `h${headingLevel}` as const;
   const list = useRef<HTMLOListElement>(null);
   const pendingFocus = useRef<{ index: number; last: boolean } | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
   const [margin, setMargin] = useState(0);
-  const [headingHeight, setHeadingHeight] = useState(34);
+  const [headingHeight, setHeadingHeight] = useState(ESTIMATED_HEADING_HEIGHT);
   const blocks = itemBlocks(items, getDay);
   const estimateSize = (index: number) =>
     blocks[index]!.items.length * ESTIMATED_ROW_HEIGHT +

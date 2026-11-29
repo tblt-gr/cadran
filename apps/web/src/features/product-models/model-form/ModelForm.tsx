@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
 import { FieldRow } from '@/features/product-models/field-row/FieldRow';
 import type { ProductModelErrorKind } from '@/features/product-models/productModelError';
 import { useCatalogProducts } from '@/features/product-models/useCatalogProducts';
-import { todayInBrowser } from '@/lib/businessDay';
 import { CapabilitySelect } from './CapabilitySelect';
 import {
   ACCOUNT_KINDS,
@@ -31,6 +30,7 @@ import {
   type ModelFormValues,
 } from './modelFormValues';
 import styles from './ModelForm.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 
 interface ModelFormProps {
   /** A way to start the model differently: a secondary button at the left of the footer. */
@@ -49,7 +49,8 @@ interface ModelFormProps {
  */
 export function ModelForm({ alternative, pending, submitError, onSubmit }: ModelFormProps) {
   const { t } = useTranslation();
-  const [asOf] = useState(todayInBrowser);
+  const today = useWorkspaceToday();
+  const [asOf] = useState(today);
   const products = useCatalogProducts(asOf);
   const [values, setValues] = useState<ModelFormValues>(emptyModelFormValues);
   const [showErrors, setShowErrors] = useState(false);

@@ -9,7 +9,6 @@ import {
   isValidAmountBound,
   normalizeAmountInput,
   resolvePeriod,
-  shiftMonth,
   toListTransactionsQuery,
   type TransactionFilterState,
 } from './filterState';
@@ -22,20 +21,22 @@ function withFilters(overrides: Partial<TransactionFilterState>): TransactionFil
   return { ...DEFAULT_FILTERS, ...overrides };
 }
 
+const TODAY = '2026-11-03';
+
 describe('encodeFilters / decodeFilters', () => {
   it('reads a bare month, as a Budget link sends it, as that month', () => {
-    const decoded = decodeFilters(new URLSearchParams('tab=operations&month=2026-08'));
+    const decoded = decodeFilters(new URLSearchParams('tab=operations&month=2026-08'), TODAY);
 
     expect(decoded.period).toBe('month');
     expect(decoded.month).toBe('2026-08');
-    expect(decodeFilters(new URLSearchParams('month=2026-13')).period).toBe('all');
+    expect(decodeFilters(new URLSearchParams('month=2026-13'), TODAY).period).toBe('all');
   });
 
   it('round-trips the default filter set to an empty query string', () => {
     const params = encodeFilters(DEFAULT_FILTERS);
 
     expect(params.toString()).toBe('');
-    expect(decodeFilters(params)).toEqual(DEFAULT_FILTERS);
+    expect(decodeFilters(params, TODAY)).toEqual(DEFAULT_FILTERS);
   });
 
   it('round-trips a fully populated filter set', () => {
@@ -61,7 +62,7 @@ describe('encodeFilters / decodeFilters', () => {
 
     const params = encodeFilters(filters);
 
-    expect(decodeFilters(params)).toEqual(filters);
+    expect(decodeFilters(params, TODAY)).toEqual(filters);
   });
 
   it('drops unknown enum members and a malformed date instead of throwing', () => {
@@ -69,7 +70,7 @@ describe('encodeFilters / decodeFilters', () => {
       'period=custom&from=not-a-date&to=2026-01-31&state=UNKNOWN&state=BOOKED&axis=NOPE',
     );
 
-    const decoded = decodeFilters(params);
+    const decoded = decodeFilters(params, TODAY);
 
     expect(decoded.from).toBe('');
     expect(decoded.to).toBe('2026-01-31');
@@ -82,7 +83,7 @@ describe('encodeFilters / decodeFilters', () => {
       `accountId=foo&accountId=${ACCOUNT_A}&categoryId=1&minAmount=12.&maxAmount=abc&assetCode=eur&q=${'x'.repeat(90)}`,
     );
 
-    const decoded = decodeFilters(params);
+    const decoded = decodeFilters(params, TODAY);
 
     expect(decoded.accountId).toEqual([ACCOUNT_A]);
     expect(decoded.categoryId).toEqual([]);
@@ -97,11 +98,11 @@ describe('encodeFilters / decodeFilters', () => {
     const params = encodeFilters(filters);
 
     expect(params.toString()).toBe('period=month&month=2026-11');
-    expect(decodeFilters(params)).toEqual(filters);
+    expect(decodeFilters(params, TODAY)).toEqual(filters);
   });
 
   it('falls back to the current month for a month period without a valid month', () => {
-    const today = new Date(2026, 10, 3);
+    const today = '2026-11-03';
 
     expect(decodeFilters(new URLSearchParams('period=month'), today).month).toBe('2026-11');
     expect(decodeFilters(new URLSearchParams('period=month&month=2026-13'), today).month).toBe(
@@ -110,7 +111,7 @@ describe('encodeFilters / decodeFilters', () => {
   });
 
   it('rewrites the legacy presets to a month relative to today', () => {
-    const today = new Date(2026, 10, 3);
+    const today = '2026-11-03';
 
     const thisMonth = decodeFilters(new URLSearchParams('period=thisMonth'), today);
     expect(thisMonth.period).toBe('month');
@@ -125,12 +126,15 @@ describe('encodeFilters / decodeFilters', () => {
   });
 
   it('keeps a known direction and drops an unknown one', () => {
-    expect(decodeFilters(new URLSearchParams('direction=INFLOW')).direction).toBe('INFLOW');
-    expect(decodeFilters(new URLSearchParams('direction=SIDEWAYS')).direction).toBe('');
+    expect(decodeFilters(new URLSearchParams('direction=INFLOW'), TODAY).direction).toBe('INFLOW');
+    expect(decodeFilters(new URLSearchParams('direction=SIDEWAYS'), TODAY).direction).toBe('');
   });
 
   it('drops a negative bound from a URL', () => {
-    const decoded = decodeFilters(new URLSearchParams('minAmount=-10&maxAmount=50&assetCode=EUR'));
+    const decoded = decodeFilters(
+      new URLSearchParams('minAmount=-10&maxAmount=50&assetCode=EUR'),
+      TODAY,
+    );
 
     expect(decoded.minAmount).toBe('');
     expect(decoded.maxAmount).toBe('50');
@@ -139,7 +143,7 @@ describe('encodeFilters / decodeFilters', () => {
   it('ignores from/to when the preset is not custom', () => {
     const params = new URLSearchParams('period=month&month=2026-11&from=2026-01-01&to=2026-01-31');
 
-    const decoded = decodeFilters(params);
+    const decoded = decodeFilters(params, TODAY);
 
     expect(decoded.period).toBe('month');
     expect(decoded.from).toBe('');
@@ -149,7 +153,7 @@ describe('encodeFilters / decodeFilters', () => {
   it('falls back to categorization ANY for any value other than NONE', () => {
     const params = new URLSearchParams('categorization=WHATEVER');
 
-    expect(decodeFilters(params).categorization).toBe('ANY');
+    expect(decodeFilters(params, TODAY).categorization).toBe('ANY');
   });
 });
 
@@ -160,16 +164,18 @@ describe('categoryType', () => {
     );
 
     expect(params.toString()).toBe(`nature=INCOME&categoryType=INCOME&categoryId=${CATEGORY}`);
-    expect(decodeFilters(params).categoryType).toBe('INCOME');
+    expect(decodeFilters(params, TODAY).categoryType).toBe('INCOME');
   });
 
   it('drops any value other than INCOME or EXPENSE', () => {
-    expect(decodeFilters(new URLSearchParams('categoryType=SAVINGS')).categoryType).toBe('');
-    expect(decodeFilters(new URLSearchParams('categoryType=EXPENSE')).categoryType).toBe('EXPENSE');
+    expect(decodeFilters(new URLSearchParams('categoryType=SAVINGS'), TODAY).categoryType).toBe('');
+    expect(decodeFilters(new URLSearchParams('categoryType=EXPENSE'), TODAY).categoryType).toBe(
+      'EXPENSE',
+    );
   });
 
   it('reaches the API query only when set', () => {
-    const today = new Date(2026, 8, 16);
+    const today = '2026-09-16';
 
     expect(toListTransactionsQuery(DEFAULT_FILTERS, today).categoryType).toBeUndefined();
     expect(
@@ -211,7 +217,7 @@ describe('hasPanelFilters', () => {
 });
 
 describe('resolvePeriod', () => {
-  const today = new Date(2026, 8, 16); // 2026-09-16
+  const today = '2026-09-16';
 
   it('returns no bound for "all"', () => {
     expect(resolvePeriod(withFilters({ period: 'all' }), today)).toEqual({
@@ -229,11 +235,6 @@ describe('resolvePeriod', () => {
       from: '2024-02-01',
       to: '2024-02-29',
     });
-  });
-
-  it('steps a month across year boundaries', () => {
-    expect(shiftMonth('2026-01', -1)).toBe('2025-12');
-    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
   });
 
   it('resolves "this year" to January 1st through today', () => {
@@ -342,7 +343,7 @@ describe('isValidAmountBound', () => {
 });
 
 describe('toListTransactionsQuery', () => {
-  const today = new Date(2026, 8, 16);
+  const today = '2026-09-16';
 
   it('sends no filter keys for the default state', () => {
     expect(toListTransactionsQuery(DEFAULT_FILTERS, today)).toEqual({
@@ -409,5 +410,22 @@ describe('toListTransactionsQuery', () => {
       toListTransactionsQuery(withFilters({ categorization: 'NONE', includeVoided: true }), today)
         .includeVoided,
     ).toBeUndefined();
+  });
+});
+
+describe('the workspace day around a month and a year end', () => {
+  const thisYear = withFilters({ period: 'thisYear' });
+
+  it.each([
+    ['2026-12-31', '2026-12', '2026-11', '2026-01-01'],
+    ['2027-01-01', '2027-01', '2026-12', '2027-01-01'],
+  ])('resolves every relative period as of %s', (today, current, previous, yearStart) => {
+    const decode = (search: string) => decodeFilters(new URLSearchParams(search), today);
+
+    expect(decode('period=thisMonth').month).toBe(current);
+    expect(decode('period=lastMonth').month).toBe(previous);
+    expect(decode('period=month').month).toBe(current);
+    expect(resolvePeriod(thisYear, today)).toEqual({ from: yearStart, to: today });
+    expect(toListTransactionsQuery(thisYear, today)).toMatchObject({ from: yearStart, to: today });
   });
 });

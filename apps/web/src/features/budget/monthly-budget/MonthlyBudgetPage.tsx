@@ -10,11 +10,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHeaderTitle } from '@/components/layout/header/HeaderTitleContext';
 import { Toast } from '@/components/ui/toast/Toast';
-import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { GoalPanel } from '@/features/goals/goal-panel/GoalPanel';
 import { useGoalPanelOpen } from '@/features/goals/goal-panel/goalPanelSearch';
 import { useIncludeUpcoming } from '@/features/settings/interface/useIncludeUpcoming';
-import { workspaceToday } from '@/lib/workspaceTime';
 import { uncategorizedCountKey } from './useUncategorizedCount';
 import { monthHref, parseBudgetMonth, readAxis, type BudgetAxis } from './budgetPeriod';
 import { useActiveBudgetAccounts } from './budget-creation-modals/useActiveBudgetAccounts';
@@ -23,10 +21,12 @@ import {
   type BudgetCreationDraft,
 } from './budget-creation-modals/BudgetCreationModals';
 import { useBoundedMonth } from './useBoundedMonth';
-import { formatMonthLabel } from '@/lib/monthLabel';
+import { formatMonthLabel, monthYearLabel } from '@/lib/monthLabel';
 import { MonthNavigator } from './month-navigator/MonthNavigator';
 import { MovementEditModal } from './movement-edit-modal/MovementEditModal';
 import styles from './MonthlyBudgetPage.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { monthOf } from '@/lib/month';
 
 interface MonthlyBudgetPageProps {
   periodKey: string;
@@ -36,11 +36,9 @@ interface MonthlyBudgetPageProps {
 export function MonthlyBudgetPage({ periodKey, today: injectedToday }: MonthlyBudgetPageProps) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  // The session (already loaded by AuthGate before this page can render) carries
-  // the workspace's own timezone, so the route is validated against the same
-  // zone the ledger itself will answer with, never a fixed assumption.
-  const workspaceTimeZone = useWorkspaceTimeZone();
-  const routeToday = injectedToday ?? workspaceToday(new Date(), workspaceTimeZone);
+  // The route is validated against the workspace's own day, as the ledger answers with it.
+  const workspaceDay = useWorkspaceToday();
+  const routeToday = injectedToday ?? workspaceDay;
   const parsed = parseBudgetMonth(periodKey, routeToday);
   const [axis, setAxis] = useState<BudgetAxis | null>(() => readAxis(window.location.search));
   const [draft, setDraft] = useState<BudgetCreationDraft>(null);
@@ -89,20 +87,7 @@ export function MonthlyBudgetPage({ periodKey, today: injectedToday }: MonthlyBu
   const activeAccountIds = activeAccounts.data
     ? new Set(activeAccounts.data.map((account) => account.id))
     : null;
-  const today =
-    injectedToday ?? (ledger.data ? workspaceToday(new Date(), ledger.data.timezone) : routeToday);
-  // ledger.data.timezone and workspaceTimeZone are the same workspace value;
-  // the ledger's own copy is kept as the source of truth once it has answered,
-  // since it is what the displayed figures were actually computed against.
-
-  const monthLabel =
-    parsed.kind === 'valid'
-      ? new Intl.DateTimeFormat(i18n.language, {
-          month: 'long',
-          timeZone: 'UTC',
-          year: 'numeric',
-        }).format(new Date(`${parsed.month}-01T12:00:00Z`))
-      : null;
+  const monthLabel = parsed.kind === 'valid' ? monthYearLabel(parsed.month, i18n.language) : null;
   useHeaderTitle(
     monthHref(periodKey, null),
     monthLabel === null
@@ -113,12 +98,14 @@ export function MonthlyBudgetPage({ periodKey, today: injectedToday }: MonthlyBu
   );
 
   if (parsed.kind !== 'valid') {
-    return <MonthlyBudgetRouteError kind={parsed.kind} href={monthHref(today.slice(0, 7), axis)} />;
+    return (
+      <MonthlyBudgetRouteError kind={parsed.kind} href={monthHref(monthOf(routeToday), axis)} />
+    );
   }
 
   const month = parsed.month;
 
-  const currentMonth = today.slice(0, 7);
+  const currentMonth = monthOf(routeToday);
   function changeAxis(nextAxis: BudgetAxis | null) {
     const href = monthHref(month!, nextAxis);
     window.history.pushState({}, '', href);
@@ -202,7 +189,7 @@ export function MonthlyBudgetPage({ periodKey, today: injectedToday }: MonthlyBu
         draft={draft}
         month={month}
         onSaved={refreshAfterSave}
-        today={today}
+        today={routeToday}
       />
 
       {goalPanel.open ? (

@@ -4,9 +4,9 @@ import {
   encodeFilters,
   type TransactionFilterState,
 } from '@/features/transactions/transaction-filters/filterState';
+import { isMonth } from '@/lib/month';
 
 export const BUDGET_CONTEXT_PARAMS = ['budgetMonth', 'budgetAxis'] as const;
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** The return context is explicit URL data, independent of the register's selection and filters. */
 export function budgetRegisterHref(
@@ -37,7 +37,7 @@ export function readBudgetContext(search: string): {
   const params = new URLSearchParams(search);
   const month = params.get('budgetMonth') ?? '';
   return {
-    month: MONTH.test(month) ? month : null,
+    month: isMonth(month) ? month : null,
     axis: readAxis(`?axis=${params.get('budgetAxis') ?? ''}`),
   };
 }

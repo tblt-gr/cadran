@@ -8,7 +8,7 @@ import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { formatCalendarNumericDay } from '@/lib/decimal';
 import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
-import { workspaceToday } from '@/lib/workspaceTime';
+import { workspaceDayOf } from '@/lib/workspaceTime';
 import { useValuation } from '@/features/portfolio/valuations/useValuations';
 import { flagSentence } from '@/features/portfolio/valuations/valuationLabels';
 import { ValuationPositionsTable } from './ValuationPositionsTable';
@@ -157,9 +157,7 @@ export function ValuationDetailModal({
             {valuation?.supersededAt ? (
               <p>
                 {t('portfolio.valuations.detailModal.supersededOn', {
-                  date: formatCalendarNumericDay(
-                    workspaceToday(new Date(valuation.supersededAt), timeZone),
-                  ),
+                  date: formatCalendarNumericDay(workspaceDayOf(valuation.supersededAt, timeZone)),
                 })}
               </p>
             ) : null}

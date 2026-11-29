@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { AccountMovementsSection } from './AccountMovementsSection';
 
+vi.mock('@/features/auth/useWorkspaceToday', () => ({ useWorkspaceToday: () => '2026-11-15' }));
+
 afterEach(cleanup);
 
 describe('AccountMovementsSection loading', () => {

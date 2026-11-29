@@ -4,8 +4,8 @@ import { Modal } from '@/components/ui/modal/Modal';
 import { useMetricPolicyLabel } from '@/features/metric-policy/useMetricPolicyLabel';
 import { AnnualCellValue } from '@/features/reports/annual/AnnualCellValue';
 import { annualCellHref } from '@/features/reports/annual/annualColumns';
-import { monthLabel } from '@/features/reports/annual/annualRowLabels';
 import styles from '@/features/reports/annual/AggregateExplainModal.module.css';
+import { monthName } from '@/lib/monthLabel';
 
 interface Props {
   annualReports: AnnualReport[];
@@ -59,7 +59,7 @@ export function DetailedAggregateModal({ annualReports, close, column, label, qu
                 return (
                   <tr key={row.month}>
                     <th scope="row">
-                      {monthLabel(row.month, i18n.language)} {annual.year}
+                      {monthName(row.month, i18n.language)} {annual.year}
                     </th>
                     <td>
                       <AnnualCellValue

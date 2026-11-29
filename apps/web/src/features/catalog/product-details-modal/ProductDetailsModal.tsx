@@ -6,6 +6,8 @@ import { ProductCapabilityList } from '@/features/catalog/product-capability-lis
 import { ProductRuleList } from '@/features/catalog/product-rule-list/ProductRuleList';
 import { formatCalendarDay } from '@/lib/decimal';
 import styles from './ProductDetailsModal.module.css';
+import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
+import { workspaceDayOf } from '@/lib/workspaceTime';
 
 interface ProductDetailsModalProps {
   close: () => void;
@@ -17,7 +19,8 @@ interface ProductDetailsModalProps {
 export function ProductDetailsModal({ close, product, returnFocus }: ProductDetailsModalProps) {
   const { i18n, t } = useTranslation();
   const jurisdiction = formatJurisdiction(product.jurisdiction, i18n.language);
-  const archivedDay = product.archivedAt?.slice(0, 10) ?? null;
+  const timeZone = useWorkspaceTimeZone();
+  const archivedDay = product.archivedAt ? workspaceDayOf(product.archivedAt, timeZone) : null;
 
   return (
     <Modal close={close} intent="detail" returnFocus={returnFocus} title={product.displayName}>

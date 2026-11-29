@@ -1,9 +1,9 @@
 import type { GoalValueType, GoalVersionHistoryItem } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
-import { formatGoalMonth } from '@/features/goals/goalMonth';
 import { FIELD_LABELS, useGoalVersionValue } from './goalVersionValue';
 import styles from './GoalHistory.module.css';
+import { monthYearLabel } from '@/lib/monthLabel';
 
 /** The column headers, shared with the skeleton so both read the same. */
 export function GoalHistoryHead() {
@@ -50,7 +50,7 @@ export function GoalHistoryTable({
               <td data-label={t('goals.history.effectiveFrom')}>
                 <div className={styles.effectiveFrom}>
                   <span className={styles.effectiveDate}>
-                    {formatGoalMonth(item.effectiveFrom, i18n.language)}
+                    {monthYearLabel(item.effectiveFrom, i18n.language)}
                   </span>
                   {item.retroactive ? (
                     <StatusBadge icon="alert" tone="warning">

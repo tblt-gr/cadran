@@ -50,10 +50,7 @@ vi.mock('@cadran/api-client', async (importOriginal) => ({
 
 const TODAY = '2026-09-24';
 
-vi.mock('@/lib/businessDay', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/businessDay')>()),
-  todayInBrowser: () => TODAY,
-}));
+vi.mock('@/features/auth/useWorkspaceToday', () => ({ useWorkspaceToday: () => TODAY }));
 
 const missingValuation = {
   accountId: '00000000-0000-7000-8000-0000000000d1',

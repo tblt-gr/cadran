@@ -9,6 +9,9 @@ import { ReopenPeriodForm } from '@/features/closures/reopen-period-form/ReopenP
 import { usePeriodClosure } from '@/features/closures/usePeriodClosure';
 import { PeriodClosurePanelSkeleton } from './PeriodClosurePanelSkeleton';
 import styles from './PeriodClosurePanel.module.css';
+import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
+import { monthOf, previousMonth } from '@/lib/month';
+import { monthYearLabel } from '@/lib/monthLabel';
 
 interface PeriodClosurePanelProps {
   close: () => void;
@@ -17,13 +20,6 @@ interface PeriodClosurePanelProps {
   /** Called once a closing or reopening has succeeded, so the caller can refresh what it shows. */
   onChanged?: () => void;
   returnFocus?: RefObject<HTMLElement | null>;
-}
-
-function previousMonth(): string {
-  const now = new Date();
-  const date = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
 type Dialog = 'close' | 'reopen' | null;
@@ -40,7 +36,8 @@ export function PeriodClosurePanel({
   returnFocus,
 }: PeriodClosurePanelProps) {
   const { i18n, t } = useTranslation();
-  const [period, setPeriod] = useState(initialPeriod ?? previousMonth());
+  const currentMonth = monthOf(useWorkspaceToday());
+  const [period, setPeriod] = useState(initialPeriod ?? previousMonth(currentMonth));
   const [dialog, setDialog] = useState<Dialog>(null);
   const monthInput = useRef<HTMLInputElement>(null);
   const overviewAction = useRef<HTMLButtonElement>(null);
@@ -51,11 +48,7 @@ export function PeriodClosurePanel({
     setDialog(null);
     onChanged?.();
   });
-  const label = new Intl.DateTimeFormat(i18n.language, {
-    month: 'long',
-    timeZone: 'UTC',
-    year: 'numeric',
-  }).format(new Date(`${period}-01T12:00:00Z`));
+  const label = monthYearLabel(period, i18n.language);
 
   function open(next: Exclude<Dialog, null>) {
     close.reset();
