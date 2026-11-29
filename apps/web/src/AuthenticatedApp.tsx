@@ -19,6 +19,7 @@ import { RouteLoadErrorState } from '@/features/foundation/RouteLoadErrorState';
 import { PlaceholderPage } from '@/features/not-found/PlaceholderPage';
 import { useMaterializeRecurrences } from '@/features/recurrences/useMaterializeRecurrences';
 import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
+import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import { getRouteTitleKey } from '@/lib/navigation';
 import { normalizePath } from '@/lib/routeTable';
 import { DashboardPageFallback } from '@/features/dashboard/DashboardPageFallback';
@@ -34,6 +35,8 @@ import {
  * probe. Rendered by AuthGate only for an authenticated request.
  */
 export function AuthenticatedApp() {
+  // The value is unused: rendering again is what makes every formatter below read the new choice.
+  useAmountPrivacy();
   const [path, setPath] = useState(() => normalizePath(window.location.pathname));
   const [isNavigating, startTransition] = useTransition();
   // AuthGate only renders this tree once the session query already resolved
