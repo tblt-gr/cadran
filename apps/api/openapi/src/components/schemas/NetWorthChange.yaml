@@ -1,0 +1,30 @@
+description: >-
+  The movement from the compared day of the history to one of its points. The
+  amount and the rate carry their own reason, because they fail for different
+  causes.
+type: object
+additionalProperties: false
+required:
+  - amount
+  - amountReason
+  - ratePercentDisplay
+  - rateReason
+properties:
+  amount:
+    oneOf:
+      - $ref: ./NetWorthAmount.yaml
+      - type: 'null'
+  amountReason:
+    oneOf:
+      - $ref: ./NetWorthReason.yaml
+      - type: 'null'
+  ratePercentDisplay:
+    description: The change in percent, two decimals, HALF_UP.
+    oneOf:
+      - type: string
+        pattern: ^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$
+      - type: 'null'
+  rateReason:
+    oneOf:
+      - $ref: ./NetWorthReason.yaml
+      - type: 'null'

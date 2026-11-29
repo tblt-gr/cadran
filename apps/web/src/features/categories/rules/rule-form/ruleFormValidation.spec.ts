@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareDecimals, hasCondition, isDecimal, validateRuleForm } from './ruleFormValidation';
+import { hasCondition, validateRuleForm } from './ruleFormValidation';
 
 function emptyConditions() {
   return {
@@ -41,31 +41,6 @@ describe('hasCondition', () => {
         },
       }),
     ).toBe(false);
-  });
-});
-
-describe('isDecimal', () => {
-  it('accepts a null value', () => {
-    expect(isDecimal(null)).toBe(true);
-  });
-  it('accepts a signed decimal string', () => {
-    expect(isDecimal('-12.34')).toBe(true);
-  });
-  it('rejects a non-numeric string', () => {
-    expect(isDecimal('abc')).toBe(false);
-  });
-});
-
-describe('compareDecimals', () => {
-  it.each([
-    ['-250.00', '-5.00', -1],
-    ['10', '9.99', 1],
-    ['1.50', '1.5', 0],
-    ['-0.00', '0', 0],
-    ['-1', '0.5', -1],
-    ['123456789012345678901234.000000000000000000000001', '123456789012345678901234', 1],
-  ] as const)('compares %s with %s', (left, right, expected) => {
-    expect(compareDecimals(left, right)).toBe(expected);
   });
 });
 
@@ -151,6 +126,32 @@ describe('validateRuleForm', () => {
     expect(amountInvalid('-250.00', '-5.00')).toBe(false);
     expect(amountInvalid('1.50', '1.5')).toBe(false);
     expect(amountInvalid(null, '-5.00')).toBe(false);
+  });
+
+  it('refuses a non-canonical bound, such as a signed zero, and compares long bounds exactly', () => {
+    const amountInvalid = (min: string | null, max: string | null) =>
+      validateRuleForm({
+        ...valid,
+        conditions: { ...valid.conditions, amount: { assetCode: 'EUR', max, min } },
+      }).amountInvalid;
+
+    expect(amountInvalid('-0', null)).toBe(true);
+    expect(amountInvalid(null, '-0.00')).toBe(true);
+    expect(amountInvalid('007', null)).toBe(true);
+    expect(amountInvalid('', null)).toBe(true);
+    expect(amountInvalid('0', '0.00')).toBe(false);
+    expect(
+      amountInvalid(
+        '123456789012345678901234.000000000000000000000001',
+        '123456789012345678901234',
+      ),
+    ).toBe(true);
+    expect(
+      amountInvalid(
+        '123456789012345678901234',
+        '123456789012345678901234.000000000000000000000001',
+      ),
+    ).toBe(false);
   });
 
   it('flags an end date before the start date as invalid', () => {

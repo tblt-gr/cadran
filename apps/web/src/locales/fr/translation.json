@@ -483,6 +483,7 @@
         "MIXED_ASSETS": "Actifs mélangés",
         "MISSING_VALUATION": "Valorisation manquante",
         "MISSING_MONTH_VALUE": "Mois manquant",
+        "ZERO_DENOMINATOR": "Dépenses totales nulles",
         "NO_DATA": "Aucune donnée"
       },
       "indicators": {

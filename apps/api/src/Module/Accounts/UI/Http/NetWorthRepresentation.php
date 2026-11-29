@@ -62,6 +62,12 @@ final readonly class NetWorthRepresentation
             'total' => self::amount($point->total),
             'reason' => $point->reason,
             'quality' => $point->quality,
+            'change' => [
+                'amount' => self::amount($point->change->amount),
+                'amountReason' => $point->change->amountReason,
+                'ratePercentDisplay' => $point->change->ratePercentDisplay,
+                'rateReason' => $point->change->rateReason,
+            ],
         ];
     }
 

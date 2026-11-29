@@ -162,4 +162,14 @@ export const multiYearReport: MultiYearReport = {
       quality: 'PARTIAL',
     },
   },
+  topExpenseCategories: {
+    assetCode: 'EUR',
+    reason: null,
+    quality: 'PARTIAL',
+    items: [
+      { categoryId: 'rent', label: 'Loyer', color: null, total: '27000', share: '0.6' },
+      { categoryId: 'food', label: 'Courses', color: null, total: '18000', share: '0.4' },
+    ],
+    other: null,
+  },
 };

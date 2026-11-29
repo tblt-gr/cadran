@@ -1,5 +1,8 @@
 get:
   operationId: readMultiYearReport
+  x-cadran-bounded: >-
+    Every other list states its own limit. The "other" top categories hold at
+    most one entry per expense category of the bounded monthly projections.
   summary: Read the multi-year comparison report of the calling workspace
   description: >-
     One row per year of the range, oldest first, each cell equal to the matching

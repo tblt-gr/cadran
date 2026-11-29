@@ -11,6 +11,7 @@ required:
   - summary
   - quality
   - detailedPeriod
+  - topExpenseCategories
 properties:
   from:
     type: integer
@@ -50,3 +51,5 @@ properties:
     type: object
     additionalProperties:
       $ref: ./MultiYearDetailedAggregate.yaml
+  topExpenseCategories:
+    $ref: ./MultiYearTopExpenseCategories.yaml

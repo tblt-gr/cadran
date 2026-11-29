@@ -483,6 +483,7 @@
         "MIXED_ASSETS": "Mixed assets",
         "MISSING_VALUATION": "Missing valuation",
         "MISSING_MONTH_VALUE": "Missing month",
+        "ZERO_DENOMINATOR": "Zero total spending",
         "NO_DATA": "No data"
       },
       "indicators": {

@@ -30,6 +30,12 @@ it('omits geometry and hit targets while keeping dates and a masked table', () =
         display: { value: '12.34', assetCode: 'EUR' },
         belowDisplayStep: false,
       },
+      change: {
+        amount: null,
+        amountReason: 'MISSING_VALUATION' as const,
+        ratePercentDisplay: null,
+        rateReason: 'MISSING_VALUATION' as const,
+      },
     },
   ];
   setAmountsHidden(true);

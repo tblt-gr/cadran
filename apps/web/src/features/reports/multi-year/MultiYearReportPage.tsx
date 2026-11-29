@@ -111,6 +111,7 @@ export function MultiYearReportPage({
               from={report.data.from}
               reports={detailedReports}
               to={report.data.to}
+              topExpenseCategories={report.data.topExpenseCategories}
             />
           </>
         ) : null}

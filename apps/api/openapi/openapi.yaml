@@ -5045,6 +5045,7 @@ paths:
   /api/v1/reports/multi-year:
     get:
       operationId: readMultiYearReport
+      x-cadran-bounded: Every other list states its own limit. The "other" top categories hold at most one entry per expense category of the bounded monthly projections.
       summary: Read the multi-year comparison report of the calling workspace
       description: One row per year of the range, oldest first, each cell equal to the matching aggregate of the annual report for the same year and incomplete-month setting. Values are nominal and carry no inflation adjustment. By default the displayed range ends in the current year and starts no earlier than 15 years before it. `availableFrom` separately exposes the workspace's true first data year. An explicit range spans at most 15 years, oldest year at most the newest.
       tags:
@@ -18904,6 +18905,7 @@ components:
         - summary
         - quality
         - detailedPeriod
+        - topExpenseCategories
       properties:
         from:
           type: integer
@@ -18941,6 +18943,38 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/MultiYearDetailedAggregate'
+        topExpenseCategories:
+          $ref: '#/components/schemas/MultiYearTopExpenseCategories'
+    MultiYearTopExpenseCategories:
+      description: The top spending categories over every month of the range. The fields mean what they mean in the annual chart; a range that cannot be summed has no item and carries its reason.
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - other
+        - reason
+        - assetCode
+        - quality
+      properties:
+        assetCode:
+          type:
+            - string
+            - 'null'
+        items:
+          type: array
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/AnnualCategoryShare'
+        other:
+          oneOf:
+            - $ref: '#/components/schemas/AnnualOtherCategories'
+            - type: 'null'
+        reason:
+          type:
+            - string
+            - 'null'
+        quality:
+          $ref: '#/components/schemas/AnnualAggregateQuality'
     NetWorthReason:
       description: Why a net-worth figure, a delta or a change rate could not be produced. A reason replaces the figure and never accompanies one.
       type: string
@@ -19020,6 +19054,34 @@ components:
             - type: 'null'
         ratePercentDisplay:
           description: The percent rounded at the presentation boundary, two decimals, HALF_UP. A change rate is almost never a terminating decimal, so the exact figure above stays available while this is what a screen shows; the interface rounds nothing itself.
+          oneOf:
+            - type: string
+              pattern: ^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$
+            - type: 'null'
+        rateReason:
+          oneOf:
+            - $ref: '#/components/schemas/NetWorthReason'
+            - type: 'null'
+    NetWorthChange:
+      description: The movement from the compared day of the history to one of its points. The amount and the rate carry their own reason, because they fail for different causes.
+      type: object
+      additionalProperties: false
+      required:
+        - amount
+        - amountReason
+        - ratePercentDisplay
+        - rateReason
+      properties:
+        amount:
+          oneOf:
+            - $ref: '#/components/schemas/NetWorthAmount'
+            - type: 'null'
+        amountReason:
+          oneOf:
+            - $ref: '#/components/schemas/NetWorthReason'
+            - type: 'null'
+        ratePercentDisplay:
+          description: The change in percent, two decimals, HALF_UP.
           oneOf:
             - type: string
               pattern: ^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$
@@ -19221,6 +19283,7 @@ components:
         - total
         - reason
         - quality
+        - change
       properties:
         'on':
           type: string
@@ -19235,6 +19298,8 @@ components:
             - type: 'null'
         quality:
           $ref: '#/components/schemas/ValuationQuality'
+        change:
+          $ref: '#/components/schemas/NetWorthChange'
     NetWorthHistory:
       type: object
       additionalProperties: false

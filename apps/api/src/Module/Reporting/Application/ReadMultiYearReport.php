@@ -6,6 +6,7 @@ namespace App\Module\Reporting\Application;
 
 use App\Module\Foundation\Application\WorkspaceCalendar;
 use App\Module\Reporting\Domain\Aggregation\AggregateQuality;
+use App\Module\Reporting\Domain\Aggregation\AggregateReason;
 use App\Module\Reporting\Domain\Aggregation\IncompleteMonths;
 use App\Module\Reporting\Domain\Aggregation\MonthState;
 
@@ -25,6 +26,7 @@ final readonly class ReadMultiYearReport
         private ComputeAnnualReport $compute,
         private MultiYearDetailedPeriods $detailed,
         private MultiYearSummary $summaryRow,
+        private MultiYearTopCategories $topCategories,
     ) {
     }
 
@@ -60,7 +62,12 @@ final readonly class ReadMultiYearReport
             throw new YearRangeTooLarge('A year range spans at most 15 years.');
         }
         if (null === $firstYear) {
-            return new MultiYearReportView($from, $to, null, false, $resolved->incomplete->value, [], [], [], AggregateQuality::EMPTY->value, []);
+            $noCategories = new MultiYearTopCategoriesView(
+                new AnnualTopCategoriesView([], null, AggregateReason::EMPTY_POPULATION->value),
+                AggregateQuality::EMPTY->value,
+            );
+
+            return new MultiYearReportView($from, $to, null, false, $resolved->incomplete->value, [], [], [], AggregateQuality::EMPTY->value, [], $noCategories);
         }
 
         $computedByYear = [];
@@ -93,6 +100,7 @@ final readonly class ReadMultiYearReport
             $this->summaryRow->summary($columns, $years, $computedByYear),
             self::quality($years),
             $this->detailed->detailedPeriod($columns, $computedByYear, $from, $to, $computedByYear[$to]->incomplete),
+            ($this->topCategories)($computedByYear, $from, $to, $computedByYear[$to]->incomplete),
         );
     }
 

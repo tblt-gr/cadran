@@ -11,6 +11,7 @@ use App\Module\Reporting\Application\AnnualColumnExplanationView;
 use App\Module\Reporting\Application\AnnualExtremeView;
 use App\Module\Reporting\Application\AnnualPolicyView;
 use App\Module\Reporting\Application\AnnualReportView;
+use App\Module\Reporting\Application\AnnualTopCategoriesView;
 
 final class AnnualReportRepresentation
 {
@@ -42,12 +43,7 @@ final class AnnualReportRepresentation
             ], $report->rows),
             'aggregates' => (object) array_map(self::aggregate(...), $report->aggregates),
             'charts' => [
-                'topExpenseCategories' => [
-                    'items' => array_map(self::share(...), $report->topExpenseCategories->items),
-                    'other' => null === $report->topExpenseCategories->other ? null : self::share($report->topExpenseCategories->other),
-                    'reason' => $report->topExpenseCategories->reason,
-                    'assetCode' => $report->topExpenseCategories->assetCode,
-                ],
+                'topExpenseCategories' => self::topCategories($report->topExpenseCategories),
                 'allocation' => [
                     'asOf' => $report->allocation->asOf,
                     'assetCode' => $report->allocation->assetCode,
@@ -104,6 +100,17 @@ final class AnnualReportRepresentation
                 'exclusionReason' => $month->exclusionReason,
             ], $explanation->months),
             'aggregate' => self::aggregate($explanation->aggregate),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function topCategories(AnnualTopCategoriesView $categories): array
+    {
+        return [
+            'items' => array_map(self::share(...), $categories->items),
+            'other' => null === $categories->other ? null : self::share($categories->other),
+            'reason' => $categories->reason,
+            'assetCode' => $categories->assetCode,
         ];
     }
 

@@ -5,6 +5,7 @@ required:
   - total
   - reason
   - quality
+  - change
 properties:
   'on':
     type: string
@@ -19,3 +20,5 @@ properties:
       - type: 'null'
   quality:
     $ref: ./ValuationQuality.yaml
+  change:
+    $ref: ./NetWorthChange.yaml
