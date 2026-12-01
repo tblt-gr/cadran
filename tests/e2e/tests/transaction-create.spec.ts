@@ -10,7 +10,7 @@ test.describe('transaction entry', () => {
     const category = uniqueLabel('E2E catégorie');
 
     await page.goto('/');
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
 
     await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
@@ -54,7 +54,7 @@ test.describe('transaction entry', () => {
     page,
   }) => {
     const label = uniqueLabel('E2E achat perdu');
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
     await loseNextResponse(page, '**/api/v1/transactions');
 
@@ -77,7 +77,7 @@ test.describe('transaction entry', () => {
   }) => {
     const original = uniqueLabel('E2E achat remboursable');
     const label = uniqueLabel('E2E remboursement perdu');
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
     await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
     const editor = page.getByRole('dialog', { name: 'Nouvelle transaction' });
@@ -116,7 +116,7 @@ test.describe('transaction entry', () => {
   });
 
   test('refuses an empty amount without closing the form', async ({ page }) => {
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
 
     await page.getByRole('button', { name: 'Nouvelle transaction' }).click();

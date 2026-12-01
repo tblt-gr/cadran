@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { QUERY_FAMILIES, UPCOMING_FAMILIES } from './lib/queryFamilies';
+import { routeTable } from './lib/routeTable';
 
 function sources(directory: string): string[] {
   return readdirSync(directory).flatMap((entry) => {
@@ -69,6 +70,27 @@ describe('the workspace day and months have one home', () => {
     );
 
     expect(outsideLib).toEqual([]);
+  });
+});
+
+describe('budget pages are served under /budget only', () => {
+  // A literal opening on a retired page path; API paths start with /api/v1.
+  const oldPath = /['"`]\/(?:transactions|categories)(?=['"`/?#]|\$\{)/;
+
+  it('builds no retired page address', () => {
+    expect(oldPath.test("href: '/transactions/recurrences'")).toBe(true);
+    expect(oldPath.test('`/categories?${query}`')).toBe(true);
+    expect(oldPath.test("'/api/v1/transactions'")).toBe(false);
+    expect(offenders(oldPath)).toEqual([]);
+  });
+
+  it('keeps the retired patterns of the route table as redirects only', () => {
+    const retired = routeTable.filter(({ pattern }) =>
+      /^\^\\\/(?:transactions|categories)/.test(pattern.source),
+    );
+
+    expect(retired).toHaveLength(6);
+    expect(retired.filter((entry) => !('alias' in entry))).toEqual([]);
   });
 });
 

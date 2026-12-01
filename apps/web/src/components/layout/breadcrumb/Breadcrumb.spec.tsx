@@ -30,11 +30,11 @@ describe('global breadcrumb', () => {
       '/investments/instruments/00000000-0000-7000-8000-000000000001',
       ['Accueil', 'Investissements', 'Instruments', 'Instrument'],
     ],
-    ['/transactions', ['Accueil', 'Budget', 'Transactions']],
-    ['/transactions/recurrences', ['Accueil', 'Budget', 'Transactions', 'Récurrences']],
-    ['/transactions/categories', ['Accueil', 'Budget', 'Transactions', 'Catégories']],
+    ['/budget/transactions', ['Accueil', 'Budget', 'Transactions']],
+    ['/budget/recurrences', ['Accueil', 'Budget', 'Transactions', 'Récurrences']],
+    ['/budget/categories', ['Accueil', 'Budget', 'Transactions', 'Catégories']],
     [
-      '/transactions/categories/rules',
+      '/budget/rules',
       ['Accueil', 'Budget', 'Transactions', 'Catégories', 'Règles de catégorisation'],
     ],
     [

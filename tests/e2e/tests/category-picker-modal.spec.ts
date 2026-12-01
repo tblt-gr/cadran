@@ -20,7 +20,7 @@ for (const kind of ['transaction', 'category', 'transaction edit'] as const) {
       if (kind === 'transaction edit') {
         await openMovementEditModal(page, 'transaction');
       } else {
-        await page.goto(kind === 'transaction' ? '/transactions' : '/transactions/categories');
+        await page.goto(kind === 'transaction' ? '/budget/transactions' : '/budget/categories');
         await settled(page);
         await page
           .getByRole('button', {
@@ -73,7 +73,7 @@ for (const width of [360, 1280]) {
     });
     try {
       const page = await context.newPage();
-      await page.goto('/transactions');
+      await page.goto('/budget/transactions');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
       const dialog = page.getByRole('dialog', { name: 'Nouvelle transaction' });
@@ -113,7 +113,7 @@ for (const width of [360, 1280]) {
     });
     try {
       const page = await context.newPage();
-      await page.goto('/transactions/categories');
+      await page.goto('/budget/categories');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle catégorie' }).click();
       const dialog = page.getByRole('dialog', { name: 'Nouvelle catégorie' });
@@ -145,7 +145,7 @@ for (const width of [360, 1280]) {
     });
     try {
       const page = await context.newPage();
-      await page.goto('/transactions/recurrences');
+      await page.goto('/budget/recurrences');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle récurrence' }).click();
       const dialog = page.getByRole('dialog', { name: 'Nouvelle récurrence' });

@@ -30,11 +30,9 @@ describe('budget register context', () => {
     });
   });
   it('carries the budget context to a sibling tab only when there is one', () => {
-    expect(budgetContextHref('/transactions/categories', '2026-09', 'FIXED')).toBe(
-      '/transactions/categories?budgetMonth=2026-09&budgetAxis=FIXED',
+    expect(budgetContextHref('/budget/categories', '2026-09', 'FIXED')).toBe(
+      '/budget/categories?budgetMonth=2026-09&budgetAxis=FIXED',
     );
-    expect(budgetContextHref('/transactions/recurrences', null, null)).toBe(
-      '/transactions/recurrences',
-    );
+    expect(budgetContextHref('/budget/recurrences', null, null)).toBe('/budget/recurrences');
   });
 });

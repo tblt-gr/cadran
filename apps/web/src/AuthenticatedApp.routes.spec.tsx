@@ -8,6 +8,7 @@ import {
   matchAuthenticatedRoute,
   preloadRoute,
 } from './AuthenticatedApp.routes';
+import { resolveRoute } from './lib/routeTable';
 
 const loaded = vi.hoisted(() => ({ transactions: 0, dashboard: 0 }));
 
@@ -33,16 +34,20 @@ describe('AuthenticatedApp route table', () => {
       '/investments/instruments',
       '/portfolios/instruments',
       '/portfolios/00000000-0000-7000-8000-000000000001',
-      '/transactions/categories',
-      '/transactions/categories/rules',
+      '/budget/categories',
+      '/budget/rules',
       '/categories',
       '/categories/rules',
+      '/transactions',
+      '/transactions/categories',
+      '/transactions/categories/rules',
+      '/transactions/recurrences',
       '/catalog',
       '/product-models',
       '/parameters/catalog',
       '/parameters/product-models',
-      '/transactions',
-      '/transactions/recurrences',
+      '/budget/transactions',
+      '/budget/recurrences',
       '/budget',
       '/goals',
       '/budget/plans',
@@ -108,6 +113,44 @@ describe('AuthenticatedApp route table', () => {
       ),
     ).toBeTruthy();
     expect(matchAuthenticatedRoute(routes, '/investments/instruments/invalid')).toBeNull();
+  });
+
+  it.each([
+    ['/budget/transactions', 'routes.transactions'],
+    ['/budget/categories', 'routes.categories'],
+    ['/budget/rules', 'routes.categorizationRules'],
+    ['/budget/recurrences', 'routes.recurrences'],
+  ])('serves %s as its own page with the Budget active', (path, titleKey) => {
+    const matched = matchAuthenticatedRoute(routes, path);
+    expect(matched?.route.redirect).toBeUndefined();
+    expect(matched?.route.preload).toBeDefined();
+    expect(resolveRoute(path).page).toMatchObject({ titleKey, nav: 'budget' });
+  });
+
+  describe('legacy budget addresses', () => {
+    afterEach(() => {
+      cleanup();
+      window.history.replaceState({}, '', '/');
+    });
+
+    it.each([
+      ['/transactions', '/budget/transactions'],
+      ['/transactions/categories', '/budget/categories'],
+      ['/transactions/categories/rules', '/budget/rules'],
+      ['/transactions/recurrences', '/budget/recurrences'],
+      ['/categories', '/budget/categories'],
+      ['/categories/rules', '/budget/rules'],
+    ])('redirects %s straight to %s, keeping query and hash', (legacy, target) => {
+      const suffix = '?budgetMonth=2026-09&budgetAxis=FIXED#top';
+      window.history.replaceState({}, '', `${legacy}${suffix}`);
+      const matched = matchAuthenticatedRoute(routes, legacy)!;
+      expect(matched.route.redirect).toBe(true);
+      // The same chunk as the destination is warmed, so the redirect waits for nothing.
+      expect(matched.route.preload).toBe(matchAuthenticatedRoute(routes, target)!.route.preload);
+      render(matched.route.render(matched.match));
+      const { pathname, search, hash } = window.location;
+      expect(pathname + search + hash).toBe(`${target}${suffix}`);
+    });
   });
 
   it('does not match the dashboard root or an unrelated path', () => {
@@ -176,7 +219,7 @@ describe('AuthenticatedApp route table', () => {
     it('requests the matched page chunk only when preloaded, never at import time', async () => {
       expect(loaded.transactions).toBe(0);
 
-      preloadRoute('/transactions');
+      preloadRoute('/budget/transactions');
 
       await vi.waitFor(() => expect(loaded.transactions).toBe(1));
     });

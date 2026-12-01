@@ -222,7 +222,9 @@ describe('ClosureBlockerList', () => {
     const href = screen
       .getByRole('link', { name: 'Voir les transactions en attente' })
       .getAttribute('href');
-    expect(href).toBe('/transactions?period=custom&from=2028-02-01&to=2028-02-29&state=PENDING');
+    expect(href).toBe(
+      '/budget/transactions?period=custom&from=2028-02-01&to=2028-02-29&state=PENDING',
+    );
   });
 
   it('navigates in place and lets the caller dismiss its modal', () => {
@@ -237,7 +239,7 @@ describe('ClosureBlockerList', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Voir les transactions en attente' }));
 
-    expect(window.location.pathname).toBe('/transactions');
+    expect(window.location.pathname).toBe('/budget/transactions');
     expect(window.location.search).toBe(
       '?period=custom&from=2026-12-01&to=2026-12-31&state=PENDING',
     );

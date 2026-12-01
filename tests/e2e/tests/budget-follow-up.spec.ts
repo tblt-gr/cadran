@@ -69,7 +69,9 @@ for (const width of [360, 390, 768, 1280, 1440]) {
     });
     await navigation.getByRole('link', { name: 'Transactions', exact: true }).click();
     await settled(page);
-    await expect(page).toHaveURL(/transactions\?period=month&month=\d{4}-\d{2}&budgetMonth=/);
+    await expect(page).toHaveURL(
+      /\/budget\/transactions\?period=month&month=\d{4}-\d{2}&budgetMonth=/,
+    );
     await page.screenshot({
       path: testInfo.outputPath(`register-viewport-${width}.png`),
       animations: 'disabled',
@@ -92,7 +94,7 @@ for (const width of [360, 390, 768, 1280, 1440]) {
     expect(new URL(page.url()).pathname).toBe(monthPath);
     await page.goBack();
     await settled(page);
-    expect(new URL(page.url()).pathname).toBe('/transactions');
+    expect(new URL(page.url()).pathname).toBe('/budget/transactions');
   });
 }
 
@@ -115,7 +117,7 @@ test('the budget follow-up tab returns from an older month to the current month'
 test('direct register URLs keep all-history search and show a filter-specific empty state', async ({
   page,
 }) => {
-  await page.goto('/transactions?q=no-matching-transaction-unique-refactor');
+  await page.goto('/budget/transactions?q=no-matching-transaction-unique-refactor');
   await settled(page);
   await expect(
     page.getByRole('heading', { name: 'Aucun mouvement ne correspond aux filtres' }),

@@ -73,7 +73,7 @@ test.describe('period closure', () => {
     await expect(closurePanel).toBeHidden();
 
     await test.step('a transaction dated in the closed month is refused with the shared reason', async () => {
-      await page.goto('/transactions');
+      await page.goto('/budget/transactions');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
       const editor = page.getByRole('dialog');

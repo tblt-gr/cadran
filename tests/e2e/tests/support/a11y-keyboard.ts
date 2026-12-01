@@ -36,7 +36,7 @@ export function keyboardJourneys() {
     test(`keyboard only ${transfer ? 'transfer' : 'transaction'} entry, trap and return`, async ({
       page,
     }, testInfo) => {
-      await page.goto('/transactions');
+      await page.goto('/budget/transactions');
       await settled(page);
       const action = page.getByRole('button', {
         name: transfer ? 'Nouveau virement' : 'Nouvelle transaction',

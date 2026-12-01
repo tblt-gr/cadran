@@ -20,9 +20,11 @@ describe('navigationItems', () => {
     ['/investments/instruments', '/investments'],
     ['/budget/2026', '/budget'],
     ['/budget/2026/10', '/budget'],
+    ['/budget/transactions', '/budget'],
+    ['/budget/categories', '/budget'],
+    ['/budget/rules', '/budget'],
+    ['/budget/recurrences', '/budget'],
     ['/transactions', '/budget'],
-    ['/transactions/categories', '/budget'],
-    ['/transactions/categories/rules', '/budget'],
     ['/transactions/recurrences', '/budget'],
     ['/parameters/metric-policy', '/parameters/interface'],
   ])('selects only %s parent %s', (path, parent) => {
@@ -34,6 +36,7 @@ describe('navigationItems', () => {
   it.each([
     '/unknown',
     '/transactions/unknown',
+    '/budget/transactions/unknown',
     '/accounts/00000000-0000-7000-8000-000000000001/unknown',
     '/accounts/not-a-uuid',
     '/portfolios/not-a-uuid',
@@ -49,14 +52,14 @@ describe('navigationItems', () => {
   it('keeps Transactions out of the primary navigation and under Budget', () => {
     const budget = navigationItems.find((item) => item.href === '/budget');
 
-    expect(navigationItems.some((item) => item.href === '/transactions')).toBe(false);
+    expect(navigationItems.some((item) => item.href === '/budget/transactions')).toBe(false);
     expect(navigationItems.some((item) => item.href === '/categories')).toBe(false);
-    expect(budget?.match('/transactions')).toBe(true);
+    expect(budget?.match('/budget/transactions')).toBe(true);
     expect(budget?.match('/transactions/unknown')).toBe(false);
-    expect(getRouteTitleKey('/transactions')).toBe('routes.transactions');
-    expect(getRouteTitleKey('/transactions/recurrences')).toBe('routes.recurrences');
-    expect(getRouteTitleKey('/transactions/categories')).toBe('routes.categories');
-    expect(getRouteTitleKey('/transactions/categories/rules')).toBe('routes.categorizationRules');
+    expect(getRouteTitleKey('/budget/transactions')).toBe('routes.transactions');
+    expect(getRouteTitleKey('/budget/recurrences')).toBe('routes.recurrences');
+    expect(getRouteTitleKey('/budget/categories')).toBe('routes.categories');
+    expect(getRouteTitleKey('/budget/rules')).toBe('routes.categorizationRules');
   });
 
   it('titles the metric policy page while keeping it under Settings', () => {

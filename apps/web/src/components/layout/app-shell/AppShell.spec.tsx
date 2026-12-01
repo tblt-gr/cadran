@@ -75,7 +75,7 @@ describe('AppShell', () => {
 
   it('renders page actions beside the page title and no global placeholders', () => {
     render(
-      <AppShell path="/transactions" setPath={vi.fn()}>
+      <AppShell path="/budget/transactions" setPath={vi.fn()}>
         <HeaderActions>
           <button type="button">Action de page</button>
         </HeaderActions>
@@ -94,7 +94,7 @@ describe('AppShell', () => {
 
   it('hides global placeholders on feature routes', () => {
     render(
-      <AppShell path="/transactions/categories" setPath={vi.fn()}>
+      <AppShell path="/budget/categories" setPath={vi.fn()}>
         <p>Catégories</p>
       </AppShell>,
     );

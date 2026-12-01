@@ -59,7 +59,7 @@ export async function openAuditModal(page: Page, name: ModalCase, fixtures: Audi
         : name.startsWith('account')
           ? '/accounts'
           : name.startsWith('category')
-            ? '/transactions/categories'
+            ? '/budget/categories'
             : name.startsWith('goal')
               ? '/goals'
               : name.startsWith('operation')
@@ -72,7 +72,7 @@ export async function openAuditModal(page: Page, name: ModalCase, fixtures: Audi
                       ? `${fixtures.insurance}?tab=valuations`
                       : name.startsWith('insurance')
                         ? `${fixtures.insurance}?tab=contract`
-                        : '/transactions';
+                        : '/budget/transactions';
   await page.goto(route);
   await settled(page);
   const button = (label: string | RegExp) =>

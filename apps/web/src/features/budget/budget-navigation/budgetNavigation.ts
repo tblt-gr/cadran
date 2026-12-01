@@ -16,7 +16,7 @@ export function budgetRegisterHref(
 ) {
   const params = encodeFilters({ ...DEFAULT_FILTERS, period: 'month', month, ...filters });
   appendBudgetContext(params, month, axis);
-  return `/transactions?${params.toString()}`;
+  return `/budget/transactions?${params.toString()}`;
 }
 
 /** Context does not narrow the movements: only explicit register filters do. */

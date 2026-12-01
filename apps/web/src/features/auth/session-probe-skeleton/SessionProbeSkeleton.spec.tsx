@@ -21,7 +21,7 @@ describe('SessionProbeSkeleton', () => {
   });
 
   it('keeps the shell and shows the load error when the page chunk is missing during the probe', async () => {
-    window.history.replaceState({}, '', '/transactions/recurrences');
+    window.history.replaceState({}, '', '/budget/recurrences');
 
     render(<SessionProbeSkeleton />);
 

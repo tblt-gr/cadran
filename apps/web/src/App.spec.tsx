@@ -193,7 +193,7 @@ describe('App', () => {
 
   it.each([
     ['/', 'Synthèse'],
-    ['/transactions', 'Transactions'],
+    ['/budget/transactions', 'Transactions'],
     ['/budget/2026/03', 'Budget de mars 2026'],
     ['/accounts', 'Comptes'],
     ['/accounts/00000000-0000-7000-8000-000000000001', 'Détail du compte'],
@@ -250,7 +250,7 @@ describe('App', () => {
     const entry = within(tabs).getByRole('link', { name: 'Catégories' });
     entry.focus();
     fireEvent.click(entry);
-    await waitFor(() => expect(window.location.pathname).toBe('/transactions/categories'));
+    await waitFor(() => expect(window.location.pathname).toBe('/budget/categories'));
     const title = await screen.findByRole('heading', { level: 1, name: 'Catégories' });
     await waitFor(() => expect(document.activeElement).toBe(title));
   });
@@ -263,26 +263,26 @@ describe('App', () => {
     await waitFor(() => expect(screen.queryByTestId('session-probe-skeleton')).toBeNull());
 
     expect(screen.queryByRole('link', { name: 'Transactions' })).toBeNull();
-    window.history.pushState({}, '', '/transactions');
+    window.history.pushState({}, '', '/budget/transactions');
     act(() => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
 
     expect(await screen.findByRole('heading', { name: 'Transactions' })).toBeTruthy();
-    expect(window.location.pathname).toBe('/transactions');
+    expect(window.location.pathname).toBe('/budget/transactions');
     await waitFor(() => expect(document.title).toBe('Transactions · Cadran Budget'));
   });
 
   it('nests categories and rules under Transactions and navigates between them', async () => {
     mockApi();
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
 
     renderApp();
 
     const tabs = await screen.findByRole('navigation', { name: 'Budget et transactions' });
     fireEvent.click(within(tabs).getByRole('link', { name: 'Catégories' }));
 
-    expect(window.location.pathname).toBe('/transactions/categories');
+    expect(window.location.pathname).toBe('/budget/categories');
     // The categories page replaces Transactions once its chunk has loaded; its tab is then current.
     const currentTab = () =>
       within(screen.getByRole('navigation', { name: 'Budget et transactions' })).getByRole('link', {
@@ -297,7 +297,7 @@ describe('App', () => {
 
     fireEvent.click(await screen.findByRole('link', { name: 'Règles' }));
 
-    expect(window.location.pathname).toBe('/transactions/categories/rules');
+    expect(window.location.pathname).toBe('/budget/rules');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Règles de catégorisation' }),
     ).toBeTruthy();
@@ -306,19 +306,23 @@ describe('App', () => {
 
   it('skips the legacy URL on browser back after a redirect', async () => {
     mockApi();
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
     window.history.pushState({}, '', '/categories');
 
     renderApp();
 
-    await waitFor(() => expect(window.location.pathname).toBe('/transactions/categories'));
+    await waitFor(() => expect(window.location.pathname).toBe('/budget/categories'));
     window.history.back();
-    await waitFor(() => expect(window.location.pathname).toBe('/transactions'));
+    await waitFor(() => expect(window.location.pathname).toBe('/budget/transactions'));
   });
 
   it.each([
-    ['/categories?includeArchived=1#top', '/transactions/categories'],
-    ['/categories/rules?q=abc', '/transactions/categories/rules'],
+    ['/categories?includeArchived=1#top', '/budget/categories'],
+    ['/categories/rules?q=abc', '/budget/rules'],
+    ['/transactions?period=month&month=2026-09&budgetMonth=2026-09', '/budget/transactions'],
+    ['/transactions/categories?budgetMonth=2026-09#top', '/budget/categories'],
+    ['/transactions/categories/rules?budgetAxis=FIXED', '/budget/rules'],
+    ['/transactions/recurrences?budgetMonth=2026-09', '/budget/recurrences'],
   ])('redirects legacy %s and keeps its query state', async (legacy, target) => {
     mockApi();
     window.history.replaceState({}, '', legacy);
