@@ -14,13 +14,64 @@
   font-size: var(--font-size-label);
 }
 
-.toggle {
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.cell {
+  /* Anchors the visually hidden radio inside its own cell. */
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+
+.box {
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-width: max(var(--control-height), 3rem);
+  min-height: max(var(--control-height), 2.25rem);
+  padding: var(--spacing-none) var(--spacing-2);
+  border: var(--border-line-strong);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  background: var(--bg-surface-2);
+  font-size: var(--font-size-label);
+  gap: var(--spacing-1-5);
+}
+
+/* The dot carries a margin for a following label; inside a swatch the gap already spaces it. */
+.box [data-color-dot] {
+  margin-right: var(--spacing-none);
+}
+
+/* The selected mark is a drawn check plus a border, never the colour alone. Its room is reserved so
+   selecting does not move the other swatches. */
+.mark {
+  display: flex;
+  visibility: hidden;
+}
+
+.text .mark {
+  display: none;
+}
+
+.cell input:checked + .box {
+  border-color: var(--accent);
   color: var(--text-primary);
-  font-size: var(--font-size-body);
-  gap: var(--spacing-2);
-  cursor: pointer;
+  background: var(--accent-soft);
+}
+
+.cell input:checked + .box .mark {
+  display: flex;
+  visibility: visible;
+}
+
+.cell input:focus-visible + .box {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset-focus);
 }
 
 .custom {

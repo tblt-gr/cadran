@@ -1509,7 +1509,12 @@
         "HAS_CHILDREN": "The type is locked because this category has subcategories."
       },
       "save": "Save",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "tabs": {
+        "label": "Category settings",
+        "general": "General",
+        "appearance": "Appearance"
+      }
     },
     "validation": {
       "label": "The label must be between 1 and 80 characters.",
@@ -1533,7 +1538,7 @@
       "noIcon": "No icon",
       "customColor": "Custom color",
       "hex": "Color code",
-      "colorHelp": "Format #RRGGBB. Uncheck to remove the color.",
+      "colorHelp": "Format #RRGGBB.",
       "searchIcons": "Search for an icon",
       "noMatches": "No icon matches this search.",
       "unknownIcon": "This former icon is no longer available. Choose an icon from the catalog or \"No icon\".",
@@ -1612,9 +1617,21 @@
         "tag": "Tag",
         "star": "Star"
       },
-      "enableColor": "Give this category a color",
       "iconMatches_one": "{{count}} icon available.",
-      "iconMatches_other": "{{count}} icons available."
+      "iconMatches_other": "{{count}} icons available.",
+      "nativeColor": "Color picker",
+      "swatches": {
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Amber",
+        "green": "Green",
+        "teal": "Teal",
+        "cyan": "Cyan",
+        "blue": "Blue",
+        "purple": "Purple",
+        "pink": "Pink",
+        "gray": "Gray"
+      }
     },
     "empty": {
       "title": "No categories",

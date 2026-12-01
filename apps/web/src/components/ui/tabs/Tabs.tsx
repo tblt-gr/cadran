@@ -8,6 +8,10 @@ interface TabsItem {
 }
 
 interface TabsProps {
+  /** Selected tab, owned by the caller. Without it the tabs keep their own selection. */
+  activeId?: string;
+  /** Called when the user picks a tab, by pointer or keyboard. */
+  onActiveChange?: (id: string) => void;
   /** Accessible name of the tab list. */
   label: string;
   tabs: readonly TabsItem[];
@@ -17,10 +21,16 @@ interface TabsProps {
  * In-page tabs: one tab list with a roving tabindex and arrow keys, and one panel per tab. Every
  * panel stays mounted (hidden when inactive), so form state inside a panel survives a tab change.
  */
-export function Tabs({ label, tabs }: TabsProps) {
+export function Tabs({ activeId: controlledId, label, onActiveChange, tabs }: TabsProps) {
   const baseId = useId();
-  const [activeId, setActiveId] = useState(tabs[0]?.id);
+  const [ownId, setOwnId] = useState(tabs[0]?.id);
+  const activeId = controlledId ?? ownId;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  function select(id: string) {
+    setOwnId(id);
+    onActiveChange?.(id);
+  }
 
   function move(event: KeyboardEvent, index: number) {
     const last = tabs.length - 1;
@@ -41,7 +51,7 @@ export function Tabs({ label, tabs }: TabsProps) {
     if (target === null) return;
     event.preventDefault();
     const next = tabs[target]!;
-    setActiveId(next.id);
+    select(next.id);
     refs.current[next.id]?.focus();
   }
 
@@ -55,7 +65,7 @@ export function Tabs({ label, tabs }: TabsProps) {
             className={styles.tab}
             id={`${baseId}-tab-${tab.id}`}
             key={tab.id}
-            onClick={() => setActiveId(tab.id)}
+            onClick={() => select(tab.id)}
             onKeyDown={(event) => move(event, index)}
             ref={(element) => {
               refs.current[tab.id] = element;

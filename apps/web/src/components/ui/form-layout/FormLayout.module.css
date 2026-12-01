@@ -63,9 +63,19 @@
   flex-direction: column;
 }
 
+/* Same inset as the scrolling fields below, which bring their own top padding. */
+.header {
+  flex-shrink: 0;
+  padding: var(--spacing-4) var(--spacing-6) var(--spacing-none);
+}
+
 @media (max-width: 42rem) {
   .grid {
     grid-template-columns: 1fr;
+  }
+
+  .header {
+    padding: var(--spacing-4) var(--spacing-4) var(--spacing-none);
   }
 }
 
