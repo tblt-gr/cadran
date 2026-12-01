@@ -259,8 +259,12 @@ final class PortfolioTakeoverControllerTest extends WebTestCase
         $event = $this->connection->fetchOne("SELECT after_json::text FROM audit_events WHERE event_type = 'portfolio_takeover.recorded'");
         self::assertIsString($event);
         self::assertStringContainsString('lineCount', $event);
+        // Generated identifiers can hold any digits, so only the other fields are searched for the figures.
+        $payload = json_decode($event, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
+        $withoutIdentifiers = json_encode(array_diff_key($payload, array_flip(['portfolioId', 'valuationId', 'operationIds'])), JSON_THROW_ON_ERROR);
         foreach (['Monde', 'Zeta', '480', '101.5', '1627', '120.00'] as $secret) {
-            self::assertStringNotContainsString($secret, $event);
+            self::assertStringNotContainsString($secret, $withoutIdentifiers);
         }
     }
 
