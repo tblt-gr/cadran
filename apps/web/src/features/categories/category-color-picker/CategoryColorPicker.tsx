@@ -37,7 +37,7 @@ export function CategoryColorPicker({ onChange, value }: CategoryColorPickerProp
       <legend>{t('categories.fields.color')}</legend>
 
       <div className={styles.swatches}>
-        <label className={`${styles.cell} ${styles.text}`}>
+        <label className={styles.cell}>
           <input
             checked={!custom && value === ''}
             className="sr-only"
@@ -47,7 +47,7 @@ export function CategoryColorPicker({ onChange, value }: CategoryColorPickerProp
           />
           <span className={styles.box}>
             <span className={styles.mark} data-selected-mark>
-              <Icon name="check-circle" size={14} />
+              <Icon name="check-circle" size={12} />
             </span>
             {t('categories.identity.noColor')}
           </span>
@@ -65,14 +65,14 @@ export function CategoryColorPicker({ onChange, value }: CategoryColorPickerProp
             <span className={styles.box}>
               <ColorDot color={swatch.value} />
               <span className={styles.mark} data-selected-mark>
-                <Icon name="check-circle" size={14} />
+                <Icon name="check-circle" size={12} />
               </span>
             </span>
             <span className="sr-only">{t(`categories.identity.swatches.${swatch.key}`)}</span>
           </label>
         ))}
 
-        <label className={`${styles.cell} ${styles.text}`}>
+        <label className={styles.cell}>
           <input
             checked={custom}
             className="sr-only"
@@ -85,7 +85,7 @@ export function CategoryColorPicker({ onChange, value }: CategoryColorPickerProp
           />
           <span className={styles.box}>
             <span className={styles.mark} data-selected-mark>
-              <Icon name="check-circle" size={14} />
+              <Icon name="check-circle" size={12} />
             </span>
             {t('categories.identity.customColor')}
           </span>
