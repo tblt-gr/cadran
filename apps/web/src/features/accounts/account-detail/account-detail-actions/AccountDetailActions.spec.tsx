@@ -30,13 +30,17 @@ function stubPhone(phone: boolean) {
   );
 }
 
-function renderActions(tab: 'operations' | 'account', onAddTransfer = vi.fn()) {
+function renderActions(
+  tab: 'balance' | 'operations' | 'account',
+  onAddTransfer = vi.fn(),
+  shown: Account = account,
+) {
   render(
     <QueryClientProvider client={createQueryClient()}>
       <AppShell path="/accounts/00000000-0000-7000-8000-000000000001" setPath={vi.fn()}>
         <AccountDetailActions
-          account={account}
-          creatable
+          account={shown}
+          creatable={shown.status === 'ACTIVE'}
           onAddTransaction={vi.fn()}
           onAddTransfer={onAddTransfer}
           onOpenRules={vi.fn()}
@@ -54,6 +58,61 @@ function renderActions(tab: 'operations' | 'account', onAddTransfer = vi.fn()) {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+function openAccountMenu() {
+  fireEvent.click(screen.getByRole('button', { name: /^Actions du compte/ }));
+}
+
+describe('AccountDetailActions balance record', () => {
+  it.each([false, true])('opens the record modal from the Compte tab (phone: %s)', (phone) => {
+    stubPhone(phone);
+    renderActions('account');
+
+    openAccountMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Enregistrer un solde' }));
+
+    expect(screen.getByRole('dialog', { name: /solde/i })).toBeTruthy();
+  });
+
+  it.each([
+    [{ status: 'ACTIVE', editable: false }, /lecture seule/i],
+    [{ status: 'ARCHIVED', editable: false }, /archivé/i],
+    [{ status: 'CLOSED', editable: false }, /clos|clôturé|fermé/i],
+  ])('keeps the item disabled with its reason (%o)', (state, reason) => {
+    stubPhone(false);
+    renderActions('account', vi.fn(), { ...account, ...state } as Account);
+
+    openAccountMenu();
+
+    const item = screen.getByRole('menuitem', {
+      name: /^Enregistrer un solde/,
+    }) as HTMLButtonElement;
+    expect(item.disabled).toBe(true);
+    expect(item.getAttribute('aria-label')).toMatch(reason);
+  });
+
+  it('omits the item on a portfolio valued account', () => {
+    stubPhone(false);
+    renderActions('account', vi.fn(), {
+      ...account,
+      kind: 'PORTFOLIO',
+      valuationMode: 'PORTFOLIO',
+    } as Account);
+
+    openAccountMenu();
+
+    expect(screen.queryByRole('menuitem', { name: /Enregistrer un solde/ })).toBeNull();
+  });
+
+  it('records from the primary button only on the Solde tab, without a duplicate item', () => {
+    stubPhone(false);
+    renderActions('balance');
+
+    expect(screen.getAllByRole('button', { name: 'Enregistrer un solde' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /^Actions du compte/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Enregistrer un solde/ })).toBeNull();
+  });
 });
 
 describe('AccountDetailActions on a phone', () => {

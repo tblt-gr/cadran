@@ -35,10 +35,7 @@ export function AccountActionsMenu({
   onRecordValuation?: () => void;
   onTakeover?: () => void;
   onRules: () => void;
-  /**
-   * Buttons shown before the menu. When given, the page owns the balance record: they receive its
-   * trigger and the menu no longer lists it.
-   */
+  /** Buttons shown before the menu. They receive the trigger of the shared balance record. */
   leading?: (actions: { recordBalance: () => void }) => ReactNode;
   /** False keeps the dialogs and the leading buttons but draws no three-dot trigger. */
   showMenu?: boolean;
@@ -60,7 +57,7 @@ export function AccountActionsMenu({
       onEdit: () => openEditor(account),
       onInstruments,
       onReconcile,
-      onRecordBalance: leading ? undefined : () => openRecording(account),
+      onRecordBalance: () => openRecording(account),
       onRecordValuation,
       onTakeover,
       onRules,
