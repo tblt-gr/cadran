@@ -72,7 +72,8 @@ describe('CategoryForm identity', () => {
   it('shows no inheritance hint when the user clears the category own color', () => {
     form();
 
-    fireEvent.change(screen.getByLabelText('Code couleur'), { target: { value: '' } });
+    openTab('Apparence');
+    fireEvent.click(screen.getByRole('radio', { name: 'Sans couleur' }));
     expect(screen.queryByText(/Hérite de la couleur/)).toBeNull();
   });
 
@@ -88,16 +89,20 @@ describe('CategoryForm identity', () => {
     const onSubmit = form();
     const preview = screen.getByRole('status', { name: 'Aperçu de la catégorie' });
     openTab('Apparence');
-    expect(
-      (screen.getByRole('radio', { name: 'Couleur personnalisée' }) as HTMLInputElement).checked,
-    ).toBe(true);
+    expect((screen.getByRole('radio', { name: 'Sans couleur' }) as HTMLInputElement).checked).toBe(
+      false,
+    );
     expect((screen.getByRole('radio', { name: 'Couverts' }) as HTMLInputElement).checked).toBe(
       true,
     );
-    expect((screen.getByLabelText('Code couleur') as HTMLInputElement).value).toBe('#AABBCC');
+    expect((screen.getByLabelText('Sélecteur de couleur') as HTMLInputElement).value).toBe(
+      '#aabbcc',
+    );
     fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: ' Sorties ' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Tasse' }));
-    fireEvent.change(screen.getByLabelText('Code couleur'), { target: { value: '#bada55' } });
+    fireEvent.change(screen.getByLabelText('Sélecteur de couleur'), {
+      target: { value: '#bada55' },
+    });
     expect(within(preview).getByText('Sorties')).toBeTruthy();
     expect(preview.querySelector('[data-icon="coffee"]')).toBeTruthy();
     expect(preview.querySelector('[data-icon="coffee"] path')?.getAttribute('stroke')).toBe(
@@ -116,14 +121,10 @@ describe('CategoryForm identity', () => {
     });
   });
 
-  it('previews invalid and empty colour explicitly and prevents saving invalid metadata', () => {
+  it('previews an empty colour and icon explicitly and saves them as null', () => {
     const onSubmit = form();
     const preview = screen.getByRole('status', { name: 'Aperçu de la catégorie' });
     openTab('Apparence');
-    fireEvent.change(screen.getByLabelText('Code couleur'), { target: { value: '#zzzzzz' } });
-    expect(within(preview).getByText(/Couleur invalide : aperçu neutre/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
-    expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('radio', { name: 'Sans couleur' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Sans icône' }));
     expect(within(preview).getByText('Sans couleur · Sans icône')).toBeTruthy();
@@ -198,7 +199,6 @@ describe('CategoryForm tabs', () => {
     const onSubmit = form();
     fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: '' } });
     openTab('Apparence');
-    fireEvent.change(screen.getByLabelText('Code couleur'), { target: { value: '#zz' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
@@ -219,21 +219,6 @@ describe('CategoryForm tabs', () => {
     expect(order.closest('details')?.open).toBe(true);
     expect(screen.getByRole('tab', { name: 'Général' }).getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(order);
-  });
-
-  it('selects the Appearance tab and focuses an invalid colour code', () => {
-    form();
-    openTab('Apparence');
-    const hex = screen.getByLabelText('Code couleur');
-    fireEvent.change(hex, { target: { value: '#zz' } });
-    openTab('Général');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
-
-    expect(screen.getByRole('tab', { name: 'Apparence' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
-    expect(document.activeElement).toBe(hex);
   });
 });
 

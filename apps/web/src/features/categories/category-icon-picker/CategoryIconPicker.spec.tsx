@@ -68,4 +68,23 @@ describe('CategoryIconPicker', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Couverts' }));
     expect(screen.queryByText(/Cette ancienne icône/)).toBeNull();
   });
+
+  it('names an icon in a tooltip on hover and on focus, without changing its accessible name', () => {
+    render(<Picker />);
+    const heart = screen.getByRole('radio', { name: 'Cœur' });
+    const cell = heart.closest('label')?.parentElement as HTMLElement;
+    const tooltip = () => document.querySelector('[role="tooltip"]')?.textContent;
+
+    fireEvent.mouseEnter(cell);
+    expect(tooltip()).toBe('Cœur');
+    fireEvent.mouseLeave(cell);
+    expect(tooltip()).toBeUndefined();
+
+    fireEvent.focus(heart);
+    expect(tooltip()).toBe('Cœur');
+    fireEvent.blur(heart);
+
+    fireEvent.focus(screen.getByRole('radio', { name: 'Sans icône' }));
+    expect(tooltip()).toBe('Sans icône');
+  });
 });

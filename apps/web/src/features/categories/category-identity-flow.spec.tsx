@@ -170,7 +170,7 @@ describe('category identity flow', () => {
     fireEvent.change(within(dialog).getByLabelText('Libellé'), { target: { value: 'Sorties' } });
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Apparence' }));
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Tasse' }));
-    fireEvent.change(within(dialog).getByLabelText('Code couleur'), {
+    fireEvent.change(within(dialog).getByLabelText('Sélecteur de couleur'), {
       target: { value: '#58B8C0' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
