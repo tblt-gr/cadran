@@ -52,6 +52,9 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [reconciling, setReconciling] = useState(false);
   const [saved, setSaved] = useState<Saved>(null);
+  // The account whose withdrawn balances are revealed: another account starts hidden again.
+  const [withdrawnShownFor, setWithdrawnShownFor] = useState<string | null>(null);
+  const showWithdrawn = withdrawnShownFor === accountId;
 
   const account = useAccountDetail(accountId);
   useAccountHeader(`/accounts/${accountId}`, account.isError ? undefined : account.data);
@@ -143,6 +146,8 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
         onAddTransfer={() => openEditor('transfer')}
         onOpenRules={() => setRulesOpen(true)}
         onReconcile={() => setReconciling(true)}
+        showWithdrawn={showWithdrawn}
+        onToggleWithdrawn={() => setWithdrawnShownFor(showWithdrawn ? null : accountId)}
       />
 
       {!creatable && current.status !== 'ACTIVE' ? (
@@ -160,7 +165,7 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
         <AccountHistoryPanel account={current} today={today} />
       ) : null}
 
-      {tab === 'balance' ? <BalanceTab account={current} /> : null}
+      {tab === 'balance' ? <BalanceTab account={current} showWithdrawn={showWithdrawn} /> : null}
 
       {rulesOpen ? (
         <AccountRulesModals

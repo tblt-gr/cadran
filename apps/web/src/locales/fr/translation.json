@@ -1284,7 +1284,11 @@
       "emptyTitle": "Aucun solde enregistré",
       "emptyDescription": "Enregistrez le solde du compte à une date pour ancrer son calcul.",
       "errorTitle": "Les soldes sont indisponibles",
-      "recordUnavailable": "Un compte archivé ou clôturé n’accepte plus de nouveau solde."
+      "recordUnavailable": "Un compte archivé ou clôturé n’accepte plus de nouveau solde.",
+      "showWithdrawn": "Afficher les soldes retirés",
+      "noActiveTitle": "Aucun solde actif",
+      "noActiveDescription": "Tous les soldes de ce compte sont retirés. Utilisez le bouton œil « Afficher les soldes retirés » pour les consulter.",
+      "confirmHint": "Ce relevé ne servira plus à calculer le solde. Vous pourrez le réafficher avec le bouton œil."
     },
     "snapshots": {
       "title": "Relevés enregistrés",

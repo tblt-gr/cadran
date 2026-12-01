@@ -1,5 +1,5 @@
 import type { Account, AccountBalanceSnapshot } from '@cadran/api-client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BalanceDayList } from '@/features/accounts/balance-day-list/BalanceDayList';
 import { useArrivalAction } from '@/features/accounts/account-actions-menu/useArrivalAction';
@@ -13,15 +13,26 @@ import styles from './BalanceTab.module.css';
 type Dialog = { correcting?: AccountBalanceSnapshot; asOf?: string } | null;
 
 /**
- * The Solde tab of a balance-valued account: every recorded balance, newest first, with the
- * record, correct and withdraw actions. Reads the existing balances endpoints and adds no figure.
+ * The Solde tab of a balance-valued account: its recorded balances, newest first, withdrawn ones
+ * only on request, with the correct and withdraw actions. Reads the existing balances endpoints and
+ * adds no figure.
  */
-export function BalanceTab({ account }: { account: Account }) {
+export function BalanceTab({
+  account,
+  showWithdrawn,
+}: {
+  account: Account;
+  showWithdrawn: boolean;
+}) {
   const { t } = useTranslation();
   const snapshots = useBalanceSnapshots(account.id);
   const [dialog, setDialog] = useState<Dialog>(null);
   const items = snapshots.data?.items ?? null;
   const total = snapshots.data?.total ?? 0;
+  const shown = useMemo(
+    () => (showWithdrawn ? items : (items?.filter((snapshot) => snapshot.active) ?? null)),
+    [items, showWithdrawn],
+  );
   const withdrawal = useBalanceWithdrawal(account.id, items);
   const recordable = account.status === 'ACTIVE';
   // The closure modal links here to record the statement balance of a month end.
@@ -49,7 +60,7 @@ export function BalanceTab({ account }: { account: Account }) {
       ) : null}
       {withdrawal.confirmingId !== null ? (
         <p className={styles.notice} id={withdrawal.hintId}>
-          {t('accounts.snapshots.confirmHint')}
+          {t('accounts.balanceTab.confirmHint')}
         </p>
       ) : null}
       {snapshots.isPending ? (
@@ -75,13 +86,19 @@ export function BalanceTab({ account }: { account: Account }) {
         </OperationsState>
       ) : (
         <>
-          <BalanceDayList
-            items={items}
-            label={t('accounts.balanceTab.caption')}
-            loadingLabel={t('accounts.balanceTab.loading')}
-            onEdit={(snapshot) => setDialog({ correcting: snapshot })}
-            withdrawal={withdrawal}
-          />
+          {shown!.length === 0 ? (
+            <OperationsState title={t('accounts.balanceTab.noActiveTitle')}>
+              <p>{t('accounts.balanceTab.noActiveDescription')}</p>
+            </OperationsState>
+          ) : (
+            <BalanceDayList
+              items={shown}
+              label={t('accounts.balanceTab.caption')}
+              loadingLabel={t('accounts.balanceTab.loading')}
+              onEdit={(snapshot) => setDialog({ correcting: snapshot })}
+              withdrawal={withdrawal}
+            />
+          )}
           {total > items!.length ? (
             <p className={styles.notice}>
               {t('accounts.snapshots.truncated', { shown: items!.length, total })}

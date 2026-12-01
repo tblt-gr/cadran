@@ -39,6 +39,20 @@ it('draws no history for an account valued by its portfolio', () => {
   expect(screen.queryByRole('heading', { name: /^Historique/ })).toBeNull();
 });
 
+it('mirrors the disabled withdrawn balances toggle on the balance tab', () => {
+  window.history.replaceState({}, '', '/accounts/a?tab=balance');
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <AccountDetailPageSkeleton status="Chargement" />
+    </QueryClientProvider>,
+  );
+  const toggle = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Afficher les soldes retirés',
+  });
+  expect(toggle.disabled).toBe(true);
+  expect(toggle.getAttribute('aria-pressed')).toBe('false');
+});
+
 it('puts the disabled selection switch on the filter row of the operations tab', () => {
   window.history.replaceState({}, '', '/accounts/a?tab=operations');
   render(

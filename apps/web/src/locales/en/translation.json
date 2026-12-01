@@ -1284,7 +1284,11 @@
       "emptyTitle": "No balance recorded",
       "emptyDescription": "Record the account balance on a date to anchor its calculation.",
       "errorTitle": "Balances are unavailable",
-      "recordUnavailable": "An archived or closed account no longer accepts a new balance."
+      "recordUnavailable": "An archived or closed account no longer accepts a new balance.",
+      "showWithdrawn": "Show withdrawn balances",
+      "noActiveTitle": "No active balance",
+      "noActiveDescription": "Every balance of this account is withdrawn. Use the “Show withdrawn balances” eye button to see them.",
+      "confirmHint": "This statement will no longer be used to compute the balance. You can show it again with the eye button."
     },
     "snapshots": {
       "title": "Recorded statements",

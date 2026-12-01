@@ -1,9 +1,11 @@
 import type { Account, AccountBalanceSnapshot } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { BalanceTab } from './BalanceTab';
+import { WithdrawnBalancesToggle } from './WithdrawnBalancesToggle';
 
 const api = vi.hoisted(() => ({
   listAccountBalances: vi.fn(),
@@ -93,6 +95,21 @@ function page(items: unknown[], total = items.length) {
   return ok({ items, page: 1, pageSize: 100, total });
 }
 
+/** The page owns the state: the toggle sits in the header, the list in the tab. */
+function Harness({ tabAccount }: { tabAccount: Account }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      <WithdrawnBalancesToggle
+        accountId={tabAccount.id}
+        onToggle={() => setShown(!shown)}
+        pressed={shown}
+      />
+      <BalanceTab account={tabAccount} showWithdrawn={shown} />
+    </>
+  );
+}
+
 function renderTab(tabAccount: Account = account) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -102,7 +119,7 @@ function renderTab(tabAccount: Account = account) {
     invalidate,
     ...render(
       <QueryClientProvider client={queryClient}>
-        <BalanceTab account={tabAccount} />
+        <Harness tabAccount={tabAccount} />
       </QueryClientProvider>,
     ),
   };
@@ -110,6 +127,16 @@ function renderTab(tabAccount: Account = account) {
 
 async function loaded() {
   await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull());
+}
+
+function toggle() {
+  return screen.getByRole<HTMLButtonElement>('button', { name: 'Afficher les soldes retirés' });
+}
+
+function balanceRows() {
+  return within(screen.getByRole('list', { name: 'Soldes enregistrés sur ce compte' }))
+    .getAllByRole('listitem')
+    .filter((item) => item.hasAttribute('data-clickable'));
 }
 
 beforeEach(() => {
@@ -131,9 +158,8 @@ describe('BalanceTab', () => {
     api.listAccountBalances.mockImplementation(() => page([manual, reconciled, withdrawn]));
     renderTab();
     await loaded();
-    const rows = within(screen.getByRole('list', { name: 'Soldes enregistrés sur ce compte' }))
-      .getAllByRole('listitem')
-      .filter((item) => item.hasAttribute('data-clickable'));
+    fireEvent.click(toggle());
+    const rows = balanceRows();
     expect(rows).toHaveLength(3);
     expect(within(rows[0]!).getByText('Non rapproché')).toBeTruthy();
     expect(within(rows[0]!).getByText('Saisie')).toBeTruthy();
@@ -149,6 +175,82 @@ describe('BalanceTab', () => {
       ).disabled,
     ).toBe(true);
     expect(rows[2]!.className).toMatch(/muted/);
+  });
+
+  it('hides withdrawn balances by default and toggles them with the eye button', async () => {
+    renderTab();
+    await loaded();
+    expect(balanceRows()).toHaveLength(2);
+    expect(screen.queryByText('Retiré')).toBeNull();
+    // A native button: Enter and Space activate it in the browser.
+    expect(toggle().type).toBe('button');
+    toggle().focus();
+    expect(document.activeElement).toBe(toggle());
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(toggle().title).toBe('Afficher les soldes retirés');
+    const hiddenIcon = toggle().innerHTML;
+
+    fireEvent.click(toggle());
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(toggle().innerHTML).not.toBe(hiddenIcon);
+    expect(balanceRows()).toHaveLength(3);
+    expect(screen.getByText('Retiré')).toBeTruthy();
+
+    fireEvent.click(toggle());
+    expect(balanceRows()).toHaveLength(2);
+    expect(screen.queryByText('Retiré')).toBeNull();
+  });
+
+  it('disables the toggle while loading and without any withdrawn balance', async () => {
+    api.listAccountBalances.mockImplementation(() => new Promise(() => undefined));
+    renderTab();
+    expect(toggle().disabled).toBe(true);
+    cleanup();
+
+    api.listAccountBalances.mockImplementation(() => page([manual, reconciled]));
+    renderTab();
+    await loaded();
+    expect(toggle().disabled).toBe(true);
+  });
+
+  it('points to the toggle when every balance is withdrawn and hidden', async () => {
+    api.listAccountBalances.mockImplementation(() => page([withdrawn], 150));
+    renderTab();
+    expect(await screen.findByText('Aucun solde actif')).toBeTruthy();
+    expect(screen.getByText(/bouton œil « Afficher les soldes retirés »/)).toBeTruthy();
+    expect(screen.getByText(/1 relevés affichés sur 150/)).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Soldes enregistrés sur ce compte' })).toBeNull();
+
+    fireEvent.click(toggle());
+    expect(screen.queryByText('Aucun solde actif')).toBeNull();
+    await waitFor(() => expect(balanceRows()).toHaveLength(1));
+  });
+
+  it('keeps the toggle usable on an account that no longer records balances', async () => {
+    renderTab({ ...account, status: 'CLOSED' });
+    await loaded();
+    expect(toggle().disabled).toBe(false);
+  });
+
+  it('removes a withdrawn row from view and enables the toggle', async () => {
+    api.listAccountBalances.mockImplementation(() => page([manual, reconciled]));
+    api.withdrawAccountBalance.mockImplementation(() => {
+      api.listAccountBalances.mockImplementation(() =>
+        page([{ ...manual, active: false }, reconciled]),
+      );
+      return ok({ ...manual, active: false });
+    });
+    renderTab();
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Retirer le relevé du/ }));
+    expect(screen.getByText(/réafficher avec le bouton œil/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Retirer le relevé' }));
+    await waitFor(() => expect(balanceRows()).toHaveLength(1));
+    expect(
+      screen.queryByRole('button', { name: 'Actions pour le relevé du 15/01/2026' }),
+    ).toBeNull();
+    expect(toggle().disabled).toBe(false);
   });
 
   it('opens a detail dialog with source, reconciliation, state and recording date', async () => {
