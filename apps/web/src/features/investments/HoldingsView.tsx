@@ -7,6 +7,7 @@ import { HoldingsAlerts } from './holdings-alerts/HoldingsAlerts';
 import { HoldingsCoverage } from './holdings-coverage/HoldingsCoverage';
 import { isNoInvestmentAccount } from './holdingsFormat';
 import { HoldingsByAccountTable } from './holdings-by-account/HoldingsByAccountTable';
+import { UnsplitAccountsNotice } from './unsplit-accounts-notice/UnsplitAccountsNotice';
 import { SegmentedControl } from '@/components/ui/segmented-control/SegmentedControl';
 import type { HoldingsSort, HoldingsViewMode } from './useHoldings';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
@@ -68,9 +69,11 @@ export function HoldingsView({
               </a>
             ) : null}
           </section>
-        ) : null}
+        ) : (
+          <UnsplitAccountsNotice accounts={holdings.unsplitAccounts} />
+        )}
         {hasTotals ? <HoldingsSummary holdings={holdings} /> : null}
-        <HoldingsAlerts holdings={holdings} showUnsplit showWarnings={hasTotals} />
+        <HoldingsAlerts holdings={holdings} showWarnings={hasTotals} />
         {hasTotals ? (
           <div className={styles.grid}>
             <HoldingsAllocationCard holdings={holdings} />
@@ -81,12 +84,14 @@ export function HoldingsView({
   }
 
   // Accounts but no instrument line: the by-asset view keeps the same page and swaps the table for
-  // the reason, so the switch never moves between the two views.
+  // the reason, so the switch never moves between the two views. Accounts valued as a total are that
+  // reason when there are any, and stay explained under the table once there are lines.
   const noLine = holdings !== null && holdings.items.length === 0;
+  const unsplit = holdings?.unsplitAccounts ?? [];
   return (
     <>
       <HoldingsSummary holdings={holdings} />
-      {holdings ? <HoldingsAlerts holdings={holdings} showUnsplit={!byAccount} /> : null}
+      {holdings ? <HoldingsAlerts holdings={holdings} /> : null}
       {holdings && byAccount ? (
         <HoldingsCoverage total={holdings.accounts.length} unvalued={unvalued} />
       ) : null}
@@ -98,14 +103,17 @@ export function HoldingsView({
         holdings && valued.length === 0 && unvalued.length > 0 ? null : (
           <HoldingsByAccountTable holdings={holdings && { ...holdings, accounts: valued }} />
         )
-      ) : noLine ? (
-        holdings?.unsplitAccounts.length === 0 ? (
-          <section className={`card ${styles.empty}`}>
-            <h3>{t('investments.empty.noPosition')}</h3>
-          </section>
-        ) : null
+      ) : noLine && unsplit.length === 0 ? (
+        <section className={`card ${styles.empty}`}>
+          <h3>{t('investments.empty.noPosition')}</h3>
+        </section>
       ) : (
-        <HoldingsTable holdings={holdings} onSortChange={onSortChange} sort={sort} />
+        <>
+          {noLine ? null : (
+            <HoldingsTable holdings={holdings} onSortChange={onSortChange} sort={sort} />
+          )}
+          <UnsplitAccountsNotice accounts={unsplit} />
+        </>
       )}
     </>
   );

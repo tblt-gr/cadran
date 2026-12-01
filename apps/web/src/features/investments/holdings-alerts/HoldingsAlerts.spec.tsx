@@ -15,22 +15,22 @@ describe('HoldingsAlerts', () => {
       ],
       unsplitAccounts: [unsplitAccount],
     });
-    render(<HoldingsAlerts holdings={holdings} showUnsplit />);
+    render(<HoldingsAlerts holdings={holdings} />);
 
-    const summary = screen.getByText('2 avis');
+    const summary = screen.getByText('1 avis');
     expect((summary.closest('details') as HTMLDetailsElement).open).toBe(false);
     expect(summary.closest('details')?.textContent).toContain(
       'Certains cours datent de plus de 7 jours.',
     );
     expect(summary.closest('details')?.textContent).not.toContain('50 premiers comptes');
+    expect(screen.queryByText(/est valorisé en total/)).toBeNull();
     expect(screen.getByText('Seuls les 50 premiers comptes sont agrégés.')).toBeTruthy();
   });
 
-  it('renders nothing when there is no notice', () => {
+  it('renders nothing without a warning, even with unsplit accounts', () => {
     const { container } = render(
       <HoldingsAlerts
-        holdings={holdingsFixture({ warnings: [], unsplitAccounts: [] })}
-        showUnsplit
+        holdings={holdingsFixture({ warnings: [], unsplitAccounts: [unsplitAccount] })}
       />,
     );
     expect(container.textContent).toBe('');

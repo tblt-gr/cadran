@@ -211,7 +211,10 @@ describe('InvestmentsPage', () => {
     expect(await screen.findByRole('link', { name: 'CTO' })).toBeTruthy();
     expect(screen.queryByText(/est valorisé en total : ses titres/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Par actif' }));
-    expect(screen.getByText(/est valorisé en total : ses titres/)).toBeTruthy();
+    const table = screen.getByRole('table', { name: 'Positions par actif' });
+    const notice = screen.getByText(/est valorisé en total : ses titres/);
+    expect(table.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(notice.closest('details')).toBeNull();
   });
 
   it('fills the cards and the donut by account when only accounts valued as a total are held', async () => {

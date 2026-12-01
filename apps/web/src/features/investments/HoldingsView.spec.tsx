@@ -1,3 +1,4 @@
+import type { Holdings } from '@cadran/api-client';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -12,28 +13,71 @@ import { HoldingsView } from './HoldingsView';
 afterEach(cleanup);
 
 describe('HoldingsView', () => {
-  it('keeps the total-valued account notices in a closed disclosure even without totals', () => {
-    const base = holdingsFixture();
-    const holdings = {
-      ...base,
-      items: [],
-      accounts: [],
-      unsplitAccounts: [unsplitAccount],
-      totals: { ...base.totals, securitiesValue: null },
-    };
+  const renderView = (holdings: Holdings, view: 'asset' | 'account' = 'asset') =>
     render(
       <HoldingsView
         holdings={holdings}
         onSortChange={vi.fn()}
         onViewChange={vi.fn()}
         sort={{ key: 'name', direction: 'asc' } as never}
-        view="asset"
+        view={view}
       />,
     );
+  const follows = (a: Element, b: Element) =>
+    a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
+  const notice = () => screen.getByText(/Assurance vie est valorisé en total/);
+  const viewSwitch = () => screen.getByRole('group', { name: 'Affichage des positions' });
 
-    const summary = screen.getByText('1 avis');
-    expect((summary.closest('details') as HTMLDetailsElement).open).toBe(false);
-    expect(summary.closest('details')?.textContent).toContain('est valorisé en total');
+  it.each([
+    ['without other warnings', [], null],
+    ['with other warnings', [{ code: 'STALE_PRICES' as const, accountIds: [] }], '1 avis'],
+  ])('explains unsplit accounts where the table would be, %s', (_name, warnings, count) => {
+    renderView(holdingsFixture({ items: [], warnings, unsplitAccounts: [unsplitAccount] }));
+
+    expect(follows(viewSwitch(), notice())).toBeTruthy();
+    expect(notice().closest('details')).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Saisir une valorisation détaillée' }).closest('li'),
+    ).toBe(notice().closest('li'));
+    expect(screen.queryByText('Aucune position détenue')).toBeNull();
+    expect(screen.queryByRole('table', { name: 'Positions par actif' })).toBeNull();
+    expect(screen.queryByText(/^\d+ avis$/)?.textContent ?? null).toBe(count);
+  });
+
+  it.each([
+    ['without other warnings', [], null],
+    ['with other warnings', [{ code: 'STALE_PRICES' as const, accountIds: [] }], '1 avis'],
+  ])('explains unsplit accounts under the table of lines, %s', (_name, warnings, count) => {
+    renderView(holdingsFixture({ warnings, unsplitAccounts: [unsplitAccount] }));
+
+    const table = screen.getByRole('table', { name: 'Positions par actif' });
+    expect(follows(viewSwitch(), table)).toBeTruthy();
+    expect(follows(table, notice())).toBeTruthy();
+    expect(notice().closest('details')).toBeNull();
+    expect(screen.queryByText(/^\d+ avis$/)?.textContent ?? null).toBe(count);
+  });
+
+  it('says nothing about unsplit accounts in the by-account view', () => {
+    renderView(holdingsFixture({ warnings: [], unsplitAccounts: [unsplitAccount] }), 'account');
+
+    expect(screen.queryByText(/est valorisé en total : ses titres/)).toBeNull();
+    expect(screen.queryByText(/^\d+ avis$/)).toBeNull();
+  });
+
+  it('puts unsplit accounts in the place of the empty card when there is no account', () => {
+    const base = holdingsFixture();
+    renderView({
+      ...base,
+      items: [],
+      accounts: [],
+      warnings: [],
+      unsplitAccounts: [unsplitAccount],
+      totals: { ...base.totals, securitiesValue: null },
+    });
+
+    expect(notice().closest('details')).toBeNull();
+    expect(screen.queryByText('Aucune position détenue')).toBeNull();
+    expect(screen.queryByText(/^\d+ avis$/)).toBeNull();
   });
 
   it('shows the view switch above the empty card when accounts exist but no line', () => {
@@ -73,8 +117,6 @@ describe('HoldingsView', () => {
             accounts: [{ ...totalAccountSummary, securitiesValue: null }],
             unsplitAccounts: [],
           };
-    const follows = (a: Element, b: Element) =>
-      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
     for (const view of ['asset', 'account'] as const) {
       const { unmount } = render(
         <HoldingsView

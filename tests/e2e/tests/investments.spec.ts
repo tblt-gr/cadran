@@ -4,7 +4,7 @@ import { auditLayout } from './support/audit';
 import { settled } from './support/page';
 
 for (const width of [1280, 360]) {
-  test(`total-valued accounts keep their notices without an empty-position panel at ${width}px`, async ({
+  test(`total-valued accounts are explained where the positions table is at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -34,11 +34,18 @@ for (const width of [1280, 360]) {
     });
     await page.goto('/investments?view=asset');
     await settled(page);
-    // The notices are grouped in one closed disclosure with their count.
-    await expect(page.getByText(/Compte global A est valorisé en total/)).toBeHidden();
-    await page.getByText(/^\d+ avis$/).click();
-    await expect(page.getByText(/Compte global A est valorisé en total/)).toBeVisible();
+    // Visible without opening anything, below the view switch, in place of the table.
+    const first = page.getByText(/Compte global A est valorisé en total/);
+    await expect(first).toBeVisible();
     await expect(page.getByText(/Compte global B est valorisé en total/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Saisir une valorisation détaillée' })).toHaveCount(
+      2,
+    );
+    const viewSwitch = await page
+      .getByRole('group', { name: 'Affichage des positions' })
+      .boundingBox();
+    expect((await first.boundingBox())!.y).toBeGreaterThan(viewSwitch!.y + viewSwitch!.height);
+    await expect(page.getByRole('table', { name: 'Positions par actif' })).toHaveCount(0);
     await expect(page.getByText('Aucune position détenue')).toHaveCount(0);
     expect(await auditLayout(page, false)).toEqual([]);
     await auditAccessibility(page);
