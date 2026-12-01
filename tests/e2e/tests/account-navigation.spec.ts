@@ -33,6 +33,17 @@ for (const width of [1440, 360]) {
       path: `${process.env.E2E_OUTPUT_DIR ?? 'test-results'}/current-account-${width}.png`,
       fullPage: true,
     });
+    // Keyboard only: the Compte tab records a balance from its account menu.
+    const accountMenu = page.getByRole('button', { name: /^Actions du compte/ });
+    await accountMenu.focus();
+    await accountMenu.press('Enter');
+    const record = page.getByRole('menuitem', { name: 'Enregistrer un solde' });
+    await record.focus();
+    await record.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(accountMenu).toBeFocused();
     const accountNav = page.getByRole('navigation', { name: 'Sections du compte' });
     await expect(accountNav.getByRole('link').first()).toHaveText('Compte');
     await expect(accountNav.getByRole('link').nth(1)).toHaveText('Opérations');

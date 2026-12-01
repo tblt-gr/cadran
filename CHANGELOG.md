@@ -24,6 +24,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- The account menu of the account page now offers Record balance.
 - The operation type filter is wide enough for its options.
 - Refresh totals, reports and portfolio figures right after account, category, group and portfolio
   changes.
