@@ -48,17 +48,27 @@ export function MultiSelect<T extends string>({
   return (
     <div className={styles.field} onBlur={onBlur} onKeyDown={onKeyDown}>
       <span id={labelId}>{label}</span>
-      <button
-        aria-controls={listId}
-        aria-expanded={open}
-        aria-labelledby={`${labelId} ${summaryId}`}
-        className={styles.trigger}
-        onClick={() => setOpen((currentOpen) => !currentOpen)}
-        ref={trigger}
-        type="button"
-      >
-        <span id={summaryId}>{current}</span>
-      </button>
+      <div className={styles.control}>
+        <button
+          aria-controls={listId}
+          aria-expanded={open}
+          aria-labelledby={`${labelId} ${summaryId}`}
+          className={styles.trigger}
+          onClick={() => setOpen((currentOpen) => !currentOpen)}
+          ref={trigger}
+          type="button"
+        >
+          <span id={summaryId}>{current}</span>
+        </button>
+        {/* Every possible summary, unseen: the widest sets the width, so selecting shifts nothing. */}
+        <div aria-hidden="true" className={styles.sizer} data-sizer>
+          {[...options.map((option) => option.label), emptyLabel, countLabel(options.length)].map(
+            (text, index) => (
+              <span key={index}>{text}</span>
+            ),
+          )}
+        </div>
+      </div>
       {open ? (
         // Focusable so that pressing a label keeps the focus inside the field instead of closing it.
         <div

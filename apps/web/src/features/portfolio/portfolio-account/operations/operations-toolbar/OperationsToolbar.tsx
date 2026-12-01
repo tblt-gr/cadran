@@ -30,7 +30,7 @@ export function OperationsToolbar({
   return (
     <fieldset className={styles.toolbar} disabled={disabled}>
       <legend className="sr-only">{t('accounts.operationsToolbar.legend')}</legend>
-      {types}
+      {types ? <div className={styles.types}>{types}</div> : null}
       <div className={styles.period}>
         <label className={styles.date}>
           <span>{t('accounts.operationsToolbar.from')}</span>
