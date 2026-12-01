@@ -8,6 +8,7 @@ import {
   rateEvaluation,
 } from '@/features/goals/goal-mark/goalEvaluationFixtures';
 import { annualReport } from './annualFixtures';
+import { AnnualReportPageSkeleton } from './AnnualReportPageSkeleton';
 import { AnnualReportTable } from './AnnualReportTable';
 
 const api = vi.hoisted(() => ({
@@ -208,5 +209,17 @@ describe('AnnualReportTable goals', () => {
     expect(within(cells[0]!).getAllByRole('button')).toHaveLength(1);
     expect(within(cells[0]!).getByRole('button', { name: /^Objectif :/ })).toBeTruthy();
     expect(within(cells[0]!).queryByRole('button', { name: /^Expliquer les agrégats/ })).toBeNull();
+  });
+
+  it('draws the same first column texts in its skeleton as once loaded', () => {
+    const firstColumn = (root: HTMLElement) =>
+      [...root.querySelectorAll('tr > th:first-child')].map((cell) => cell.textContent);
+    const skeleton = render(<AnnualReportPageSkeleton status="Chargement" year={2026} />);
+    const pending = firstColumn(skeleton.container);
+    cleanup();
+
+    const loaded = renderTable();
+
+    expect(firstColumn(loaded.container)).toEqual(pending);
   });
 });

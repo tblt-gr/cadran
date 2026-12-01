@@ -71,6 +71,12 @@
 .table thead th:first-child {
   z-index: 3;
   background: var(--bg-surface-1);
+  white-space: nowrap;
+}
+/* The first column holds labels known before the data: it takes their width, loading or loaded,
+   and leaves the free width to the other columns. */
+.table th:first-child {
+  width: 1%;
 }
 .table tbody tr:hover th:first-child,
 .table tbody tr:focus-within th:first-child {

@@ -57,8 +57,17 @@
 }
 .note {
   display: block;
+  /* Known only with the data: it wraps within the column instead of widening it. */
+  width: 0;
+  min-width: 100%;
   color: var(--text-muted);
   font-weight: var(--font-weight-normal);
+  white-space: normal;
+}
+/* As wide as the four digits of the year it stands for. */
+.yearPlaceholder {
+  width: 4ch;
+  height: var(--font-size-label);
 }
 .chevron {
   display: inline-flex;

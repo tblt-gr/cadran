@@ -43,6 +43,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - Fix euro-fund search, the transfer account list beyond 100 accounts, instrument filters lost on
   reload, refund drafts lost on tab focus, silent recurrence errors and hidden goals kept in bulk
   actions.
+- Report tables no longer resize their first column when loading ends.
 
 ### Security
 
