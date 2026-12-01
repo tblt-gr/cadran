@@ -45,21 +45,6 @@
   line-height: var(--line-height-body);
 }
 
-.axesHint {
-  margin: var(--spacing-none);
-  color: var(--text-secondary);
-  font-size: var(--font-size-label);
-  line-height: var(--line-height-body);
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  color: var(--text-primary);
-  font-size: var(--font-size-body);
-  gap: var(--spacing-2);
-}
-
 @media (max-width: 42rem) {
   .fields {
     grid-template-columns: 1fr;

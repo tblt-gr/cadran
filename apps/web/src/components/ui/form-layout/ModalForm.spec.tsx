@@ -51,3 +51,13 @@ it('preserves disabled fields, error messages and the order of the form content'
   expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByRole('textbox').closest('fieldset')?.disabled).toBe(true);
 });
+
+it('keeps a header outside the scrolling fields', () => {
+  render(
+    <ModalForm header={<p>Aperçu</p>}>
+      <input aria-label="Libellé" />
+    </ModalForm>,
+  );
+  expect(screen.getByText('Aperçu').closest('[data-form-content]')).toBeNull();
+  expect(screen.getByRole('textbox').closest('[data-form-content]')).not.toBeNull();
+});

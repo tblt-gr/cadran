@@ -1509,7 +1509,12 @@
         "HAS_CHILDREN": "Le type est verrouillé car cette catégorie possède des sous-catégories."
       },
       "save": "Enregistrer",
-      "saving": "Enregistrement…"
+      "saving": "Enregistrement…",
+      "tabs": {
+        "label": "Réglages de la catégorie",
+        "general": "Général",
+        "appearance": "Apparence"
+      }
     },
     "validation": {
       "label": "Le libellé doit contenir entre 1 et 80 caractères.",
@@ -1533,7 +1538,7 @@
       "noIcon": "Sans icône",
       "customColor": "Couleur personnalisée",
       "hex": "Code couleur",
-      "colorHelp": "Format #RRGGBB. Décochez pour retirer la couleur.",
+      "colorHelp": "Format #RRGGBB.",
       "searchIcons": "Rechercher une icône",
       "noMatches": "Aucune icône ne correspond à cette recherche.",
       "unknownIcon": "Cette ancienne icône n’est plus disponible. Choisissez une icône du catalogue ou « Sans icône ».",
@@ -1612,9 +1617,21 @@
         "tag": "Étiquette",
         "star": "Étoile"
       },
-      "enableColor": "Donner une couleur à cette catégorie",
       "iconMatches_one": "{{count}} icône disponible.",
-      "iconMatches_other": "{{count}} icônes disponibles."
+      "iconMatches_other": "{{count}} icônes disponibles.",
+      "nativeColor": "Sélecteur de couleur",
+      "swatches": {
+        "red": "Rouge",
+        "orange": "Orange",
+        "amber": "Ambre",
+        "green": "Vert",
+        "teal": "Sarcelle",
+        "cyan": "Cyan",
+        "blue": "Bleu",
+        "purple": "Violet",
+        "pink": "Rose",
+        "gray": "Gris"
+      }
     },
     "empty": {
       "title": "Aucune catégorie",

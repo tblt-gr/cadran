@@ -54,6 +54,10 @@ function form(value = category) {
   return onSubmit;
 }
 
+function openTab(name: 'Général' | 'Apparence') {
+  fireEvent.click(screen.getByRole('tab', { name }));
+}
+
 describe('CategoryForm identity', () => {
   afterEach(cleanup);
 
@@ -83,6 +87,10 @@ describe('CategoryForm identity', () => {
   it('prefills the edit selection and previews each label, icon and colour change', () => {
     const onSubmit = form();
     const preview = screen.getByRole('status', { name: 'Aperçu de la catégorie' });
+    openTab('Apparence');
+    expect(
+      (screen.getByRole('radio', { name: 'Couleur personnalisée' }) as HTMLInputElement).checked,
+    ).toBe(true);
     expect((screen.getByRole('radio', { name: 'Couverts' }) as HTMLInputElement).checked).toBe(
       true,
     );
@@ -111,11 +119,12 @@ describe('CategoryForm identity', () => {
   it('previews invalid and empty colour explicitly and prevents saving invalid metadata', () => {
     const onSubmit = form();
     const preview = screen.getByRole('status', { name: 'Aperçu de la catégorie' });
+    openTab('Apparence');
     fireEvent.change(screen.getByLabelText('Code couleur'), { target: { value: '#zzzzzz' } });
     expect(within(preview).getByText(/Couleur invalide : aperçu neutre/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(onSubmit).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Donner une couleur à cette catégorie' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sans couleur' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Sans icône' }));
     expect(within(preview).getByText('Sans couleur · Sans icône')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
@@ -127,9 +136,104 @@ describe('CategoryForm identity', () => {
     expect(screen.getByText(/Cette ancienne icône/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('tab', { name: 'Apparence' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Sans icône' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Sans icône' }));
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ icon: null }));
+  });
+});
+
+describe('CategoryForm tabs', () => {
+  afterEach(cleanup);
+
+  it('keeps the preview above the two tabs and each setting in its own panel', () => {
+    form();
+    const preview = screen.getByRole('status', { name: 'Aperçu de la catégorie' });
+    const tablist = screen.getByRole('tablist', { name: 'Réglages de la catégorie' });
+    expect(preview.compareDocumentPosition(tablist)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(preview.closest('[role="tabpanel"]')).toBeNull();
+
+    const general = screen.getByRole('tabpanel', { name: 'Général' });
+    expect(within(general).getByLabelText('Libellé')).toBeTruthy();
+    expect(within(general).getByLabelText('Ordre d’affichage')).toBeTruthy();
+    expect(general.querySelector('input[type="color"], input[type="search"]')).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+
+    openTab('Apparence');
+    const appearance = screen.getByRole('tabpanel', { name: 'Apparence' });
+    expect(within(appearance).getByRole('group', { name: 'Couleur' })).toBeTruthy();
+    expect(within(appearance).getByRole('group', { name: 'Icône' })).toBeTruthy();
+    expect(within(appearance).queryByLabelText('Libellé')).toBeNull();
+  });
+
+  it('keeps every input across tab changes and sends the same request body', () => {
+    const onSubmit = form({ ...category, color: '#E5484D' });
+    fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: 'Sorties' } });
+    fireEvent.change(screen.getByLabelText('Ordre d’affichage'), { target: { value: '7' } });
+    openTab('Apparence');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'tasse' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Tasse' }));
+    openTab('Général');
+    expect((screen.getByLabelText('Libellé') as HTMLInputElement).value).toBe('Sorties');
+    openTab('Apparence');
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('tasse');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(onSubmit).toHaveBeenCalledWith({
+      type: 'EXPENSE',
+      label: 'Sorties',
+      color: '#E5484D',
+      icon: 'coffee',
+      defaultAnalyticAxes: ['DISCRETIONARY'],
+      budgetIncluded: true,
+      sortOrder: 7,
+      version: 3,
+    });
+  });
+
+  it('selects the General tab and focuses the label when it is invalid', () => {
+    const onSubmit = form();
+    fireEvent.change(screen.getByLabelText('Libellé'), { target: { value: '' } });
+    openTab('Apparence');
+    fireEvent.change(screen.getByLabelText('Code couleur'), { target: { value: '#zz' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('tab', { name: 'Général' }).getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /^Libellé/ }));
+  });
+
+  it('opens the advanced fields to focus an invalid order', () => {
+    form({ ...category, sortOrder: 0, defaultAnalyticAxes: [] });
+    const order = screen.getByLabelText('Ordre d’affichage');
+    expect(order.closest('details')?.open).toBe(false);
+    fireEvent.change(order, { target: { value: 'x' } });
+    openTab('Apparence');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(order.closest('details')?.open).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Général' }).getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(order);
+  });
+
+  it('selects the Appearance tab and focuses an invalid colour code', () => {
+    form();
+    openTab('Apparence');
+    const hex = screen.getByLabelText('Code couleur');
+    fireEvent.change(hex, { target: { value: '#zz' } });
+    openTab('Général');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(screen.getByRole('tab', { name: 'Apparence' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(document.activeElement).toBe(hex);
   });
 });
 

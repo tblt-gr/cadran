@@ -4,6 +4,8 @@ import { CATEGORY_ICONS, categoryIcon } from '@/features/categories/category-ico
 import styles from './CategoryIconPicker.module.css';
 
 interface CategoryIconPickerProps {
+  /** Id of the validation message, announced with the "No icon" choice that repairs the value. */
+  errorId?: string;
   onChange: (value: string) => void;
   value: string;
 }
@@ -31,7 +33,7 @@ function normalize(value: string) {
  * and its selected state announced without a single custom key handler. Each
  * glyph is decorative; the cell's accessible name is the icon's French name.
  */
-export function CategoryIconPicker({ onChange, value }: CategoryIconPickerProps) {
+export function CategoryIconPicker({ errorId, onChange, value }: CategoryIconPickerProps) {
   const { t } = useTranslation();
   const id = useId();
   const [search, setSearch] = useState('');
@@ -61,8 +63,10 @@ export function CategoryIconPicker({ onChange, value }: CategoryIconPickerProps)
       <div className={styles.catalogue}>
         <label className={`${styles.cell} ${styles.clear}`}>
           <input
+            aria-describedby={errorId}
             checked={value === ''}
             className="sr-only"
+            data-field="icon"
             name={id}
             onChange={() => onChange('')}
             type="radio"

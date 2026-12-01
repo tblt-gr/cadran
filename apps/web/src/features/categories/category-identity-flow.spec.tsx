@@ -168,6 +168,7 @@ describe('category identity flow', () => {
     );
     const dialog = screen.getByRole('dialog', { name: 'Modifier la catégorie' });
     fireEvent.change(within(dialog).getByLabelText('Libellé'), { target: { value: 'Sorties' } });
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Apparence' }));
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Tasse' }));
     fireEvent.change(within(dialog).getByLabelText('Code couleur'), {
       target: { value: '#58B8C0' },

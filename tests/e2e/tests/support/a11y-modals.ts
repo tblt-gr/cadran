@@ -23,6 +23,7 @@ export const modalCases = [
   'account step 3',
   'account edit',
   'category create',
+  'category appearance',
   'category edit',
   'goal create',
   'goal edit',
@@ -146,7 +147,7 @@ export async function openAuditModal(page: Page, name: ModalCase, fixtures: Audi
     }
   } else {
     const trigger =
-      name === 'category create'
+      name === 'category create' || name === 'category appearance'
         ? 'Nouvelle catégorie'
         : name === 'goal create'
           ? 'Nouvel objectif'
@@ -173,6 +174,9 @@ export async function openAuditModal(page: Page, name: ModalCase, fixtures: Audi
     await target.click();
   }
   await settled(page);
+  if (name === 'category appearance') {
+    await page.getByRole('dialog').getByRole('tab', { name: 'Apparence' }).click();
+  }
   if (name === 'valuation details' || name === 'insurance valuation details') {
     await page.getByRole('dialog').getByRole('button', { name: 'Continuer', exact: true }).click();
     await settled(page);
