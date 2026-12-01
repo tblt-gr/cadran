@@ -952,6 +952,9 @@ describe('AccountDetailPage', () => {
     expect(screen.queryByRole('heading', { name: 'Solde' })).toBeNull();
     // The three-dot menu belongs to the Compte tab only.
     expect(screen.queryByRole('button', { name: /^Actions du compte/ })).toBeNull();
+    const record = screen.getByRole('button', { name: 'Enregistrer un solde' });
+    const eye = screen.getByRole('button', { name: 'Afficher les soldes retirés' });
+    expect(record.nextElementSibling).toBe(eye);
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer un solde' }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });

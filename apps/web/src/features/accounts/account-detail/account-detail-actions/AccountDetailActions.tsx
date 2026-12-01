@@ -4,12 +4,16 @@ import { HeaderActions } from '@/components/layout/header/HeaderActionsContext';
 import { MobileHeaderActions } from '@/components/layout/header/MobileHeaderActions';
 import { Icon } from '@/components/ui/icon/Icon';
 import { AccountActionsMenu } from '@/features/accounts/account-actions-menu/AccountActionsMenu';
+import {
+  WithdrawnBalancesButton,
+  WithdrawnBalancesToggle,
+} from '@/features/accounts/account-detail/balance-tab/WithdrawnBalancesToggle';
 import type { AccountTab } from '@/features/accounts/account-detail/AccountNavigation';
 import { useMediaQuery } from '@/hooks/use-media-query';
 
 /**
- * Account-level actions, rendered in the shell header, by tab: the Solde tab only records a
- * balance, the Opérations tab offers the operation and the transfer, and the Compte tab adds the
+ * Account-level actions, rendered in the shell header, by tab: the Solde tab records a balance
+ * and reveals the withdrawn ones, the Opérations tab offers the operation and the transfer, and the Compte tab adds the
  * three-dot menu (reconcile, rules, edit, archive). A portfolio account never shows them: its page
  * is the portfolio page.
  */
@@ -21,6 +25,8 @@ export function AccountDetailActions({
   onAddTransfer,
   onOpenRules,
   onReconcile,
+  showWithdrawn,
+  onToggleWithdrawn,
 }: {
   account: Account;
   tab: AccountTab;
@@ -29,6 +35,8 @@ export function AccountDetailActions({
   onAddTransfer: () => void;
   onOpenRules: () => void;
   onReconcile: () => void;
+  showWithdrawn: boolean;
+  onToggleWithdrawn: () => void;
 }) {
   const { t } = useTranslation();
   const writable = creatable && account.editable;
@@ -69,7 +77,14 @@ export function AccountDetailActions({
               </span>
             </button>
           );
-          const transfer = balanceTab ? null : (
+          // A component, not a plain button: the phone header keeps it beside the main action.
+          const secondary = balanceTab ? (
+            <WithdrawnBalancesToggle
+              accountId={account.id}
+              onToggle={onToggleWithdrawn}
+              pressed={showWithdrawn}
+            />
+          ) : (
             <button
               aria-label={t('accounts.detail.actionsMenu.transfer')}
               className="icon-button"
@@ -82,18 +97,16 @@ export function AccountDetailActions({
             </button>
           );
           if (!phone)
-            return transfer ? (
+            return (
               <>
                 {primary}
-                {transfer}
+                {secondary}
               </>
-            ) : (
-              primary
             );
           return (
             <MobileHeaderActions>
               {primary}
-              {transferInAccountMenu ? null : transfer}
+              {transferInAccountMenu ? null : secondary}
             </MobileHeaderActions>
           );
         }}
@@ -142,6 +155,7 @@ export function AccountDetailActionsSkeleton({ tab }: { tab: AccountTab }) {
           <Icon name="transactions" size={18} />
         </button>
       ) : null}
+      {balanceTab ? <WithdrawnBalancesButton disabled pressed={false} /> : null}
       {tab === 'account' ? <AccountActionsMenu onRules={() => undefined} /> : null}
     </HeaderActions>
   );

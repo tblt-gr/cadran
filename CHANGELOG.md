@@ -20,6 +20,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - Speed up transaction search by label and keep rule previews from blocking other edits.
 - Announce form errors and hints to screen readers on more forms and list the analytic axes in the
   same order everywhere.
+- Withdrawn balances are hidden by default and can be shown with a toggle.
 
 ### Fixed
 

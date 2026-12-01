@@ -41,6 +41,8 @@ function renderActions(tab: 'operations' | 'account', onAddTransfer = vi.fn()) {
           onAddTransfer={onAddTransfer}
           onOpenRules={vi.fn()}
           onReconcile={vi.fn()}
+          onToggleWithdrawn={vi.fn()}
+          showWithdrawn={false}
           tab={tab}
         />
       </AppShell>
