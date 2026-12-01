@@ -12,7 +12,7 @@ import { ValuationsTabSkeleton } from '@/features/portfolio/valuations/Valuation
 import { AccountTabSkeleton } from './account-tab/AccountTabSkeleton';
 import { HoldingsTab } from './holdings-tab/HoldingsTab';
 import { PortfolioAccountHeader } from './portfolio-account-header/PortfolioAccountHeader';
-import { activeTab } from './portfolio-tabs/activeTab';
+import { activeTab } from '@/lib/portfolioTab';
 import { PortfolioTabs } from './portfolio-tabs/PortfolioTabs';
 import styles from './PortfolioAccountPage.module.css';
 

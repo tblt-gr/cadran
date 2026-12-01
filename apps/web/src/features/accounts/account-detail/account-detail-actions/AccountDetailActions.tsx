@@ -8,7 +8,7 @@ import {
   WithdrawnBalancesButton,
   WithdrawnBalancesToggle,
 } from '@/features/accounts/account-detail/balance-tab/WithdrawnBalancesToggle';
-import type { AccountTab } from '@/features/accounts/account-detail/AccountNavigation';
+import type { AccountTab } from '@/lib/accountTab';
 import { useMediaQuery } from '@/hooks/use-media-query';
 
 /**

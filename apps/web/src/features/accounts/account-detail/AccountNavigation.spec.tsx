@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import '@/i18n';
-import { AccountNavigation, activeAccountTab } from './AccountNavigation';
+import { AccountNavigation } from './AccountNavigation';
+import { activeAccountTab } from '@/lib/accountTab';
 
 afterEach(() => {
   cleanup();

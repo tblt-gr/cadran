@@ -22,6 +22,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
   same order everywhere.
 - Withdrawn balances are hidden by default and can be shown with a toggle.
 - Accounts without a per instrument detail are now explained where the positions table is.
+- The breadcrumb now follows the active tab the same way on every page.
 
 ### Fixed
 

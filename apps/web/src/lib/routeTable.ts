@@ -1,3 +1,4 @@
+import type { AccountKind } from '@cadran/api-client';
 import type { ParseKeys } from 'i18next';
 import { capitalize, monthNumberName } from './monthLabel';
 
@@ -18,7 +19,7 @@ export interface BreadcrumbItem {
 export interface TrailContext {
   t: (key: ParseKeys) => string;
   /** Account or instrument label published by the page, null until it has one. */
-  entity: { label: string | null; pending: boolean } | null;
+  entity: { label: string | null; pending: boolean; kind?: AccountKind } | null;
   locale: string;
 }
 
@@ -29,6 +30,8 @@ interface PageMeta {
   trail: (params: readonly string[], context: TrailContext) => BreadcrumbItem[];
   /** A page about one account or instrument: it has a back arrow to its list. */
   detail?: boolean;
+  /** Tabs chosen by `?tab=`: the breadcrumb adds the active one after the trail. */
+  queryTabs?: 'account' | 'portfolio';
   alias?: never;
 }
 
@@ -39,6 +42,7 @@ interface AliasMeta {
   nav?: never;
   trail?: never;
   detail?: never;
+  queryTabs?: never;
 }
 
 export type RouteMeta = {
@@ -55,10 +59,8 @@ type Segment = readonly [labelKey: ParseKeys, href?: string];
 
 const ACCOUNTS: Segment = ['navigation.accounts', '/accounts'];
 const INVESTMENTS: Segment = ['navigation.investments', '/investments'];
-const INSTRUMENTS: Segment = ['routes.instruments', '/investments/instruments'];
+const INSTRUMENTS: Segment = ['investments.tabs.instruments', '/investments/instruments'];
 const BUDGET: Segment = ['navigation.budget', '/budget'];
-const TRANSACTIONS: Segment = ['navigation.transactions', '/budget/transactions'];
-const CATEGORIES: Segment = ['routes.categories', '/budget/categories'];
 const SETTINGS: Segment = ['navigation.settings', '/parameters/interface'];
 
 const translate = (t: TrailContext['t'], segments: readonly Segment[]): BreadcrumbItem[] =>
@@ -69,18 +71,17 @@ const fixed =
   (_params: readonly string[], { t }: TrailContext) =>
     translate(t, segments);
 
-/** Both account pages link their item to the account detail address. */
-function accountTrail(
-  [accountId]: readonly string[],
-  { t, entity }: TrailContext,
-): BreadcrumbItem[] {
-  const label =
-    entity?.label ??
-    t(entity?.pending === false ? 'breadcrumb.account' : 'breadcrumb.loadingAccount');
-  return [
-    ...translate(t, [ACCOUNTS]),
-    { label, href: `/accounts/${accountId}`, pending: entity?.pending !== false },
-  ];
+/** The account item of both account pages; its address is the default tab of the page. */
+function accountTrail(basePath: '/accounts' | '/portfolios') {
+  return ([accountId]: readonly string[], { t, entity }: TrailContext): BreadcrumbItem[] => {
+    const label =
+      entity?.label ??
+      t(entity?.pending === false ? 'breadcrumb.account' : 'breadcrumb.loadingAccount');
+    return [
+      ...translate(t, [ACCOUNTS]),
+      { label, href: `${basePath}/${accountId}`, pending: entity?.pending !== false },
+    ];
+  };
 }
 
 function instrumentTrail(_params: readonly string[], { t, entity }: TrailContext) {
@@ -147,7 +148,8 @@ export const routeTable = [
     pattern: uuidRoute('/portfolios'),
     titleKey: 'routes.portfolioAccount',
     nav: 'accounts',
-    trail: accountTrail,
+    trail: accountTrail('/portfolios'),
+    queryTabs: 'portfolio',
     detail: true,
   },
   {
@@ -162,14 +164,15 @@ export const routeTable = [
     pattern: /^\/accounts\/groups$/,
     titleKey: 'navigation.accountGroups',
     nav: 'accounts',
-    trail: fixed(ACCOUNTS, ['navigation.accountGroups']),
+    trail: fixed(ACCOUNTS, ['accounts.tabs.groups']),
   },
   {
     id: 'account',
     pattern: uuidRoute('/accounts'),
     titleKey: 'routes.accountDetail',
     nav: 'accounts',
-    trail: accountTrail,
+    trail: accountTrail('/accounts'),
+    queryTabs: 'account',
     detail: true,
   },
   // Transactions, categories and recurrences are reached from the Budget, which stays active.
@@ -178,14 +181,14 @@ export const routeTable = [
     pattern: /^\/budget\/categories$/,
     titleKey: 'routes.categories',
     nav: 'budget',
-    trail: fixed(BUDGET, TRANSACTIONS, CATEGORIES),
+    trail: fixed(BUDGET, ['routes.categories']),
   },
   {
     id: 'categorizationRules',
     pattern: /^\/budget\/rules$/,
     titleKey: 'routes.categorizationRules',
     nav: 'budget',
-    trail: fixed(BUDGET, TRANSACTIONS, CATEGORIES, ['routes.categorizationRules']),
+    trail: fixed(BUDGET, ['budget.followUp.rules']),
   },
   { id: 'legacyCategories', pattern: /^\/categories$/, alias: 'categories' },
   {
@@ -210,14 +213,14 @@ export const routeTable = [
     pattern: /^\/parameters\/catalog$/,
     titleKey: 'navigation.catalog',
     nav: 'settings',
-    trail: fixed(SETTINGS, ['navigation.catalog']),
+    trail: fixed(SETTINGS, ['settings.tabs.catalog']),
   },
   {
     id: 'productModels',
     pattern: /^\/parameters\/product-models$/,
     titleKey: 'navigation.productModels',
     nav: 'settings',
-    trail: fixed(SETTINGS, ['navigation.productModels']),
+    trail: fixed(SETTINGS, ['settings.tabs.productModels']),
   },
   { id: 'legacyCatalog', pattern: /^\/catalog$/, alias: 'catalog' },
   { id: 'legacyProductModels', pattern: /^\/product-models$/, alias: 'productModels' },
@@ -229,14 +232,14 @@ export const routeTable = [
     pattern: /^\/budget\/transactions$/,
     titleKey: 'routes.transactions',
     nav: 'budget',
-    trail: fixed(BUDGET, TRANSACTIONS),
+    trail: fixed(BUDGET, ['navigation.transactions']),
   },
   {
     id: 'recurrences',
     pattern: /^\/budget\/recurrences$/,
     titleKey: 'routes.recurrences',
     nav: 'budget',
-    trail: fixed(BUDGET, TRANSACTIONS, ['routes.recurrences']),
+    trail: fixed(BUDGET, ['routes.recurrences']),
   },
   {
     id: 'budget',
@@ -272,7 +275,7 @@ export const routeTable = [
     pattern: /^\/parameters\/interface$/,
     titleKey: 'navigation.settings',
     nav: 'settings',
-    trail: fixed(SETTINGS, ['settings.tabs.interface']),
+    trail: fixed(SETTINGS),
   },
   {
     id: 'profile',
@@ -286,7 +289,7 @@ export const routeTable = [
     pattern: /^\/parameters\/metric-policy$/,
     titleKey: 'routes.metricPolicy',
     nav: 'settings',
-    trail: fixed(SETTINGS, ['routes.metricPolicy']),
+    trail: fixed(SETTINGS, ['settings.tabs.metricPolicy']),
   },
   NOT_FOUND,
 ] as const satisfies readonly RouteMeta[];

@@ -5,7 +5,8 @@ import {
   BulkSelectionToolbar,
 } from '@/features/transactions/bulk-selection/BulkSelectionToolbar';
 import { TransactionFilters } from '@/features/transactions/transaction-filters/TransactionFilters';
-import { AccountNavigation, activeAccountTab } from './AccountNavigation';
+import { AccountNavigation } from './AccountNavigation';
+import { activeAccountTab } from '@/lib/accountTab';
 import { BalanceTabSkeleton } from './balance-tab/BalanceTabSkeleton';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { AccountDetailActionsSkeleton } from './account-detail-actions/AccountDetailActions';

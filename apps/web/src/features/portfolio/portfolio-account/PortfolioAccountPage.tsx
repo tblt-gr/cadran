@@ -1,4 +1,5 @@
 import { PlaceholderPage } from '@/features/not-found/PlaceholderPage';
+import { navigateFromPage } from '@/hooks/use-client-navigation';
 import { useLifeInsuranceContract } from '@/features/portfolio/life-insurance/useLifeInsuranceContract';
 import { useArrivalAction } from '@/features/accounts/account-actions-menu/useArrivalAction';
 import { AccountTab } from './account-tab/AccountTab';
@@ -15,7 +16,7 @@ import { valuedByPortfolio } from '@/features/portfolio/portfolioAccountHref';
 import { NotPortfolioState } from './operations/NotPortfolioState';
 import { PortfolioAccountHeader } from './portfolio-account-header/PortfolioAccountHeader';
 import { PortfolioAccountPageSkeleton } from './PortfolioAccountPageSkeleton';
-import { activeTab, tabForKind } from './portfolio-tabs/activeTab';
+import { activeTab, tabForKind } from '@/lib/portfolioTab';
 import { PortfolioTabs, type PortfolioTab } from './portfolio-tabs/PortfolioTabs';
 import styles from './PortfolioAccountPage.module.css';
 import { useBreadcrumbAccount } from '@/components/layout/breadcrumb/BreadcrumbContext';
@@ -34,7 +35,12 @@ export function PortfolioAccountPage({ accountId }: { accountId: string }) {
   const { t, i18n } = useTranslation();
   const account = useAccountDetail(accountId);
   const label = !account.isError && account.data?.id === accountId ? account.data.label : null;
-  useBreadcrumbAccount(`/portfolios/${accountId}`, label, account.isPending);
+  useBreadcrumbAccount(
+    `/portfolios/${accountId}`,
+    label,
+    account.isPending,
+    label === null ? undefined : account.data?.kind,
+  );
   useAccountHeader(`/portfolios/${accountId}`, account.isError ? undefined : account.data);
   const insurance =
     account.data?.kind === 'INSURANCE_CONTRACT' && account.data?.valuationMode === 'PORTFOLIO';
@@ -71,8 +77,8 @@ export function PortfolioAccountPage({ accountId }: { accountId: string }) {
 
   function openOn(tab: PortfolioTab, creation: PortfolioCreation) {
     if (active !== tab) {
-      window.history.pushState({}, '', `/portfolios/${accountId}?tab=${tab}&asOf=${asOf}`);
-      setActive(tab);
+      // Dispatches popstate: the page and the breadcrumb both follow the address.
+      navigateFromPage(`/portfolios/${accountId}?tab=${tab}&asOf=${asOf}`);
     }
     setCreating(creation);
   }

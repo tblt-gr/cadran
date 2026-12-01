@@ -1,7 +1,8 @@
 import { QueryState } from '@/components/ui/query-state/QueryState';
 import { PlaceholderPage } from '@/features/not-found/PlaceholderPage';
 import { useAccountHeader } from '@/features/accounts/account-header/useAccountHeader';
-import { AccountNavigation, activeAccountTab } from './AccountNavigation';
+import { AccountNavigation } from './AccountNavigation';
+import { activeAccountTab } from '@/lib/accountTab';
 import type { Account } from '@cadran/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -42,7 +43,7 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const today = useWorkspaceToday();
-  const [tab, setTab] = useState(activeAccountTab);
+  const [tab, setTab] = useState(() => activeAccountTab());
   useEffect(() => {
     const update = () => setTab(activeAccountTab());
     window.addEventListener('popstate', update);
