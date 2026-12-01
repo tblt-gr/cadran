@@ -68,7 +68,7 @@ for (const width of [1280, 360]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const pages = await mockPages(page);
     pages.hold();
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
     await page.getByRole('button', { name: 'Sélectionner' }).click();
     await page
@@ -118,7 +118,7 @@ test('retries a failed next page by keyboard and keeps stale recovery explicit',
   page,
 }) => {
   const pages = await mockPages(page, 100, 503);
-  await page.goto('/transactions');
+  await page.goto('/budget/transactions');
   await settled(page);
   await page.getByRole('button', { name: 'Afficher plus', exact: true }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('alert')).toContainText('Les mouvements suivants');
@@ -132,7 +132,7 @@ test('retries a failed next page by keyboard and keeps stale recovery explicit',
 
   await page.unrouteAll({ behavior: 'wait' });
   const stale = await mockPages(page, 100, 409);
-  await page.goto('/transactions?period=all');
+  await page.goto('/budget/transactions?period=all');
   await settled(page);
   await page.getByRole('button', { name: 'Afficher plus', exact: true }).scrollIntoViewIfNeeded();
   const reload = page.getByRole('button', { name: 'Recharger depuis le début' });
@@ -145,7 +145,7 @@ test('retries a failed next page by keyboard and keeps stale recovery explicit',
 
 test('keeps a long single day bounded and keyboard accessible', async ({ page }) => {
   await mockPages(page, 400);
-  await page.goto('/transactions');
+  await page.goto('/budget/transactions');
   await settled(page);
   for (let end = 50; end < 400; end += 50) {
     await page.getByRole('button', { name: 'Afficher plus', exact: true }).scrollIntoViewIfNeeded();

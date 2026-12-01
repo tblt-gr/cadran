@@ -21,10 +21,10 @@ export function BudgetNavigation({
   const { t } = useTranslation();
   const hrefs: Record<BudgetTab, string> = {
     budget: '/budget',
-    transactions: month ? budgetRegisterHref(month, axis) : '/transactions',
-    categories: budgetContextHref('/transactions/categories', month, axis),
-    rules: budgetContextHref('/transactions/categories/rules', month, axis),
-    recurrences: budgetContextHref('/transactions/recurrences', month, axis),
+    transactions: month ? budgetRegisterHref(month, axis) : '/budget/transactions',
+    categories: budgetContextHref('/budget/categories', month, axis),
+    rules: budgetContextHref('/budget/rules', month, axis),
+    recurrences: budgetContextHref('/budget/recurrences', month, axis),
   };
   // The budget tab always returns to the workspace's current month via /budget.
   // Other current tabs keep their own URL so following them never drops filters.

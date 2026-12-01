@@ -133,7 +133,7 @@ test.describe('dashboard', () => {
     await page.goto('/');
     await settled(page);
 
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Transactions' })).toBeVisible();
 

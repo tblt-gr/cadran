@@ -59,7 +59,7 @@ describe('ExpenseDonut', () => {
     expect(items[1]!.textContent).toContain('33,37');
     const link = screen.getByRole('link', { name: 'Afficher les transactions de Loyer' });
     const url = new URL(link.getAttribute('href')!, 'https://cadran.test');
-    expect(url.pathname).toBe('/transactions');
+    expect(url.pathname).toBe('/budget/transactions');
     expect(url.searchParams.getAll('categoryId')).toEqual([ID_RENT]);
     expect(url.searchParams.get('from')).toBe('2026-10-01');
     expect(url.searchParams.get('to')).toBe('2026-10-31');

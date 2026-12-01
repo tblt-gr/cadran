@@ -8,7 +8,7 @@ for (const width of [360, 768, 1440]) {
     test('keeps search, filters and bulk editing together without moving the list', async ({
       page,
     }) => {
-      await page.goto('/transactions');
+      await page.goto('/budget/transactions');
       await settled(page);
       const search = page.getByRole('searchbox').locator('..');
       const edit = page.getByRole('button', { name: 'Sélectionner', exact: true });
@@ -46,7 +46,7 @@ for (const width of [360, 768, 1440]) {
     });
 
     test('keeps long-form actions visible while the recurrence fields scroll', async ({ page }) => {
-      await page.goto('/transactions/recurrences');
+      await page.goto('/budget/recurrences');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle récurrence', exact: true }).click();
       const dialog = page.getByRole('dialog');
@@ -67,7 +67,7 @@ for (const width of [360, 768, 1440]) {
     test('keeps transaction save visible while its fields scroll independently', async ({
       page,
     }) => {
-      await page.goto('/transactions');
+      await page.goto('/budget/transactions');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle transaction', exact: true }).click();
       const dialog = page.getByRole('dialog');
@@ -106,7 +106,7 @@ test('keeps desktop movements on one scan line with their account and category',
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/transactions');
+  await page.goto('/budget/transactions');
   await settled(page);
   const row = page.locator('li[data-state="BOOKED"]').first();
   const boxes = await row.evaluate((element) => {
@@ -147,7 +147,7 @@ test('uses restrained action corners and one plate for every dashboard figure', 
     await expect(panel).toHaveCSS('background-color', plate);
     await expect(panel).toHaveCSS('border-top-width', '1px');
   }
-  await page.goto('/transactions');
+  await page.goto('/budget/transactions');
   await settled(page);
   const create = page.getByRole('button', { name: 'Nouvelle transaction', exact: true });
   expect(
@@ -159,7 +159,7 @@ test('keeps reduced-motion dialogs immediate and preserves their keyboard return
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/transactions');
+  await page.goto('/budget/transactions');
   await settled(page);
   const create = page.getByRole('button', { name: 'Nouvelle transaction', exact: true });
   await create.click();

@@ -61,7 +61,11 @@ describe('LoginForm', () => {
   });
 
   it('keeps a direct private URL after login', async () => {
-    window.history.replaceState({ returnTo: '/transactions?month=2026-03' }, '', '/connexion');
+    window.history.replaceState(
+      { returnTo: '/budget/transactions?month=2026-03' },
+      '',
+      '/connexion',
+    );
     respondWith(204);
     const onSuccess = vi.fn();
     render(<LoginForm onSuccess={onSuccess} />);
@@ -69,7 +73,7 @@ describe('LoginForm', () => {
     fillAndSubmit();
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
-    expect(window.location.pathname).toBe('/transactions');
+    expect(window.location.pathname).toBe('/budget/transactions');
     expect(window.location.search).toBe('?month=2026-03');
   });
 

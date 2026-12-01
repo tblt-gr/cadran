@@ -35,7 +35,7 @@ export function expenseTransactionsHref(
   if (period.from.slice(0, 7) === period.to.slice(0, 7))
     appendBudgetContext(params, period.from.slice(0, 7), axis);
 
-  return `/transactions?${params.toString()}`;
+  return `/budget/transactions?${params.toString()}`;
 }
 
 /** First and last day of a `YYYY-MM` month, as the transactions filter reads them. */
@@ -57,5 +57,5 @@ export function axisTransactionsHref(
   });
   appendBudgetContext(params, period.from.slice(0, 7), axis);
 
-  return `/transactions?${params.toString()}`;
+  return `/budget/transactions?${params.toString()}`;
 }

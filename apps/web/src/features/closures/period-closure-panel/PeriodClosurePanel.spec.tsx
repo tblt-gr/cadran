@@ -223,7 +223,7 @@ describe('PeriodClosurePanel', () => {
     expect(window.location.pathname).toBe('/accounts/acc-courant');
     fireEvent.click(screen.getByRole('link', { name: 'Voir les transactions en attente' }));
     expect(`${window.location.pathname}${window.location.search}`).toBe(
-      '/transactions?period=custom&from=2026-08-01&to=2026-08-31&state=PENDING',
+      '/budget/transactions?period=custom&from=2026-08-01&to=2026-08-31&state=PENDING',
     );
     expect(close).toHaveBeenCalledTimes(2);
   });

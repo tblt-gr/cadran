@@ -6,7 +6,7 @@ export async function openMovementEditModal(
   page: Page,
   kind: 'transaction' | 'transfer' | 'refund',
 ) {
-  await page.goto('/transactions');
+  await page.goto('/budget/transactions');
   await settled(page);
   let label = uniqueLabel(`Audit ${kind} modifiable`);
   const isTransfer = kind === 'transfer';

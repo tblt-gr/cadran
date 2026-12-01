@@ -57,8 +57,8 @@ const ACCOUNTS: Segment = ['navigation.accounts', '/accounts'];
 const INVESTMENTS: Segment = ['navigation.investments', '/investments'];
 const INSTRUMENTS: Segment = ['routes.instruments', '/investments/instruments'];
 const BUDGET: Segment = ['navigation.budget', '/budget'];
-const TRANSACTIONS: Segment = ['navigation.transactions', '/transactions'];
-const CATEGORIES: Segment = ['routes.categories', '/transactions/categories'];
+const TRANSACTIONS: Segment = ['navigation.transactions', '/budget/transactions'];
+const CATEGORIES: Segment = ['routes.categories', '/budget/categories'];
 const SETTINGS: Segment = ['navigation.settings', '/parameters/interface'];
 
 const translate = (t: TrailContext['t'], segments: readonly Segment[]): BreadcrumbItem[] =>
@@ -175,14 +175,14 @@ export const routeTable = [
   // Transactions, categories and recurrences are reached from the Budget, which stays active.
   {
     id: 'categories',
-    pattern: /^\/transactions\/categories$/,
+    pattern: /^\/budget\/categories$/,
     titleKey: 'routes.categories',
     nav: 'budget',
     trail: fixed(BUDGET, TRANSACTIONS, CATEGORIES),
   },
   {
     id: 'categorizationRules',
-    pattern: /^\/transactions\/categories\/rules$/,
+    pattern: /^\/budget\/rules$/,
     titleKey: 'routes.categorizationRules',
     nav: 'budget',
     trail: fixed(BUDGET, TRANSACTIONS, CATEGORIES, ['routes.categorizationRules']),
@@ -193,6 +193,18 @@ export const routeTable = [
     pattern: /^\/categories\/rules$/,
     alias: 'categorizationRules',
   },
+  { id: 'legacyTransactions', pattern: /^\/transactions$/, alias: 'transactions' },
+  {
+    id: 'legacyTransactionCategories',
+    pattern: /^\/transactions\/categories$/,
+    alias: 'categories',
+  },
+  {
+    id: 'legacyTransactionRules',
+    pattern: /^\/transactions\/categories\/rules$/,
+    alias: 'categorizationRules',
+  },
+  { id: 'legacyRecurrences', pattern: /^\/transactions\/recurrences$/, alias: 'recurrences' },
   {
     id: 'catalog',
     pattern: /^\/parameters\/catalog$/,
@@ -214,14 +226,14 @@ export const routeTable = [
   { id: 'legacyMetricPolicy', pattern: /^\/settings\/metric-policy$/, alias: 'metricPolicy' },
   {
     id: 'transactions',
-    pattern: /^\/transactions$/,
+    pattern: /^\/budget\/transactions$/,
     titleKey: 'routes.transactions',
     nav: 'budget',
     trail: fixed(BUDGET, TRANSACTIONS),
   },
   {
     id: 'recurrences',
-    pattern: /^\/transactions\/recurrences$/,
+    pattern: /^\/budget\/recurrences$/,
     titleKey: 'routes.recurrences',
     nav: 'budget',
     trail: fixed(BUDGET, TRANSACTIONS, ['routes.recurrences']),

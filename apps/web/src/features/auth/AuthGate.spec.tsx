@@ -112,7 +112,7 @@ describe('AuthGate', () => {
   });
 
   it('shows the login screen when there is no session', async () => {
-    window.history.replaceState(null, '', '/transactions?month=2026-03');
+    window.history.replaceState(null, '', '/budget/transactions?month=2026-03');
     respondWithSession({ authenticated: false });
 
     renderGate();
@@ -120,7 +120,7 @@ describe('AuthGate', () => {
     expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeTruthy();
     expect(window.location.pathname).toBe('/connexion');
     expect(window.location.search).toBe('');
-    expect(window.history.state).toEqual({ returnTo: '/transactions?month=2026-03' });
+    expect(window.history.state).toEqual({ returnTo: '/budget/transactions?month=2026-03' });
   });
 
   it('renders the application once authenticated', async () => {
@@ -180,7 +180,7 @@ describe('AuthGate', () => {
   });
 
   it('keeps the return URL and clears other queries when the session ends while open', async () => {
-    window.history.replaceState(null, '', '/transactions?month=2026-03#top');
+    window.history.replaceState(null, '', '/budget/transactions?month=2026-03#top');
     let authenticated = true;
     vi.stubGlobal(
       'fetch',
@@ -218,7 +218,7 @@ describe('AuthGate', () => {
 
     expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeTruthy();
     expect(window.location.pathname).toBe('/connexion');
-    expect(window.history.state).toEqual({ returnTo: '/transactions?month=2026-03#top' });
+    expect(window.history.state).toEqual({ returnTo: '/budget/transactions?month=2026-03#top' });
     expect(queryClient.getQueryData(['transactions'])).toBeUndefined();
     expect(queryClient.getQueryData(['session'])).toBeDefined();
   });

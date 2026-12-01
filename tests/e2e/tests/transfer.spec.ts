@@ -15,7 +15,7 @@ test.describe('internal transfer', () => {
   test('records both legs of a transfer between two accounts', async ({ page }) => {
     const label = uniqueLabel('E2E virement');
 
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
 
     await clickPageAction(page, 'Nouveau virement');
@@ -39,7 +39,7 @@ test.describe('internal transfer', () => {
     page,
   }) => {
     const label = uniqueLabel('E2E virement perdu');
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
     await loseNextResponse(page, '**/api/v1/transfers');
 
@@ -58,7 +58,7 @@ test.describe('internal transfer', () => {
   });
 
   test('refuses a transfer between an account and itself', async ({ page }) => {
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
 
     await clickPageAction(page, 'Nouveau virement');

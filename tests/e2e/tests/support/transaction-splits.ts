@@ -3,7 +3,7 @@ import { selectAccount, settled } from './page';
 
 /** Opens a draft allocation with three categories and entered amounts; never saves it. */
 export async function openTransactionSplits(page: Page) {
-  await page.goto('/transactions');
+  await page.goto('/budget/transactions');
   await settled(page);
   await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
   const editor = page.getByRole('dialog', { name: 'Nouvelle transaction' });

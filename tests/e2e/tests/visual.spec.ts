@@ -16,7 +16,7 @@ test.describe('visual comparison', () => {
   });
 
   test('transaction list', async ({ page }) => {
-    await page.goto('/transactions');
+    await page.goto('/budget/transactions');
     await settled(page);
     const transactionList = page.getByRole('list', { name: /^Transactions de l/ });
     await expect(transactionList.getByRole('listitem').first()).toBeVisible();

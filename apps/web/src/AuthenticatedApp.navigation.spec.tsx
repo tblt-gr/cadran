@@ -155,7 +155,7 @@ describe('AuthenticatedApp lazy navigation', () => {
     renderApp();
     await screen.findByText('Contenu de la synthèse');
 
-    window.history.pushState({}, '', '/transactions');
+    window.history.pushState({}, '', '/budget/transactions');
     await act(async () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
@@ -277,7 +277,7 @@ describe('AuthenticatedApp lazy navigation', () => {
     });
 
     it('keeps the shell and offers a reload when the initial page chunk cannot load', async () => {
-      window.history.replaceState({}, '', '/transactions/recurrences');
+      window.history.replaceState({}, '', '/budget/recurrences');
       renderApp();
 
       expect((await screen.findByRole('alert')).textContent).toContain(
@@ -289,7 +289,7 @@ describe('AuthenticatedApp lazy navigation', () => {
     });
 
     it('clears the error when the user navigates to another page', async () => {
-      window.history.replaceState({}, '', '/transactions/recurrences');
+      window.history.replaceState({}, '', '/budget/recurrences');
       renderApp();
       await screen.findByRole('alert');
 
@@ -304,7 +304,7 @@ describe('AuthenticatedApp lazy navigation', () => {
       renderApp();
       await screen.findByText('Contenu de la synthèse');
 
-      window.history.pushState({}, '', '/transactions/recurrences');
+      window.history.pushState({}, '', '/budget/recurrences');
       await act(async () => {
         window.dispatchEvent(new PopStateEvent('popstate'));
       });

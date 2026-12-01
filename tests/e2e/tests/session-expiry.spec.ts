@@ -24,7 +24,7 @@ test.describe('session expiry', () => {
     await page.getByLabel('Mot de passe', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Se connecter' }).click();
 
-    await expect(page).toHaveURL(/\/transactions\?period=month&month=\d{4}-\d{2}/);
+    await expect(page).toHaveURL(/\/budget\/transactions\?period=month&month=\d{4}-\d{2}/);
     await settled(page);
   });
 });

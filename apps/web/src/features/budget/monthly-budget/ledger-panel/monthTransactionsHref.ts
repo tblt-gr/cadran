@@ -27,5 +27,5 @@ export function monthTransactionsHref(
   params.append('month', month);
   appendBudgetContext(params, month, axis);
 
-  return `/transactions?${params.toString()}`;
+  return `/budget/transactions?${params.toString()}`;
 }

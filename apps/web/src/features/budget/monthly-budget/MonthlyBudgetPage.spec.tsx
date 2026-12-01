@@ -423,9 +423,9 @@ describe('MonthlyBudgetPage', () => {
 
   describe('transactions entry point', () => {
     it.each([
-      ['Transactions', '/transactions?period=month&month=2026-03&budgetMonth=2026-03'],
-      ['Catégories', '/transactions/categories?budgetMonth=2026-03'],
-      ['Récurrences', '/transactions/recurrences?budgetMonth=2026-03'],
+      ['Transactions', '/budget/transactions?period=month&month=2026-03&budgetMonth=2026-03'],
+      ['Catégories', '/budget/categories?budgetMonth=2026-03'],
+      ['Récurrences', '/budget/recurrences?budgetMonth=2026-03'],
     ])('opens the %s tab through client navigation', async (name, target) => {
       renderPage();
       await loaded();
@@ -452,7 +452,7 @@ describe('MonthlyBudgetPage', () => {
 
         const link = await screen.findByRole('link', { name: label });
         expect(link.getAttribute('href')).toBe(
-          '/transactions?period=month&month=2026-02&categorization=NONE&budgetMonth=2026-02',
+          '/budget/transactions?period=month&month=2026-02&categorization=NONE&budgetMonth=2026-02',
         );
         expect(api.countTransactions).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -2097,13 +2097,13 @@ describe('MonthlyBudgetPage', () => {
       { timeout: 5000 },
     );
     const axisUrl = new URL(axis.getAttribute('href')!, 'https://cadran.test');
-    expect(axisUrl.pathname).toBe('/transactions');
+    expect(axisUrl.pathname).toBe('/budget/transactions');
     expect(axisUrl.searchParams.getAll('axis')).toEqual(['ESSENTIAL']);
     expect(axisUrl.searchParams.get('from')).toMatch(/^\d{4}-\d{2}-01$/);
 
     const category = screen.getByRole('link', { name: 'Afficher les transactions de Voyages' });
     const categoryUrl = new URL(category.getAttribute('href')!, 'https://cadran.test');
-    expect(categoryUrl.pathname).toBe('/transactions');
+    expect(categoryUrl.pathname).toBe('/budget/transactions');
     expect(categoryUrl.searchParams.getAll('categoryId')).toHaveLength(1);
     // A leaf category has no sub-category to include.
     expect(categoryUrl.searchParams.get('includeDescendants')).toBeNull();

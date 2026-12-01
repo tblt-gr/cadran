@@ -75,12 +75,12 @@ function routes(): string[] {
     `/accounts/${ids.accountId}?tab=operations`,
     '/parameters/catalog',
     '/parameters/product-models',
-    '/transactions',
-    '/transactions?period=month',
-    '/transactions?direction=OUTFLOW',
-    '/transactions/categories',
-    '/transactions/categories/rules',
-    '/transactions/recurrences',
+    '/budget/transactions',
+    '/budget/transactions?period=month',
+    '/budget/transactions?direction=OUTFLOW',
+    '/budget/categories',
+    '/budget/rules',
+    '/budget/recurrences',
     `/budget/${period.replace('-', '/')}`,
     `/budget/${now.getFullYear()}`,
     `/budget/${now.getFullYear()}?view=multi`,
@@ -157,12 +157,12 @@ const PATTERNS = [
   '/accounts/:account?tab=operations',
   '/parameters/catalog',
   '/parameters/product-models',
-  '/transactions',
-  '/transactions?period=month',
-  '/transactions?direction=OUTFLOW',
-  '/transactions/categories',
-  '/transactions/categories/rules',
-  '/transactions/recurrences',
+  '/budget/transactions',
+  '/budget/transactions?period=month',
+  '/budget/transactions?direction=OUTFLOW',
+  '/budget/categories',
+  '/budget/rules',
+  '/budget/recurrences',
   '/budget/:year/:month',
   '/budget/:year',
   '/budget/:year?view=multi',
@@ -355,7 +355,7 @@ const MODALS: ModalCase[] = [
   {
     name: 'transaction',
     open: async (page) => {
-      await page.goto('/transactions');
+      await page.goto('/budget/transactions');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
       return 'Enregistrer';
@@ -364,7 +364,7 @@ const MODALS: ModalCase[] = [
   {
     name: 'transfer',
     open: async (page) => {
-      await page.goto('/transactions');
+      await page.goto('/budget/transactions');
       await settled(page);
       await clickPageAction(page, 'Nouveau virement');
       return 'Créer le virement';
@@ -393,7 +393,7 @@ const MODALS: ModalCase[] = [
   {
     name: 'category',
     open: async (page) => {
-      await page.goto('/transactions/categories');
+      await page.goto('/budget/categories');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle catégorie' }).click();
       return 'Enregistrer';
@@ -631,7 +631,7 @@ test('transaction filters at 360 px open in a bottom sheet', async ({ browser })
   const page = await context.newPage();
   try {
     await withLongAccountLabel(page);
-    await page.goto('/transactions?direction=OUTFLOW&state=BOOKED');
+    await page.goto('/budget/transactions?direction=OUTFLOW&state=BOOKED');
     await settled(page);
 
     await expect(page.getByRole('complementary', { name: 'Filtres' })).toHaveCount(0);
@@ -702,7 +702,7 @@ test('transaction filters at 1440 px sit in a column beside the list', async ({ 
   const page = await context.newPage();
   try {
     await withLongAccountLabel(page);
-    await page.goto('/transactions?direction=OUTFLOW');
+    await page.goto('/budget/transactions?direction=OUTFLOW');
     await settled(page);
 
     const column = page.getByRole('complementary', { name: 'Filtres' });
@@ -777,7 +777,7 @@ test('mobile navigation shows its five named icon destinations at 360 px', async
  * extra width becomes equal side margins and the header title row keeps the same left edge.
  */
 test.describe('content column on a wide screen', () => {
-  for (const path of ['/', '/accounts', '/transactions']) {
+  for (const path of ['/', '/accounts', '/budget/transactions']) {
     test(`caps and centres the column at 2560 px on ${path}`, async ({ browser }) => {
       const context = await browser.newContext({
         baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',

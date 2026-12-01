@@ -21,13 +21,13 @@ describe('AnnualDonut', () => {
   it('links a row to its transactions only when it carries a target', () => {
     const rows = items(2).map((row, index) => ({
       ...row,
-      href: index === 0 ? '/transactions?c=1' : null,
+      href: index === 0 ? '/budget/transactions?c=1' : null,
     }));
     render(<AnnualDonut assetCode="EUR" label="Diagramme" legend={rows} slices={rows} />);
 
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(1);
-    expect(links[0]!.getAttribute('href')).toBe('/transactions?c=1');
+    expect(links[0]!.getAttribute('href')).toBe('/budget/transactions?c=1');
   });
 
   it('lists every category with no summed "Autres" row', () => {

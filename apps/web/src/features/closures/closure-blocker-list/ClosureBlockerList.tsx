@@ -16,7 +16,7 @@ function closureBlockerHref(condition: PeriodClosingCondition, period: string): 
     state: 'PENDING',
   });
 
-  return `/transactions?${params.toString()}`;
+  return `/budget/transactions?${params.toString()}`;
 }
 
 interface ClosureBlockerLinkProps {

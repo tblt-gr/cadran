@@ -317,7 +317,7 @@ describe('TransactionsPage', () => {
   });
 
   it('leaves the month and the views to the filters: no month stepper, quick views or overflow menu', async () => {
-    window.history.replaceState({}, '', '/transactions?period=month&month=2026-11');
+    window.history.replaceState({}, '', '/budget/transactions?period=month&month=2026-11');
     api.listAccounts.mockImplementation(() =>
       success({ items: [account], page: 1, pageSize: 100, total: 1 }),
     );
@@ -330,7 +330,7 @@ describe('TransactionsPage', () => {
     expect(screen.queryByRole('button', { name: 'Mois précédent' })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Vues courantes' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Autres actions' })).toBeNull();
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
   });
 
   it('offers every category, expenses first, whatever the nature or the sign', async () => {
@@ -1673,7 +1673,7 @@ describe('TransactionsPage', () => {
   });
 
   it('keeps the URL in sync with a filter change wired through the page', async () => {
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
     api.listAccounts.mockImplementation(() =>
       success({ items: [account], page: 1, pageSize: 100, total: 1 }),
     );
@@ -1700,7 +1700,7 @@ describe('TransactionsPage', () => {
       ),
     );
 
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
   });
 
   it('groups the loaded page by booking day with a weekday and date heading', async () => {
@@ -1847,7 +1847,7 @@ describe('primary account creation defaults', () => {
     cleanup();
     vi.clearAllMocks();
     window.localStorage.clear();
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
   });
 
   it.each([false, true])(
@@ -1893,7 +1893,7 @@ describe('primary account creation defaults', () => {
       isPrimary: false,
       label: 'Filtré',
     };
-    window.history.replaceState({}, '', `/transactions?accountId=${other.id}`);
+    window.history.replaceState({}, '', `/budget/transactions?accountId=${other.id}`);
     api.listAccounts.mockImplementation(() =>
       success({ items: [account, other], page: 1, pageSize: 100, total: 2 }),
     );
@@ -1963,7 +1963,7 @@ describe('primary account creation defaults', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Modifier' })).toHaveProperty('disabled', true),
     );
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
   });
 });
 
@@ -1973,7 +1973,7 @@ describe('TransactionsPage option counts', () => {
     vi.clearAllMocks();
     vi.unstubAllGlobals();
     window.localStorage.clear();
-    window.history.replaceState({}, '', '/transactions');
+    window.history.replaceState({}, '', '/budget/transactions');
   });
 
   const facets: TransactionFacets = {
@@ -2008,7 +2008,7 @@ describe('TransactionsPage option counts', () => {
   }
 
   it('asks for the counts under the filters of the list, without its paging, and reads them in the options', async () => {
-    window.history.replaceState({}, '', '/transactions?direction=OUTFLOW');
+    window.history.replaceState({}, '', '/budget/transactions?direction=OUTFLOW');
     loadPage();
     api.readTransactionFacets.mockImplementation(() => success(facets));
     renderPage();
@@ -2115,7 +2115,7 @@ describe('TransactionsPage option counts', () => {
 
   it('asks for no count while the filter column is hidden, whatever the page does, and asks once it is shown', async () => {
     window.localStorage.setItem('cadran.transactions.filters-hidden', '1');
-    window.history.replaceState({}, '', '/transactions?period=month&month=2026-11');
+    window.history.replaceState({}, '', '/budget/transactions?period=month&month=2026-11');
     loadPage();
     api.readTransactionFacets.mockImplementation(() => success(facets));
     renderPage();
@@ -2162,7 +2162,7 @@ describe('TransactionsPage option counts', () => {
   });
 
   it('asks for no count while the filters cannot match anything', async () => {
-    window.history.replaceState({}, '', '/transactions?categorization=NONE&axis=FIXED');
+    window.history.replaceState({}, '', '/budget/transactions?categorization=NONE&axis=FIXED');
     loadPage();
     api.readTransactionFacets.mockImplementation(() => success(facets));
     renderPage();
