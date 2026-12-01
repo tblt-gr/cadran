@@ -210,9 +210,9 @@ describe('AccountDetailPage', () => {
   it('publishes its account name without another query', async () => {
     renderPage(account.id, '?month=2026-03', true);
     const nav = screen.getByRole('navigation', { name: 'Fil d’Ariane' });
-    await waitFor(() =>
-      expect(within(nav).getByText(account.label).getAttribute('aria-current')).toBe('page'),
-    );
+    const object = await within(nav).findByRole('link', { name: account.label });
+    expect(object.getAttribute('href')).toBe(`/accounts/${account.id}`);
+    expect(within(nav).getByText('Opérations').getAttribute('aria-current')).toBe('page');
     expect(api.readAccount).toHaveBeenCalledTimes(1);
     expect(within(nav).getByRole('link', { name: 'Comptes' }).getAttribute('href')).toBe(
       '/accounts',

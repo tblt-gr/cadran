@@ -177,8 +177,9 @@ describe('portfolio shell breadcrumb', () => {
     );
     renderPage('Europe/Paris', true);
     const nav = screen.getByRole('navigation', { name: 'Fil d’Ariane' });
-    const current = await within(nav).findByText(account.label);
-    expect(current.getAttribute('aria-current')).toBe('page');
+    const object = await within(nav).findByRole('link', { name: account.label });
+    expect(object.getAttribute('href')).toBe(`/portfolios/${accountId}`);
+    expect(within(nav).getByText('Opérations').getAttribute('aria-current')).toBe('page');
     expect(within(nav).getByRole('link', { name: 'Comptes' }).getAttribute('href')).toBe(
       '/accounts',
     );
@@ -189,6 +190,23 @@ describe('portfolio shell breadcrumb', () => {
     expect(screen.getByRole('link', { name: 'Gérer les instruments' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Opérations' }).getAttribute('aria-current')).toBe(
       'page',
+    );
+  });
+
+  it('ends the trail with the active tab and keeps it in step when an action changes it', async () => {
+    window.history.replaceState({}, '', `/portfolios/${accountId}?tab=account`);
+    renderPage('Europe/Paris', true);
+    const nav = screen.getByRole('navigation', { name: 'Fil d’Ariane' });
+    expect((await within(nav).findByText(account.label)).getAttribute('aria-current')).toBe('page');
+    const create = await screen.findByRole('button', { name: 'Nouvelle opération' });
+    await waitFor(() => expect((create as HTMLButtonElement).disabled).toBe(false));
+
+    fireEvent.click(create);
+
+    expect(window.location.search).toContain('tab=operations');
+    expect(within(nav).getByText('Opérations').getAttribute('aria-current')).toBe('page');
+    expect(within(nav).getByRole('link', { name: account.label }).getAttribute('href')).toBe(
+      `/portfolios/${accountId}`,
     );
   });
 
@@ -213,7 +231,10 @@ describe('portfolio shell breadcrumb', () => {
     expect(within(nav).getByRole('link', { name: 'Comptes' }).getAttribute('href')).toBe(
       '/accounts',
     );
-    expect(within(nav).getByText('Chargement du compte').getAttribute('aria-busy')).toBe('true');
+    expect(
+      within(nav).getByRole('link', { name: 'Chargement du compte' }).getAttribute('aria-busy'),
+    ).toBe('true');
+    expect(within(nav).getByText('Opérations').getAttribute('aria-current')).toBe('page');
     expect(screen.getAllByRole('status')).toHaveLength(1);
     expect(api.readAccount).not.toHaveBeenCalled();
     expect(api.readPortfolioSummary).not.toHaveBeenCalled();

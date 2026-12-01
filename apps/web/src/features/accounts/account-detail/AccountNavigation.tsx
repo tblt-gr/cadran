@@ -1,13 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { TabsNav } from '@/components/ui/tabs-nav/TabsNav';
-
-export type AccountTab = 'account' | 'balance' | 'operations';
-
-export function activeAccountTab(): AccountTab {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('tab') === 'operations' || params.has('month')) return 'operations';
-  return params.get('tab') === 'balance' ? 'balance' : 'account';
-}
+import type { AccountTab } from '@/lib/accountTab';
 
 export function AccountNavigation({ accountId, tab }: { accountId: string; tab: AccountTab }) {
   const { t } = useTranslation();

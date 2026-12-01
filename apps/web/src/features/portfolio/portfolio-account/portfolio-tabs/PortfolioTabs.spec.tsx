@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { activeTab, tabForKind } from './activeTab';
+import { activeTab, tabForKind } from '@/lib/portfolioTab';
 import { PortfolioTabs } from './PortfolioTabs';
 afterEach(cleanup);
 describe('PortfolioTabs', () => {

@@ -35,6 +35,21 @@ describe('back arrow', () => {
     expect(navigate).toHaveBeenCalledWith('/accounts');
   });
 
+  it('keeps the same target on a non default tab', () => {
+    stubPhone(true);
+    const path = '/accounts/00000000-0000-7000-8000-000000000001';
+    window.history.replaceState(null, '', `${path}?tab=balance`);
+    render(
+      <AppShell path={path} setPath={vi.fn()}>
+        <p>Content</p>
+      </AppShell>,
+    );
+    expect(screen.getByRole('link', { name: 'Retour : Comptes' }).getAttribute('href')).toBe(
+      '/accounts',
+    );
+    window.history.replaceState(null, '', '/');
+  });
+
   it('is absent on a list page, the dashboard and from 768 px', () => {
     stubPhone(true);
     const { rerender } = render(

@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { AppShell } from '@/components/layout/app-shell/AppShell';
+import { AccountNavigation } from '@/features/accounts/account-detail/AccountNavigation';
 import { useBreadcrumbAccount } from './BreadcrumbContext';
 
 function AccountLabel({
@@ -17,7 +18,17 @@ function AccountLabel({
   return null;
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, '', '/');
+});
+
+const ACCOUNT_PATH = '/accounts/00000000-0000-7000-8000-000000000001';
+
+const trailOf = () =>
+  within(screen.getByRole('navigation', { name: 'Fil d’Ariane' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent?.replaceAll('/', '').trim());
 
 describe('global breadcrumb', () => {
   it.each([
@@ -31,16 +42,10 @@ describe('global breadcrumb', () => {
       ['Accueil', 'Investissements', 'Instruments', 'Instrument'],
     ],
     ['/budget/transactions', ['Accueil', 'Budget', 'Transactions']],
-    ['/budget/recurrences', ['Accueil', 'Budget', 'Transactions', 'Récurrences']],
-    ['/budget/categories', ['Accueil', 'Budget', 'Transactions', 'Catégories']],
-    [
-      '/budget/rules',
-      ['Accueil', 'Budget', 'Transactions', 'Catégories', 'Règles de catégorisation'],
-    ],
-    [
-      '/categories/rules',
-      ['Accueil', 'Budget', 'Transactions', 'Catégories', 'Règles de catégorisation'],
-    ],
+    ['/budget/recurrences', ['Accueil', 'Budget', 'Récurrences']],
+    ['/budget/categories', ['Accueil', 'Budget', 'Catégories']],
+    ['/budget/rules', ['Accueil', 'Budget', 'Règles']],
+    ['/categories/rules', ['Accueil', 'Budget', 'Règles']],
     ['/budget', ['Accueil', 'Budget']],
     ['/budget/2026/03', ['Accueil', 'Budget', '2026', 'Mars']],
     ['/budget/2026/3', ['Accueil', 'Budget', '2026', 'Mars']],
@@ -50,9 +55,9 @@ describe('global breadcrumb', () => {
     ['/budget/2026', ['Accueil', 'Budget', '2026', 'Rapport']],
     ['/budget/2026-03', ['Accueil', 'Page introuvable']],
     ['/reports', ['Accueil', 'Page introuvable']],
-    ['/parameters/catalog', ['Accueil', 'Paramètres', 'Catalogue produits']],
-    ['/parameters/product-models', ['Accueil', 'Paramètres', 'Modèles de produits']],
-    ['/parameters/interface', ['Accueil', 'Paramètres', 'Interface']],
+    ['/parameters/catalog', ['Accueil', 'Paramètres', 'Catalogue']],
+    ['/parameters/product-models', ['Accueil', 'Paramètres', 'Modèles']],
+    ['/parameters/interface', ['Accueil', 'Paramètres']],
     ['/parameters/profile', ['Accueil', 'Paramètres', 'Profil']],
     ['/parameters/metric-policy', ['Accueil', 'Paramètres', 'Politique d’indicateurs']],
     ['/unknown', ['Accueil', 'Page introuvable']],
@@ -167,6 +172,47 @@ describe('global breadcrumb', () => {
     expect(within(nav).getByText('Compte').getAttribute('aria-current')).toBe('page');
     expect(within(nav).queryByText('Secret account')).toBeNull();
     expect(within(nav).queryByRole('status')).toBeNull();
+  });
+});
+
+describe('breadcrumb and the active tab', () => {
+  const renderAccount = () => {
+    window.history.replaceState(null, '', ACCOUNT_PATH);
+    const setPath = vi.fn();
+    render(
+      <AppShell path={ACCOUNT_PATH} setPath={setPath}>
+        <AccountLabel path={ACCOUNT_PATH} label="Livret" />
+        <AccountNavigation accountId={ACCOUNT_PATH.slice('/accounts/'.length)} tab="account" />
+      </AppShell>,
+    );
+    return setPath;
+  };
+
+  it('follows a tab click without a path change and browser back', async () => {
+    renderAccount();
+    expect(trailOf()).toEqual(['Accueil', 'Comptes', 'Livret']);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Solde' }));
+
+    expect(window.location.pathname).toBe(ACCOUNT_PATH);
+    expect(trailOf()).toEqual(['Accueil', 'Comptes', 'Livret', 'Solde']);
+    act(() => window.history.back());
+    await waitFor(() => expect(trailOf()).toEqual(['Accueil', 'Comptes', 'Livret']));
+    act(() => window.history.forward());
+    await waitFor(() => expect(trailOf()).toEqual(['Accueil', 'Comptes', 'Livret', 'Solde']));
+  });
+
+  it('leads back to the default tab from the object segment', () => {
+    renderAccount();
+    fireEvent.click(screen.getByRole('link', { name: 'Solde' }));
+    const nav = screen.getByRole('navigation', { name: 'Fil d’Ariane' });
+    const object = within(nav).getByRole('link', { name: 'Livret' });
+    expect(object.getAttribute('href')).toBe(ACCOUNT_PATH);
+
+    fireEvent.click(object);
+
+    expect(window.location.search).toBe('');
+    expect(trailOf()).toEqual(['Accueil', 'Comptes', 'Livret']);
   });
 });
 

@@ -107,6 +107,29 @@ describe('routeTable', () => {
   });
 });
 
+describe('section trails', () => {
+  it.each([
+    ['/budget', ['navigation.budget']],
+    ['/budget/transactions', ['navigation.budget', 'navigation.transactions']],
+    ['/budget/categories', ['navigation.budget', 'routes.categories']],
+    ['/budget/rules', ['navigation.budget', 'budget.followUp.rules']],
+    ['/budget/recurrences', ['navigation.budget', 'routes.recurrences']],
+    ['/accounts', ['navigation.accounts']],
+    ['/accounts/groups', ['navigation.accounts', 'accounts.tabs.groups']],
+    ['/investments', ['navigation.investments']],
+    ['/investments/instruments', ['navigation.investments', 'investments.tabs.instruments']],
+    ['/parameters/interface', ['navigation.settings']],
+    ['/parameters/profile', ['navigation.settings', 'settings.tabs.profile']],
+    ['/parameters/catalog', ['navigation.settings', 'settings.tabs.catalog']],
+    ['/parameters/product-models', ['navigation.settings', 'settings.tabs.productModels']],
+    ['/parameters/metric-policy', ['navigation.settings', 'settings.tabs.metricPolicy']],
+  ])('names the section then the tab of %s, never a sibling tab', (path, keys) => {
+    const { page, params } = resolveRoute(path);
+    const trail = page.trail(params, { t: (key) => key, entity: null, locale: 'fr' });
+    expect(trail.map((item) => item.label)).toEqual(keys);
+  });
+});
+
 describe('normalizePath', () => {
   it.each([
     ['/', '/'],
