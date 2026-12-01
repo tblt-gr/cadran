@@ -25,6 +25,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 ### Fixed
 
 - The operation type filter is wide enough for its options.
+- Voiding or moving a transfer now voids the portfolio operation linked to it on every account type.
 - Refresh totals, reports and portfolio figures right after account, category, group and portfolio
   changes.
 - Show faithful loading states for instruments, the multi-year and monthly recap reports, movement edits and performance explanations, and keep focus on the opener when a loading dialog is replaced.

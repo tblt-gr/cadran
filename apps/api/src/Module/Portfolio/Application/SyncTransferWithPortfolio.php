@@ -12,10 +12,12 @@ use App\Module\Catalog\Domain\AccountKind;
 use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\ExactDecimal;
 use App\Module\Foundation\Domain\WorkspaceScope;
+use App\Module\Portfolio\Domain\Cash\CashReplayFailed;
 use App\Module\Portfolio\Domain\InvalidPortfolioOperation;
 use App\Module\Portfolio\Domain\OperationType;
 use App\Module\Portfolio\Domain\PortfolioOperation;
 use App\Module\Portfolio\Domain\PortfolioOperationRepository;
+use App\Module\Portfolio\Domain\Positions\PositionReplayFailed;
 use App\Module\Transactions\Application\TransferPortfolioSync;
 use App\Module\Transactions\Application\TransferPortfolioSyncRefused;
 use App\Module\Transactions\Domain\Transaction;
@@ -23,9 +25,10 @@ use App\Module\Transactions\Domain\TransactionState;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
 /**
- * Makes a transfer touching a securities portfolio move its cash: the incoming leg becomes a linked DEPOSIT, the
- * outgoing one a linked WITHDRAWAL, and the valuation follows. It compares each leg with the operation linked to it
- * and writes only the difference, so creating, moving the date of and voiding a transfer share one path.
+ * Keeps the portfolio side of a transfer in step with its legs. A leg that is voided, no longer booked or found on
+ * another account takes the operation linked to it with it, on every account. A securities portfolio is moreover
+ * mirrored: a booked incoming leg becomes a linked DEPOSIT, an outgoing one a linked WITHDRAWAL, and the valuation
+ * follows. Only the difference is written, so creating, editing and voiding a transfer share one path.
  */
 #[AsAlias(TransferPortfolioSync::class)]
 final readonly class SyncTransferWithPortfolio implements TransferPortfolioSync
@@ -41,21 +44,17 @@ final readonly class SyncTransferWithPortfolio implements TransferPortfolioSync
 
     public function __invoke(WorkspaceScope $workspace, Transaction $source, Transaction $target): void
     {
-        // A cross-asset transfer has no single amount to deposit: it stays out of the portfolio, as before.
-        if (!$source->amount->asset->equals($target->amount->asset)) {
-            return;
-        }
+        // A cross-asset transfer has no single amount to deposit: nothing is recorded or corrected for it.
+        $singleAsset = $source->amount->asset->equals($target->amount->asset);
         foreach ([$source, $target] as $leg) {
-            $account = $this->accounts->find($workspace, $leg->accountId);
-            if (null === $account || !self::followsPortfolio($account)) {
-                continue;
-            }
             try {
-                $this->syncLeg($workspace, $account, $leg);
-            } catch (InvalidPortfolioOperation $exception) {
+                $this->syncLeg($workspace, $leg, $singleAsset);
+            } catch (InvalidPortfolioOperation|PortfolioOperationConflict|PositionReplayFailed $exception) {
                 throw new TransferPortfolioSyncRefused($exception->problemCode, $exception);
-            } catch (PortfolioOperationConflict $exception) {
-                throw new TransferPortfolioSyncRefused($exception->problemCode, $exception);
+            } catch (CashReplayFailed $exception) {
+                throw new TransferPortfolioSyncRefused('cash_amount_too_large', $exception);
+            } catch (StalePortfolioOperationVersion $exception) {
+                throw new TransferPortfolioSyncRefused('stale_operation_version', $exception);
             } catch (ValuationConflict $exception) {
                 throw new TransferPortfolioSyncRefused('valuation_conflict', $exception);
             } catch (LinkedTransferTaken $exception) {
@@ -67,30 +66,37 @@ final readonly class SyncTransferWithPortfolio implements TransferPortfolioSync
     }
 
     /** The three use cases refresh the valuation of the day in their own transaction. */
-    private function syncLeg(WorkspaceScope $workspace, Account $account, Transaction $leg): void
+    private function syncLeg(WorkspaceScope $workspace, Transaction $leg, bool $singleAsset): void
     {
-        $wanted = TransactionState::BOOKED === $leg->state && null === $leg->voidedAt;
+        $booked = TransactionState::BOOKED === $leg->state && null === $leg->voidedAt;
         $linkedId = $this->operations->activeOperationLinkedTo($workspace, $leg->id);
         $operation = null === $linkedId ? null : $this->operations->find($workspace, $linkedId);
 
+        if (null !== $operation && (!$booked || $operation->accountId !== $leg->accountId)) {
+            ($this->void)($operation->id, $operation->version, $booked
+                ? 'The linked transfer leg moved to another account.'
+                : 'The linked transfer leg is no longer booked.');
+            $operation = null;
+        }
+
+        if (!$booked || !$singleAsset) {
+            return;
+        }
+        $account = $this->accounts->find($workspace, $leg->accountId);
+        if (null === $account || !self::followsPortfolio($account)) {
+            return;
+        }
         if (null === $operation) {
             // A closed or archived portfolio takes no new operation: its older transfers stay editable as they were.
-            if (!$wanted || !self::isActive($account)) {
-                return;
+            if (self::isActive($account)) {
+                ($this->record)($account->id, self::input($leg));
             }
-            ($this->record)($account->id, self::input($leg));
 
             return;
         }
-        if (!$wanted) {
-            ($this->void)($operation->id, $operation->version, 'The linked transfer leg is no longer booked.');
-
-            return;
+        if (!self::mirrors($operation, $leg)) {
+            ($this->correct)($operation->id, $operation->version, 'The linked transfer changed.', self::input($leg));
         }
-        if (self::mirrors($operation, $leg)) {
-            return;
-        }
-        ($this->correct)($operation->id, $operation->version, 'The linked transfer changed.', self::input($leg));
     }
 
     private static function followsPortfolio(Account $account): bool
