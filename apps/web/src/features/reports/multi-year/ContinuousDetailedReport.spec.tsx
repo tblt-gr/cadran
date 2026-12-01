@@ -9,6 +9,7 @@ import '@/i18n';
 import { annualReport } from '@/features/reports/annual/annualFixtures';
 import tableStyles from '@/features/reports/annual/AnnualReportTable.module.css';
 import { ContinuousDetailedReport } from './ContinuousDetailedReport';
+import { DetailedReportSkeleton } from './DetailedReportSkeleton';
 import localStyles from './ContinuousDetailedReport.module.css';
 import { multiYearReport } from './multiYearFixtures';
 
@@ -243,5 +244,45 @@ describe('ContinuousDetailedReport year rows', () => {
       </QueryClientProvider>,
     );
     expect(screen.getAllByText(/\+2\s?000,00\s?€/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('DetailedReportSkeleton first column', () => {
+  const firstColumn = (root: HTMLElement) =>
+    [...root.querySelectorAll('tr > th:first-child')].map((cell) => cell.textContent);
+
+  it('draws the same first column texts as the loaded table', () => {
+    const skeleton = render(
+      <DetailedReportSkeleton
+        caption="Rapport détaillé 2024-2026"
+        columns={multiYearReport.columns}
+        years={multiYearReport.years.map((year) => year.year)}
+      />,
+    );
+    const pending = firstColumn(skeleton.container);
+    cleanup();
+
+    const loaded = render(
+      <ContinuousDetailedReport
+        annualReports={multiYearReport.years.map((year) => annualReportForYear(year.year))}
+        report={{
+          ...multiYearReport,
+          // The mixed snapshot note is only known with the data.
+          years: multiYearReport.years.map((year) => ({ ...year, liveMonths: 0 })),
+        }}
+      />,
+    );
+
+    expect(firstColumn(loaded.container)).toEqual(pending);
+  });
+
+  it('stands an unknown year behind the year toggle layout', () => {
+    const { container } = render(
+      <DetailedReportSkeleton caption={null} columns={null} years={null} />,
+    );
+    const cell = container.querySelector('tbody th')!;
+
+    expect(cell.querySelector(`.${localStyles.yearToggle} .${localStyles.chevron}`)).toBeTruthy();
+    expect(cell.querySelector(`.${localStyles.yearPlaceholder}`)).toBeTruthy();
   });
 });

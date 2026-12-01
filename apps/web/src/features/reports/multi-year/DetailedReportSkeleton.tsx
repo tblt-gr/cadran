@@ -85,16 +85,12 @@ export function DetailedReportSkeleton({
                 {rows.map(({ year, key }) => (
                   <tr className={localStyles.yearRow} key={key}>
                     <th scope="row">
-                      {year === null ? (
-                        <Cell />
-                      ) : (
-                        <span className={localStyles.yearToggle}>
-                          <span aria-hidden="true" className={localStyles.chevron}>
-                            <Icon name="chevron-right" size={14} />
-                          </span>
-                          {year}
+                      <span className={localStyles.yearToggle}>
+                        <span aria-hidden="true" className={localStyles.chevron}>
+                          <Icon name="chevron-right" size={14} />
                         </span>
-                      )}
+                        {year ?? <SkeletonBlock className={localStyles.yearPlaceholder} />}
+                      </span>
                     </th>
                     {cells.map((cell) => (
                       <td key={cell.key}>
