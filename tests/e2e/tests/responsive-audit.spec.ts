@@ -322,13 +322,88 @@ test.describe('portfolio operations filters', () => {
             expect(control.width).toBeGreaterThanOrEqual(box.width - 1);
           }
         } else {
-          expect(types.width, 'desktop keeps the content sized type filter').toBeLessThan(
+          expect(types.width, 'the type filter only takes its share of the row').toBeLessThan(
             box.width / 2,
           );
         }
       } finally {
         await context.close();
       }
+    });
+  }
+});
+
+test.describe('portfolio operation type filter', () => {
+  const languages = [
+    {
+      language: 'fr',
+      filters: 'Filtres des opérations',
+      types: /Types d’opération/,
+      to: 'Au',
+      longest: 'Transfert de titres sortant',
+    },
+    {
+      language: 'en',
+      filters: 'Operation filters',
+      types: /Operation types/,
+      to: 'To',
+      longest: 'Outgoing securities transfer',
+    },
+  ];
+  for (const { language, filters, types, to, longest } of languages) {
+    test(`reads on one line and fills the row in ${language}`, async ({ page }) => {
+      await page.addInitScript((value) => localStorage.setItem('cadran.language', value), language);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(`/portfolios/${ids.portfolioId}?tab=operations`);
+      await settled(page);
+
+      const toolbar = page.getByRole('group', { name: filters });
+      const trigger = toolbar.getByRole('button', { name: types });
+      const instrument = toolbar.getByRole('combobox', { name: 'Instrument' });
+      const dateTo = toolbar.getByLabel(to, { exact: true });
+      const edges = async () => ({
+        content: (await toolbar.boundingBox())!,
+        trigger: (await trigger.boundingBox())!,
+        to: (await dateTo.boundingBox())!,
+        instrument: (await instrument.boundingBox())!,
+      });
+      const before = await edges();
+      expect(before.instrument.x + before.instrument.width).toBeCloseTo(
+        before.content.x + before.content.width,
+        0,
+      );
+
+      await trigger.click();
+      const list = toolbar.getByRole('group', { name: types });
+      const rows = await list.locator('label > span').evaluateAll((spans) =>
+        spans.map((span) => ({
+          lines: span.getClientRects().length,
+          height: span.getBoundingClientRect().height,
+        })),
+      );
+      expect(rows.length).toBeGreaterThan(1);
+      for (const row of rows) {
+        expect(row.lines).toBe(1);
+        expect(row.height).toBeLessThan(rows[0].height * 1.5);
+      }
+      expect(
+        await list.evaluate((element) => element.scrollWidth - element.clientWidth),
+      ).toBeLessThanOrEqual(0);
+      expect((await list.boundingBox())!.width).toBeGreaterThanOrEqual(before.trigger.width);
+
+      await list.getByRole('checkbox', { name: longest }).check();
+      const after = await edges();
+      expect(after.trigger).toEqual(before.trigger);
+      expect(after.instrument).toEqual(before.instrument);
+
+      await page.setViewportSize({ width: 360, height: 740 });
+      await expect(page.getByRole('group', { name: filters })).toHaveCount(0);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+        'no horizontal page scroll',
+      ).toBeLessThanOrEqual(0);
     });
   }
 });

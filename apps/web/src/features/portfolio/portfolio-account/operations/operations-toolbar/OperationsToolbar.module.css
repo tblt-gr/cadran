@@ -35,7 +35,6 @@
   font-size: var(--font-size-body);
 }
 .instrument {
-  flex: 1;
   min-width: min(100%, 14rem);
 }
 .toggle {
@@ -48,6 +47,27 @@
 }
 .actions {
   display: contents;
+}
+/* One row of four controls: each keeps its own width and takes an equal share of what is left,
+   and so does every line once they wrap. */
+@media (width > 42rem) {
+  .types,
+  .date {
+    flex: 1 1 auto;
+  }
+
+  .period {
+    display: contents;
+  }
+
+  .date input {
+    flex: 1;
+  }
+
+  /* A fixed basis: a status message under the search must not resize the row. */
+  .instrument {
+    flex: 1 1 14rem;
+  }
 }
 @media (max-width: 42rem) {
   .toolbar {
@@ -70,7 +90,6 @@
   }
 
   .instrument {
-    flex: none;
     min-width: 0;
   }
 

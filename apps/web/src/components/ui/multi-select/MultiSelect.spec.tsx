@@ -25,6 +25,25 @@ function open() {
 }
 
 describe('MultiSelect', () => {
+  it('sizes itself on every summary through a sizer hidden from assistive technology', () => {
+    const { container } = render(<Field />);
+    const sizer = container.querySelector('[data-sizer]')!;
+
+    expect(sizer.getAttribute('aria-hidden')).toBe('true');
+    expect([...sizer.children].map((child) => child.textContent)).toEqual([
+      'Achat',
+      'Vente',
+      'Tous les types',
+      '2 types',
+    ]);
+    expect(screen.getByRole('button', { name: 'Types Tous les types' })).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+
+    open();
+    expect(screen.getByRole('checkbox', { name: 'Achat' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Types' }).contains(sizer)).toBe(false);
+  });
+
   it('discloses a labelled group of native checkboxes in the Tab order', () => {
     render(<Field />);
     const trigger = screen.getByRole('button', { name: /^Types/ });
