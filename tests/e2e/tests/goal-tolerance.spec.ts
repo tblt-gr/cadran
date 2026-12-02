@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { goalEvaluation } from './support/goal-fixtures';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { settled } from './support/page';
 
@@ -10,31 +11,20 @@ for (const width of [1280, 360]) {
       year: 'numeric',
       month: '2-digit',
     }).format(new Date());
-    const evaluation = {
+    const evaluation = goalEvaluation({
       goalId: '00000000-0000-7000-8000-000000000091',
       label: 'Revenus avec tolérance',
-      periodicity: 'MONTHLY',
-      metric: 'TOTAL_INCOME',
-      scopeType: 'WORKSPACE',
-      scopeRef: null,
-      direction: 'MINIMUM',
-      valueType: 'AMOUNT',
-      columnKey: 'cashIncome',
       target: { value: '3000', assetCode: 'EUR' },
       achieved: { value: '2950', assetCode: 'EUR' },
       gap: '-50',
       status: 'MET',
-      reason: null,
       tolerance: { value: '50', assetCode: 'EUR' },
       withinTolerance: true,
       formula: {
         key: 'goals.formula.amount',
         operands: { target: '3000', achieved: '2950', tolerance: '50', income: null, ratio: null },
       },
-      versionNo: 1,
-      overrides: [],
-      pace: null,
-    };
+    });
     // This audit isolates the server's status flags from the shared workspace's mutable goals.
     await page.route('**/api/v1/goals?*', (route) =>
       route.fulfill({

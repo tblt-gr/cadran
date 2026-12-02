@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { settled } from './support/page';

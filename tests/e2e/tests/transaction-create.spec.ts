@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { openActions } from './support/edit-movement';
 import { loseNextResponse } from './support/lost-response';
 import { openTransactionSplits } from './support/transaction-splits';

@@ -1,37 +1,31 @@
-import { expect, test } from '@playwright/test';
-import {
-  auditAccessibility,
-  resolveFixtures,
-  routeCases,
-  routePath,
-  type AuditFixtures,
-} from './support/a11y';
+import { auditAccessibility } from './support/a11y';
+import { auditedModals, auditedRoutes, catalog, openCatalogModal } from './support/catalog';
+import { withContext } from './support/context';
+import { resolveFixtures, type Fixtures } from './support/fixtures';
 import { settled } from './support/page';
-import { modalCases, openAuditModal } from './support/a11y-modals';
 import { keyboardJourneys } from './support/a11y-keyboard';
+import { expect, test } from './support/test';
 
-let fixtures: AuditFixtures;
+let fixtures: Fixtures;
 test.beforeAll(async ({ browser }, testInfo) => {
-  const context = await browser.newContext({ ...testInfo.project.use });
-  try {
-    fixtures = await resolveFixtures(await context.newPage());
-  } finally {
-    await context.close();
-  }
+  const { viewport, hasTouch, isMobile } = testInfo.project.use;
+  fixtures = await withContext(browser, { viewport, hasTouch, isMobile }, resolveFixtures);
 });
 
-for (const route of routeCases) {
-  test(`WCAG AA ${route}`, async ({ page }) => {
-    await page.goto(routePath(route, fixtures));
+const entry = (id: string) => catalog.find((candidate) => candidate.id === id)!;
+
+for (const { id, route } of auditedRoutes('a11y')) {
+  test(`WCAG AA ${id}`, async ({ page }) => {
+    await page.goto(route(fixtures));
     await settled(page);
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await auditAccessibility(page);
   });
 
-  test(`320 px reflow ${route}`, async ({ page }) => {
+  test(`320 px reflow ${id}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
-    await page.goto(routePath(route, fixtures));
+    await page.goto(route(fixtures));
     await settled(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -39,9 +33,9 @@ for (const route of routeCases) {
   });
 }
 
-for (const modal of modalCases) {
-  test(`WCAG AA modal ${modal}`, async ({ page }) => {
-    await openAuditModal(page, modal, fixtures);
+for (const { id } of auditedModals('a11y')) {
+  test(`WCAG AA modal ${id}`, async ({ page }) => {
+    await openCatalogModal(page, id, fixtures);
     await expect(page.getByRole('dialog').last()).toBeVisible();
     await auditAccessibility(page);
   });
@@ -51,7 +45,11 @@ test('account actions remain reachable when the viewport shrinks', async ({ page
   await page.goto('/accounts');
   await settled(page);
   const trigger = page.getByRole('button', { name: /^Actions du compte/ }).first();
+  // The groups load one after the other and may change which account comes first.
+  await expect(trigger).toBeVisible();
+  await settled(page);
   await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   const menu = page.locator(`[id="${await trigger.getAttribute('aria-controls')}"]`);
   await expect(menu).toBeInViewport({ ratio: 1 });
   const viewport = page.viewportSize()!;
@@ -66,7 +64,7 @@ keyboardJourneys();
 
 test('invalid transaction and transfer errors describe their controls', async ({ page }) => {
   for (const modal of ['transaction error', 'transfer error'] as const) {
-    await openAuditModal(page, modal, fixtures);
+    await openCatalogModal(page, modal, fixtures);
     const invalid = page.getByRole('dialog').locator('[aria-invalid="true"]');
     expect(await invalid.count()).toBeGreaterThan(0);
     for (const field of await invalid.all()) {
@@ -86,12 +84,15 @@ test('dashboard and report charts retain readable data equivalents', async ({ pa
   const allocation = page.getByRole('region', { name: 'Allocation', exact: true });
   await expect(allocation.getByRole('list')).toBeVisible();
   expect(await allocation.getByRole('listitem').count()).toBeGreaterThan(0);
-  for (const route of ['annual', 'multi-year']) {
-    await page.goto(routePath(route, fixtures));
+  for (const id of ['/budget/:year', '/budget/:year?view=multi']) {
+    await page.goto(entry(id).route(fixtures));
     await settled(page);
     const disclosures = page
       .locator('details')
       .filter({ has: page.getByText('Voir les données', { exact: true }) });
+    // The report may still be mounting when no skeleton is drawn yet.
+    await expect(disclosures.nth(1)).toBeVisible();
+    await settled(page);
     expect(await disclosures.count()).toBeGreaterThanOrEqual(2);
     for (const disclosure of await disclosures.all()) {
       await disclosure.locator('summary').click();

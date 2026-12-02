@@ -91,17 +91,21 @@ single argument. `make shell` opens an interactive shell in the tooling containe
 on the database network with the repository mounted.
 Do not add a required quality tool without wiring it into the matching global command and into CI.
 
-For the 1.0.0 MVP, browser checks are required for applicable application changes. CI selects
-critical browser journeys for frontend, API, client, tooling and runtime changes; documentation-only
-changes can skip the browser job according to its path filter. The aggregate gate accepts that
-intentional skip. Browser checks run on their own disposable stack (compose project `cadran_e2e`,
-own containers, volumes and secrets, HTTPS on port 8444), never on the personal installation.
+Browser end-to-end checks cover the critical journeys and are a pull-request gate for applicable
+application changes: CI runs them for frontend, API, client, tooling and runtime changes, and
+documentation-only changes can skip the browser job according to its path filter. The aggregate gate
+accepts that intentional skip. Browser checks run on their own disposable stack (compose project
+`cadran_e2e`, own containers, volumes and secrets, HTTPS on port 8444), never on the personal
+installation.
 Provision its throwaway owner and demo data first:
 
 ```bash
 make e2e-provision
 make e2e
 ```
+
+Each test removes the rows it created. `make e2e-reset` drops the containers and volumes of the
+`cadran_e2e` project only; run `make e2e-provision` again afterwards.
 
 The runner uses the Linux host network. `E2E_PORT` (default 8444) sets the published HTTPS port;
 `E2E_OWNER_EMAIL` and `E2E_OWNER_PASSWORD` must match that disposable owner. These command

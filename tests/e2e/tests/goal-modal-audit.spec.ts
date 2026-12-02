@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { withViewport } from './support/context';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout, expectFormActionLayout } from './support/audit';
 import { settled, uniqueLabel } from './support/page';
-import { ownerStorageState } from './support/session';
 
 async function openGoalDialog(page: Page, kind: 'create' | 'edit' | 'policy') {
   // The emergency fund card lives on the dashboard; the goals open from the budget panel.
@@ -46,52 +47,43 @@ for (const kind of ['create', 'edit', 'policy'] as const) {
   for (const width of [360, 1280]) {
     test(`goal modal ${kind} at ${width} px`, async ({ browser }) => {
       const touch = width === 360;
-      const context = await browser.newContext({
-        baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-        ignoreHTTPSErrors: true,
-        storageState: ownerStorageState,
-        viewport: { width, height: touch ? 740 : 800 },
-        hasTouch: touch,
-        isMobile: touch,
-        locale: 'fr-FR',
-        timezoneId: 'Europe/Paris',
-      });
-      try {
-        const page = await context.newPage();
-        const dialog = await openGoalDialog(page, kind);
-        await expect(dialog).toBeVisible();
-        if (kind !== 'policy') {
-          const tolerance = dialog.getByLabel('Tolérance', { exact: true });
-          if (kind === 'edit') await expect(tolerance).toHaveValue('10.00');
-          await tolerance.focus();
-          await expect(tolerance).toBeFocused();
-          await tolerance.fill('121');
-          await dialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
-          await expect(tolerance).toHaveAttribute('aria-invalid', 'true');
-          await tolerance.fill('10');
-        }
-        await expect(
-          dialog.getByText(
-            kind === 'create' ? 'Création' : kind === 'edit' ? 'Modification' : 'Paramétrage',
-            { exact: true },
-          ),
-        ).toBeVisible();
-        await dialog.evaluate((element) => element.setAttribute('data-audit-root', ''));
-        expect(await auditLayout(page, touch, '[data-audit-root]')).toEqual([]);
-        await auditAccessibility(page);
-        const save = dialog.getByRole('button', { name: 'Enregistrer', exact: true });
-        await expect(save).toBeInViewport({ ratio: 0.99 });
-        await save.scrollIntoViewIfNeeded();
-        await expect(save).toBeInViewport({ ratio: 0.99 });
-        await expectFormActionLayout(save);
-        const close = dialog.getByRole('button', { name: 'Fermer', exact: true });
-        await close.focus();
-        await expect(close).toBeFocused();
-        await page.keyboard.press('Enter');
-        await expect(dialog).toBeHidden();
-      } finally {
-        await context.close();
-      }
+      await withViewport(
+        browser,
+        { width, height: touch ? 740 : 800, touch: touch },
+        async (page) => {
+          const dialog = await openGoalDialog(page, kind);
+          await expect(dialog).toBeVisible();
+          if (kind !== 'policy') {
+            const tolerance = dialog.getByLabel('Tolérance', { exact: true });
+            if (kind === 'edit') await expect(tolerance).toHaveValue('10.00');
+            await tolerance.focus();
+            await expect(tolerance).toBeFocused();
+            await tolerance.fill('121');
+            await dialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+            await expect(tolerance).toHaveAttribute('aria-invalid', 'true');
+            await tolerance.fill('10');
+          }
+          await expect(
+            dialog.getByText(
+              kind === 'create' ? 'Création' : kind === 'edit' ? 'Modification' : 'Paramétrage',
+              { exact: true },
+            ),
+          ).toBeVisible();
+          await dialog.evaluate((element) => element.setAttribute('data-audit-root', ''));
+          expect(await auditLayout(page, touch, '[data-audit-root]')).toEqual([]);
+          await auditAccessibility(page);
+          const save = dialog.getByRole('button', { name: 'Enregistrer', exact: true });
+          await expect(save).toBeInViewport({ ratio: 0.99 });
+          await save.scrollIntoViewIfNeeded();
+          await expect(save).toBeInViewport({ ratio: 0.99 });
+          await expectFormActionLayout(save);
+          const close = dialog.getByRole('button', { name: 'Fermer', exact: true });
+          await close.focus();
+          await expect(close).toBeFocused();
+          await page.keyboard.press('Enter');
+          await expect(dialog).toBeHidden();
+        },
+      );
     });
   }
 }

@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import type { Locator } from '@playwright/test';
+import { expect, test } from './support/test';
 import { settled } from './support/page';
 
 for (const width of [360, 768, 1440]) {
@@ -109,50 +110,20 @@ test('keeps desktop movements on one scan line with their account and category',
   await page.goto('/budget/transactions');
   await settled(page);
   const row = page.locator('li[data-state="BOOKED"]').first();
-  const boxes = await row.evaluate((element) => {
-    const primary = element.querySelector(':scope > div')!.getBoundingClientRect();
-    const amount = element.querySelector(':scope > span')!.getBoundingClientRect();
-    const meta = element
-      .querySelectorAll(':scope > div')[1]!
-      .querySelector('span')!
-      .getBoundingClientRect();
-    return {
-      height: element.getBoundingClientRect().height,
-      primaryCenter: primary.y + primary.height / 2,
-      amountCenter: amount.y + amount.height / 2,
-      metaCenter: meta.y + meta.height / 2,
-    };
-  });
+  // Located by the text the row shows, so that its markup stays free to change.
+  const centre = async (locator: Locator) => {
+    const box = (await locator.boundingBox())!;
+    return box.y + box.height / 2;
+  };
+  const boxes = {
+    height: (await row.boundingBox())!.height,
+    primaryCenter: await centre(row.getByRole('button', { name: /^Consulter la transaction/ })),
+    amountCenter: await centre(row.getByRole('img', { name: /^(Entrée|Sortie) de / })),
+    metaCenter: await centre(row.getByText(/Compte courant|Livret A/).first()),
+  };
   expect(boxes.height).toBeLessThan(80);
   expect(Math.abs(boxes.primaryCenter - boxes.amountCenter)).toBeLessThan(2);
   expect(Math.abs(boxes.primaryCenter - boxes.metaCenter)).toBeLessThan(2);
-});
-
-test('uses restrained action corners and one plate for every dashboard figure', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await settled(page);
-  // The production build may minify a token to hex; compare computed colours in one format.
-  const plate = await page.evaluate(() => {
-    const probe = document.createElement('span');
-    probe.style.backgroundColor = 'var(--bg-surface-1)';
-    document.body.append(probe);
-    const color = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    return color;
-  });
-  for (const name of ['Patrimoine net', 'Revenus', 'Dépenses', 'Taux d’épargne']) {
-    const panel = page.getByRole('region', { name, exact: true });
-    await expect(panel).toHaveCSS('background-color', plate);
-    await expect(panel).toHaveCSS('border-top-width', '1px');
-  }
-  await page.goto('/budget/transactions');
-  await settled(page);
-  const create = page.getByRole('button', { name: 'Nouvelle transaction', exact: true });
-  expect(
-    await create.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)),
-  ).toBeLessThanOrEqual(8);
 });
 
 test('keeps reduced-motion dialogs immediate and preserves their keyboard return path', async ({

@@ -1,4 +1,4 @@
-.PHONY: mutation e2e-stack headers-owner upgrade rollback backup-image backup-key db-backup db-backup-prune db-backup-verify db-export-sql db-restore db-restore-cleanup restore-drill restore-drill-cleanup recurrences-materialize snapshots-capture idempotency-purge doctor demo-seed demo-extend init install tools up down migrate setup reset-password status tls-certificate generate shell test test-database test-api test-web test-infrastructure perf architecture quality build audit outdated e2e e2e-image e2e-owner e2e-provision e2e-update-snapshots check-http-headers
+.PHONY: mutation e2e-stack headers-owner upgrade rollback backup-image backup-key db-backup db-backup-prune db-backup-verify db-export-sql db-restore db-restore-cleanup restore-drill restore-drill-cleanup recurrences-materialize snapshots-capture idempotency-purge doctor demo-seed demo-extend init install tools up down migrate setup reset-password status tls-certificate generate shell test test-database test-api test-web test-infrastructure perf architecture quality build audit outdated e2e e2e-image e2e-owner e2e-provision e2e-update-snapshots check-http-headers e2e-reset
 
 COMPOSE_ENV := $(if $(wildcard .env.local),.env.local,.env.example)
 # Release baked into the app image (GET /api/v1/status); read without Node from the root package.json.
@@ -302,6 +302,11 @@ e2e: e2e-image e2e-stack
 	rm -rf $(E2E_RESULTS_DIR)
 	mkdir -p $(E2E_RESULTS_DIR)
 	$(E2E_DOCKER_RUN) --user $(HOST_UID):$(HOST_GID) --env HOME=/tmp --env E2E_OUTPUT_DIR=/results/run --mount "type=bind,source=$(E2E_RESULTS_DIR),target=/results" $(E2E_IMAGE) $(E2E_ARGS)
+
+# Drops the containers and volumes of the disposable e2e project, and only those.
+e2e-reset:
+	$(E2E_COMPOSE) down --volumes
+	@echo 'The e2e stack is gone. Run make e2e-provision before the next make e2e.'
 
 # Visual specs are skipped until 1.0.0 (E2E_VISUAL=1 enables them). Regenerate the visual baselines inside the e2e image (Linux fonts), never on the host.
 # tests/e2e/tests is bind-mounted so the new .png files land in the working tree.

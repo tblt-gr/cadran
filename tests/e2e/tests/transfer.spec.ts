@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { loseNextResponse } from './support/lost-response';
 import { openMovementEditModal } from './support/edit-movement';

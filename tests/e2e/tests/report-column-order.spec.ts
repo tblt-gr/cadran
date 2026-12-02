@@ -1,4 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { apiPut } from './support/api';
+import { withViewport } from './support/context';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { settled } from './support/page';
@@ -18,11 +21,7 @@ async function preferences(page: Page): Promise<Preferences> {
   return response.json();
 }
 async function savePreferences(page: Page, value: Preferences) {
-  const token = (await page.context().cookies()).find((cookie) => cookie.name === 'csrf_token');
-  const response = await page.request.put(preferencesUrl, {
-    headers: { 'X-CSRF-TOKEN': decodeURIComponent(token!.value) },
-    data: value,
-  });
+  const response = await apiPut(page.request, preferencesUrl, value);
   expect(response.ok()).toBe(true);
 }
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Colonnes du rapport' });
@@ -47,18 +46,8 @@ async function dragIncomeToEnd(page: Page) {
   await expect.poll(() => ids(page)).toEqual(moved);
 }
 
-test('phone report keeps month tabs and report view buttons', async ({ browser, page }) => {
-  const context = await browser.newContext({
-    baseURL: test.info().project.use.baseURL,
-    ignoreHTTPSErrors: true,
-    storageState: await page.context().storageState(),
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-    locale: 'fr-FR',
-  });
-  const phone = await context.newPage();
-  try {
+test('phone report keeps month tabs and report view buttons', async ({ browser }) => {
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (phone) => {
     await phone.goto('/budget/2026');
     await settled(phone);
     await expect(phone.getByRole('combobox', { name: 'Année' })).toBeVisible();
@@ -88,9 +77,7 @@ test('phone report keeps month tabs and report view buttons', async ({ browser, 
     await auditAccessibility(phone);
     await phone.getByRole('link', { name: 'Suivi du budget' }).click();
     await expect(phone).toHaveURL(/\/budget\/2026\/\d{2}$/);
-  } finally {
-    await context.close();
-  }
+  });
 });
 
 test('reorders report columns by mouse, cancels, recovers save failure and persists in both reports', async ({
@@ -172,86 +159,76 @@ test('reorders report columns by mouse, cancels, recovers save failure and persi
 
 test('touch reordering scrolls a long selected list at 360 px and keeps keyboard alternatives', async ({
   browser,
-  page,
 }) => {
-  const context = await browser.newContext({
-    baseURL: test.info().project.use.baseURL,
-    ignoreHTTPSErrors: true,
-    storageState: await page.context().storageState(),
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-    locale: 'fr-FR',
-  });
-  const phone = await context.newPage();
-  await phone.goto('/budget/2026');
-  await settled(phone);
-  const original = await preferences(phone);
-  const columns = [
-    ...initial,
-    'nonCashBenefits',
-    'benefitSpending',
-    'uncategorizedExpenses',
-    'budgetSurplus',
-    'savingsInflows',
-    'savingsWithdrawals',
-    'netSavingsTransfers',
-    'netSavingsRate',
-    'netWorthDelta',
-    'axis:DISCRETIONARY',
-    'axis:ESSENTIAL',
-    'axis:FIXED',
-    'axis:PERSONAL',
-    'axis:PROFESSIONAL',
-    'axis:VARIABLE',
-  ];
-  try {
-    await savePreferences(phone, { ...original, columns });
-    await phone.reload();
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (phone) => {
+    await phone.goto('/budget/2026');
     await settled(phone);
-    await open(phone);
-    const handle = dialog(phone).getByRole('button', { name: 'Déplacer : Revenus', exact: true });
-    await handle.scrollIntoViewIfNeeded();
-    const box = await handle.boundingBox();
-    const bottom = await handle.evaluate((element) => {
-      for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-        if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY))
-          return parent.getBoundingClientRect().bottom;
-      }
-      throw new Error('Missing modal scroll container');
-    });
-    const cdp = await context.newCDPSession(phone);
-    const x = box!.x + box!.width / 2;
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x, y: box!.y + box!.height / 2 }],
-    });
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x, y: bottom - 4 }],
-    });
-    await expect(dialog(phone).locator('li[data-column-id]').last()).toHaveAttribute(
-      'data-drop-after',
-      'true',
-    );
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect.poll(() => ids(phone)).toEqual([...columns.slice(1), columns[0]]);
-    await expect(handle).toBeFocused();
-    await handle.press('Home');
-    await expect.poll(() => ids(phone)).toEqual(columns);
-    await expect(handle).toBeFocused();
-    await auditAccessibility(phone);
-    await test.info().attach('columns-mobile-360', {
-      body: await dialog(phone).screenshot(),
-      contentType: 'image/png',
-    });
-    expect(await auditLayout(phone, true, '[role="dialog"]')).toEqual([]);
-    expect(
-      await dialog(phone).evaluate((element) => element.scrollWidth <= element.clientWidth),
-    ).toBe(true);
-    await dialog(phone).getByRole('button', { name: 'Annuler', exact: true }).click();
-  } finally {
-    await savePreferences(phone, { ...original, version: (await preferences(phone)).version });
-    await context.close();
-  }
+    const original = await preferences(phone);
+    const columns = [
+      ...initial,
+      'nonCashBenefits',
+      'benefitSpending',
+      'uncategorizedExpenses',
+      'budgetSurplus',
+      'savingsInflows',
+      'savingsWithdrawals',
+      'netSavingsTransfers',
+      'netSavingsRate',
+      'netWorthDelta',
+      'axis:DISCRETIONARY',
+      'axis:ESSENTIAL',
+      'axis:FIXED',
+      'axis:PERSONAL',
+      'axis:PROFESSIONAL',
+      'axis:VARIABLE',
+    ];
+    try {
+      await savePreferences(phone, { ...original, columns });
+      await phone.reload();
+      await settled(phone);
+      await open(phone);
+      const handle = dialog(phone).getByRole('button', { name: 'Déplacer : Revenus', exact: true });
+      await handle.scrollIntoViewIfNeeded();
+      const box = await handle.boundingBox();
+      const bottom = await handle.evaluate((element) => {
+        for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+          if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY))
+            return parent.getBoundingClientRect().bottom;
+        }
+        throw new Error('Missing modal scroll container');
+      });
+      const cdp = await phone.context().newCDPSession(phone);
+      const x = box!.x + box!.width / 2;
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x, y: box!.y + box!.height / 2 }],
+      });
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: bottom - 4 }],
+      });
+      await expect(dialog(phone).locator('li[data-column-id]').last()).toHaveAttribute(
+        'data-drop-after',
+        'true',
+      );
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect.poll(() => ids(phone)).toEqual([...columns.slice(1), columns[0]]);
+      await expect(handle).toBeFocused();
+      await handle.press('Home');
+      await expect.poll(() => ids(phone)).toEqual(columns);
+      await expect(handle).toBeFocused();
+      await auditAccessibility(phone);
+      await test.info().attach('columns-mobile-360', {
+        body: await dialog(phone).screenshot(),
+        contentType: 'image/png',
+      });
+      expect(await auditLayout(phone, true, '[role="dialog"]')).toEqual([]);
+      expect(
+        await dialog(phone).evaluate((element) => element.scrollWidth <= element.clientWidth),
+      ).toBe(true);
+      await dialog(phone).getByRole('button', { name: 'Annuler', exact: true }).click();
+    } finally {
+      await savePreferences(phone, { ...original, version: (await preferences(phone)).version });
+    }
+  });
 });

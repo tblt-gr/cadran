@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { navigateTo, settled, uniqueLabel } from './support/page';
 
 test.describe('account creation', () => {
@@ -29,20 +29,6 @@ test.describe('account creation', () => {
 
     await settled(page);
     const created = page.getByRole('link', { name: label, exact: true });
-    const more = page
-      .getByRole('region', { name: 'Sans groupe', exact: true })
-      .getByRole('button', { name: 'Afficher plus de comptes', exact: true });
-    // Repeated runs can put the new account beyond the first page of its group.
-    await expect
-      .poll(async () => {
-        if (await created.count()) return true;
-        if (await more.isVisible()) {
-          await more.click();
-          await settled(page);
-        }
-        return (await created.count()) > 0;
-      })
-      .toBe(true);
     await expect(created).toBeVisible();
   });
 

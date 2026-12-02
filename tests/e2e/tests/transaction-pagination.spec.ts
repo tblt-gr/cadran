@@ -1,9 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { transaction, transactionPage } from './support/list-fixtures';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { settled } from './support/page';
 import { auditAccessibility } from './support/a11y';
 
 async function mockPages(page: Page, total = 100, failure?: 409 | 503) {
-  let prototype: Record<string, unknown> | undefined;
   const requests: string[] = [];
   let fail = failure;
   let release: (() => void) | undefined;
@@ -13,11 +14,6 @@ async function mockPages(page: Page, total = 100, failure?: 409 | 503) {
     async (route) => {
       const cursor = new URL(route.request().url()).searchParams.get('cursor') ?? '';
       requests.push(cursor);
-      if (!prototype) {
-        const response = await route.fetch();
-        prototype = (await response.json()).items[0];
-        expect(prototype, 'demo ledger supplies the transaction shape').toBeTruthy();
-      }
       if (cursor && hold)
         await new Promise<void>((resolve) => {
           release = resolve;
@@ -34,17 +30,14 @@ async function mockPages(page: Page, total = 100, failure?: 409 | 503) {
         return;
       }
       const start = cursor ? Number(cursor) : 0;
-      const items = Array.from({ length: Math.min(50, total - start) }, (_, offset) => ({
-        ...prototype,
-        id: `00000000-0000-7000-8000-${String(start + offset + 1).padStart(12, '0')}`,
-        rawLabel: `TX024 mouvement ${start + offset}`,
-        userLabel: null,
-        state: 'BOOKED',
-        displayLabel: `TX024 mouvement ${start + offset}`,
-        bookedOn: '2026-11-01',
-      }));
+      const items = Array.from({ length: Math.min(50, total - start) }, (_, offset) =>
+        transaction(start + offset, {
+          rawLabel: `TX024 mouvement ${start + offset}`,
+          displayLabel: `TX024 mouvement ${start + offset}`,
+        }),
+      );
       await route.fulfill({
-        json: { items, nextCursor: start + 50 < total ? String(start + 50) : null },
+        json: transactionPage(items, start + 50 < total ? String(start + 50) : null),
       });
     },
   );

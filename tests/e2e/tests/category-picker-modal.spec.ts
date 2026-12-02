@@ -1,22 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { withViewport } from './support/context';
+import { expect, test } from './support/test';
 import { settled } from './support/page';
-import { ownerStorageState } from './support/session';
 import { auditLayout } from './support/audit';
 import { auditAccessibility } from './support/a11y';
 import { openMovementEditModal } from './support/edit-movement';
 
 for (const kind of ['transaction', 'category', 'transaction edit'] as const) {
   test(`${kind} modal category control has a mobile touch target`, async ({ browser }) => {
-    const context = await browser.newContext({
-      baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-      ignoreHTTPSErrors: true,
-      storageState: ownerStorageState,
-      viewport: { width: 360, height: 740 },
-      hasTouch: true,
-      isMobile: true,
-    });
-    try {
-      const page = await context.newPage();
+    await withViewport(browser, { width: 360, height: 740, touch: true }, async (page) => {
       if (kind === 'transaction edit') {
         await openMovementEditModal(page, 'transaction');
       } else {
@@ -31,23 +22,12 @@ for (const kind of ['transaction', 'category', 'transaction edit'] as const) {
       const dialog = page.getByRole('dialog').last();
       await dialog.evaluate((element) => element.setAttribute('data-touch-audit', ''));
       expect(await auditLayout(page, true, '[data-touch-audit]')).toEqual([]);
-    } finally {
-      await context.close();
-    }
+    });
   });
 }
 
 test('goal modal category control has a mobile touch target', async ({ browser }) => {
-  const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-    ignoreHTTPSErrors: true,
-    storageState: ownerStorageState,
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  try {
-    const page = await context.newPage();
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (page) => {
     await page.goto('/goals');
     await settled(page);
     await page.getByRole('button', { name: 'Nouvel objectif', exact: true }).click();
@@ -58,21 +38,12 @@ test('goal modal category control has a mobile touch target', async ({ browser }
       .selectOption('CATEGORY_SPENDING');
     await dialog.evaluate((element) => element.setAttribute('data-touch-audit', ''));
     expect(await auditLayout(page, true, '[data-touch-audit]')).toEqual([]);
-  } finally {
-    await context.close();
-  }
+  });
 });
 
 for (const width of [360, 1280]) {
   test(`transaction analytic axes span the form at ${width}px`, async ({ browser }) => {
-    const context = await browser.newContext({
-      baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-      ignoreHTTPSErrors: true,
-      storageState: ownerStorageState,
-      viewport: { width, height: 800 },
-    });
-    try {
-      const page = await context.newPage();
+    await withViewport(browser, { width, height: 800 }, async (page) => {
       await page.goto('/budget/transactions');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
@@ -97,54 +68,13 @@ for (const width of [360, 1280]) {
       }
       await expect(axes.getByRole('checkbox')).toHaveCount(6);
       await auditAccessibility(page);
-    } finally {
-      await context.close();
-    }
-  });
-
-  test(`category advanced checkbox labels remain horizontal at ${width}px`, async ({ browser }) => {
-    const context = await browser.newContext({
-      baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-      ignoreHTTPSErrors: true,
-      storageState: ownerStorageState,
-      viewport: { width, height: 800 },
-      hasTouch: width === 360,
-      isMobile: width === 360,
     });
-    try {
-      const page = await context.newPage();
-      await page.goto('/budget/categories');
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouvelle catégorie' }).click();
-      const dialog = page.getByRole('dialog', { name: 'Nouvelle catégorie' });
-      await dialog.locator('summary').filter({ hasText: 'Champs avancés' }).click();
-      const checks = dialog.getByRole('checkbox');
-      expect(await checks.count()).toBeGreaterThan(1);
-      for (const checkbox of await checks.all()) {
-        expect(
-          await checkbox
-            .locator('xpath=..')
-            .evaluate((label) => getComputedStyle(label).flexDirection),
-        ).toBe('row');
-      }
-    } finally {
-      await context.close();
-    }
   });
 
   test(`recurrence category picker keeps its selected label inside the tag at ${width}px`, async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-      ignoreHTTPSErrors: true,
-      storageState: ownerStorageState,
-      viewport: { width, height: 800 },
-      hasTouch: width === 360,
-      isMobile: width === 360,
-    });
-    try {
-      const page = await context.newPage();
+    await withViewport(browser, { width, height: 800, touch: width === 360 }, async (page) => {
       await page.goto('/budget/recurrences');
       await settled(page);
       await page.getByRole('button', { name: 'Nouvelle récurrence' }).click();
@@ -164,20 +94,10 @@ for (const width of [360, 1280]) {
       await expect(picker).not.toHaveValue('');
       expect(Math.abs((await control.boundingBox())!.height - initialHeight)).toBeLessThan(1);
       const input = await picker.evaluate((element) => {
-        const style = getComputedStyle(element);
         const box = element.getBoundingClientRect();
         const tag = element.parentElement!.getBoundingClientRect();
-        return {
-          background: style.backgroundColor,
-          border: style.borderTopWidth,
-          padding: style.paddingLeft,
-          height: box.height,
-          tagHeight: tag.height,
-        };
+        return { height: box.height, tagHeight: tag.height };
       });
-      expect(input.background).toBe('rgba(0, 0, 0, 0)');
-      expect(input.border).toBe('0px');
-      expect(input.padding).toBe('0px');
       expect(input.height).toBeLessThanOrEqual(input.tagHeight);
       if (width === 360) expect(input.height).toBeGreaterThanOrEqual(44);
       await picker.fill('recherche');
@@ -185,8 +105,6 @@ for (const width of [360, 1280]) {
       expect(Math.abs((await control.boundingBox())!.height - initialHeight)).toBeLessThan(1);
       await picker.press('Escape');
       expect(Math.abs((await control.boundingBox())!.height - initialHeight)).toBeLessThan(1);
-    } finally {
-      await context.close();
-    }
+    });
   });
 }

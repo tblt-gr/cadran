@@ -1,13 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Waits until the page has stopped loading: the network is quiet, no skeleton block is left and no
- * region or status still announces itself as busy. Every spec calls it before acting, because a
- * skeleton keeps its controls disabled; networkidle alone misses a late render after the last
- * request.
+ * Waits until no skeleton block is left and no region or status still announces itself as busy.
+ * Every spec calls it before acting, because a skeleton keeps its controls disabled.
  */
 export async function settled(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
   await expect(page.locator('[data-skeleton]')).toHaveCount(0);
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
@@ -52,10 +49,12 @@ export const accountOptionText = (name: string): RegExp => new RegExp(`^${name}(
  */
 export async function clickPageAction(page: Page, name: string): Promise<void> {
   const action = page.getByRole('button', { name, exact: true });
+  const menuButton = page.getByRole('button', { name: 'Autres actions de la page', exact: true });
+  await expect(action.or(menuButton).first()).toBeVisible();
   if (await action.isVisible()) {
     await action.click();
     return;
   }
-  await page.getByRole('button', { name: 'Autres actions de la page', exact: true }).click();
+  await menuButton.click();
   await page.getByRole('menuitem', { name, exact: true }).click();
 }

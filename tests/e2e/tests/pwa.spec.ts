@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 
 test.describe('installable application', () => {
   test('serves a manifest with the project icons and the revalidation headers', async ({
