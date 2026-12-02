@@ -28,7 +28,7 @@ Closes #
 - [ ] Positive and negative workspace authorization is tested where relevant
 - [ ] Logs and errors contain no sensitive financial data
 - [ ] Database migrations include a rollback or documented recovery plan
-- [ ] OpenAPI and the generated TypeScript client are synchronized if the API changed
+- [ ] If the API changed, the OpenAPI bundle is regenerated; the TypeScript client is generated and never committed
 - [ ] Loading, empty, error and non-calculable UI states are handled
 - [ ] Each changed screen's skeleton was compared tag by tag with its loaded JSX
 - [ ] Keyboard, focus, contrast and responsive behavior are checked if the UI changed

@@ -22,10 +22,6 @@ get:
     '404':
       $ref: ../components/responses/NotFound.yaml
     '422':
-      description: Invalid query or bounded replay scope exceeded.
-      content:
-        application/problem+json:
-          schema:
-            $ref: ../components/schemas/PortfolioOverviewProblem.yaml
+      $ref: ../components/responses/PortfolioOverviewRefused.yaml
     '500':
       $ref: ../components/responses/InternalServerError.yaml

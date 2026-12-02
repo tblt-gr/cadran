@@ -39,19 +39,13 @@ post:
     '401':
       $ref: ../components/responses/Unauthorized.yaml
     '403':
-      $ref: ../components/responses/ProductModelMutationForbidden.yaml
+      $ref: ../components/responses/MutationForbidden.yaml
     '404':
       $ref: ../components/responses/NotFound.yaml
     '409':
-      description: >-
-        An active model already uses the name (`type:
-        /problems/product-model-name-taken`).
-      content:
-        application/problem+json:
-          schema:
-            $ref: ../components/schemas/Problem.yaml
+      $ref: ../components/responses/ProductModelNameTaken.yaml
     '413':
-      $ref: ../components/responses/ProductModelPayloadTooLarge.yaml
+      $ref: ../components/responses/PayloadTooLarge32KiB.yaml
     '415':
       $ref: ../components/responses/UnsupportedMediaType.yaml
     '422':

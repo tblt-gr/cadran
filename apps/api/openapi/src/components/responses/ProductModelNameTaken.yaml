@@ -1,0 +1,7 @@
+description: >-
+  An active model already uses the name (`type:
+  /problems/product-model-name-taken`).
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/Problem.yaml

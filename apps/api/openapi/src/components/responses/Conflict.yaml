@@ -1,4 +1,7 @@
-description: The owner password has already been defined.
+description: >-
+  The request conflicts with the current state of the resource, for example a stale version
+  (`type: /problems/stale-version`). The `type` of the problem names the cause and nothing is
+  written.
 content:
   application/problem+json:
     schema:

@@ -10,13 +10,13 @@ post:
     - sessionCookie: []
   parameters:
     - $ref: ../components/parameters/CsrfToken.yaml
-    - $ref: ../components/parameters/PortfolioValuationId.yaml
+    - $ref: ../components/parameters/ResourceId.yaml
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          $ref: ../components/schemas/WithdrawPortfolioValuationRequest.yaml
+          $ref: ../components/schemas/VersionRequest.yaml
   responses:
     '200':
       description: The withdrawn valuation.
@@ -29,7 +29,7 @@ post:
     '401':
       $ref: ../components/responses/Unauthorized.yaml
     '403':
-      $ref: ../components/responses/AccountMutationForbidden.yaml
+      $ref: ../components/responses/MutationForbidden.yaml
     '404':
       $ref: ../components/responses/NotFound.yaml
     '409':

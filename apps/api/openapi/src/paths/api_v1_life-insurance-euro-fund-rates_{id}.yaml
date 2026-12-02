@@ -9,14 +9,14 @@ delete:
     - sessionCookie: []
   parameters:
     - $ref: ../components/parameters/CsrfToken.yaml
-    - $ref: ../components/parameters/LifeInsuranceRecordId.yaml
+    - $ref: ../components/parameters/ResourceId.yaml
   responses:
     '204':
       description: The rate was deleted.
     '401':
       $ref: ../components/responses/Unauthorized.yaml
     '403':
-      $ref: ../components/responses/AccountMutationForbidden.yaml
+      $ref: ../components/responses/MutationForbidden.yaml
     '404':
       $ref: ../components/responses/NotFound.yaml
     '422':

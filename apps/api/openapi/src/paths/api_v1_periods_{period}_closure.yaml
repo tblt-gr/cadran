@@ -56,7 +56,7 @@ put:
               - $ref: ../components/schemas/Problem.yaml
               - $ref: ../components/schemas/PeriodClosingBlockedProblem.yaml
     '413':
-      $ref: ../components/responses/TransactionPayloadTooLarge.yaml
+      $ref: ../components/responses/PayloadTooLarge32KiB.yaml
     '415':
       $ref: ../components/responses/UnsupportedMediaType.yaml
     '422':
