@@ -6,8 +6,8 @@ project_dir=$(CDPATH= cd "$script_dir/.." && pwd)
 ci_timeout_seconds=1800
 # Only the root package carries the product version; workspace packages stay at 0.0.0.
 package_files=(package.json)
-# Every PR needs a milestone and labels; override per release if the milestone differs.
-release_milestone=${RELEASE_MILESTONE:-v1.0.0}
+# Every PR needs a milestone and labels; the milestone differs per release, so it has no default.
+release_milestone=${RELEASE_MILESTONE:-}
 release_labels=${RELEASE_LABELS:-enhancement,area:quality}
 
 fail() {
@@ -256,6 +256,8 @@ run_release() {
   local version current_version version_relation branch repository owner actor main_commit answer
   version=$(normalize_version "$1")
   validate_version "$version"
+  [[ -n "$release_milestone" ]] || \
+    fail "RELEASE_MILESTONE is required, for example RELEASE_MILESTONE=v1.1.0 pnpm release 1.1.0"
   ensure_clean_worktree
 
   branch=$(git branch --show-current)
@@ -299,6 +301,8 @@ run_release() {
   main_commit=$(git rev-parse HEAD)
   wait_for_ci_gate "$repository" "$main_commit"
   git tag -s "v$version" -m "cadran v$version"
+  git verify-tag "v$version" || \
+    fail "Tag v$version failed signature verification and was not pushed. Delete the local tag before retrying."
   git push origin "v$version"
 
   printf '%s\n' "Release tag v$version was pushed successfully."

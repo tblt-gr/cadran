@@ -31,6 +31,86 @@ const makeRepo = (name) => {
 };
 
 try {
+  // SEC-012: the release tag check, and release.sh without a milestone. `gh` and `git` are stubs.
+  const tagBin = join(base, 'tag-bin');
+  const tagCalls = join(base, 'tag-calls');
+  const commit = 'a'.repeat(40);
+  mkdirSync(tagBin);
+  writeFileSync(
+    join(tagBin, 'gh'),
+    `#!/bin/sh
+printf 'gh %s\\n' "$*" >> "${tagCalls}"
+case "$2" in
+  repos/owner/repo/git/ref/tags/v1.2.3) printf '%s %s\\n' "$STUB_REF_TYPE" tagobject ;;
+  repos/owner/repo/git/tags/tagobject) printf '%s\\t%s\\tcommit\\t%s\\n' "$STUB_VERIFIED" "$STUB_REASON" "$STUB_COMMIT" ;;
+  *) exit 1 ;;
+esac
+`,
+    { mode: 0o755 },
+  );
+  const tagEnv = {
+    ...process.env,
+    PATH: `${tagBin}:${process.env.PATH}`,
+    GH_TOKEN: 'stub',
+    GITHUB_REPOSITORY: 'owner/repo',
+    GITHUB_SHA: commit,
+    STUB_REF_TYPE: 'tag',
+    STUB_VERIFIED: 'true',
+    STUB_REASON: 'valid',
+    STUB_COMMIT: commit,
+  };
+  const verifyTag = (tag, extra = {}) => {
+    writeFileSync(tagCalls, '');
+    const out = spawnSync('sh', [join(scripts, 'ci', 'verify-release-tag.sh'), tag], {
+      encoding: 'utf8',
+      env: { ...tagEnv, ...extra },
+    });
+    return [out.status, out.stdout, out.stderr];
+  };
+  assert.deepEqual(verifyTag('v1.2.3'), [0, '', '']);
+  assert.deepEqual(verifyTag('v1.2.3', { STUB_REF_TYPE: 'commit' }), [
+    1,
+    '',
+    'the release tag must be annotated\n',
+  ]);
+  assert.deepEqual(verifyTag('v1.2.3', { STUB_VERIFIED: 'false', STUB_REASON: 'unsigned' }), [
+    1,
+    '',
+    'the release tag signature is not verified (unsigned)\n',
+  ]);
+  assert.deepEqual(verifyTag('v1.2.3', { STUB_COMMIT: 'b'.repeat(40) }), [
+    1,
+    '',
+    'the release tag does not point at the pushed commit\n',
+  ]);
+  for (const tag of ['v1.0', 'v1.2.3\nv1.2.3']) {
+    assert.equal(verifyTag(tag)[0], 2, JSON.stringify(tag));
+    assert.equal(readFileSync(tagCalls, 'utf8'), '', 'a malformed tag never reaches gh');
+  }
+
+  // release.sh runs from a throwaway copy; the stubbed git only answers the worktree probe.
+  const releaseRepo = join(base, 'release-repo');
+  mkdirSync(join(releaseRepo, 'scripts'), { recursive: true });
+  copyFileSync(join(scripts, 'release.sh'), join(releaseRepo, 'scripts', 'release.sh'));
+  writeFileSync(
+    join(tagBin, 'git'),
+    `#!/bin/sh\n[ "$*" = 'rev-parse --is-inside-work-tree' ] && exit 0\nprintf 'git %s\\n' "$*" >> "${tagCalls}"\nexit 1\n`,
+    { mode: 0o755 },
+  );
+  writeFileSync(tagCalls, '');
+  const releaseEnv = { ...tagEnv };
+  delete releaseEnv.RELEASE_MILESTONE;
+  const release = spawnSync('bash', [join(releaseRepo, 'scripts', 'release.sh'), '9.9.9'], {
+    encoding: 'utf8',
+    env: releaseEnv,
+  });
+  assert.equal(release.status, 1);
+  assert.equal(
+    release.stderr,
+    'RELEASE_MILESTONE is required, for example RELEASE_MILESTONE=v1.1.0 pnpm release 1.1.0\n',
+  );
+  assert.equal(readFileSync(tagCalls, 'utf8'), '', 'no gh or git call without a milestone');
+
   // Fake crontab: `crontab -l` prints the table (exit 1 when empty), `crontab -` replaces it.
   const bin = join(base, 'bin');
   const table = join(base, 'table');

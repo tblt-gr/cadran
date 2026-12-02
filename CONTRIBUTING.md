@@ -229,9 +229,20 @@ installation and operational recovery rehearsal. Keep the upcoming 1.0.0 capabil
 that preparation, not merely to document the upcoming release.
 
 Project policy requires a signed annotated `vMAJOR.MINOR.PATCH` tag. The release workflow
-checks that the tag matches the root package version and an eligible commit; it does not verify
-the signature or annotated tag type. Never move a published tag. For example, after the 1.0.0 release preparation is
-merged and verified:
+rejects lightweight tags, tags whose signature GitHub does not verify (the signing key must be
+registered on the tagger's account) and tags on another commit, and checks that the tag matches the
+root package version and an eligible commit.
+
+Published tags are immutable: the `release-tags` ruleset, versioned in
+`.github/rulesets/release-tags.json`, refuses to move or delete any `v*` tag. The repository owner
+applies it once and checks it with:
+
+```bash
+gh api repos/tblt-gr/cadran/rulesets --method POST --input .github/rulesets/release-tags.json
+gh api repos/tblt-gr/cadran/rulesets
+```
+
+For example, after the 1.0.0 release preparation is merged and verified:
 
 ```bash
 git switch main
@@ -240,7 +251,8 @@ git tag -s v1.0.0 -m "cadran v1.0.0"
 git push origin v1.0.0
 ```
 
-`scripts/release.sh` (`pnpm release X.Y.Z`) bumps the root package version, dates the `Unreleased`
+`scripts/release.sh` (`RELEASE_MILESTONE=vX.Y.Z pnpm release X.Y.Z`) bumps the root package version, dates the `Unreleased`
 section, opens and merges the release pull request, waits for the `CI gate` and pushes the signed
-tag. Each pull request already adds its own line to `Unreleased` (see Pull requests). Do not claim
+tag. `RELEASE_MILESTONE` is required: it names the milestone of the release pull
+request. Each pull request already adds its own line to `Unreleased` (see Pull requests). Do not claim
 unfinished or unverified work has shipped.
