@@ -4,7 +4,8 @@
     ".": {
       "entry": ["scripts/*.mjs"],
       "project": ["scripts/**/*.mjs"],
-      "ignoreDependencies": ["lefthook"]
+      "ignoreDependencies": ["lefthook"],
+      "ignoreBinaries": ["flock"]
     },
     "apps/web": {
       "entry": ["scripts/*.mjs"],
