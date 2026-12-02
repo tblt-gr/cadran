@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { activeLedger } from './ledger';
 
 /**
  * Lets the next POST matching `url` reach the server, then drops its response: the write is
@@ -12,7 +13,9 @@ export async function loseNextResponse(page: Page, url: string | RegExp): Promis
       return;
     }
     lost = true;
-    await route.fetch();
+    const response = await route.fetch();
+    // The page never sees this response, so the committed row is recorded here.
+    if (response.ok()) activeLedger()?.record(response.url(), await response.json());
     await route.abort('connectionreset');
   });
 }

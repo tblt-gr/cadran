@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import type { GoalDetail } from '@cadran/api-client';
+import { goalEvaluation, goalSummary, goalVersion } from './support/goal-fixtures';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { settled } from './support/page';
 
@@ -7,21 +9,16 @@ const months = Array.from(
   (_, index) => `2026-${String(index + 1).padStart(2, '0')}`,
 );
 
-const exceeded = {
+const exceeded = goalEvaluation({
   goalId: '00000000-0000-7000-8000-000000000001',
   label: 'Audit objectif',
-  periodicity: 'MONTHLY',
   metric: 'TOTAL_SPENDING',
-  scopeType: 'WORKSPACE',
-  scopeRef: null,
   direction: 'CEILING',
-  valueType: 'AMOUNT',
   columnKey: 'budgetExpenses',
   target: { value: '1200.00', assetCode: 'EUR' },
   achieved: { value: '1250.00', assetCode: 'EUR' },
   gap: '-50.00',
   status: 'MISSED',
-  reason: null,
   formula: {
     key: 'goals.formula.amount',
     operands: {
@@ -32,37 +29,19 @@ const exceeded = {
       tolerance: null,
     },
   },
-  versionNo: 1,
-  overrides: [],
-  pace: null,
-  tolerance: null,
   withinTolerance: false,
-};
+});
 
-const version = {
-  versionNo: 1,
-  effectiveFrom: '2026-01',
-  valueType: 'AMOUNT',
-  targetAmount: '1200.00',
-  ratio: null,
-  tolerance: '0',
-  schedule: null,
-};
+const version = goalVersion({ targetAmount: '1200.00' });
 
-const detail = {
-  id: exceeded.goalId,
-  label: exceeded.label,
-  periodicity: 'MONTHLY',
-  startPeriod: '2026-01',
-  endPeriod: null,
-  metric: 'TOTAL_SPENDING',
-  direction: 'CEILING',
-  scope: { type: 'WORKSPACE', label: 'Espace', archived: false },
-  assetCode: 'EUR',
-  currentVersion: version,
-  version: 1,
-  warnings: [],
-  status: null,
+const detail: GoalDetail = {
+  ...goalSummary({
+    id: exceeded.goalId,
+    label: exceeded.label,
+    metric: 'TOTAL_SPENDING',
+    direction: 'CEILING',
+    currentVersion: version,
+  }),
   versions: [version],
 };
 

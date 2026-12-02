@@ -1,64 +1,38 @@
-import { expect, test } from '@playwright/test';
+import { goalEvaluation, goalSummary, goalVersion } from './support/goal-fixtures';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { settled } from './support/page';
 
 const goalId = '00000000-0000-7000-8000-000000000094';
-const version = {
-  versionNo: 1,
-  effectiveFrom: '2026-01',
-  valueType: 'AMOUNT',
-  targetAmount: '3000',
-  ratio: null,
-  tolerance: '50',
-  schedule: null,
-};
-const goal = {
+const version = goalVersion({ targetAmount: '3000', tolerance: '50' });
+const goal = goalSummary({
   id: goalId,
   label: 'Revenus détaillés',
-  periodicity: 'MONTHLY',
-  startPeriod: '2026-01',
-  endPeriod: null,
-  metric: 'TOTAL_INCOME',
-  direction: 'MINIMUM',
-  scope: { type: 'WORKSPACE', label: 'Espace', archived: false },
-  assetCode: 'EUR',
   currentVersion: version,
-  version: 1,
-  warnings: [],
-  status: null,
-};
-const evaluation = {
+});
+const evaluation = goalEvaluation({
   goalId,
   label: goal.label,
-  periodicity: 'MONTHLY',
-  metric: 'TOTAL_INCOME',
-  scopeType: 'WORKSPACE',
-  scopeRef: null,
-  direction: 'MINIMUM',
-  valueType: 'AMOUNT',
-  columnKey: 'cashIncome',
   target: { value: '3000', assetCode: 'EUR' },
   achieved: { value: '2950', assetCode: 'EUR' },
   gap: '-50',
   status: 'MET',
-  reason: null,
   tolerance: { value: '50', assetCode: 'EUR' },
   withinTolerance: true,
   formula: {
     key: 'goals.formula.amount',
     operands: { target: '3000', achieved: '2950', tolerance: '50' },
   },
-  versionNo: 1,
-  overrides: [],
-  pace: null,
-};
+});
 
 for (const width of [1280, 360]) {
   for (const entry of ['monthly', 'annual'] as const) {
     test(`goal details from ${entry} budget at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       const selectedGoal =
-        entry === 'annual' ? { ...goal, periodicity: 'YEARLY', startPeriod: '2026' } : goal;
+        entry === 'annual'
+          ? goalSummary({ ...goal, periodicity: 'YEARLY', startPeriod: '2026' })
+          : goal;
       await page.route('**/api/v1/goals?*', (route) =>
         route.fulfill({ json: { items: [selectedGoal], total: 1, page: 1, pageSize: 100 } }),
       );

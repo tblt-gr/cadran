@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { resolveFixtures } from './support/a11y';
+import { expect, test } from './support/test';
+import { resolveFixtures } from './support/fixtures';
 import { settled } from './support/page';
 
 for (const width of [1440, 360]) {

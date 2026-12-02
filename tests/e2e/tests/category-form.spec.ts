@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { settled, uniqueLabel } from './support/page';
-import { ownerStorageState } from './support/session';
+import { withViewport } from './support/context';
 
 async function openCreation(page: Page) {
   await page.goto('/transactions/categories');
@@ -70,16 +71,7 @@ test('creates a coloured category with an icon from both tabs with the keyboard 
 });
 
 test('keeps the Appearance tab accessible and touch sized at 360px', async ({ browser }) => {
-  const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-    ignoreHTTPSErrors: true,
-    storageState: ownerStorageState,
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  try {
-    const page = await context.newPage();
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (page) => {
     const dialog = await openCreation(page);
     await dialog.getByRole('tab', { name: 'Apparence' }).click();
     await expect(dialog.getByLabel('Sélecteur de couleur')).toBeVisible();
@@ -88,7 +80,5 @@ test('keeps the Appearance tab accessible and touch sized at 360px', async ({ br
     await expect(dialog.getByRole('status', { name: 'Aperçu de la catégorie' })).toBeInViewport();
     await expect(dialog.getByRole('button', { name: 'Enregistrer' })).toBeInViewport();
     await auditAccessibility(page);
-  } finally {
-    await context.close();
-  }
+  });
 });

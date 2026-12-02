@@ -1,7 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { installBulkGoalFixtures } from './support/bulk-goals';
 import { settled } from './support/page';
+
+interface BulkBody {
+  items: { goalId: string; expectedVersion: number; lastPeriod?: string }[];
+}
 
 for (const yearly of [false, true]) {
   test(`deleting all ${yearly ? 'annual' : 'monthly'} goals keeps focus in the empty panel`, async ({
@@ -9,8 +13,9 @@ for (const yearly of [false, true]) {
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     const { month, year, clearGoals } = await installBulkGoalFixtures(page, yearly);
+    const deletions: BulkBody[] = [];
     await page.route('**/api/v1/goals/bulk-delete', (route) => {
-      expect(route.request().postDataJSON().items).toHaveLength(4);
+      deletions.push(route.request().postDataJSON() as BulkBody);
       clearGoals();
       return route.fulfill({ status: 204 });
     });
@@ -27,6 +32,7 @@ for (const yearly of [false, true]) {
     const modal = page.getByRole('dialog', { name: 'Supprimer 4 objectifs', exact: true });
     await modal.getByRole('button', { name: 'Supprimer', exact: true }).click();
     await expect(modal).toBeHidden();
+    expect(deletions.map(({ items }) => items.length)).toEqual([4]);
     await expect(panel.locator('[data-goal-id]')).toHaveCount(0);
     await expect(
       panel.getByRole('button', { name: 'Sélectionner les objectifs affichés', exact: true }),
@@ -44,26 +50,16 @@ for (const width of [1280, 360]) {
         await page.setViewportSize({ width, height: 800 });
         const { month, year } = await installBulkGoalFixtures(page, yearly);
         const verb = action === 'stop' ? 'Arrêter' : 'Supprimer';
-        let saves = 0;
+        const saves: BulkBody[] = [];
         await page.route(`**/api/v1/goals/bulk-${action}`, (route) => {
-          saves += 1;
-          const body = route.request().postDataJSON();
-          expect(body.items).toHaveLength(3);
-          expect(
-            body.items.every((item: { expectedVersion: number }) => item.expectedVersion === 1),
-          ).toBe(true);
-          if (action === 'stop')
-            expect(
-              body.items.every(
-                (item: { lastPeriod: string }) => item.lastPeriod === (yearly ? year : month),
-              ),
-            ).toBe(true);
-          if (saves === 1)
+          const body = route.request().postDataJSON() as BulkBody;
+          saves.push(body);
+          if (saves.length === 1)
             return route.fulfill({
               status: 409,
               json: {
                 code: 'stale_goal_version',
-                goalId: body.items[0].goalId,
+                goalId: body.items[0]!.goalId,
                 field: 'expectedVersion',
                 status: 409,
                 title: 'Conflict',
@@ -127,7 +123,7 @@ for (const width of [1280, 360]) {
         await page.keyboard.press('Enter');
         const modal = page.getByRole('dialog', { name: `${verb} 3 objectifs`, exact: true });
         await expect(modal).toBeVisible();
-        expect(saves).toBe(0);
+        expect(saves).toHaveLength(0);
         await modal.getByRole('button', { name: 'Annuler' }).click();
         await expect(modal).toBeHidden();
         await expect(panel.getByRole('status')).toHaveText('3 objectifs sélectionnés');
@@ -163,7 +159,13 @@ for (const width of [1280, 360]) {
         await expect(panel.getByRole('checkbox')).toHaveCount(0);
         await expect(pen).toHaveAttribute('aria-pressed', 'false');
         await expect(pen).toBeFocused();
-        expect(saves).toBe(2);
+        expect(saves).toHaveLength(2);
+        for (const { items } of saves) {
+          expect(items).toHaveLength(3);
+          expect(items.every((item) => item.expectedVersion === 1)).toBe(true);
+          if (action === 'stop')
+            expect(items.every((item) => item.lastPeriod === (yearly ? year : month))).toBe(true);
+        }
       });
     }
   }

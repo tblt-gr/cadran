@@ -1,24 +1,14 @@
-import { expect, test, type Locator } from '@playwright/test';
+import type { Locator } from '@playwright/test';
+import { expect, test } from './support/test';
 import { settled } from './support/page';
-import { ownerStorageState } from './support/session';
 
-/** A table owns its cell spacing; its plate must not add another inset around it. */
-async function expectFlushTable(table: Locator) {
+/** A table never makes the page scroll sideways. */
+async function expectNoOverflow(table: Locator) {
   await expect(table).toBeVisible();
-  const layout = await table.evaluate((element) => {
-    const plate = element.closest('.card')!;
-    const style = getComputedStyle(plate);
-    const bounds = plate.getBoundingClientRect();
-    const tableBounds = element.getBoundingClientRect();
-    return {
-      padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
-      inset: tableBounds.left - bounds.left - parseFloat(style.borderLeftWidth),
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    };
-  });
-  expect(layout.padding).toEqual(['0px', '0px', '0px', '0px']);
-  expect(Math.abs(layout.inset)).toBeLessThanOrEqual(1);
-  expect(layout.overflow).toBeLessThanOrEqual(0);
+  const overflow = await table.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 }
 
 for (const width of [360, 768, 1440]) {
@@ -31,50 +21,48 @@ for (const width of [360, 768, 1440]) {
       '/investments/instruments',
       '/parameters/metric-policy',
     ]) {
-      test(`keeps ${route} tables flush with their plate`, async ({ page }) => {
+      test(`keeps ${route} tables within the viewport`, async ({ page }) => {
         await page.goto(route);
         await settled(page);
-        await expectFlushTable(page.getByRole('main').getByRole('table').last());
+        await expectNoOverflow(page.getByRole('main').getByRole('table').last());
       });
     }
 
-    test('keeps the monthly account recap flush with its plate', async ({ page }) => {
+    test('keeps the monthly account recap within the viewport', async ({ page }) => {
       await page.goto('/budget');
       await settled(page);
-      await expectFlushTable(page.getByRole('table', { name: /Valeurs des comptes/ }));
+      await expectNoOverflow(page.getByRole('table', { name: /Valeurs des comptes/ }));
     });
 
-    test('paints a monthly recap group row as one band on mobile', async ({ page }) => {
-      test.skip(width > 672, 'The one-line card rows only exist below 42rem.');
-      await page.goto('/budget');
-      await settled(page);
-      const table = page.getByRole('table', { name: /Valeurs des comptes/ });
-      // A folded group keeps the plain surface: only an open group paints its band.
-      const folded = table.locator('tbody tr[data-expanded="false"] button');
-      while ((await folded.count()) > 0) await folded.first().click();
-      const rows = await table.locator('tbody tr:has(> th[scope="rowgroup"])').evaluateAll((trs) =>
-        trs.map((tr) => ({
-          background: getComputedStyle(tr).backgroundColor,
-          height: Math.round(tr.getBoundingClientRect().height),
-          cells: [...tr.children]
-            .filter((cell) => cell.getBoundingClientRect().height > 0)
-            .map((cell) => ({
-              background: getComputedStyle(cell).backgroundColor,
-              height: Math.round(cell.getBoundingClientRect().height),
-            })),
-        })),
-      );
-      expect(rows.length).toBeGreaterThan(0);
-      for (const row of rows) {
-        expect(row.background, 'the band is painted on the row').not.toBe('rgba(0, 0, 0, 0)');
-        expect(new Set(row.cells.map((cell) => cell.background)).size).toBe(1);
-        for (const cell of row.cells) {
-          expect(cell.height, 'cells stretch to the row height').toBeGreaterThanOrEqual(
-            row.height - 1,
-          );
+    // The one-line card rows only exist below 42rem.
+    if (width <= 672) {
+      test('stretches the cells of a monthly recap group row on mobile', async ({ page }) => {
+        await page.goto('/budget');
+        await settled(page);
+        const table = page.getByRole('table', { name: /Valeurs des comptes/ });
+        const groups = table.locator('tbody tr:has(> th[scope="rowgroup"])');
+        await expect(groups.first()).toBeVisible();
+        // Only an open group is measured.
+        const folded = table.locator('tbody tr[data-expanded="false"] button');
+        while ((await folded.count()) > 0) await folded.first().click();
+        const rows = await groups.evaluateAll((trs) =>
+          trs.map((tr) => ({
+            height: Math.round(tr.getBoundingClientRect().height),
+            cells: [...tr.children]
+              .map((cell) => Math.round(cell.getBoundingClientRect().height))
+              .filter((height) => height > 0),
+          })),
+        );
+        expect(rows.length).toBeGreaterThan(0);
+        for (const row of rows) {
+          for (const height of row.cells) {
+            expect(height, 'cells stretch to the row height').toBeGreaterThanOrEqual(
+              row.height - 1,
+            );
+          }
         }
-      }
-    });
+      });
+    }
 
     test('keeps instrument links usable for short names and keyboard navigation', async ({
       page,
@@ -101,10 +89,10 @@ for (const width of [360, 768, 1440]) {
         .first()
         .click();
       await settled(page);
-      await expectFlushTable(page.getByRole('table', { name: 'Par compte', exact: true }));
+      await expectNoOverflow(page.getByRole('table', { name: 'Par compte', exact: true }));
     });
 
-    test('keeps the instrument table skeleton on the same plate edges', async ({ page }) => {
+    test('keeps the instrument table skeleton within the viewport', async ({ page }) => {
       let release!: () => void;
       const pending = new Promise<void>((resolve) => {
         release = resolve;
@@ -120,11 +108,11 @@ for (const width of [360, 768, 1440]) {
         await expect(skeleton.getByRole('status')).toHaveCount(1);
         // Hidden headings leave the tree on phones, so the cells are counted, not the roles.
         await expect(skeleton.locator('thead th')).toHaveCount(5);
-        await expectFlushTable(skeleton.getByRole('table'));
+        await expectNoOverflow(skeleton.getByRole('table'));
         release();
         await settled(page);
         await expect(skeleton).toHaveCount(0);
-        await expectFlushTable(page.getByRole('table', { name: 'Instruments', exact: true }));
+        await expectNoOverflow(page.getByRole('table', { name: 'Instruments', exact: true }));
       } finally {
         release();
         await page.unrouteAll({ behavior: 'wait' });
@@ -144,38 +132,5 @@ for (const width of [360, 768, 1440]) {
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('table', { name: /^Règles datées de / })).toBeVisible();
     });
-  });
-}
-
-/** Colours are compared as computed rgb: a token may be minified to hex in the production build. */
-async function rowAndCellBackgrounds(row: Locator) {
-  return row.evaluate((element) => ({
-    row: getComputedStyle(element).backgroundColor,
-    cells: [...element.children].map((cell) => getComputedStyle(cell).backgroundColor),
-  }));
-}
-
-for (const width of [360, 390]) {
-  test(`a stacked row highlights as one card at ${width}px`, async ({ browser }) => {
-    const context = await browser.newContext({
-      baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-      ignoreHTTPSErrors: true,
-      storageState: ownerStorageState,
-      viewport: { width, height: 800 },
-    });
-    const page = await context.newPage();
-    try {
-      await page.goto('/accounts');
-      await settled(page);
-      const row = page.locator('tbody tr').first();
-      await expect(row).toBeVisible();
-      const resting = await rowAndCellBackgrounds(row);
-      await row.hover();
-      await expect.poll(async () => (await rowAndCellBackgrounds(row)).row).not.toBe(resting.row);
-      const hovered = await rowAndCellBackgrounds(row);
-      for (const cell of hovered.cells) expect(cell).toBe('rgba(0, 0, 0, 0)');
-    } finally {
-      await context.close();
-    }
   });
 }

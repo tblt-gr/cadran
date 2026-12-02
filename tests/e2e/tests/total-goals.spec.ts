@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { settled, uniqueLabel } from './support/page';
 
@@ -40,7 +40,9 @@ for (const [metric, direction] of [
     const row = page.locator(`[data-goal-id="${goal.id}"]`);
     await expect(row.getByRole('heading', { name: label, exact: true })).toBeVisible();
     await expect(row.getByText(/Tout l’espace/)).toBeVisible();
-    await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 360);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   });
 }
 

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { settled } from './support/page';
 import { visualMasks } from './support/visual';
 

@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { movementRows, settled, uniqueLabel, accountOptionText } from './page';
+import { expect, test } from './test';
 
 /** Reach the real sequential focus target, with a bound that also detects an unreachable control. Each page of loaded transactions adds its own tab stops before the page actions menu entries, so the bound covers several pages. */
 async function tabTo(page: Page, target: Locator, reverse = false) {

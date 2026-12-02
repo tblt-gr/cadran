@@ -1,4 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { goalEvaluation } from './support/goal-fixtures';
+import { apiPut } from './support/api';
+import { withViewport } from './support/context';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { settled } from './support/page';
@@ -16,11 +20,7 @@ async function readPreferences(page: Page): Promise<Preferences> {
   return response.json();
 }
 async function savePreferences(page: Page, value: Preferences) {
-  const token = (await page.context().cookies()).find((cookie) => cookie.name === 'csrf_token');
-  const response = await page.request.put(preferencesUrl, {
-    headers: { 'X-CSRF-TOKEN': decodeURIComponent(token!.value) },
-    data: value,
-  });
+  const response = await apiPut(page.request, preferencesUrl, value);
   expect(response.ok()).toBe(true);
 }
 const toggle = (page: Page) =>
@@ -28,21 +28,16 @@ const toggle = (page: Page) =>
 const progress = (page: Page) => page.getByRole('button', { name: /^Objectifs : \d+ sur \d+/ });
 const marks = (page: Page) => page.getByRole('button', { name: /^Objectif :/ });
 const picker = (page: Page) => page.getByRole('dialog', { name: 'Colonnes du rapport' });
-const evaluation = {
+const evaluation = goalEvaluation({
   goalId: '00000000-0000-7000-8000-000000000001',
   label: 'Repère test',
-  periodicity: 'MONTHLY',
   metric: 'TOTAL_SPENDING',
-  scopeType: 'WORKSPACE',
-  scopeRef: null,
   direction: 'CEILING',
-  valueType: 'AMOUNT',
   columnKey: 'budgetExpenses',
   target: { value: '1200.00', assetCode: 'EUR' },
   achieved: { value: '1250.00', assetCode: 'EUR' },
   gap: '-50.00',
   status: 'MISSED',
-  reason: null,
   formula: {
     key: 'goals.formula.amount',
     operands: {
@@ -53,12 +48,8 @@ const evaluation = {
       tolerance: null,
     },
   },
-  versionNo: 1,
-  overrides: [],
-  pace: null,
-  tolerance: null,
   withinTolerance: false,
-};
+});
 async function mockEvaluations(page: Page) {
   await page.route('**/api/v1/goals/evaluations*', (route) => {
     const params = new URL(route.request().url()).searchParams;
@@ -199,18 +190,8 @@ test('toolbar failure recovery and conflict preserve the current preference and 
   }
 });
 
-test('report mark toggle is named and keyboard reachable at 360 px', async ({ browser, page }) => {
-  const context = await browser.newContext({
-    baseURL: test.info().project.use.baseURL,
-    ignoreHTTPSErrors: true,
-    storageState: await page.context().storageState(),
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-    locale: 'fr-FR',
-  });
-  const phone = await context.newPage();
-  try {
+test('report mark toggle is named and keyboard reachable at 360 px', async ({ browser }) => {
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (phone) => {
     await phone.goto('/budget/2026?view=multi&from=2025&to=2026');
     await settled(phone);
     await expect(toggle(phone)).toBeVisible();
@@ -223,7 +204,5 @@ test('report mark toggle is named and keyboard reachable at 360 px', async ({ br
     expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-  } finally {
-    await context.close();
-  }
+  });
 });

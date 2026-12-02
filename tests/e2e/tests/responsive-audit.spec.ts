@@ -1,19 +1,19 @@
 import { appendFileSync } from 'node:fs';
-import { expect, test, type Browser, type Page } from '@playwright/test';
 import { auditLayout, expectFormActionLayout, type AuditFinding } from './support/audit';
 
-import { clickPageAction, settled } from './support/page';
-import { ownerStorageState } from './support/session';
+import { settled } from './support/page';
 import { openMovementEditModal } from './support/edit-movement';
-import { openTakeoverModal } from './support/takeover';
 import { auditAccessibility } from './support/a11y';
-import { openTransactionSplits } from './support/transaction-splits';
-import { openBulkGoalConfirmation } from './support/bulk-goals';
+import { auditedModals, auditedRoutes, openCatalogModal } from './support/catalog';
+import { withViewport } from './support/context';
+import { resolveFixtures, type Fixtures } from './support/fixtures';
 import {
   expandCountedFilters,
+  expectAccountReads,
   expectFacetRowsFit,
   withLongAccountLabel,
 } from './support/transaction-filters';
+import { expect, test } from './support/test';
 
 test('touch audit ignores fully clipped controls but checks them when revealed', async ({
   page,
@@ -52,162 +52,27 @@ const WIDTHS = [
   { width: 360, height: 740, touch: true },
 ] as const;
 
-interface RouteIds {
-  accountId: string;
-  portfolioId: string;
-  instrumentId: string;
-}
-
-const ids: Partial<RouteIds> = {};
-
-/** Routes in scope, with the ids of the demo ledger resolved once. */
-function routes(): string[] {
-  const now = new Date();
-  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const period = `${lastMonth.getFullYear()}-${String(lastMonth.getMonth() + 1).padStart(2, '0')}`;
-
-  return [
-    '/',
-    '/accounts',
-    '/accounts/groups',
-    `/accounts/${ids.accountId}`,
-    `/accounts/${ids.accountId}?tab=balance`,
-    `/accounts/${ids.accountId}?tab=operations`,
-    '/parameters/catalog',
-    '/parameters/product-models',
-    '/budget/transactions',
-    '/budget/transactions?period=month',
-    '/budget/transactions?direction=OUTFLOW',
-    '/budget/categories',
-    '/budget/rules',
-    '/budget/recurrences',
-    `/budget/${period.replace('-', '/')}`,
-    `/budget/${now.getFullYear()}`,
-    `/budget/${now.getFullYear()}?view=multi`,
-    `/budget/${period.replace('-', '/')}?panel=goals`,
-    `/budget/${now.getFullYear()}?panel=goals`,
-    '/investments',
-    '/investments?view=asset',
-    '/investments/instruments',
-    `/investments/instruments/${ids.instrumentId}`,
-    `/portfolios/${ids.portfolioId}`,
-    `/portfolios/${ids.portfolioId}?tab=valuations`,
-    `/portfolios/${ids.portfolioId}?tab=account`,
-    `/portfolios/${ids.portfolioId}?tab=positions`,
-    `/portfolios/${ids.portfolioId}?tab=operations`,
-    '/parameters/interface',
-    '/parameters/profile',
-    '/parameters/metric-policy',
-  ];
-}
-
-async function firstHref(browser: Browser, listing: string, pattern: RegExp): Promise<string> {
-  const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-    ignoreHTTPSErrors: true,
-    storageState: ownerStorageState,
-  });
-  try {
-    const page = await context.newPage();
-    await page.goto(listing);
-    await settled(page);
-    let match: string | undefined;
-    await expect
-      .poll(
-        async () => {
-          const hrefs = await page
-            .locator('a[href]')
-            .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
-          match = hrefs.find((href) => pattern.test(href));
-          return match;
-        },
-        { message: `No ${pattern} link on ${listing}` },
-      )
-      .toBeTruthy();
-
-    return match!.split('?')[0]!;
-  } finally {
-    await context.close();
-  }
-}
+let fixtures: Fixtures;
 
 test.beforeAll(async ({ browser }) => {
-  ids.accountId = (await firstHref(browser, '/accounts', /^\/accounts\/[0-9a-f-]{36}$/)).split(
-    '/',
-  )[2];
-  ids.instrumentId = (
-    await firstHref(
-      browser,
-      '/investments/instruments',
-      /^\/investments\/instruments\/[0-9a-f-]{36}$/,
-    )
-  ).split('/')[3];
-  ids.portfolioId = (await firstHref(browser, '/accounts', /^\/portfolios\/[0-9a-f-]{36}$/)).split(
-    '/',
-  )[2];
+  fixtures = await withViewport(browser, WIDTHS[0], resolveFixtures);
 });
 
-// Playwright needs the test list before beforeAll runs, so the dynamic routes are matched by pattern.
-const PATTERNS = [
-  '/',
-  '/accounts',
-  '/accounts/groups',
-  '/accounts/:account',
-  '/accounts/:account?tab=balance',
-  '/accounts/:account?tab=operations',
-  '/parameters/catalog',
-  '/parameters/product-models',
-  '/budget/transactions',
-  '/budget/transactions?period=month',
-  '/budget/transactions?direction=OUTFLOW',
-  '/budget/categories',
-  '/budget/rules',
-  '/budget/recurrences',
-  '/budget/:year/:month',
-  '/budget/:year',
-  '/budget/:year?view=multi',
-  '/budget/:year/:month?panel=goals',
-  '/budget/:year?panel=goals',
-  '/investments',
-  '/investments?view=asset',
-  '/investments/instruments',
-  '/investments/instruments/:instrument',
-  '/portfolios/:portfolio',
-  '/portfolios/:portfolio?tab=valuations',
-  '/portfolios/:portfolio?tab=account',
-  '/portfolios/:portfolio?tab=positions',
-  '/portfolios/:portfolio?tab=operations',
-  '/parameters/interface',
-  '/parameters/profile',
-  '/parameters/metric-policy',
-];
-
 test.describe('responsive audit', () => {
-  PATTERNS.forEach((pattern, index) => {
+  for (const { id, route } of auditedRoutes('layout')) {
     for (const viewport of WIDTHS) {
-      const key = `${pattern}@${viewport.width}`;
-
-      test(key, async ({ browser }, testInfo) => {
-        const path = routes()[index]!;
-        const context = await browser.newContext({
-          baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-          ignoreHTTPSErrors: true,
-          storageState: ownerStorageState,
-          viewport: { width: viewport.width, height: viewport.height },
-          hasTouch: viewport.touch,
-          isMobile: viewport.touch,
-          locale: 'fr-FR',
-          timezoneId: 'Europe/Paris',
-        });
-        try {
-          const page = await context.newPage();
+      test(`${id}@${viewport.width}`, async ({ browser }, testInfo) => {
+        const path = route(fixtures);
+        await withViewport(browser, viewport, async (page) => {
           await page.goto(path);
+          // A blank document passes every layout rule: wait for the page before judging it.
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
           await settled(page);
 
           const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
           expect(coarse, 'the touch viewports emulate a coarse pointer').toBe(viewport.touch);
 
-          if (pattern === '/investments/instruments/:instrument' && viewport.width === 360) {
+          if (id === '/investments/instruments/:instrument' && viewport.width === 360) {
             const caption = page.getByRole('table', { name: 'Par compte' }).locator('caption');
             const widths = await caption.evaluate((element) => ({
               caption: element.getBoundingClientRect().width,
@@ -234,12 +99,10 @@ test.describe('responsive audit', () => {
           });
 
           expect(findings).toEqual([]);
-        } finally {
-          await context.close();
-        }
+        });
       });
     }
-  });
+  }
 });
 
 /**
@@ -251,36 +114,27 @@ test.describe('accounts overview with investments', () => {
     test(`shows the net worth pie without horizontal overflow at ${viewport.width}`, async ({
       browser,
     }) => {
-      const context = await browser.newContext({
-        baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-        ignoreHTTPSErrors: true,
-        storageState: ownerStorageState,
-        viewport: { width: viewport.width, height: viewport.height },
-        hasTouch: viewport.touch,
-        isMobile: viewport.touch,
-        locale: 'fr-FR',
-        timezoneId: 'Europe/Paris',
-      });
-      try {
-        const page = await context.newPage();
-        await page.goto('/accounts');
-        await settled(page);
-        // The default view groups the accounts and splits the pie by group: the pie by account
-        // belongs to the all-accounts view.
-        await page.getByRole('button', { name: 'Tous les comptes', exact: true }).click();
-        await settled(page);
+      await withViewport(
+        browser,
+        { width: viewport.width, height: viewport.height, touch: viewport.touch },
+        async (page) => {
+          await page.goto('/accounts');
+          await settled(page);
+          // The default view groups the accounts and splits the pie by group: the pie by account
+          // belongs to the all-accounts view.
+          await page.getByRole('button', { name: 'Tous les comptes', exact: true }).click();
+          await settled(page);
 
-        await expect(page.locator('a[href^="/portfolios/"]').first()).toBeVisible();
-        await expect(
-          page.getByRole('heading', { level: 2, name: 'Répartition par compte' }),
-        ).toBeVisible();
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
-      } finally {
-        await context.close();
-      }
+          await expect(page.locator('a[href^="/portfolios/"]').first()).toBeVisible();
+          await expect(
+            page.getByRole('heading', { level: 2, name: 'Répartition par compte' }),
+          ).toBeVisible();
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
+        },
+      );
     });
   }
 });
@@ -288,47 +142,40 @@ test.describe('accounts overview with investments', () => {
 test.describe('portfolio operations filters', () => {
   for (const viewport of [WIDTHS[0], WIDTHS[2]]) {
     test(`size their controls to the width at ${viewport.width}`, async ({ browser }) => {
-      const context = await browser.newContext({
-        baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-        ignoreHTTPSErrors: true,
-        storageState: ownerStorageState,
-        viewport: { width: viewport.width, height: viewport.height },
-        hasTouch: viewport.touch,
-        isMobile: viewport.touch,
-        locale: 'fr-FR',
-        timezoneId: 'Europe/Paris',
-      });
-      try {
-        const page = await context.newPage();
-        await page.goto(`/portfolios/${ids.portfolioId}?tab=operations`);
-        await settled(page);
-        // Up to 767 px the inputs wait behind the Filtrer button, in a sheet.
-        if (viewport.width < 768) {
-          await expect(page.getByRole('group', { name: 'Filtres des opérations' })).toHaveCount(0);
-          await page.getByRole('button', { name: /^Filtrer/ }).click();
-        }
-        const toolbar = page.getByRole('group', { name: 'Filtres des opérations' });
-        const box = await toolbar.boundingBox();
-        const types = await toolbar
-          .getByRole('button', { name: /Types d’opération/ })
-          .boundingBox();
-        const from = await toolbar.getByLabel('Du').boundingBox();
-        const instrument = await toolbar
-          .getByRole('combobox', { name: 'Instrument' })
-          .boundingBox();
-        if (!box || !types || !from || !instrument) throw new Error('filters are not rendered');
-        if (viewport.touch) {
-          for (const control of [types, from, instrument]) {
-            expect(control.width).toBeGreaterThanOrEqual(box.width - 1);
+      await withViewport(
+        browser,
+        { width: viewport.width, height: viewport.height, touch: viewport.touch },
+        async (page) => {
+          await page.goto(`${fixtures.portfolio}?tab=operations`);
+          await settled(page);
+          // Up to 767 px the inputs wait behind the Filtrer button, in a sheet.
+          if (viewport.width < 768) {
+            await expect(page.getByRole('group', { name: 'Filtres des opérations' })).toHaveCount(
+              0,
+            );
+            await page.getByRole('button', { name: /^Filtrer/ }).click();
           }
-        } else {
-          expect(types.width, 'the type filter only takes its share of the row').toBeLessThan(
-            box.width / 2,
-          );
-        }
-      } finally {
-        await context.close();
-      }
+          const toolbar = page.getByRole('group', { name: 'Filtres des opérations' });
+          const box = await toolbar.boundingBox();
+          const types = await toolbar
+            .getByRole('button', { name: /Types d’opération/ })
+            .boundingBox();
+          const from = await toolbar.getByLabel('Du').boundingBox();
+          const instrument = await toolbar
+            .getByRole('combobox', { name: 'Instrument' })
+            .boundingBox();
+          if (!box || !types || !from || !instrument) throw new Error('filters are not rendered');
+          if (viewport.touch) {
+            for (const control of [types, from, instrument]) {
+              expect(control.width).toBeGreaterThanOrEqual(box.width - 1);
+            }
+          } else {
+            expect(types.width, 'the type filter only takes its share of the row').toBeLessThan(
+              box.width / 2,
+            );
+          }
+        },
+      );
     });
   }
 });
@@ -354,7 +201,7 @@ test.describe('portfolio operation type filter', () => {
     test(`reads on one line and fills the row in ${language}`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem('cadran.language', value), language);
       await page.setViewportSize({ width: 1280, height: 800 });
-      await page.goto(`/portfolios/${ids.portfolioId}?tab=operations`);
+      await page.goto(`${fixtures.portfolio}?tab=operations`);
       await settled(page);
 
       const toolbar = page.getByRole('group', { name: filters });
@@ -413,175 +260,13 @@ test.describe('portfolio operation type filter', () => {
  * layout rules as a page (no horizontal overflow, amounts intact, 44 px targets) and its submit
  * action can be reached inside the viewport, scrolling inside the dialog being allowed.
  */
-interface ModalCase {
-  name: string;
-  /** Opens the modal and returns the accessible name of the action that confirms it. */
-  open: (page: Page, ids: Partial<RouteIds>) => Promise<string | RegExp>;
-}
-
-const MODALS: ModalCase[] = [
-  {
-    name: 'transaction split',
-    open: async (page) => {
-      await openTransactionSplits(page);
-      return 'Enregistrer';
-    },
-  },
-  {
-    name: 'transaction',
-    open: async (page) => {
-      await page.goto('/budget/transactions');
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouvelle transaction' }).click();
-      return 'Enregistrer';
-    },
-  },
-  {
-    name: 'transfer',
-    open: async (page) => {
-      await page.goto('/budget/transactions');
-      await settled(page);
-      await clickPageAction(page, 'Nouveau virement');
-      return 'Créer le virement';
-    },
-  },
-  {
-    name: 'account transfer',
-    open: async (page, ids) => {
-      await page.goto(`/accounts/${ids.accountId}?tab=operations`);
-      await settled(page);
-      await clickPageAction(page, 'Nouveau virement');
-      await expect(page.getByLabel('Compte source')).toBeDisabled();
-      await expect(page.getByLabel('Compte de destination')).toBeFocused();
-      return 'Créer le virement';
-    },
-  },
-  {
-    name: 'account',
-    open: async (page) => {
-      await page.goto('/accounts');
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouveau compte' }).click();
-      return 'Continuer';
-    },
-  },
-  {
-    name: 'category',
-    open: async (page) => {
-      await page.goto('/budget/categories');
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouvelle catégorie' }).click();
-      return 'Enregistrer';
-    },
-  },
-  {
-    name: 'bulk goal stop',
-    open: async (page) => openBulkGoalConfirmation(page, 'stop'),
-  },
-  {
-    name: 'bulk goal delete',
-    open: async (page) => openBulkGoalConfirmation(page, 'delete'),
-  },
-  {
-    name: 'goal',
-    open: async (page) => {
-      await page.goto('/goals');
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouvel objectif' }).click();
-      return 'Enregistrer';
-    },
-  },
-  {
-    name: 'catalog settings',
-    open: async (page) => {
-      await page.goto('/parameters/catalog');
-      await settled(page);
-      await page.getByRole('button', { name: 'Filtres du catalogue', exact: true }).click();
-      return 'Fermer';
-    },
-  },
-  {
-    name: 'product model',
-    open: async (page) => {
-      await page.goto('/parameters/product-models');
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouveau modèle', exact: true }).click();
-      await page.getByRole('button', { name: 'Créer son modèle' }).click();
-      return 'Créer le modèle';
-    },
-  },
-  {
-    name: 'portfolio operation',
-    open: async (page, ids) => {
-      await page.goto(`/portfolios/${ids.portfolioId}`);
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouvelle opération' }).click();
-      return 'Enregistrer';
-    },
-  },
-  {
-    name: 'portfolio takeover',
-    open: async (page) => {
-      await openTakeoverModal(page);
-      return 'Enregistrer la reprise';
-    },
-  },
-  {
-    name: 'stacked instrument creation',
-    open: async (page, ids) => {
-      await page.goto(`/portfolios/${ids.portfolioId}?tab=operations`);
-      await settled(page);
-      await page.getByRole('button', { name: 'Nouvelle opération' }).click();
-      const parent = page.getByRole('dialog', { name: 'Nouvelle opération' });
-      await parent.getByRole('combobox', { name: 'Type', exact: true }).selectOption('BUY');
-      await parent
-        .getByRole('combobox', { name: 'Instrument', exact: true })
-        .fill('Missing audit instrument');
-      await parent.getByRole('option', { name: 'Créer « Missing audit instrument »' }).click();
-      await expect(
-        page.getByRole('dialog', { name: 'Créer un instrument' }).getByLabel('ISIN'),
-      ).toBeFocused();
-      return 'Enregistrer';
-    },
-  },
-  {
-    name: 'valuation',
-    open: async (page, ids) => {
-      await page.goto(`/portfolios/${ids.portfolioId}`);
-      await settled(page);
-      await page.getByRole('button', { name: /^Actions du compte/ }).click();
-      await page.getByRole('menuitem', { name: 'Nouvelle valorisation' }).click();
-      await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Continuer', exact: true })
-        .click();
-      await settled(page);
-      await expect(
-        page.getByRole('dialog').getByRole('button', { name: 'Enregistrer', exact: true }),
-      ).toBeVisible();
-      await page.getByRole('radio', { name: 'Détail par ligne' }).check();
-      return 'Enregistrer';
-    },
-  },
-];
-
 test.describe('responsive audit of modals', () => {
   for (const viewport of [WIDTHS[0], WIDTHS[2]]) {
-    for (const modal of MODALS) {
-      test(`${modal.name} at ${viewport.width} px`, async ({ browser }) => {
-        const context = await browser.newContext({
-          baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-          ignoreHTTPSErrors: true,
-          storageState: ownerStorageState,
-          viewport: { width: viewport.width, height: viewport.height },
-          hasTouch: viewport.touch,
-          isMobile: viewport.touch,
-          locale: 'fr-FR',
-          timezoneId: 'Europe/Paris',
-        });
-        try {
-          const page = await context.newPage();
-          const confirm = await modal.open(page, ids);
+    for (const modal of auditedModals('layout')) {
+      test(`${modal.id} at ${viewport.width} px`, async ({ browser }) => {
+        await withViewport(browser, viewport, async (page) => {
+          const confirm = modal.confirm!;
+          await openCatalogModal(page, modal.id, fixtures);
           const dialog = page.getByRole('dialog').last();
           await expect(dialog).toBeVisible();
           await dialog.evaluate((el) => el.setAttribute('data-audit-root', ''));
@@ -607,81 +292,74 @@ test.describe('responsive audit of modals', () => {
           expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
           expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
           if (confirm !== 'Fermer') expect(box.width).toBeLessThan(panel.width * 0.85);
-        } finally {
-          await context.close();
-        }
+        });
       });
     }
   }
 });
 
 test.describe('responsive audit of movement edit modals', () => {
-  for (const kind of ['transaction', 'transfer', 'refund'] as const) {
+  // The refund edition is reached from a movement row only: the accessibility audit has no such case.
+  const kinds = [...auditedModals('a11y').flatMap(({ movement }) => movement ?? []), 'refund'];
+  for (const kind of kinds as ('transaction' | 'transfer' | 'refund')[]) {
     for (const viewport of [WIDTHS[0], WIDTHS[2]]) {
       test(`${kind} edit at ${viewport.width} px`, async ({ browser }) => {
-        const context = await browser.newContext({
-          baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-          ignoreHTTPSErrors: true,
-          storageState: ownerStorageState,
-          viewport: { width: viewport.width, height: viewport.height },
-          hasTouch: viewport.touch,
-          isMobile: viewport.touch,
-          locale: 'fr-FR',
-          timezoneId: 'Europe/Paris',
-        });
-        try {
-          const page = await context.newPage();
-          const dialog = await openMovementEditModal(page, kind);
-          await expect(dialog).toBeVisible();
-          await expect(dialog.getByText('Modification', { exact: true })).toBeVisible();
-          await dialog.evaluate((el) => el.setAttribute('data-audit-root', ''));
-          expect(await auditLayout(page, viewport.touch, '[data-audit-root]')).toEqual([]);
-          await auditAccessibility(page);
+        await withViewport(
+          browser,
+          { width: viewport.width, height: viewport.height, touch: viewport.touch },
+          async (page) => {
+            const dialog = await openMovementEditModal(page, kind);
+            await expect(dialog).toBeVisible();
+            await expect(dialog.getByText('Modification', { exact: true })).toBeVisible();
+            await dialog.evaluate((el) => el.setAttribute('data-audit-root', ''));
+            expect(await auditLayout(page, viewport.touch, '[data-audit-root]')).toEqual([]);
+            await auditAccessibility(page);
 
-          const save = dialog.getByRole('button', { name: 'Enregistrer', exact: true });
-          await save.scrollIntoViewIfNeeded();
-          await expect(save).toBeInViewport({ ratio: 1 });
-          await expectFormActionLayout(save);
-          // The primary action carries only its one-pixel contact shadow, never a glow.
-          expect(
-            await save.evaluate((el) => {
-              const probe = document.createElement('span');
-              probe.style.boxShadow = 'var(--shadow-primary)';
-              document.body.append(probe);
-              const expected = getComputedStyle(probe).boxShadow;
-              probe.remove();
-              return getComputedStyle(el).boxShadow === expected;
-            }),
-          ).toBe(true);
+            const save = dialog.getByRole('button', { name: 'Enregistrer', exact: true });
+            await save.scrollIntoViewIfNeeded();
+            await expect(save).toBeInViewport({ ratio: 1 });
+            await expectFormActionLayout(save);
+            // The primary action carries only its one-pixel contact shadow, never a glow.
+            expect(
+              await save.evaluate((el) => {
+                const probe = document.createElement('span');
+                probe.style.boxShadow = 'var(--shadow-primary)';
+                document.body.append(probe);
+                const expected = getComputedStyle(probe).boxShadow;
+                probe.remove();
+                return getComputedStyle(el).boxShadow === expected;
+              }),
+            ).toBe(true);
 
-          if (kind === 'refund') {
-            await expect(
-              dialog.getByRole('combobox', { name: 'Compte', exact: true }),
-            ).toBeEnabled();
-            await expect(dialog.getByLabel('Montant', { exact: true })).toBeDisabled();
-            await expect(dialog.getByText(/Le montant et la répartition sont fixes/)).toBeVisible();
-          }
-
-          if (kind === 'transfer') {
-            const label = (await dialog.getByLabel('Libellé', { exact: true }).boundingBox())!;
-            const state = (await dialog.getByRole('combobox', { name: /^État/ }).boundingBox())!;
-            expect(Math.abs(label.width - state.width)).toBeLessThan(2);
-            if (viewport.width === 1280) {
-              expect(Math.abs(label.y - state.y)).toBeLessThan(2);
-              expect(state.x).toBeGreaterThan(label.x + label.width);
-            } else {
-              expect(state.y).toBeGreaterThan(label.y + label.height);
-              expect(Math.abs(label.x - state.x)).toBeLessThan(2);
+            if (kind === 'refund') {
+              await expect(
+                dialog.getByRole('combobox', { name: 'Compte', exact: true }),
+              ).toBeEnabled();
+              await expect(dialog.getByLabel('Montant', { exact: true })).toBeDisabled();
+              await expect(
+                dialog.getByText(/Le montant et la répartition sont fixes/),
+              ).toBeVisible();
             }
-          }
-          const close = dialog.getByRole('button', { name: 'Fermer', exact: true });
-          await close.focus();
-          await expect(close).toBeFocused();
-          await page.keyboard.press('Enter');
-          await expect(dialog).toBeHidden();
-        } finally {
-          await context.close();
-        }
+
+            if (kind === 'transfer') {
+              const label = (await dialog.getByLabel('Libellé', { exact: true }).boundingBox())!;
+              const state = (await dialog.getByRole('combobox', { name: /^État/ }).boundingBox())!;
+              expect(Math.abs(label.width - state.width)).toBeLessThan(2);
+              if (viewport.width === 1280) {
+                expect(Math.abs(label.y - state.y)).toBeLessThan(2);
+                expect(state.x).toBeGreaterThan(label.x + label.width);
+              } else {
+                expect(state.y).toBeGreaterThan(label.y + label.height);
+                expect(Math.abs(label.x - state.x)).toBeLessThan(2);
+              }
+            }
+            const close = dialog.getByRole('button', { name: 'Fermer', exact: true });
+            await close.focus();
+            await expect(close).toBeFocused();
+            await page.keyboard.press('Enter');
+            await expect(dialog).toBeHidden();
+          },
+        );
       });
     }
   }
@@ -693,72 +371,65 @@ test.describe('responsive audit of movement edit modals', () => {
  * sheet that stays inside the viewport.
  */
 test('transaction filters at 360 px open in a bottom sheet', async ({ browser }) => {
-  const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-    ignoreHTTPSErrors: true,
-    storageState: ownerStorageState,
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-    locale: 'fr-FR',
-    timezoneId: 'Europe/Paris',
-  });
-  const page = await context.newPage();
-  try {
-    await withLongAccountLabel(page);
-    await page.goto('/budget/transactions?direction=OUTFLOW&state=BOOKED');
-    await settled(page);
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (page) => {
+    try {
+      const reads = await withLongAccountLabel(page);
+      await page.goto('/budget/transactions?direction=OUTFLOW&state=BOOKED');
+      await settled(page);
 
-    await expect(page.getByRole('complementary', { name: 'Filtres' })).toHaveCount(0);
-    const toggle = page.getByRole('button', { name: /^Filtres/ });
-    await expect(toggle).toHaveAttribute('aria-haspopup', 'dialog');
-    const row = (await toggle.locator('xpath=..').boundingBox())!;
-    const search = (await page
-      .getByRole('searchbox')
-      .locator('xpath=ancestor::label')
-      .boundingBox())!;
-    expect(search.width, 'the search takes the row but the toggle').toBeGreaterThan(row.width / 2);
-
-    const heights = await page
-      .getByRole('group', { name: 'Filtres actifs' })
-      .getByRole('button')
-      .evaluateAll((buttons) =>
-        buttons.map((button) => Math.round(button.getBoundingClientRect().height)),
+      await expect(page.getByRole('complementary', { name: 'Filtres' })).toHaveCount(0);
+      const toggle = page.getByRole('button', { name: /^Filtres/ });
+      await expect(toggle).toHaveAttribute('aria-haspopup', 'dialog');
+      const row = (await toggle.locator('xpath=..').boundingBox())!;
+      const search = (await page
+        .getByRole('searchbox')
+        .locator('xpath=ancestor::label')
+        .boundingBox())!;
+      expect(search.width, 'the search takes the row but the toggle').toBeGreaterThan(
+        row.width / 2,
       );
-    expect(heights.length).toBeGreaterThan(1);
-    expect(new Set(heights).size, 'chips and clear-all share one height').toBe(1);
 
-    await toggle.click();
-    const sheet = page.getByRole('dialog', { name: 'Filtres' });
-    await expect(sheet).toBeVisible();
-    const sheetBox = (await sheet.boundingBox())!;
-    expect(sheetBox.x).toBeGreaterThanOrEqual(0);
-    expect(sheetBox.x + sheetBox.width).toBeLessThanOrEqual(360);
+      const heights = await page
+        .getByRole('group', { name: 'Filtres actifs' })
+        .getByRole('button')
+        .evaluateAll((buttons) =>
+          buttons.map((button) => Math.round(button.getBoundingClientRect().height)),
+        );
+      expect(heights.length).toBeGreaterThan(1);
+      expect(new Set(heights).size, 'chips and clear-all share one height').toBe(1);
 
-    await expandCountedFilters(page, sheet);
-    await expectFacetRowsFit(sheet);
-    await auditAccessibility(page);
-    // A zero remains a choice, including for keyboard users.
-    const zero = sheet.getByRole('checkbox', { name: /, 0 transaction$/ }).first();
-    await expect(zero).toBeEnabled();
-    await zero.focus();
-    await zero.press('Space');
-    await settled(page);
-    await expect(zero).toBeChecked();
-    await zero.press('Space');
-    await settled(page);
-    await expect(zero).not.toBeChecked();
+      await toggle.click();
+      const sheet = page.getByRole('dialog', { name: 'Filtres' });
+      await expect(sheet).toBeVisible();
+      const sheetBox = (await sheet.boundingBox())!;
+      expect(sheetBox.x).toBeGreaterThanOrEqual(0);
+      expect(sheetBox.x + sheetBox.width).toBeLessThanOrEqual(360);
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
-    expect(await auditLayout(page, true)).toEqual([]);
-  } finally {
-    // Aborted browser requests can leave route.fetch running in the label fixture.
-    await page.unrouteAll({ behavior: 'wait' });
-    await context.close();
-  }
+      await expandCountedFilters(page, sheet);
+      await expectFacetRowsFit(sheet);
+      expectAccountReads(reads);
+      await auditAccessibility(page);
+      // A zero remains a choice, including for keyboard users.
+      const zero = sheet.getByRole('checkbox', { name: /, 0 transaction$/ }).first();
+      await expect(zero).toBeEnabled();
+      await zero.focus();
+      await zero.press('Space');
+      await settled(page);
+      await expect(zero).toBeChecked();
+      await zero.press('Space');
+      await settled(page);
+      await expect(zero).not.toBeChecked();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
+      expect(await auditLayout(page, true)).toEqual([]);
+    } finally {
+      // Aborted browser requests can leave route.fetch running in the label fixture.
+      await page.unrouteAll({ behavior: 'wait' });
+    }
+  });
 });
 
 /**
@@ -766,69 +437,51 @@ test('transaction filters at 360 px open in a bottom sheet', async ({ browser })
  * and shows again.
  */
 test('transaction filters at 1440 px sit in a column beside the list', async ({ browser }) => {
-  const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-    ignoreHTTPSErrors: true,
-    storageState: ownerStorageState,
-    viewport: { width: 1440, height: 900 },
-    locale: 'fr-FR',
-    timezoneId: 'Europe/Paris',
+  await withViewport(browser, { width: 1440, height: 900 }, async (page) => {
+    try {
+      const reads = await withLongAccountLabel(page);
+      await page.goto('/budget/transactions?direction=OUTFLOW');
+      await settled(page);
+
+      const column = page.getByRole('complementary', { name: 'Filtres' });
+      const search = page.getByRole('searchbox');
+      const columnBox = (await column.boundingBox())!;
+      const searchBox = (await search.boundingBox())!;
+      expect(columnBox.x + columnBox.width, 'the column sits left of the list').toBeLessThanOrEqual(
+        searchBox.x,
+      );
+
+      const toggle = page.getByRole('button', { name: /^Filtres/ });
+      await toggle.click();
+      await expect(column).toBeHidden();
+      await toggle.click();
+      await expect(column).toBeVisible();
+      await expandCountedFilters(page, column);
+      await expectFacetRowsFit(column);
+      expectAccountReads(reads);
+      await auditAccessibility(page);
+      const accounts = column.getByRole('group', { name: 'Comptes', exact: true });
+      const accountCounts = await accounts.locator('label').allTextContents();
+      const firstAccount = accounts.getByRole('checkbox').first();
+      await firstAccount.check();
+      await settled(page);
+      expect(
+        await accounts.locator('label').allTextContents(),
+        'choosing an account preserves every sibling account count',
+      ).toEqual(accountCounts);
+      await firstAccount.uncheck();
+      await settled(page);
+      expect(await auditLayout(page, false)).toEqual([]);
+    } finally {
+      // Drain the label fixture before disposing the request context it fetches through.
+      await page.unrouteAll({ behavior: 'wait' });
+    }
   });
-  const page = await context.newPage();
-  try {
-    await withLongAccountLabel(page);
-    await page.goto('/budget/transactions?direction=OUTFLOW');
-    await settled(page);
-
-    const column = page.getByRole('complementary', { name: 'Filtres' });
-    const search = page.getByRole('searchbox');
-    const columnBox = (await column.boundingBox())!;
-    const searchBox = (await search.boundingBox())!;
-    expect(columnBox.x + columnBox.width, 'the column sits left of the list').toBeLessThanOrEqual(
-      searchBox.x,
-    );
-
-    const toggle = page.getByRole('button', { name: /^Filtres/ });
-    await toggle.click();
-    await expect(column).toBeHidden();
-    await toggle.click();
-    await expect(column).toBeVisible();
-    await expandCountedFilters(page, column);
-    await expectFacetRowsFit(column);
-    await auditAccessibility(page);
-    const accounts = column.getByRole('group', { name: 'Comptes', exact: true });
-    const accountCounts = await accounts.locator('label').allTextContents();
-    const firstAccount = accounts.getByRole('checkbox').first();
-    await firstAccount.check();
-    await settled(page);
-    expect(
-      await accounts.locator('label').allTextContents(),
-      'choosing an account preserves every sibling account count',
-    ).toEqual(accountCounts);
-    await firstAccount.uncheck();
-    await settled(page);
-    expect(await auditLayout(page, false)).toEqual([]);
-  } finally {
-    // Drain the label fixture before disposing the request context it fetches through.
-    await page.unrouteAll({ behavior: 'wait' });
-    await context.close();
-  }
 });
 
 /** The five icon-only destinations share the bottom bar at 360 px: each is named and touchable. */
 test('mobile navigation shows its five named icon destinations at 360 px', async ({ browser }) => {
-  const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-    ignoreHTTPSErrors: true,
-    storageState: ownerStorageState,
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-    locale: 'fr-FR',
-    timezoneId: 'Europe/Paris',
-  });
-  const page = await context.newPage();
-  try {
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (page) => {
     await page.goto('/');
     await settled(page);
     const links = page.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('link');
@@ -841,9 +494,7 @@ test('mobile navigation shows its five named icon destinations at 360 px', async
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
-  } finally {
-    await context.close();
-  }
+  });
 });
 
 /**
@@ -854,16 +505,7 @@ test('mobile navigation shows its five named icon destinations at 360 px', async
 test.describe('content column on a wide screen', () => {
   for (const path of ['/', '/accounts', '/budget/transactions']) {
     test(`caps and centres the column at 2560 px on ${path}`, async ({ browser }) => {
-      const context = await browser.newContext({
-        baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-        ignoreHTTPSErrors: true,
-        storageState: ownerStorageState,
-        viewport: { width: 2560, height: 1200 },
-        locale: 'fr-FR',
-        timezoneId: 'Europe/Paris',
-      });
-      try {
-        const page = await context.newPage();
+      await withViewport(browser, { width: 2560, height: 1200 }, async (page) => {
         await page.goto(path);
         await settled(page);
 
@@ -899,28 +541,15 @@ test.describe('content column on a wide screen', () => {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow, 'no horizontal page scroll').toBeLessThanOrEqual(0);
-      } finally {
-        await context.close();
-      }
+      });
     });
   }
 });
 
 /** The positions are compact rows: the detail and the lots dialogs never scroll sideways at 360 px. */
 test('portfolio positions, detail and lots dialogs fit 360 px', async ({ browser }) => {
-  const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-    ignoreHTTPSErrors: true,
-    storageState: ownerStorageState,
-    viewport: { width: 360, height: 800 },
-    hasTouch: true,
-    isMobile: true,
-    locale: 'fr-FR',
-    timezoneId: 'Europe/Paris',
-  });
-  try {
-    const page = await context.newPage();
-    await page.goto(`/portfolios/${ids.portfolioId}?tab=positions`);
+  await withViewport(browser, { width: 360, height: 800, touch: true }, async (page) => {
+    await page.goto(`${fixtures.portfolio}?tab=positions`);
     await settled(page);
     const list = page.getByRole('list', { name: 'Positions du portefeuille' });
     await expect(list).toBeVisible();
@@ -935,7 +564,5 @@ test('portfolio positions, detail and lots dialogs fit 360 px', async ({ browser
     );
     expect(overflow, 'no horizontal scroll on the page or the dialog').toBe(false);
     expect(await auditLayout(page, true)).toEqual([]);
-  } finally {
-    await context.close();
-  }
+  });
 });

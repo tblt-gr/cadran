@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { settled } from './support/page';
 import { auditLayout } from './support/audit';
 import { auditAccessibility } from './support/a11y';
@@ -8,6 +8,7 @@ for (const width of [360, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/budget');
+    await expect(page).toHaveURL(/\/budget\/\d{4}\/\d{2}$/);
     await settled(page);
     const monthPath = new URL(page.url()).pathname;
     const navigation = page.getByRole('navigation', { name: 'Budget et transactions' });
@@ -91,10 +92,10 @@ for (const width of [360, 390, 768, 1280, 1440]) {
       .getByRole('link', { name: 'Suivi du budget' })
       .click();
     await settled(page);
-    expect(new URL(page.url()).pathname).toBe(monthPath);
+    await expect.poll(() => new URL(page.url()).pathname).toBe(monthPath);
     await page.goBack();
     await settled(page);
-    expect(new URL(page.url()).pathname).toBe('/budget/transactions');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/budget/transactions');
   });
 }
 
@@ -102,6 +103,7 @@ test('the budget follow-up tab returns from an older month to the current month'
   page,
 }) => {
   await page.goto('/budget');
+  await expect(page).toHaveURL(/\/budget\/\d{4}\/\d{2}$/);
   await settled(page);
   const currentMonthPath = new URL(page.url()).pathname;
   await page.goto('/budget/2025/01');
@@ -111,7 +113,7 @@ test('the budget follow-up tab returns from an older month to the current month'
     .getByRole('link', { name: 'Suivi du budget' })
     .click();
   await settled(page);
-  expect(new URL(page.url()).pathname).toBe(currentMonthPath);
+  await expect.poll(() => new URL(page.url()).pathname).toBe(currentMonthPath);
 });
 
 test('direct register URLs keep all-history search and show a filter-specific empty state', async ({

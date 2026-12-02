@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { goalEvaluation, goalSummary, goalVersion } from './support/goal-fixtures';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { settled } from './support/page';
 
@@ -19,55 +20,26 @@ for (const width of [1280, 360]) {
     const previousDate = new Date(Date.UTC(year, month - 2, 1));
     const previous = `${previousDate.getUTCFullYear()}-${String(previousDate.getUTCMonth() + 1).padStart(2, '0')}`;
     const id = '00000000-0000-7000-8000-000000000094';
-    const version = {
-      versionNo: 1,
-      effectiveFrom: previous,
-      valueType: 'AMOUNT',
-      targetAmount: '3000',
-      ratio: null,
-      tolerance: '0',
-      schedule: null,
-    };
-    const goal = {
+    const version = goalVersion({ effectiveFrom: previous, targetAmount: '3000' });
+    const goal = goalSummary({
       id,
       label: 'Revenus corrigés',
-      periodicity: 'MONTHLY',
       startPeriod: previous,
-      endPeriod: null,
-      metric: 'TOTAL_INCOME',
-      direction: 'MINIMUM',
-      scope: { type: 'WORKSPACE', label: 'Espace', archived: false },
-      assetCode: 'EUR',
       currentVersion: version,
-      version: 1,
-      warnings: [],
-      status: null,
-    };
-    const evaluation = {
+    });
+    const evaluation = goalEvaluation({
       goalId: id,
       label: goal.label,
-      periodicity: 'MONTHLY',
-      metric: goal.metric,
-      scopeType: 'WORKSPACE',
-      scopeRef: null,
-      direction: 'MINIMUM',
-      valueType: 'AMOUNT',
-      columnKey: 'cashIncome',
       target: { value: '3000', assetCode: 'EUR' },
       achieved: { value: '2950', assetCode: 'EUR' },
       gap: '-50',
       status: 'IN_PROGRESS',
-      reason: null,
-      tolerance: null,
       withinTolerance: false,
       formula: {
         key: 'goals.formula.amount',
         operands: { target: '3000', achieved: '2950', tolerance: null, income: null, ratio: null },
       },
-      versionNo: 1,
-      overrides: [],
-      pace: null,
-    };
+    });
     let saves = 0;
     await page.route('**/api/v1/goals?*', (route) =>
       route.fulfill({ json: { items: [goal], total: 1 } }),

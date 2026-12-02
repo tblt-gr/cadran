@@ -4,22 +4,36 @@ import { settled } from './page';
 const LONG_ACCOUNT_LABEL =
   'Compte courant commun pour les dépenses et les projets de toute la famille';
 
-/** Stress the label width without changing ids, transactions or the real facet response. */
-export async function withLongAccountLabel(page: Page): Promise<void> {
+/**
+ * Stress the label width without changing ids, transactions or the real facet response. Returns
+ * what each intercepted accounts read answered, for the caller to assert.
+ */
+export async function withLongAccountLabel(
+  page: Page,
+): Promise<{ status: number; accounts: number }[]> {
+  const reads: { status: number; accounts: number }[] = [];
   let targetId: string | null = null;
   await page.route(
     (url) => url.pathname === '/api/v1/accounts',
     async (route) => {
       const response = await route.fetch();
-      expect(response.ok()).toBe(true);
       const body = await response.json();
-      expect(body.items.length).toBeGreaterThan(0);
-      targetId ??= body.items[0].id;
-      for (const account of body.items)
+      reads.push({ status: response.status(), accounts: body.items?.length ?? 0 });
+      targetId ??= body.items?.[0]?.id ?? null;
+      for (const account of body.items ?? [])
         if (account.id === targetId) account.label = LONG_ACCOUNT_LABEL;
       await route.fulfill({ response, json: body });
     },
   );
+  return reads;
+}
+
+export function expectAccountReads(reads: { status: number; accounts: number }[]): void {
+  expect(reads.length).toBeGreaterThan(0);
+  for (const read of reads) {
+    expect(read.status).toBe(200);
+    expect(read.accounts).toBeGreaterThan(0);
+  }
 }
 
 /** Open every counted section: the normal route audit otherwise sees only closed summaries. */

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { settled, uniqueLabel } from './support/page';
 
 test('creates a yearly stock ceiling and shows its server start value', async ({ page }) => {

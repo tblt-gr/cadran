@@ -1,4 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
+import { CLOSURE_BLOCKER_LABEL, ensureClosureBlocker } from './support/closure-blocker';
+import { parisMonthsAgo } from './support/dates';
 import { navigateTo, selectAccount, settled } from './support/page';
 
 /**
@@ -19,7 +22,7 @@ test.describe('period closure', () => {
     // A month far enough in the past to be over, but distinct run to run: a
     // month closed by an earlier run of this same spec is reopened first,
     // below, so the close/reopen cycle stays repeatable.
-    const target = monthsAgo(2);
+    const target = parisMonthsAgo(2);
     const targetLabel = frenchMonthYear(target);
 
     // Only one modal is ever open at a time in this flow, so an unnamed
@@ -108,30 +111,40 @@ test.describe('period closure blockers', () => {
   test('a blocking account is listed with a fix that opens its modal and is not reopened by Back', async ({
     page,
   }) => {
-    await page.goto('/');
-    await settled(page);
-    const closurePanel = page.getByRole('dialog');
-    await openClosurePanel(page);
-    await closurePanel.locator('input[type="month"]').fill(monthsAgo(3));
+    const month = parisMonthsAgo(1);
+    const restore = await ensureClosureBlocker(page.request, month);
+    try {
+      await page.goto('/');
+      await settled(page);
+      const closurePanel = page.getByRole('dialog');
+      await openClosurePanel(page);
+      await closurePanel.locator('input[type="month"]').fill(month);
+      await expect(
+        closurePanel.getByRole('button', { name: /^(Clôturer|Rouvrir) le mois$/ }),
+      ).toBeVisible();
 
-    const fix = closurePanel.getByRole('link', {
-      name: /^(Saisir le solde|Rapprocher|Voir l’écart|Saisir une valorisation)$/,
-    });
-    // The demo data decides which accounts block a given month: the spec only follows a fix when one is listed.
-    await expect(
-      closurePanel.getByRole('button', { name: /^(Clôturer|Rouvrir) le mois$/ }),
-    ).toBeVisible();
-    test.skip((await fix.count()) === 0, 'no account blocks the closure of this month');
+      const row = closurePanel
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('link', { name: CLOSURE_BLOCKER_LABEL, exact: true }) })
+        .last();
+      const fix = row.getByRole('link', { name: 'Saisir le solde', exact: true });
+      // A long list of blocking accounts starts folded.
+      const folded = closurePanel.locator('details:not([open]) > summary');
+      await expect(fix.or(folded.first()).first()).toBeVisible();
+      while ((await folded.count()) > 0) await folded.first().click();
 
-    await fix.first().click();
-    await expect(closurePanel).toBeHidden();
-    await expect(page).toHaveURL(/\/(accounts|portfolios)\/[^/?]+\?tab=(balance|valuations)$/);
-    await expect(page.getByRole('dialog')).toBeVisible();
+      await fix.click();
+      await expect(closurePanel).toBeHidden();
+      await expect(page).toHaveURL(/\/accounts\/[^/?]+\?tab=balance$/);
+      await expect(page.getByRole('dialog')).toBeVisible();
 
-    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
-    await page.goBack();
-    await page.goForward();
-    await expect(page.getByRole('dialog')).toBeHidden();
+      await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+      await page.goBack();
+      await page.goForward();
+      await expect(page.getByRole('dialog')).toBeHidden();
+    } finally {
+      await restore();
+    }
   });
 });
 
@@ -139,14 +152,6 @@ test.describe('period closure blockers', () => {
 async function openClosurePanel(page: Page): Promise<void> {
   await navigateTo(page, 'Budget');
   await page.getByRole('button', { name: 'Clôturer ce mois' }).click();
-}
-
-/** `YYYY-MM` for the first day of the month `count` months before today. */
-function monthsAgo(count: number): string {
-  const now = new Date();
-  const date = new Date(now.getFullYear(), now.getMonth() - count, 1);
-
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
 /** The French "month année" label the closure panel titles itself with. */

@@ -1,4 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { apiPost } from './support/api';
+import { withViewport } from './support/context';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { settled, uniqueLabel } from './support/page';
@@ -7,20 +10,16 @@ const picker = (page: Page) => page.getByRole('dialog', { name: 'Colonnes du rap
 
 /** The demo ledger has no sub-category: one parent with a child, created through the API. */
 async function createCategoryPair(page: Page) {
-  const token = (await page.context().cookies()).find((cookie) => cookie.name === 'csrf_token');
   const create = async (label: string, parentId: string | null) => {
-    const response = await page.request.post('/api/v1/categories', {
-      headers: { 'X-CSRF-TOKEN': decodeURIComponent(token!.value) },
-      data: {
-        type: 'EXPENSE',
-        label,
-        parentId,
-        icon: null,
-        color: null,
-        defaultAnalyticAxes: [],
-        budgetIncluded: true,
-        sortOrder: 0,
-      },
+    const response = await apiPost(page.request, '/api/v1/categories', {
+      type: 'EXPENSE',
+      label,
+      parentId,
+      icon: null,
+      color: null,
+      defaultAnalyticAxes: [],
+      budgetIncluded: true,
+      sortOrder: 0,
     });
     expect(response.ok()).toBe(true);
     return (await response.json()) as { id: string };
@@ -64,28 +63,13 @@ for (const [mode, search] of [
   });
 }
 
-test('category tree passes accessibility and layout audits at 360 px', async ({
-  browser,
-  page,
-}) => {
-  const context = await browser.newContext({
-    baseURL: test.info().project.use.baseURL,
-    ignoreHTTPSErrors: true,
-    storageState: await page.context().storageState(),
-    viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
-    locale: 'fr-FR',
-  });
-  const phone = await context.newPage();
-  try {
+test('category tree passes accessibility and layout audits at 360 px', async ({ browser }) => {
+  await withViewport(browser, { width: 360, height: 740, touch: true }, async (phone) => {
     await openCategories(phone, '');
     await auditAccessibility(phone);
     expect(await auditLayout(phone, true)).toEqual([]);
     expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-  } finally {
-    await context.close();
-  }
+  });
 });

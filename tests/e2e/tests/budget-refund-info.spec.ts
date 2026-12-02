@@ -1,21 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { withViewport } from './support/context';
+import { expect, test } from './support/test';
 import { settled } from './support/page';
-import { ownerStorageState } from './support/session';
 
 for (const width of [360, 1280]) {
   test(`refund information precedes the amount in the budget at ${width}px`, async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      baseURL: process.env.E2E_BASE_URL ?? 'https://localhost:8443',
-      ignoreHTTPSErrors: true,
-      storageState: ownerStorageState,
-      viewport: { width, height: 800 },
-      hasTouch: width === 360,
-      isMobile: width === 360,
-    });
-    try {
-      const page = await context.newPage();
+    await withViewport(browser, { width, height: 800, touch: width === 360 }, async (page) => {
       await page.route('**/api/v1/reports/monthly/ledger/expense/*/movements**', (route) =>
         route.fulfill({
           json: {
@@ -58,8 +49,6 @@ for (const width of [360, 1280]) {
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
       await expect(info).toBeFocused();
-    } finally {
-      await context.close();
-    }
+    });
   });
 }

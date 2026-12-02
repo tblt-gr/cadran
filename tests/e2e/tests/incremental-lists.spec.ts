@@ -1,4 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { instrument, instrumentPage } from './support/list-fixtures';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { settled } from './support/page';
@@ -25,31 +27,12 @@ async function instruments(page: Page, total: number, failure?: 409 | 503) {
         return;
       }
       const start = (number - 1) * 20;
-      const items = Array.from(
-        { length: Math.max(0, Math.min(20, total - start)) },
-        (_, offset) => ({
-          id: `00000000-0000-7000-8000-${String(start + offset + 1).padStart(12, '0')}`,
-          name: `PTF016 instrument ${start + offset + 1}`,
-          isin: null,
-          ticker: `T${start + offset}`,
-          venueMic: null,
-          instrumentType: 'ETF',
-          assetClass: 'EQUITY',
-          region: 'WORLD',
-          currencyCode: 'EUR',
-          quantityPrecision: 6,
-          pricePrecision: 4,
-          source: 'MANUAL',
-          reviewed: true,
-          reviewedAt: '2026-01-01T00:00:00Z',
-          status: 'ACTIVE',
-          used: false,
-          version: 1,
-        }),
+      const items = Array.from({ length: Math.max(0, Math.min(20, total - start)) }, (_, offset) =>
+        instrument(start + offset, { name: `PTF016 instrument ${start + offset + 1}` }),
       );
       await route.fulfill({
         headers: { 'X-List-Revision': revision },
-        json: { items, page: number, pageSize: 20, total },
+        json: instrumentPage(items, number, total),
       });
     },
   );
