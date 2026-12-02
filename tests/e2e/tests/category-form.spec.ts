@@ -29,11 +29,13 @@ test('creates a coloured category with an icon from both tabs with the keyboard 
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByRole('tab', { name: 'Apparence' })).toBeFocused();
 
-  // Into the colour group on its checked radio, then one arrow to the first swatch.
+  // Into the colour row on No colour, then the native selector.
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('radio', { name: 'Sans couleur' })).toBeFocused();
-  await page.keyboard.press('ArrowRight');
-  await expect(dialog.getByRole('radio', { name: 'Rouge' })).toBeChecked();
+  await page.keyboard.press('Tab');
+  const colour = dialog.getByLabel('Sélecteur de couleur');
+  await expect(colour).toBeFocused();
+  await colour.fill('#e5484d');
   // Search, then the icon group.
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('searchbox')).toBeFocused();
@@ -73,9 +75,7 @@ test('keeps the Appearance tab accessible and touch sized at 360px', async ({ br
     const page = await context.newPage();
     const dialog = await openCreation(page);
     await dialog.getByRole('tab', { name: 'Apparence' }).click();
-    // The custom choice also shows the native control and the hex field.
-    await dialog.getByText('Couleur personnalisée', { exact: true }).click();
-    await expect(dialog.getByRole('textbox', { name: 'Code couleur' })).toBeVisible();
+    await expect(dialog.getByLabel('Sélecteur de couleur')).toBeVisible();
     await dialog.evaluate((element) => element.setAttribute('data-touch-audit', ''));
     expect(await auditLayout(page, true, '[data-touch-audit]')).toEqual([]);
     await expect(dialog.getByRole('status', { name: 'Aperçu de la catégorie' })).toBeInViewport();

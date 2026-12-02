@@ -14,21 +14,21 @@
   font-size: var(--font-size-label);
 }
 
-.swatches {
+.row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--spacing-2);
 }
 
 .cell {
-  /* Anchors the visually hidden radio inside its own cell. */
+  /* Anchors the selected mark and the visually hidden radio inside their own cell. */
   position: relative;
   display: flex;
   cursor: pointer;
 }
 
 .box {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -40,84 +40,45 @@
   color: var(--text-secondary);
   background: var(--bg-surface-2);
   font-size: var(--font-size-label);
-  gap: var(--spacing-1-5);
 }
 
-/* The dot carries a margin for a following label; inside a swatch the gap already spaces it. */
-.box [data-color-dot] {
-  margin-right: var(--spacing-none);
+.native {
+  width: 3rem;
+  min-height: max(var(--control-height), 2.25rem);
+  padding: var(--spacing-1);
+  border: var(--border-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface-2);
+  cursor: pointer;
 }
 
-/* The selected mark is a drawn check plus a border, never the colour alone. It sits over the
-   padding, so selecting moves nothing and the dot stays centred. */
+/* The selected mark is a drawn check plus a border, never the colour alone. */
 .mark {
   position: absolute;
   top: var(--spacing-0-5);
   right: var(--spacing-0-5);
   display: flex;
   visibility: hidden;
+  pointer-events: none;
+}
+
+.cell input:checked + .box,
+.cell[data-selected] .native {
+  border-color: var(--accent);
 }
 
 .cell input:checked + .box {
-  border-color: var(--accent);
   color: var(--text-primary);
   background: var(--accent-soft);
 }
 
-.cell input:checked + .box .mark {
+.cell input:checked + .box .mark,
+.cell[data-selected] .mark {
   visibility: visible;
 }
 
-.cell input:focus-visible + .box {
+.cell input:focus-visible + .box,
+.native:focus-visible {
   outline: var(--outline-focus);
   outline-offset: var(--outline-offset-focus);
-}
-
-.custom {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-3);
-}
-
-.custom label {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-label);
-  gap: var(--spacing-1-5);
-}
-
-.custom input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-height);
-  padding: var(--spacing-2) var(--spacing-3);
-  border: var(--border-line-subtle);
-  border-radius: var(--radius-control);
-  color: var(--text-primary);
-  background: var(--bg-surface-2);
-}
-
-.custom input[type='color'] {
-  padding: var(--spacing-1);
-}
-
-.custom input[aria-invalid='true'] {
-  border-color: var(--negative);
-}
-
-.hint,
-.error {
-  margin: var(--spacing-none);
-  font-size: var(--font-size-label);
-  line-height: var(--line-height-body);
-}
-
-.hint {
-  color: var(--text-secondary);
-}
-
-.error {
-  color: var(--negative);
 }

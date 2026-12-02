@@ -104,3 +104,8 @@
 .hint:empty {
   display: none;
 }
+
+.cell label {
+  display: block;
+  cursor: pointer;
+}

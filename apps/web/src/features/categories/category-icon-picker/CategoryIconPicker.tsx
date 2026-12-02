@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Tooltip } from '@/components/ui/tooltip/Tooltip';
 import { CATEGORY_ICONS, categoryIcon } from '@/features/categories/category-icons';
 import styles from './CategoryIconPicker.module.css';
 
@@ -61,41 +62,51 @@ export function CategoryIconPicker({ errorId, onChange, value }: CategoryIconPic
       {unknown ? <p className={styles.hint}>{t('categories.identity.unknownIcon')}</p> : null}
 
       <div className={styles.catalogue}>
-        <label className={`${styles.cell} ${styles.clear}`}>
-          <input
-            aria-describedby={errorId}
-            checked={value === ''}
-            className="sr-only"
-            data-field="icon"
-            name={id}
-            onChange={() => onChange('')}
-            type="radio"
-          />
-          <span className={styles.box}>{t('categories.identity.noIcon')}</span>
-        </label>
-
-        {icons.map((icon) => (
-          <label className={styles.cell} key={icon.key}>
+        <Tooltip
+          className={`${styles.cell} ${styles.clear}`}
+          label={t('categories.identity.noIcon')}
+        >
+          <label>
             <input
-              checked={value === icon.key}
+              aria-describedby={errorId}
+              checked={value === ''}
               className="sr-only"
+              data-field="icon"
               name={id}
-              onChange={() => onChange(icon.key)}
+              onChange={() => onChange('')}
               type="radio"
             />
-            <span className={styles.box}>
-              <svg
-                aria-hidden="true"
-                className={styles.glyph}
-                focusable="false"
-                viewBox="0 0 24 24"
-              >
-                <path d={icon.path} />
-              </svg>
-            </span>
-            <span className="sr-only">{t(`categories.identity.icons.${icon.key}`)}</span>
+            <span className={styles.box}>{t('categories.identity.noIcon')}</span>
           </label>
-        ))}
+        </Tooltip>
+
+        {icons.map((icon) => {
+          const name = t(`categories.identity.icons.${icon.key}`);
+          return (
+            <Tooltip className={styles.cell} key={icon.key} label={name}>
+              <label>
+                <input
+                  checked={value === icon.key}
+                  className="sr-only"
+                  name={id}
+                  onChange={() => onChange(icon.key)}
+                  type="radio"
+                />
+                <span className={styles.box}>
+                  <svg
+                    aria-hidden="true"
+                    className={styles.glyph}
+                    focusable="false"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d={icon.path} />
+                  </svg>
+                </span>
+                <span className="sr-only">{name}</span>
+              </label>
+            </Tooltip>
+          );
+        })}
       </div>
 
       <p className={styles.hint} role="status">

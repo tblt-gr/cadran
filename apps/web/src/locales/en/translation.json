@@ -1519,7 +1519,6 @@
     "validation": {
       "label": "The label must be between 1 and 80 characters.",
       "icon": "Choose an icon from the catalog or \"No icon\".",
-      "color": "Use a color in #RRGGBB format, with six hexadecimal digits.",
       "order": "The order must be an integer between 0 and 32767."
     },
     "errors": {
@@ -1536,9 +1535,6 @@
       "emptyLabel": "Your category",
       "noColor": "No color",
       "noIcon": "No icon",
-      "customColor": "Custom color",
-      "hex": "Color code",
-      "colorHelp": "Format #RRGGBB.",
       "searchIcons": "Search for an icon",
       "noMatches": "No icon matches this search.",
       "unknownIcon": "This former icon is no longer available. Choose an icon from the catalog or \"No icon\".",
@@ -1619,19 +1615,7 @@
       },
       "iconMatches_one": "{{count}} icon available.",
       "iconMatches_other": "{{count}} icons available.",
-      "nativeColor": "Color picker",
-      "swatches": {
-        "red": "Red",
-        "orange": "Orange",
-        "amber": "Amber",
-        "green": "Green",
-        "teal": "Teal",
-        "cyan": "Cyan",
-        "blue": "Blue",
-        "purple": "Purple",
-        "pink": "Pink",
-        "gray": "Gray"
-      }
+      "nativeColor": "Color picker"
     },
     "empty": {
       "title": "No categories",

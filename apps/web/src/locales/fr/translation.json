@@ -1519,7 +1519,6 @@
     "validation": {
       "label": "Le libellé doit contenir entre 1 et 80 caractères.",
       "icon": "Choisissez une icône du catalogue ou « Sans icône ».",
-      "color": "Utilisez une couleur au format #RRGGBB, avec six chiffres hexadécimaux.",
       "order": "L’ordre doit être un entier compris entre 0 et 32767."
     },
     "errors": {
@@ -1536,9 +1535,6 @@
       "emptyLabel": "Votre catégorie",
       "noColor": "Sans couleur",
       "noIcon": "Sans icône",
-      "customColor": "Couleur personnalisée",
-      "hex": "Code couleur",
-      "colorHelp": "Format #RRGGBB.",
       "searchIcons": "Rechercher une icône",
       "noMatches": "Aucune icône ne correspond à cette recherche.",
       "unknownIcon": "Cette ancienne icône n’est plus disponible. Choisissez une icône du catalogue ou « Sans icône ».",
@@ -1619,19 +1615,7 @@
       },
       "iconMatches_one": "{{count}} icône disponible.",
       "iconMatches_other": "{{count}} icônes disponibles.",
-      "nativeColor": "Sélecteur de couleur",
-      "swatches": {
-        "red": "Rouge",
-        "orange": "Orange",
-        "amber": "Ambre",
-        "green": "Vert",
-        "teal": "Sarcelle",
-        "cyan": "Cyan",
-        "blue": "Bleu",
-        "purple": "Violet",
-        "pink": "Rose",
-        "gray": "Gris"
-      }
+      "nativeColor": "Sélecteur de couleur"
     },
     "empty": {
       "title": "Aucune catégorie",
