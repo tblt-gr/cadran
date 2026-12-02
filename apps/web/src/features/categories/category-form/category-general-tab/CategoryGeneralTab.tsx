@@ -116,7 +116,7 @@ export function CategoryGeneralTab({
             <small id={`${errorId}-order`}>{t('categories.validation.order')}</small>
           ) : null}
         </label>
-        <div data-span="full">
+        <div className={styles.axes} data-span="full">
           <CategoryAxesField
             onToggle={(axis) => onAxesChange(toggleAxis(axes, axis))}
             value={axes}

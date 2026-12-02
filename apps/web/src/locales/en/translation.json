@@ -1519,7 +1519,8 @@
     "validation": {
       "label": "The label must be between 1 and 80 characters.",
       "icon": "Choose an icon from the catalog or \"No icon\".",
-      "order": "The order must be an integer between 0 and 32767."
+      "order": "The order must be an integer between 0 and 32767.",
+      "color": "Enter a color as #RRGGBB or leave the field empty."
     },
     "errors": {
       "conflict": "This label is already used at the same level, or the category was changed elsewhere. Reload and try again.",
@@ -1615,7 +1616,8 @@
       },
       "iconMatches_one": "{{count}} icon available.",
       "iconMatches_other": "{{count}} icons available.",
-      "nativeColor": "Color picker"
+      "nativeColor": "Color picker",
+      "hexColor": "Hex code"
     },
     "empty": {
       "title": "No categories",

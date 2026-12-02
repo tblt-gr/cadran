@@ -127,10 +127,44 @@ describe('CategoryForm identity', () => {
     openTab('Apparence');
     fireEvent.click(screen.getByRole('radio', { name: 'Sans couleur' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Sans icône' }));
-    expect(within(preview).getByText('Sans couleur · Sans icône')).toBeTruthy();
+    expect(within(preview).getByText('Sans couleur · Sans icône').className).toBe('sr-only');
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ color: null, icon: null }));
   });
+
+  it('saves a typed hexadecimal code in the canonical format', () => {
+    const onSubmit = form();
+    openTab('Apparence');
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Code hexadécimal' }), {
+      target: { value: '#bada55' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ color: '#BADA55' }));
+  });
+
+  it.each(['#12', 'BADA55', '#GGGGGG', '#1234567'])(
+    'blocks the invalid code %s, selects Appearance and focuses the field',
+    (code) => {
+      const onSubmit = form();
+      openTab('Apparence');
+      const field = screen.getByRole('textbox', { name: 'Code hexadécimal' });
+      fireEvent.change(field, { target: { value: code } });
+      expect(screen.queryByRole('alert')).toBeNull();
+      openTab('Général');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(screen.getByRole('tab', { name: 'Apparence' }).getAttribute('aria-selected')).toBe(
+        'true',
+      );
+      expect(document.activeElement).toBe(field);
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+      expect(screen.getByRole('alert').textContent).toContain('#RRGGBB');
+    },
+  );
 
   it('requires an explicit repair of an unknown historical icon before saving', () => {
     const onSubmit = form({ ...category, icon: 'old-unavailable-key' });

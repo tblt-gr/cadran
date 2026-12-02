@@ -10,6 +10,7 @@ interface CategoryAppearanceTabProps {
   /** Absent when creating: there is nothing inherited to announce yet. */
   category?: Category;
   color: string;
+  colorInvalid: boolean;
   icon: string;
   iconInvalid: boolean;
   onColorChange: (color: string) => void;
@@ -20,6 +21,7 @@ interface CategoryAppearanceTabProps {
 export function CategoryAppearanceTab({
   category,
   color,
+  colorInvalid,
   icon,
   iconInvalid,
   onColorChange,
@@ -27,11 +29,21 @@ export function CategoryAppearanceTab({
 }: CategoryAppearanceTabProps) {
   const { t } = useTranslation();
   const errorId = useId();
+  const colorErrorId = useId();
   const inheritedIcon = categoryIcon(category?.effectiveIcon);
 
   return (
     <div className={styles.appearance}>
-      <CategoryColorPicker onChange={onColorChange} value={color} />
+      <CategoryColorPicker
+        errorId={colorInvalid ? colorErrorId : undefined}
+        onChange={onColorChange}
+        value={color}
+      />
+      {colorInvalid ? (
+        <p className={styles.error} id={colorErrorId} role="alert">
+          {t('categories.validation.color')}
+        </p>
+      ) : null}
       {color === '' && category?.color === null && category.effectiveColor ? (
         <p className={styles.hint}>
           {t('categories.tree.inherits', { color: category.effectiveColor })}

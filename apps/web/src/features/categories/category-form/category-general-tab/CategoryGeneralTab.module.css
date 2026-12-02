@@ -5,3 +5,9 @@
   font-size: var(--font-size-body);
   gap: var(--spacing-2);
 }
+
+.axes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}

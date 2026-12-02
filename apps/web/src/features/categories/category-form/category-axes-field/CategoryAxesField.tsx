@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TitledBox } from '@/components/ui/titled-box/TitledBox';
 import { ANALYTIC_AXES, type AnalyticAxis } from '@/features/categories/category-axes';
 import styles from './CategoryAxesField.module.css';
 
@@ -22,8 +23,11 @@ export function CategoryAxesField({ legend, onToggle, value }: CategoryAxesField
   const hinted = legend === undefined;
 
   return (
-    <fieldset aria-describedby={hinted ? hintId : undefined} className={styles.axes}>
-      <legend>{legend ?? t('categories.fields.axes')}</legend>
+    <TitledBox
+      aria-describedby={hinted ? hintId : undefined}
+      className={styles.axes}
+      title={legend ?? t('categories.fields.axes')}
+    >
       {hinted ? (
         <p className={styles.hint} id={hintId}>
           {t('categories.fields.axesHint')}
@@ -44,6 +48,6 @@ export function CategoryAxesField({ legend, onToggle, value }: CategoryAxesField
           ))}
         </div>
       ))}
-    </fieldset>
+    </TitledBox>
   );
 }
