@@ -42,6 +42,29 @@
   font-size: var(--font-size-label);
 }
 
+.hex {
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  gap: var(--spacing-2);
+}
+
+.hex input {
+  width: 8rem;
+  min-height: max(var(--control-height), 2.25rem);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-line-strong);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--bg-surface-2);
+  font-family: var(--font-family-mono);
+}
+
+.hex input[aria-invalid='true'] {
+  border-color: var(--negative);
+}
+
 .native {
   width: 3rem;
   min-height: max(var(--control-height), 2.25rem);
@@ -78,7 +101,8 @@
 }
 
 .cell input:focus-visible + .box,
-.native:focus-visible {
+.native:focus-visible,
+.hex input:focus-visible {
   outline: var(--outline-focus);
   outline-offset: var(--outline-offset-focus);
 }

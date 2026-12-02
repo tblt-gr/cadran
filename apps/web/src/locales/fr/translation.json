@@ -1519,7 +1519,8 @@
     "validation": {
       "label": "Le libellé doit contenir entre 1 et 80 caractères.",
       "icon": "Choisissez une icône du catalogue ou « Sans icône ».",
-      "order": "L’ordre doit être un entier compris entre 0 et 32767."
+      "order": "L’ordre doit être un entier compris entre 0 et 32767.",
+      "color": "Saisissez une couleur au format #RRGGBB ou laissez le champ vide."
     },
     "errors": {
       "conflict": "Ce libellé est déjà utilisé au même niveau ou la catégorie a été modifiée ailleurs. Rechargez puis réessayez.",
@@ -1615,7 +1616,8 @@
       },
       "iconMatches_one": "{{count}} icône disponible.",
       "iconMatches_other": "{{count}} icônes disponibles.",
-      "nativeColor": "Sélecteur de couleur"
+      "nativeColor": "Sélecteur de couleur",
+      "hexColor": "Code hexadécimal"
     },
     "empty": {
       "title": "Aucune catégorie",

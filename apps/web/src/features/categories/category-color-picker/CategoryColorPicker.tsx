@@ -8,15 +8,20 @@ import styles from './CategoryColorPicker.module.css';
 const NEUTRAL_START = '#808080';
 
 interface CategoryColorPickerProps {
+  /** Set once a submit was refused: the id of the message that explains why. */
+  errorId?: string;
   onChange: (value: string) => void;
   value: string;
 }
 
-/** "No colour" is a native radio and the colour a native input, so the keyboard needs no handler. */
-export function CategoryColorPicker({ onChange, value }: CategoryColorPickerProps) {
+/**
+ * "No colour" is a native radio and the colour two native inputs, so the keyboard needs no handler.
+ * `value` is what was typed: it may be incomplete until the form refuses it.
+ */
+export function CategoryColorPicker({ errorId, onChange, value }: CategoryColorPickerProps) {
   const { t } = useTranslation();
   const id = useId();
-  const hasColor = value !== '';
+  const color = canonicalCategoryColor(value);
 
   return (
     <fieldset className={styles.picker}>
@@ -25,7 +30,7 @@ export function CategoryColorPicker({ onChange, value }: CategoryColorPickerProp
       <div className={styles.row}>
         <label className={styles.cell}>
           <input
-            checked={!hasColor}
+            checked={value === ''}
             className="sr-only"
             name={id}
             onChange={() => onChange('')}
@@ -39,17 +44,31 @@ export function CategoryColorPicker({ onChange, value }: CategoryColorPickerProp
           </span>
         </label>
 
-        <label className={styles.cell} data-selected={hasColor ? '' : undefined}>
+        <label className={styles.cell} data-selected={color ? '' : undefined}>
           <input
             aria-label={t('categories.identity.nativeColor')}
             className={styles.native}
             onChange={(event) => onChange(event.target.value.toUpperCase())}
             type="color"
-            value={canonicalCategoryColor(value) ?? NEUTRAL_START}
+            value={color ?? NEUTRAL_START}
           />
           <span className={styles.mark} data-selected-mark>
             <Icon name="check-circle" size={12} />
           </span>
+        </label>
+
+        <label className={styles.hex}>
+          <span>{t('categories.identity.hexColor')}</span>
+          <input
+            aria-describedby={errorId}
+            aria-invalid={errorId ? true : undefined}
+            autoComplete="off"
+            data-field="color"
+            onChange={(event) => onChange(event.target.value.trim())}
+            placeholder="#RRGGBB"
+            spellCheck={false}
+            value={value}
+          />
         </label>
       </div>
     </fieldset>

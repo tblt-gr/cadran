@@ -10,6 +10,7 @@ import type {
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { categoryIcon } from '@/features/categories/category-icons';
 import { CategoryIdentityPreview } from '@/features/categories/category-identity-preview/CategoryIdentityPreview';
 import type { CategoryErrorKind } from '@/features/categories/categoryError';
@@ -56,6 +57,7 @@ export function CategoryForm({
   const parsedOrder = Number.parseInt(sortOrder, 10);
   const labelInvalid = cleanLabel.length < 1 || [...cleanLabel].length > 80;
   const orderInvalid = !/^\d{1,5}$/.test(sortOrder) || parsedOrder < 0 || parsedOrder > 32767;
+  const colorInvalid = color !== '' && !canonicalCategoryColor(color);
   const iconInvalid = icon !== '' && !categoryIcon(icon);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -65,6 +67,7 @@ export function CategoryForm({
       [
         ['label', 'general', labelInvalid],
         ['order', 'general', orderInvalid],
+        ['color', 'appearance', colorInvalid],
         ['icon', 'appearance', iconInvalid],
       ] as const
     ).find(([, , failed]) => failed);
@@ -151,6 +154,7 @@ export function CategoryForm({
               <CategoryAppearanceTab
                 category={category}
                 color={color}
+                colorInvalid={showErrors && colorInvalid}
                 icon={icon}
                 iconInvalid={showErrors && iconInvalid}
                 onColorChange={setColor}

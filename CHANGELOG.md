@@ -8,6 +8,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Changed
 
+- The category form accepts a hexadecimal colour again and shows a cleaner preview.
 - Budget pages are now served under /budget; old links redirect.
 - The category form separates general settings from appearance and offers colour swatches.
 - The category colour is now a single selector with a No colour choice, and icons show their name on hover.

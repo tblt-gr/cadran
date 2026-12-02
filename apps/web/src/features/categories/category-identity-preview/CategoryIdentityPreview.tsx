@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { TitledBox } from '@/components/ui/titled-box/TitledBox';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { categoryIcon } from '@/features/categories/category-icons';
 import { CategoryIdentity } from '@/features/categories/category-identity/CategoryIdentity';
-import styles from './CategoryIdentityPreview.module.css';
 
 interface CategoryIdentityPreviewProps {
   color: string;
@@ -21,16 +21,17 @@ export function CategoryIdentityPreview({ color, icon, label }: CategoryIdentity
     : t(icon ? 'categories.identity.unknownPreview' : 'categories.identity.noIcon');
 
   return (
-    <div aria-label={t('categories.identity.preview')} className={styles.preview} role="status">
-      <span className={styles.heading}>{t('categories.identity.preview')}</span>
-      <CategoryIdentity
-        color={color}
-        icon={icon}
-        label={label || t('categories.identity.emptyLabel')}
-      />
-      <small>
-        {colorLabel} · {iconLabel}
-      </small>
-    </div>
+    <TitledBox title={t('categories.identity.preview')}>
+      <div aria-label={t('categories.identity.preview')} role="status">
+        <CategoryIdentity
+          color={color}
+          icon={icon}
+          label={label || t('categories.identity.emptyLabel')}
+        />
+        <span className="sr-only">
+          {colorLabel} · {iconLabel}
+        </span>
+      </div>
+    </TitledBox>
   );
 }

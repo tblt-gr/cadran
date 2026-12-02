@@ -29,13 +29,20 @@ test('creates a coloured category with an icon from both tabs with the keyboard 
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByRole('tab', { name: 'Apparence' })).toBeFocused();
 
-  // Into the colour row on No colour, then the native selector.
+  // Into the colour row on No colour, the native selector, then the hex field.
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('radio', { name: 'Sans couleur' })).toBeFocused();
   await page.keyboard.press('Tab');
   const colour = dialog.getByLabel('Sélecteur de couleur');
   await expect(colour).toBeFocused();
-  await colour.fill('#e5484d');
+  await colour.fill('#3e63dd');
+  await page.keyboard.press('Tab');
+  const hex = dialog.getByRole('textbox', { name: 'Code hexadécimal' });
+  await expect(hex).toBeFocused();
+  await expect(hex).toHaveValue('#3E63DD');
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('#e5484d');
+  await expect(colour).toHaveValue('#e5484d');
   // Search, then the icon group.
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('searchbox')).toBeFocused();
@@ -43,9 +50,9 @@ test('creates a coloured category with an icon from both tabs with the keyboard 
   await expect(dialog.getByRole('radio', { name: 'Sans icône' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(dialog.getByRole('radio', { name: 'Couverts' })).toBeChecked();
-  await expect(dialog.getByRole('status', { name: 'Aperçu de la catégorie' })).toContainText(
-    '#E5484D · Couverts',
-  );
+  // Colour and icon names are only there for assistive technology.
+  const preview = dialog.getByRole('status', { name: 'Aperçu de la catégorie' });
+  await expect(preview.locator('.sr-only')).toHaveText('#E5484D · Couverts');
 
   const save = dialog.getByRole('button', { name: 'Enregistrer' });
   await page.keyboard.press('Tab');
