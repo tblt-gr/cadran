@@ -9,12 +9,36 @@
 #      and after, and every refusal (wrong identity, truncated file, modified
 #      checksum, future schema, missing CONFIRM, directory or symlink FILE).
 #
-# The database under test is cadran_test<TEST_TOKEN>, never the development
-# database. Run from anywhere; needs Docker, GNU date and make.
+# It only touches the disposable stack cadran_check (override: CADRAN_CHECK_STACK):
+# its own compose project, network, volumes, containers and secrets in
+# var/check-secrets, all removed on exit. The database under test is
+# cadran_test<TEST_TOKEN>. Run from anywhere; needs Docker, flock, GNU date and make.
 set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 cd "$repo_root"
+
+refuse() {
+    printf 'check-backup-restore: %s\n' "$1" >&2
+    exit 1
+}
+
+# An exported personal-stack setting is a sign the command is aimed at the wrong installation.
+[ "${CADRAN_STACK:-cadran_check}" != cadran ] || refuse 'refusing to run with CADRAN_STACK=cadran'
+stack=${CADRAN_CHECK_STACK:-cadran_check}
+case $stack in
+    cadran) refuse 'refusing to target the personal stack cadran' ;;
+    cadran_?*) ;;
+    *) refuse 'the check stack must be named cadran_<suffix>' ;;
+esac
+case ${stack#cadran_} in
+    *[!a-z0-9]*) refuse 'the check stack must be named cadran_<suffix>' ;;
+esac
+# compose.yaml and scripts/backup.sh both name their resources from these two variables.
+export CADRAN_STACK="$stack"
+export CADRAN_SECRETS_DIR=./var/check-secrets
+secrets_dir=$repo_root/var/check-secrets
+compose="docker compose --project-name $stack --env-file .env.example"
 
 scratch=$(mktemp -d)
 chmod 700 "$scratch"
@@ -35,18 +59,15 @@ assert_equal() {
 }
 
 cleanup() {
-    if [ -n "${database_created:-}" ]; then
-        run_tools doctrine:database:drop --force --if-exists --no-interaction >/dev/null 2>&1 || true
-    fi
-    rm -rf "$scratch"
+    docker rm --force "${stack}_backup_run" >/dev/null 2>&1 || true
+    $compose down --volumes --remove-orphans >/dev/null 2>&1 ||
+        printf 'check-backup-restore: could not remove the stack %s\n' "$stack" >&2
+    rm -rf -- "$secrets_dir" "$scratch"
 }
 trap cleanup EXIT
-
-compose_env=.env.example
-if [ -f .env.local ]; then
-    compose_env=.env.local
-fi
-compose="docker compose --env-file $compose_env"
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 
 # --- 1. Retention on dummy names --------------------------------------------
 
@@ -200,8 +221,8 @@ if CADRAN_BACKUP_DIR="$repo_root" $backup_script prune --dry-run >/dev/null 2>&1
     fail 'the repository root must be refused as backup directory'
 fi
 
-# Only the untouched default directory is created on demand.
-if [ ! -e "$repo_root/backups" ] && ! grep -q '^CADRAN_BACKUP_DIR=' .env.local 2>/dev/null; then
+# Only the untouched default directory is created on demand. Skipped on a configured installation.
+if [ ! -e "$repo_root/backups" ] && [ ! -e "$repo_root/.env.local" ]; then
     env -u CADRAN_BACKUP_DIR $backup_script health >/dev/null
     assert_equal 'default backup directory is created with mode 700' 700 "$(stat -c %a "$repo_root/backups")"
     rmdir "$repo_root/backups"
@@ -226,12 +247,12 @@ run_tools() {
     docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
         --env APP_ENV=test --env "TEST_TOKEN=${TEST_TOKEN}" \
         --mount "type=bind,source=$repo_root,target=/workspace" --workdir /workspace \
-        --network cadran_internal \
-        --mount "type=bind,source=$repo_root/var/docker-secrets/db_password,target=/run/secrets/db_password,readonly" \
+        --network "${stack}_internal" \
+        --mount "type=bind,source=$secrets_dir/db_password,target=/run/secrets/db_password,readonly" \
         cadran_tools:local php apps/api/bin/console --no-debug --env=test "$@"
 }
 
-sh scripts/init-local.sh
+CADRAN_SECRETS_DIR=var/check-secrets sh scripts/init-local.sh
 make tools >/dev/null
 # A clean checkout has no vendor/ directory: install it like make install does.
 docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
@@ -245,7 +266,6 @@ TEST_TOKEN=backupcheck
 export TEST_TOKEN
 CADRAN_DB_NAME="cadran_test$TEST_TOKEN"
 export CADRAN_DB_NAME
-database_created=1
 tools_step doctrine:database:drop --force --if-exists --no-interaction
 tools_step doctrine:database:create --no-interaction
 tools_step doctrine:migrations:migrate --no-interaction --allow-no-migration
@@ -389,11 +409,10 @@ if [ "$(sql "$CADRAN_DB_NAME" 'SELECT count(*) FROM identity_workspaces')" = 0 ]
 fi
 
 counts_before=$(table_counts)
-preexisting_previous=$(previous_databases)
 pre_restore_files() { find "$backups" -maxdepth 1 -name '*-pre-restore.dump.age' | wc -l | tr -d ' '; }
 
-verify_output=$(make --no-print-directory db-backup-verify FILE="$dump" IDENTITY="$identity" 2>&1) ||
-    fail "db-backup-verify failed: $(printf '%s' "$verify_output" | tail -n 5)"
+verify_output=$(env FILE="$dump" IDENTITY="$identity" $backup_script verify 2>&1) ||
+    fail "backup verification failed: $(printf '%s' "$verify_output" | tail -n 5)"
 case $verify_output in *'verified'*) ;; *) fail 'verify must report success' ;; esac
 if printf '%s' "$verify_output" | grep -Eq 'Version20[0-9]{12}|AGE-SECRET-KEY|PGDMP'; then
     fail 'verify output leaks a value'
@@ -403,16 +422,16 @@ assert_equal 'verification leaves the live database untouched' "$counts_before" 
 
 # Plain SQL export (DOC-002): readable without Cadran, mode 600, never overwritten, silent on content.
 sql_out="$scratch/export.sql"
-export_output=$(make --no-print-directory db-export-sql FILE="$dump" IDENTITY="$identity" OUT="$sql_out" 2>&1) ||
-    fail "db-export-sql failed: $(printf '%s' "$export_output" | tail -n 5)"
+export_output=$(env FILE="$dump" IDENTITY="$identity" OUT="$sql_out" $backup_script export-sql 2>&1) ||
+    fail "SQL export failed: $(printf '%s' "$export_output" | tail -n 5)"
 assert_equal 'exported SQL mode is 600' 600 "$(stat -c %a "$sql_out")"
 grep -q 'CREATE TABLE public.identity_workspaces' "$sql_out" || fail 'exported SQL lacks the workspace table'
 grep -q '^COPY public.identity_workspaces' "$sql_out" || fail 'exported SQL lacks the workspace rows'
 if printf '%s' "$export_output" | grep -Eq 'CREATE TABLE|Backup check|AGE-SECRET-KEY|PGDMP'; then
     fail 'export output leaks a value'
 fi
-if make --no-print-directory db-export-sql FILE="$dump" IDENTITY="$identity" OUT="$sql_out" >/dev/null 2>&1; then
-    fail 'db-export-sql must refuse an existing OUT'
+if env FILE="$dump" IDENTITY="$identity" OUT="$sql_out" $backup_script export-sql >/dev/null 2>&1; then
+    fail 'export-sql must refuse an existing OUT'
 fi
 assert_equal 'a refused export keeps the existing file' 600 "$(stat -c %a "$sql_out")"
 rm -f "$sql_out"
@@ -468,7 +487,7 @@ expect_refusal 'malformed schemaVersion' 'manifest' verify_env "$injected" "$ide
 
 expect_refusal 'missing CONFIRM' 'CONFIRM=restore-cadran' env FILE="$dump" IDENTITY="$identity" $backup_script restore
 expect_refusal 'wrong CONFIRM' 'CONFIRM=restore-cadran' restore_env "$dump" "$identity" 'yes'
-expect_refusal 'make without CONFIRM' 'CONFIRM=restore-cadran' make --no-print-directory db-restore FILE="$dump" IDENTITY="$identity"
+expect_refusal 'precheck without CONFIRM' 'CONFIRM=restore-cadran' env FILE="$dump" IDENTITY="$identity" $backup_script restore-precheck
 
 dir_file="$scratch/dirfile/cadran-20260101-000000-manual.dump.age"
 mkdir -p "$dir_file"
@@ -508,22 +527,22 @@ database_exists cadran_restore_check && fail 'a refusal left cadran_restore_chec
 database_exists cadran_restore_new && fail 'a refusal left cadran_restore_new behind'
 assert_equal 'refusals take no pre-restore backup' 0 "$(pre_restore_files)"
 assert_equal 'refusals leave the live database untouched' "$counts_before" "$(table_counts)"
-assert_equal 'refusals rename nothing' "$preexisting_previous" "$(previous_databases)"
+assert_equal 'refusals rename nothing' '' "$(previous_databases)"
 
 # Replacement: the live database changes, the restore must bring it back.
 sql "$CADRAN_DB_NAME" 'CREATE TABLE restore_marker (id integer)' >/dev/null
 sql "$CADRAN_DB_NAME" 'TRUNCATE transaction_transactions CASCADE' >/dev/null 2>&1
 sql "$CADRAN_DB_NAME" "INSERT INTO identity_workspaces (id, name, timezone, base_currency, created_at) VALUES (gen_random_uuid(), 'After backup', 'Europe/Paris', 'EUR', now())" >/dev/null
 [ "$counts_before" != "$(table_counts)" ] || fail 'the live database was not modified before the restore'
-restore_output=$(make --no-print-directory db-restore FILE="$dump" IDENTITY="$identity" CONFIRM=restore-cadran 2>&1) ||
-    fail "db-restore failed: $(printf '%s' "$restore_output" | tail -n 8)"
+restore_output=$(env FILE="$dump" IDENTITY="$identity" CONFIRM=restore-cadran $backup_script restore 2>&1) ||
+    fail "restore failed: $(printf '%s' "$restore_output" | tail -n 8)"
 assert_equal 'restore brings the row counts back to the backup state' "$counts_before" "$(table_counts)"
 assert_equal 'restore removes changes made after the backup' 0 \
     "$(sql "$CADRAN_DB_NAME" "SELECT count(*) FROM pg_tables WHERE tablename = 'restore_marker'")"
 assert_equal 'restore takes one pre-restore backup' 1 "$(pre_restore_files)"
 database_exists cadran_restore_check && fail 'cadran_restore_check was left behind after restore'
 database_exists cadran_restore_new && fail 'cadran_restore_new was left behind after restore'
-new_previous=$(previous_databases | grep -vxF -- "$preexisting_previous" || true)
+new_previous=$(previous_databases)
 assert_equal 'restore keeps exactly one previous database' 1 "$(printf '%s' "$new_previous" | grep -c .)"
 case $restore_output in *"$new_previous"*) ;; *) fail 'restore must name the kept previous database' ;; esac
 if printf '%s' "$restore_output" | grep -Eq 'AGE-SECRET-KEY|PGDMP'; then
@@ -550,7 +569,7 @@ until database_exists cadran_restore_new; do
     sleep 0.1
 done
 kill -TERM "$restore_pid" 2>/dev/null || true
-docker kill --signal TERM cadran_backup_run >/dev/null 2>&1 || true
+docker kill --signal TERM "${stack}_backup_run" >/dev/null 2>&1 || true
 interrupted_status=0
 wait "$restore_pid" || interrupted_status=$?
 [ "$interrupted_status" -ne 0 ] || fail 'an interrupted restore must not report success'
@@ -563,8 +582,8 @@ assert_equal 'an interrupted restore keeps the live data' "$counts_after_restore
 # swap then rollback, driven directly: the live data comes back to the pre-swap state.
 tool() {
     docker run --rm --init --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
-        --user "$(id -u):$(id -g)" --network cadran_internal --env "CADRAN_DB_NAME=$CADRAN_DB_NAME" \
-        --mount "type=bind,source=$repo_root/var/docker-secrets/db_password,target=/run/db_password,readonly" \
+        --user "$(id -u):$(id -g)" --network "${stack}_internal" --env "CADRAN_DB_NAME=$CADRAN_DB_NAME" \
+        --mount "type=bind,source=$secrets_dir/db_password,target=/run/db_password,readonly" \
         cadran_backup:local "$@"
 }
 sql "$CADRAN_DB_NAME" 'CREATE TABLE swap_old_marker (id integer)' >/dev/null
@@ -600,20 +619,11 @@ if [ -z "$(previous_databases)" ]; then
     fail 'restore-cleanup without a terminal must not drop anything'
 fi
 all_previous=$(previous_databases)
-if [ -z "$preexisting_previous" ]; then
-    printf 'no\n' | CADRAN_BACKUP_ALLOW_TEST_STDIN=1 $backup_script restore-cleanup >/dev/null 2>&1 || true
-    assert_equal 'an answer other than yes drops nothing' "$all_previous" "$(previous_databases)"
-    printf 'yes\n' | CADRAN_BACKUP_ALLOW_TEST_STDIN=1 $backup_script restore-cleanup >/dev/null ||
-        fail 'restore-cleanup failed'
-    assert_equal 'restore-cleanup drops every kept database' '' "$(previous_databases)"
-else
-    printf 'note: cadran_previous_* databases already exist; the drop is not exercised to keep them\n'
-    for name in $all_previous; do
-        case $name in
-            *) printf '%s\n' "$preexisting_previous" | grep -qxF -- "$name" || sql postgres "DROP DATABASE \"$name\"" >/dev/null ;;
-        esac
-    done
-fi
+printf 'no\n' | CADRAN_BACKUP_ALLOW_TEST_STDIN=1 $backup_script restore-cleanup >/dev/null 2>&1 || true
+assert_equal 'an answer other than yes drops nothing' "$all_previous" "$(previous_databases)"
+printf 'yes\n' | CADRAN_BACKUP_ALLOW_TEST_STDIN=1 $backup_script restore-cleanup >/dev/null ||
+    fail 'restore-cleanup failed'
+assert_equal 'restore-cleanup drops every kept database' '' "$(previous_databases)"
 
 if [ "$failures" -ne 0 ]; then
     printf '%s backup check(s) failed.\n' "$failures" >&2

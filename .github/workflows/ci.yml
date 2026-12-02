@@ -173,7 +173,7 @@ jobs:
           comparison_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           if git diff --quiet "$comparison_base" "$HEAD_SHA" -- \
             docker/backup docker/postgres docker/tools scripts/backup.sh \
-            scripts/ci/check-backup-restore.sh scripts/init-local.sh Makefile compose.yaml \
+            scripts/ci/check-backup-restore.sh scripts/cron-run.sh scripts/init-local.sh Makefile compose.yaml \
             apps/api/migrations .github/workflows/ci.yml; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
