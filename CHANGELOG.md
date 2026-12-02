@@ -8,6 +8,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Changed
 
+- Record scheduled job results in var/log/cron.log, refuse concurrent backup operations and take
+  the pre-restore backup with the application stopped.
 - The category form accepts a hexadecimal colour again and shows a cleaner preview.
 - Budget pages are now served under /budget; old links redirect.
 - The category form separates general settings from appearance and offers colour swatches.

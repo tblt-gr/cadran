@@ -19,8 +19,10 @@
 # CADRAN_STACK (default cadran, else cadran_<suffix>) and CADRAN_SECRETS_DIR (default
 # ./var/docker-secrets) point the script at a disposable stack: network <stack>_internal, container
 # <stack>_backup_run and the secrets of that stack (make restore-drill, OPS-012).
-# One restore at a time is supported per stack: the containers share one name
-# (<stack>_backup_run) and the isolated databases have fixed names.
+# One operation at a time per stack: the containers share one name (<stack>_backup_run) and the
+# isolated databases have fixed names. Every subcommand that starts a container holds an exclusive
+# lock on var/<stack>-backup.lock and refuses to wait for it; health, dir and restore-precheck are
+# read only and take none. The lock needs flock (util-linux).
 # Test-only switches, never needed in normal use:
 #   CADRAN_RESTORE_SKIP_APP=1  do not stop or restart the app service during a
 #                              restore (the CI check restores a throwaway
@@ -105,6 +107,15 @@ resolve_backup_dir() {
     backup_dir=$(CDPATH= cd -P -- "$candidate" && pwd -P)
     [ "$backup_dir" != / ] || die 'the backup directory must not be the filesystem root'
     [ "$backup_dir" != "$repo_root" ] || die 'the backup directory must not be the repository root'
+}
+
+# Held on file descriptor 9 until the process exits. restore calls create in the same process, so
+# it never asks for the lock twice.
+take_lock() {
+    command -v flock > /dev/null 2>&1 || die 'flock is required (util-linux)'
+    mkdir -p -m 700 -- "$repo_root/var"
+    exec 9> "$repo_root/var/${stack}-backup.lock"
+    flock -n 9 || die "another backup operation is already running for stack $stack"
 }
 
 run_container() {
@@ -395,15 +406,8 @@ restore() {
     resolve_backup_dir
     [ -s "$recipient_file" ] || die 'no backup recipient; run make backup-key first'
 
-    printf 'Step 1/4: verifying the backup in an isolated database\n'
+    printf 'Step 1/5: verifying the backup in an isolated database\n'
     restore_container verify || die 'verification failed; the live database was not touched'
-
-    printf 'Step 2/4: taking a pre-restore backup of the live database\n'
-    (
-        LABEL=pre-restore
-        export LABEL
-        create
-    ) || die 'the pre-restore backup failed; the live database was not touched'
 
     swapped=0
     fresh_started=0
@@ -413,15 +417,27 @@ restore() {
     trap 'exit 143' TERM
     trap 'exit 129' HUP
 
-    printf 'Step 3/4: restoring into a new database\n'
-    if [ "${CADRAN_RESTORE_SKIP_APP:-}" != 1 ]; then
+    # Stopped before the pre-restore backup: no write can fall between it and the restored data.
+    if [ "${CADRAN_RESTORE_SKIP_APP:-}" = 1 ]; then
+        printf 'Step 2/5: stopping the application skipped (CADRAN_RESTORE_SKIP_APP=1)\n'
+    else
+        printf 'Step 2/5: stopping the application\n'
         compose stop app > /dev/null || die 'could not stop the app service; the live database was not touched'
         app_stopped=1
     fi
+
+    printf 'Step 3/5: taking a pre-restore backup of the live database\n'
+    (
+        LABEL=pre-restore
+        export LABEL
+        create
+    ) || die 'the pre-restore backup failed; the live database was not touched'
+
+    printf 'Step 4/5: restoring into a new database\n'
     fresh_started=1
     restore_container restore-new || die 'the restore failed; the live database was not touched'
 
-    printf 'Step 4/4: replacing the live database\n'
+    printf 'Step 5/5: replacing the live database\n'
     swap_output=$(admin_container swap) || die 'the replacement failed; the live database was not touched'
     swapped=1
     if [ "${CADRAN_RESTORE_LEAVE_APP_STOPPED:-}" = 1 ]; then
@@ -483,6 +499,9 @@ restore_cleanup() {
 
 command=${1:-}
 [ "$#" -eq 0 ] || shift
+case $command in
+    key | create | prune | verify | export-sql | restore | restore-cleanup) take_lock ;;
+esac
 case $command in
     key) key ;;
     create) create ;;

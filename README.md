@@ -214,6 +214,15 @@ sh scripts/install-cron.sh             # install or replace the block (idempoten
 sh scripts/install-cron.sh --remove    # delete the block
 ```
 
+Each job runs through `scripts/cron-run.sh`, which records its result in `var/log/cron.log`
+(readable by its owner only): one `OK` line with the duration on success, or a `FAIL` line with the
+exit status followed by the last 20 lines of output. Once the file reaches 1 MiB it is moved to
+`cron.log.1`, replacing the previous one.
+
+Only one backup operation runs at a time on a stack: while a backup, prune, verification, export or
+restore is in progress, another one exits at once with "another backup operation is already
+running". This lock needs `flock` (util-linux).
+
 Check the installation with `make doctor`: it prints one line per check (application health,
 pending migrations, newest backup, cron block, database size) and exits 1 when the application
 is unhealthy, a migration is pending, or no backup exists or the newest is older than 48 hours.
@@ -256,9 +265,10 @@ make db-restore FILE=/backup/cadran-YYYYMMDD-HHMMSS-manual.dump.age IDENTITY=/se
 make status
 ```
 
-The command verifies first, takes an encrypted pre-restore backup, stops the application and
-restores into a new database before swapping it into service. The replaced database is retained
-under `cadran_previous_*`. Check sign-in, recent transactions, account balances and reports before
+The command verifies first, stops the application, takes an encrypted pre-restore backup and
+restores into a new database before swapping it into service. Nothing writes between the
+pre-restore backup and the restore, and the downtime includes the time of that backup. The replaced
+database is retained under `cadran_previous_*`. Check sign-in, recent transactions, account balances and reports before
 running `make db-restore-cleanup`; cleanup lists retained databases and asks for confirmation.
 Do not delete these recovery copies just to silence a warning.
 
@@ -399,7 +409,7 @@ rollback process remains active.
 | Database will not start        | Inspect disk space and `docker compose --env-file .env.local logs --tail=100 db`. Preserve volumes and the original database secret; regenerating a secret does not change an existing database password.                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Restore refused                | Check all three backup files are together and regular files, the identity is the original one, and the code supports the manifest version/schema. Recover a corrupt set from another copy; never bypass validation.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Disk full                      | Stop further writes, free unrelated files or expand storage, then retry. Keep the last verified backup and recovery databases. Preview pruning before removing eligible backups; do not delete Docker volumes.                                                                                                                                                                                                                                                                                                                                                                                                            |
-| No recent backup               | Check cron output, Docker permissions, the public recipient and backup directory space. Create a backup and verify it with the offline identity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| No recent backup               | Read `var/log/cron.log` first, then check Docker permissions, the public recipient and backup directory space. Create a backup and verify it with the offline identity.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 Application logs are written by the `app` container as one JSON object per line: read them with
 `docker compose --env-file .env.local logs app`. Each container keeps at most 5 files of 10 MB and older lines are dropped. Every response carries an `X-Request-Id` header

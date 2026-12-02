@@ -29,13 +29,18 @@ case $root in
         ;;
 esac
 
+# job SCHEDULE NAME COMMAND: no redirection, scripts/cron-run.sh records the result (OPS-013).
+job() {
+    printf "%s cd '%s' && sh scripts/cron-run.sh %s %s\n" "$1" "$root" "$2" "$3"
+}
+
 block() {
     printf '%s\n' '# BEGIN cadran (managed by scripts/install-cron.sh)'
-    printf "5 0 * * * cd '%s' && make recurrences-materialize >/dev/null 2>&1\n" "$root"
-    printf "0 3 * * * cd '%s' && make db-backup LABEL=daily >/dev/null 2>&1\n" "$root"
-    printf "30 3 * * * cd '%s' && make db-backup-prune >/dev/null 2>&1\n" "$root"
-    printf "15 6 * * * cd '%s' && sh scripts/doctor-scheduled.sh >/dev/null 2>&1\n" "$root"
-    printf "0 4 * * 0 cd '%s' && make idempotency-purge >/dev/null 2>&1\n" "$root"
+    job '5 0 * * *' recurrences-materialize 'make recurrences-materialize'
+    job '0 3 * * *' db-backup 'make db-backup LABEL=daily'
+    job '30 3 * * *' db-backup-prune 'make db-backup-prune'
+    job '15 6 * * *' doctor 'sh scripts/doctor-scheduled.sh'
+    job '0 4 * * 0' idempotency-purge 'make idempotency-purge'
     printf '%s\n' '# END cadran'
 }
 

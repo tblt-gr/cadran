@@ -1,6 +1,7 @@
 // Infrastructure tests for scripts/install-cron.sh and `backup.sh health --strict` (OPS-006), and
 // scripts/ci/report-scheduled-run.sh (OPS-009), the migration check of scripts/doctor.sh (OPS-010),
-// and the disposable restore drill stack (OPS-012).
+// the disposable restore drill stack (OPS-012), and the cron wrapper, backup lock, restore order and
+// isolation of the backup check (OPS-013).
 // No Docker, no real crontab: a fake `crontab` on PATH stores the table in a file.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -27,6 +28,7 @@ const makeRepo = (name) => {
   mkdirSync(join(root, 'scripts'), { recursive: true });
   copyFileSync(join(scripts, 'install-cron.sh'), join(root, 'scripts', 'install-cron.sh'));
   copyFileSync(join(scripts, 'backup.sh'), join(root, 'scripts', 'backup.sh'));
+  copyFileSync(join(scripts, 'cron-run.sh'), join(root, 'scripts', 'cron-run.sh'));
   return root;
 };
 
@@ -140,20 +142,18 @@ esac
   assert.equal(readTable(), unrelated, '--dry-run must not change the crontab');
   assert.match(dry.stdout, /^# BEGIN cadran/);
   assert.match(dry.stdout, /# END cadran\n$/);
-  for (const target of [
-    'recurrences-materialize',
-    'db-backup LABEL=daily',
-    'db-backup-prune',
-    'idempotency-purge',
-  ]) {
-    assert.ok(dry.stdout.includes(`cd '${repo}' && make ${target} >/dev/null 2>&1`), target);
-  }
-
-  assert.ok(
-    dry.stdout.includes(
-      `15 6 * * * cd '${repo}' && sh scripts/doctor-scheduled.sh >/dev/null 2>&1\n`,
+  const jobs = [
+    ['5 0 * * *', 'recurrences-materialize', 'make recurrences-materialize'],
+    ['0 3 * * *', 'db-backup', 'make db-backup LABEL=daily'],
+    ['30 3 * * *', 'db-backup-prune', 'make db-backup-prune'],
+    ['15 6 * * *', 'doctor', 'sh scripts/doctor-scheduled.sh'],
+    ['0 4 * * 0', 'idempotency-purge', 'make idempotency-purge'],
+  ];
+  assert.deepEqual(
+    dry.stdout.split('\n').slice(1, -2),
+    jobs.map(
+      ([when, job, command]) => `${when} cd '${repo}' && sh scripts/cron-run.sh ${job} ${command}`,
     ),
-    'daily doctor',
   );
 
   assert.equal(run(repo).status, 0);
@@ -175,6 +175,57 @@ esac
     assert.equal(result.status, 1, `${unsafe} must be refused`);
     assert.equal(readTable(), unrelated);
   }
+
+  // cron-run.sh: one line per run, output kept only for failures, in a private bounded log.
+  const cronRepo = makeRepo('cron-repo');
+  const logDir = join(cronRepo, 'var', 'log');
+  const cronLog = join(logDir, 'cron.log');
+  const cronRun = (...args) =>
+    spawnSync('sh', [join(cronRepo, 'scripts', 'cron-run.sh'), ...args], {
+      encoding: 'utf8',
+      cwd: base,
+    });
+  const utc = '\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ';
+
+  const succeeded = cronRun('db-backup', 'sh', '-c', 'echo private-output; echo noise >&2; pwd');
+  assert.equal(succeeded.status, 0, succeeded.stderr);
+  assert.equal(succeeded.stdout + succeeded.stderr, '', 'the wrapper prints nothing');
+  assert.match(readFileSync(cronLog, 'utf8'), new RegExp(`^${utc} OK db-backup \\d+s\\n$`));
+  assert.equal(statSync(logDir).mode & 0o777, 0o700);
+  assert.equal(statSync(cronLog).mode & 0o777, 0o600);
+
+  rmSync(cronLog);
+  const failed = cronRun(
+    'doctor',
+    'sh',
+    '-c',
+    'i=0; while [ $i -lt 30 ]; do i=$((i + 1)); echo "line $i"; done; printf "a\\033[31mb\\r\\007" >&2; exit 3',
+  );
+  assert.equal(failed.status, 3);
+  assert.equal(failed.stdout + failed.stderr, '');
+  const failure = readFileSync(cronLog, 'utf8').split('\n');
+  assert.match(failure[0], new RegExp(`^${utc} FAIL doctor status=3$`));
+  assert.deepEqual(failure.slice(1), [
+    ...Array.from({ length: 19 }, (_, index) => `  line ${index + 12}`),
+    '  a[31mb',
+    '',
+  ]);
+  assert.equal(statSync(cronLog).mode & 0o777, 0o600);
+
+  const marker = join(base, 'cron-marker');
+  for (const job of ['', 'Bad', 'a b', '../x', 'a\nb', 'a'.repeat(41)]) {
+    assert.equal(cronRun(job, 'touch', marker).status, 2, JSON.stringify(job));
+  }
+  assert.ok(!existsSync(marker), 'an invalid job name runs nothing');
+
+  writeFileSync(cronLog, 'x'.repeat(1048575));
+  assert.equal(cronRun('a'.repeat(40), 'true').status, 0);
+  assert.ok(!existsSync(`${cronLog}.1`), 'below the limit nothing rotates');
+  writeFileSync(`${cronLog}.1`, 'older generation');
+  writeFileSync(cronLog, 'x'.repeat(1048576));
+  assert.equal(cronRun('doctor', 'true').status, 0);
+  assert.equal(statSync(`${cronLog}.1`).size, 1048576);
+  assert.match(readFileSync(cronLog, 'utf8'), new RegExp(`^${utc} OK doctor \\d+s\\n$`));
 
   // backup.sh health --strict: warnings fail only with the flag.
   const backups = join(base, 'backups');
@@ -427,6 +478,7 @@ printf '%s\\n' "$*" >> "${drillLog}"
 printf '%s|%s|%s\\n' "$CADRAN_STACK" "$CADRAN_SECRETS_DIR" "$CADRAN_HTTPS_PORT" >> "${drillEnvLog}"
 case "$*" in
   *age-keygen*) echo age1drillrecipient ;;
+  *"cadran_backup:local create pre-restore") [ -z "$DRILL_FAIL_PRE_RESTORE" ] || exit 1 ;;
   *"cadran_backup:local swap") printf 'previous=cadran_previous_20260101000000\\nfailed=cadran_failed_20260101000000\\n' ;;
   *"cadran_backup:local list-previous") echo cadran_previous_20260101000000 ;;
 esac
@@ -648,6 +700,98 @@ exit 0
   assert.ok(!existsSync(drillSecrets));
   assert.ok(!existsSync(join(backupRepo, 'var', 'drill-backups')));
   assert.ok(existsSync(secrets), 'the personal secrets are untouched');
+
+  // OPS-013: one backup operation at a time per stack, refused before any Docker call.
+  const locked = (lockStack, args, extra = {}) => {
+    writeFileSync(drillLog, '');
+    mkdirSync(join(backupRepo, 'var'), { recursive: true });
+    const out = spawnSync(
+      'flock',
+      [
+        join(backupRepo, 'var', `${lockStack}-backup.lock`),
+        'sh',
+        join(backupRepo, 'scripts', 'backup.sh'),
+        ...args,
+      ],
+      {
+        encoding: 'utf8',
+        env: {
+          ...drillEnv,
+          CADRAN_BACKUP_DIR: backupDir,
+          FILE: join(backupDir, dumpName),
+          IDENTITY: identityFile,
+          CONFIRM: 'restore-cadran',
+          ...extra,
+        },
+      },
+    );
+    return { ...out, calls: readFileSync(drillLog, 'utf8').split('\n').filter(Boolean) };
+  };
+  for (const command of [
+    'key',
+    'create',
+    'prune',
+    'verify',
+    'export-sql',
+    'restore',
+    'restore-cleanup',
+  ]) {
+    const busy = locked('cadran', [command]);
+    assert.equal(busy.status, 1, command);
+    assert.equal(
+      busy.stderr,
+      'backup: another backup operation is already running for stack cadran\n',
+      command,
+    );
+    assert.deepEqual(busy.calls, [], command);
+  }
+  for (const command of ['health', 'restore-precheck', 'dir']) {
+    const free = locked('cadran', [command]);
+    assert.equal(free.status, 0, `${command}: ${free.stderr}`);
+  }
+  const otherStack = locked('cadran_drill', ['create']);
+  assert.equal(otherStack.status, 0, otherStack.stderr);
+  assert.equal(otherStack.calls.length, 1);
+
+  // OPS-013: the application stops before the pre-restore backup, so no write falls between them.
+  const ordered = sh('backup.sh', ['restore']);
+  assert.equal(ordered.status, 0, ordered.stderr);
+  const position = (pattern) => ordered.calls.findIndex((call) => pattern.test(call));
+  const stopped = position(/^compose .* stop app$/);
+  assert.ok(position(/cadran_backup:local verify$/) >= 0);
+  assert.ok(position(/cadran_backup:local verify$/) < stopped, 'verification runs first');
+  assert.ok(stopped < position(/cadran_backup:local create pre-restore$/));
+  assert.ok(
+    position(/cadran_backup:local create pre-restore$/) < position(/local restore-new$/),
+    ordered.calls.join('\n'),
+  );
+  assert.deepEqual(ordered.stdout.match(/^Step \d\/\d/gm), [
+    'Step 1/5',
+    'Step 2/5',
+    'Step 3/5',
+    'Step 4/5',
+    'Step 5/5',
+  ]);
+  const skipped = sh('backup.sh', ['restore'], { CADRAN_RESTORE_SKIP_APP: '1' });
+  assert.match(skipped.stdout, /^Step 2\/5: .*skipped.*CADRAN_RESTORE_SKIP_APP=1/m);
+
+  const noBackup = sh('backup.sh', ['restore'], { DRILL_FAIL_PRE_RESTORE: '1' });
+  assert.equal(noBackup.status, 1);
+  assert.match(noBackup.calls.at(-1), /^compose .* up --detach --wait app$/);
+  assert.ok(!noBackup.calls.some((call) => / (restore-new|drop-new|swap)$/.test(call)));
+  assert.match(noBackup.stderr, /the pre-restore backup failed; the live database was not touched/);
+
+  // OPS-013: the backup check names nothing of the personal installation.
+  const backupCheck = readFileSync(join(scripts, 'ci', 'check-backup-restore.sh'), 'utf8');
+  for (const forbidden of [
+    /cadran_internal/,
+    /docker-secrets/,
+    /cadran_backup_run/,
+    /make (--\S+ )*(db-|up\b|migrate)/,
+    /docker compose (?!.*--project-name).*--env-file/,
+  ]) {
+    assert.doesNotMatch(backupCheck, forbidden);
+  }
 
   console.log('Operations script tests passed.');
 } finally {
