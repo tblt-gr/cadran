@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Tests\Module\Budget\UI\Http;
 
-use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
+use App\Tests\Support\FreezesApplicationClock;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Clock\ClockInterface;
-use Symfony\Component\Clock\MockClock;
 
 final class GoalScheduleControllerTest extends WebTestCase
 {
+    use FreezesApplicationClock;
+
     private const string TODAY = '2026-09-14T09:12:04+00:00';
     private const string LEGACY_GOAL = '00000000-0000-7000-8000-0000000000e8';
     private const string LEGACY_VERSION = '00000000-0000-7000-8000-0000000000f8';
@@ -44,15 +44,7 @@ final class GoalScheduleControllerTest extends WebTestCase
         $hasher = self::getContainer()->get(PasswordHasher::class);
         self::assertInstanceOf(PasswordHasher::class, $hasher);
         $this->fixture->seed($hasher);
-        $this->refreshCsrf();
-        $this->requestJson('POST', '/api/v1/session', ['email' => WorkspaceFixture::OWNER_EMAIL, 'password' => WorkspaceFixture::OWNER_PASSWORD]);
-        self::assertResponseStatusCodeSame(204);
-
-        $this->client->getKernel()->shutdown();
-        $this->client->getKernel()->boot();
-        $this->client->disableReboot();
-        self::getContainer()->set(ClockInterface::class, new MockClock(new \DateTimeImmutable(self::TODAY)));
-        $this->refreshCsrf();
+        $this->freezeApplicationClock(self::TODAY);
     }
 
     protected function tearDown(): void
@@ -388,14 +380,6 @@ final class GoalScheduleControllerTest extends WebTestCase
         for ($month = 1; $month <= $partCount; ++$month) {
             $this->connection->insert('budget_goal_schedule_parts', ['goal_version_id' => $id, 'workspace_id' => WorkspaceFixture::OTHER_WORKSPACE, 'month_index' => $month, 'amount' => '100.00', 'amount_scale' => 2]);
         }
-    }
-
-    private function refreshCsrf(): void
-    {
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
     }
 
     /** @param array<string, mixed> $body */

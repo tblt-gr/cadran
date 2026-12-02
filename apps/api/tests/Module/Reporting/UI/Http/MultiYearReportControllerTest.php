@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Module\Reporting\UI\Http;
 
 use App\Module\Foundation\Domain\DecimalValue;
-use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
 use App\Module\Reporting\Application\AnnualColumnDefinition;
 use App\Tests\Support\ClosesPeriods;
+use App\Tests\Support\FreezesApplicationClock;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -19,6 +19,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 final class MultiYearReportControllerTest extends WebTestCase
 {
     use ClosesPeriods;
+    use FreezesApplicationClock;
 
     private const string ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
     private const string OTHER_ACCOUNT = '00000000-0000-7000-8000-0000000000a9';
@@ -47,11 +48,8 @@ final class MultiYearReportControllerTest extends WebTestCase
         $hasher = self::getContainer()->get(PasswordHasher::class);
         self::assertInstanceOf(PasswordHasher::class, $hasher);
         $this->fixture->seed($hasher);
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
-        $this->year = (int) (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y') - 1;
+        $this->freezeApplicationClock(self::FROZEN_INSTANT);
+        $this->year = (int) self::frozenToday()->format('Y') - 1;
     }
 
     protected function tearDown(): void
@@ -265,8 +263,10 @@ final class MultiYearReportControllerTest extends WebTestCase
 
     public function testAnonymousAccessAndEmptyWorkspaceIsRefusedOrEmpty(): void
     {
+        $this->client->request('DELETE', '/api/v1/session');
         $this->client->request('GET', '/api/v1/reports/multi-year');
         self::assertResponseStatusCodeSame(401);
+        $this->refreshCsrfToken();
 
         $this->signIn();
         $report = $this->multiYear();
@@ -579,7 +579,7 @@ final class MultiYearReportControllerTest extends WebTestCase
     {
         $this->signIn();
         $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
-        $today = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+        $today = self::frozenToday();
         $this->transaction($this->nextSuffix(), self::ACCOUNT, '1000.00', 'INCOME', $today->format('Y-m-01'));
         $this->put(['cashIncome'], 'exclude', 0);
         $runningYear = (int) $today->format('Y');
@@ -600,7 +600,7 @@ final class MultiYearReportControllerTest extends WebTestCase
     {
         $this->signIn();
         $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
-        $today = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+        $today = self::frozenToday();
         $previousMonth = $today->modify('first day of last month');
         $this->transaction($this->nextSuffix(), self::ACCOUNT, '1000.00', 'INCOME', $previousMonth->format('Y-m-d'));
         $this->transaction($this->nextSuffix(), self::ACCOUNT, '-100.00', 'EXPENSE', $today->format('Y-m-01'));

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Module\Reporting\UI\Http;
 
-use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
+use App\Tests\Support\FreezesApplicationClock;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -15,11 +15,12 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
  * The dates a recap is answered for depend on the day the workspace is living
- * in, so the fixture is dated relative to that day rather than pinned to a
- * calendar the suite would outlive.
+ * in, so the application clock is frozen and the fixture is dated from it.
  */
 final class MonthlyRecapControllerTest extends WebTestCase
 {
+    use FreezesApplicationClock;
+
     private const string CURRENT = '00000000-0000-7000-8000-0000000000a1';
     private const string LIVRET_A = '00000000-0000-7000-8000-0000000000a2';
     private const string LDDS = '00000000-0000-7000-8000-0000000000a3';
@@ -57,13 +58,9 @@ final class MonthlyRecapControllerTest extends WebTestCase
         $hasher = self::getContainer()->get(PasswordHasher::class);
         self::assertInstanceOf(PasswordHasher::class, $hasher);
         $this->fixture->seed($hasher);
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
+        $this->freezeApplicationClock(self::FROZEN_INSTANT);
 
-        $paris = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
-        $this->today = new \DateTimeImmutable($paris->format('Y-m-d'), new \DateTimeZone('UTC'));
+        $this->today = self::frozenToday();
         $closedFirstDay = $this->today->modify('first day of last month');
         $this->closedMonth = $closedFirstDay->format('Y-m');
         $this->previousAsOf = $closedFirstDay->modify('-1 day');
@@ -248,9 +245,6 @@ final class MonthlyRecapControllerTest extends WebTestCase
     {
         $this->signIn();
         $monthEnd = $this->today->modify('last day of this month');
-        if ($this->today->format('Y-m-d') === $monthEnd->format('Y-m-d')) {
-            self::markTestSkipped('The running month is complete today; its provisional state cannot be observed.');
-        }
         $this->account(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, 'Compte courant', 'CURRENT');
         $this->snapshot(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, $this->today->modify('first day of this month'), '100.00');
         $this->snapshot(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, $monthEnd, '777777.00');
@@ -262,6 +256,20 @@ final class MonthlyRecapControllerTest extends WebTestCase
         self::assertSame($this->today->modify('first day of this month')->modify('-1 day')->format('Y-m-d'), $recap['previousAsOf']);
         self::assertSame('100.00', self::fields(self::fields($recap['netWorth'])['current'])['value']);
         self::assertStringNotContainsString('777777', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheRunningMonthIsCompleteAndNotProvisionalOnItsLastDay(): void
+    {
+        $this->freezeApplicationClock('2026-09-30T23:30:00+02:00');
+        $this->account(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, 'Compte courant', 'CURRENT');
+        $this->snapshot(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, new \DateTimeImmutable('2026-09-30', new \DateTimeZone('UTC')), '150.00');
+
+        $recap = $this->read('2026-09');
+
+        self::assertFalse($recap['provisional']);
+        self::assertSame('2026-09-30', $recap['currentAsOf']);
+        self::assertSame('2026-08-31', $recap['previousAsOf']);
+        self::assertSame('150.00', self::fields(self::fields($recap['netWorth'])['current'])['value']);
     }
 
     /**

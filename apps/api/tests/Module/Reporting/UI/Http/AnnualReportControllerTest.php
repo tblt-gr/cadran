@@ -6,13 +6,13 @@ namespace App\Tests\Module\Reporting\UI\Http;
 
 use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\ExactDecimal;
-use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
 use App\Module\Reporting\Application\AnnualColumnDefinition;
 use App\Module\Reporting\Application\MonthFigures;
 use App\Module\Reporting\Application\MonthlyKpi;
 use App\Tests\Support\CapturesSnapshots;
 use App\Tests\Support\ClosesPeriods;
+use App\Tests\Support\FreezesApplicationClock;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -24,6 +24,7 @@ final class AnnualReportControllerTest extends WebTestCase
 {
     use CapturesSnapshots;
     use ClosesPeriods;
+    use FreezesApplicationClock;
 
     private const string ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
     private const string OTHER_ACCOUNT = '00000000-0000-7000-8000-0000000000a9';
@@ -51,11 +52,8 @@ final class AnnualReportControllerTest extends WebTestCase
         $hasher = self::getContainer()->get(PasswordHasher::class);
         self::assertInstanceOf(PasswordHasher::class, $hasher);
         $this->fixture->seed($hasher);
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
-        $this->year = (int) (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y') - 1;
+        $this->freezeApplicationClock(self::FROZEN_INSTANT);
+        $this->year = (int) self::frozenToday()->format('Y') - 1;
     }
 
     protected function tearDown(): void
@@ -350,7 +348,7 @@ final class AnnualReportControllerTest extends WebTestCase
     {
         $this->signIn();
         $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
-        $today = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+        $today = self::frozenToday();
         $this->transaction('01', self::ACCOUNT, '1000.00', 'INCOME', $today->format('Y-m-01'));
 
         $excluded = $this->annual((int) $today->format('Y'));
@@ -358,23 +356,23 @@ final class AnnualReportControllerTest extends WebTestCase
 
         $currentIndex = (int) $today->format('n') - 1;
         self::assertSame('PROVISIONAL', self::rows($excluded)[$currentIndex]['state']);
-        if ($currentIndex < 11) {
-            self::assertSame('FUTURE', self::rows($excluded)[11]['state']);
-            self::assertSame(['value' => null, 'reason' => 'FUTURE'], self::fields(self::fields(self::rows($excluded)[11]['cells'])['cashIncome']));
-        }
+        self::assertSame('FUTURE', self::rows($excluded)[11]['state']);
+        self::assertSame(['value' => null, 'reason' => 'FUTURE'], self::fields(self::fields(self::rows($excluded)[11]['cells'])['cashIncome']));
         self::assertSame('EMPTY_POPULATION', self::aggregate($excluded, 'cashIncome')['averageReason']);
         self::assertDecimal('1000', self::aggregate($included, 'cashIncome')['average']);
         self::assertDecimal('1000', self::aggregate($excluded, 'cashIncome')['total']);
-        self::assertSame($currentIndex > 0 ? 'PARTIAL' : 'PROVISIONAL', $excluded['quality']);
+        self::assertSame('PARTIAL', $excluded['quality']);
     }
 
     public function testYearBoundsAndAnonymousAccessAreRefused(): void
     {
+        $this->client->request('DELETE', '/api/v1/session');
         $this->client->request('GET', '/api/v1/reports/annual/'.$this->year);
         self::assertResponseStatusCodeSame(401);
+        $this->refreshCsrfToken();
         $this->signIn();
 
-        foreach ([1899, (int) (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y') + 1] as $year) {
+        foreach ([1899, (int) self::frozenToday()->format('Y') + 1] as $year) {
             $this->client->request('GET', '/api/v1/reports/annual/'.$year);
             self::assertResponseStatusCodeSame(422);
             self::assertResponseHeaderSame('content-type', 'application/problem+json');

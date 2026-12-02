@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Module\Reporting\UI\Http;
 
-use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
+use App\Tests\Support\FreezesApplicationClock;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -15,6 +15,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class MetricPolicyControllerTest extends WebTestCase
 {
+    use FreezesApplicationClock;
+
     private const string CURRENT = '00000000-0000-7000-8000-0000000000a1';
     private const string VOUCHER = '00000000-0000-7000-8000-0000000000a2';
     private const string CLOSURE = '00000000-0000-7000-8000-0000000000d1';
@@ -39,13 +41,9 @@ final class MetricPolicyControllerTest extends WebTestCase
         $hasher = self::getContainer()->get(PasswordHasher::class);
         self::assertInstanceOf(PasswordHasher::class, $hasher);
         $this->fixture->seed($hasher);
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
+        $this->freezeApplicationClock(self::FROZEN_INSTANT);
 
-        $paris = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
-        $today = new \DateTimeImmutable($paris->format('Y-m-d'), new \DateTimeZone('UTC'));
+        $today = self::frozenToday();
         $this->periodStart = $today->modify('first day of last month');
         $this->month = $this->periodStart->format('Y-m');
         $this->signIn();

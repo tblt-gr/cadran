@@ -14,6 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 final class MetricPolicyTest extends TestCase
 {
+    private const string CAPTURED_AT = '2026-09-16T10:00:00+02:00';
+
     public function testSystemVersionOneIncludesEveryAccountKind(): void
     {
         $policy = MetricPolicy::systemV1();
@@ -43,7 +45,7 @@ final class MetricPolicyTest extends TestCase
     {
         $this->expectException(InvalidMetricPolicy::class);
 
-        MetricPolicy::create($version, $label, $kinds, new \DateTimeImmutable(), 'user');
+        MetricPolicy::create($version, $label, $kinds, new \DateTimeImmutable(self::CAPTURED_AT), 'user');
     }
 
     /** @return iterable<string, array{int, string, list<AccountKind>}> */
@@ -57,7 +59,7 @@ final class MetricPolicyTest extends TestCase
 
     public function testALabelOfExactlyEightyCharactersIsAccepted(): void
     {
-        self::assertSame(80, mb_strlen(MetricPolicy::create(2, str_repeat('é', 80), [], new \DateTimeImmutable(), 'user')->label));
+        self::assertSame(80, mb_strlen(MetricPolicy::create(2, str_repeat('é', 80), [], new \DateTimeImmutable(self::CAPTURED_AT), 'user')->label));
     }
 
     public function testNoActivationResolvesEveryMonthToVersionOne(): void

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Module\Reporting\UI\Http;
 
-use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
+use App\Tests\Support\FreezesApplicationClock;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -15,6 +15,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class MonthlyProjectionControllerTest extends WebTestCase
 {
+    use FreezesApplicationClock;
+
     private const string ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
     private const string SAVINGS = '00000000-0000-7000-8000-0000000000a2';
     private const string PORTFOLIO = '00000000-0000-7000-8000-0000000000a3';
@@ -48,13 +50,9 @@ final class MonthlyProjectionControllerTest extends WebTestCase
         $hasher = self::getContainer()->get(PasswordHasher::class);
         self::assertInstanceOf(PasswordHasher::class, $hasher);
         $this->fixture->seed($hasher);
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
+        $this->freezeApplicationClock(self::FROZEN_INSTANT);
 
-        $paris = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
-        $today = new \DateTimeImmutable($paris->format('Y-m-d'), new \DateTimeZone('UTC'));
+        $today = self::frozenToday();
         $this->periodStart = $today->modify('first day of last month');
         $this->periodEnd = $this->periodStart->modify('last day of this month');
         $this->previousAsOf = $this->periodStart->modify('-1 day');
@@ -266,12 +264,8 @@ final class MonthlyProjectionControllerTest extends WebTestCase
     public function testTheRunningMonthStopsOnTodayAndNeverReadsAFutureDatedValuation(): void
     {
         $this->signIn();
-        $paris = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
-        $today = new \DateTimeImmutable($paris->format('Y-m-d'), new \DateTimeZone('UTC'));
+        $today = self::frozenToday();
         $monthEnd = $today->modify('last day of this month');
-        if ($today->format('Y-m-d') === $monthEnd->format('Y-m-d')) {
-            self::markTestSkipped('The running month is complete today; its provisional end cannot be observed.');
-        }
         $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
         $this->snapshot(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, $today->modify('first day of this month')->format('Y-m-d'), '100.00', 'RECONCILED');
         $this->snapshot(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, $monthEnd->format('Y-m-d'), '777777.00', 'RECONCILED');
@@ -280,6 +274,20 @@ final class MonthlyProjectionControllerTest extends WebTestCase
 
         self::assertSame('100.00', self::metric($report, 'endNetWorth'));
         self::assertStringNotContainsString('777777', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheRunningMonthIsCompleteOnItsLastDay(): void
+    {
+        $this->freezeApplicationClock('2026-09-30T23:30:00+02:00');
+        $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->snapshot(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, '2026-09-01', '100.00', 'RECONCILED');
+        $this->snapshot(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, '2026-09-30', '150.00', 'RECONCILED');
+
+        $report = $this->read('/api/v1/reports/monthly?month=2026-09');
+
+        self::assertSame('2026-09-30', $report['periodEnd']);
+        self::assertSame('150.00', self::metric($report, 'endNetWorth'));
+        self::assertFalse($this->read('/api/v1/reports/monthly/recap?month=2026-09')['provisional']);
     }
 
     public function testAnAccountArchivedAfterParisMidnightKeepsItsClosedMonthHistoryOnly(): void
@@ -432,6 +440,7 @@ final class MonthlyProjectionControllerTest extends WebTestCase
 
     public function testAnAnonymousCallerReadsNothing(): void
     {
+        $this->client->request('DELETE', '/api/v1/session');
         $this->client->request('GET', '/api/v1/reports/monthly?month='.$this->month);
         self::assertResponseStatusCodeSame(401);
         $this->client->request('GET', '/api/v1/reports/monthly/cashIncome/explain?month='.$this->month);

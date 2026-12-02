@@ -37,20 +37,14 @@ final readonly class WorkspaceFixture
     }
 
     /**
-     * Integration tests are skipped locally when no database is configured, but
-     * never in CI: a silently skipped isolation test proves nothing.
+     * A database test never skips, locally or in CI: a silently skipped
+     * authentication or isolation test proves nothing.
      */
     public static function requireDatabase(): void
     {
-        if (false !== getenv('DATABASE_URL')) {
-            return;
+        if (false === getenv('DATABASE_URL')) {
+            Assert::fail('DATABASE_URL must be set; run the backend tests through make test-api');
         }
-
-        if (false !== getenv('CI')) {
-            Assert::fail('DATABASE_URL must be set in CI; PostgreSQL integration tests may not be skipped there.');
-        }
-
-        Assert::markTestSkipped('This PostgreSQL integration test requires DATABASE_URL.');
     }
 
     public static function own(): WorkspaceScope

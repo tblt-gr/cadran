@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace DoctrineMigrations;
 
-use App\Module\Budget\Domain\Goals\GoalSchedule;
-use App\Module\Budget\Domain\Goals\InvalidGoalSchedule;
-use App\Module\Foundation\Domain\DecimalValue;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
@@ -14,7 +11,7 @@ final class Version20260928120000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Adds the twelve-part monthly schedule of annual goal versions and splits existing ones linearly.';
+        return '[data] Adds the twelve-part monthly schedule of annual goal versions and splits existing ones linearly.';
     }
 
     public function up(Schema $schema): void
@@ -89,7 +86,32 @@ final class Version20260928120000 extends AbstractMigration
                 FOR EACH ROW EXECUTE FUNCTION budget_goal_schedule_complete()
             SQL);
 
-        $this->splitExistingAnnualVersions();
+        // Frozen copy of the linear split: parts 1 to 11 are the target / 12
+        // rounded half away from zero at the currency precision, December takes
+        // the residual. A target finer than that precision, or too small, keeps
+        // no schedule and reads as not calculable rather than as an invented one.
+        $this->addSql(<<<'SQL'
+            INSERT INTO budget_goal_schedule_parts (goal_version_id, workspace_id, month_index, amount, amount_scale)
+            SELECT s.id, s.workspace_id, month_index,
+                CASE WHEN month_index < 12 THEN s.part ELSE s.target_amount - 11 * s.part END,
+                s.display_precision
+            FROM (
+                SELECT v.id, v.workspace_id, v.target_amount, a.display_precision,
+                    round(v.target_amount / 12, a.display_precision) AS part
+                FROM budget_goal_versions v
+                JOIN budget_goals g ON g.workspace_id = v.workspace_id AND g.id = v.goal_id
+                JOIN reference_assets a ON a.code = g.asset_code
+                WHERE v.target_amount IS NOT NULL AND v.schedule_mode IS NULL
+                    AND round(v.target_amount, a.display_precision) = v.target_amount
+            ) s
+            CROSS JOIN generate_series(1, 12) AS month_index
+            WHERE s.target_amount - 11 * s.part >= 0
+            SQL);
+        $this->addSql(<<<'SQL'
+            UPDATE budget_goal_versions v SET schedule_mode = 'LINEAR'
+            WHERE v.schedule_mode IS NULL
+                AND EXISTS (SELECT 1 FROM budget_goal_schedule_parts p WHERE p.goal_version_id = v.id)
+            SQL);
     }
 
     public function down(Schema $schema): void
@@ -100,38 +122,5 @@ final class Version20260928120000 extends AbstractMigration
         $this->addSql('DROP FUNCTION budget_goal_schedule_parts_immutable()');
         $this->addSql('UPDATE budget_goal_versions SET schedule_mode = NULL');
         $this->addSql('ALTER TABLE budget_goal_versions DROP CONSTRAINT budget_goal_versions_schedule_mode_valid');
-    }
-
-    /**
-     * Splits every existing annual version through the same domain rule the
-     * application uses, never through SQL division. A target the rule refuses
-     * (finer than the currency precision, or too small) keeps no schedule and
-     * reads as not calculable rather than as an invented calendar.
-     */
-    private function splitExistingAnnualVersions(): void
-    {
-        $versions = $this->connection->fetchAllAssociative(<<<'SQL'
-            SELECT v.id, v.workspace_id, v.target_amount::text AS target_amount, a.display_precision
-            FROM budget_goal_versions v
-            JOIN budget_goals g ON g.workspace_id = v.workspace_id AND g.id = v.goal_id
-            JOIN reference_assets a ON a.code = g.asset_code
-            WHERE v.target_amount IS NOT NULL AND v.schedule_mode IS NULL
-            ORDER BY v.id
-            SQL);
-        foreach ($versions as $version) {
-            $precision = (int) $version['display_precision'];
-            try {
-                $schedule = GoalSchedule::linear(DecimalValue::fromString((string) $version['target_amount']), $precision);
-            } catch (InvalidGoalSchedule) {
-                continue;
-            }
-            foreach ($schedule->parts as $index => $part) {
-                $this->addSql(
-                    'INSERT INTO budget_goal_schedule_parts (goal_version_id, workspace_id, month_index, amount, amount_scale) VALUES (?, ?, ?, ?, ?)',
-                    [$version['id'], $version['workspace_id'], $index + 1, $part->toString(), $part->scale()],
-                );
-            }
-            $this->addSql("UPDATE budget_goal_versions SET schedule_mode = 'LINEAR' WHERE id = ?", [$version['id']]);
-        }
     }
 }

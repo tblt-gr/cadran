@@ -38,6 +38,7 @@ use Symfony\Component\Clock\MockClock;
 
 final class LoadAnnualMonthsTest extends TestCase
 {
+    private const string CAPTURED_AT = '2026-09-16T10:00:00+02:00';
     private CountingMonthlyProjector $projector;
     private InMemoryPeriodClosureRepository $closures;
     private InMemoryMonthSnapshotStore $snapshots;
@@ -78,7 +79,7 @@ final class LoadAnnualMonthsTest extends TestCase
         foreach (range(1, 12) as $number) {
             $month = new CalendarMonth(2025, $number);
             $this->closures->add($this->closure('c'.$number, $month));
-            $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c'.$number, MonthFigures::fromProjection(MonthlyProjectionFixture::view($month->key())), new \DateTimeImmutable());
+            $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c'.$number, MonthFigures::fromProjection(MonthlyProjectionFixture::view($month->key())), new \DateTimeImmutable(self::CAPTURED_AT));
         }
 
         $months = ($this->load)(WorkspaceFixture::own(), 2025, new CalendarMonth(2025, 1));
@@ -112,7 +113,7 @@ final class LoadAnnualMonthsTest extends TestCase
             $month = new CalendarMonth(2025, $number);
             $this->closures->add($this->closure('c'.$number, $month));
             if ($number <= 5) {
-                $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c'.$number, MonthFigures::fromProjection(MonthlyProjectionFixture::view($month->key())), new \DateTimeImmutable());
+                $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c'.$number, MonthFigures::fromProjection(MonthlyProjectionFixture::view($month->key())), new \DateTimeImmutable(self::CAPTURED_AT));
             }
         }
 
@@ -143,8 +144,8 @@ final class LoadAnnualMonthsTest extends TestCase
         $this->closures->add($this->closure('c3', new CalendarMonth(2025, 3)));
         $this->closures->add($this->closure('c4', $legacy));
         $this->closures->add($this->closure('c5', new CalendarMonth(2025, 5))->reopen('Corrections', new \DateTimeImmutable('2026-09-02T10:00:00+00:00')));
-        $this->snapshots->capture(WorkspaceFixture::own(), $legacy, 'c4', new MonthFigures('2025-04', 1, 'CURRENT', 0, '2025-04-30', [], [], [], null), new \DateTimeImmutable());
-        $this->snapshots->capture(WorkspaceFixture::own(), new CalendarMonth(2025, 5), 'c5', MonthFigures::fromProjection(MonthlyProjectionFixture::view('2025-05', '999')), new \DateTimeImmutable());
+        $this->snapshots->capture(WorkspaceFixture::own(), $legacy, 'c4', new MonthFigures('2025-04', 1, 'CURRENT', 0, '2025-04-30', [], [], [], null), new \DateTimeImmutable(self::CAPTURED_AT));
+        $this->snapshots->capture(WorkspaceFixture::own(), new CalendarMonth(2025, 5), 'c5', MonthFigures::fromProjection(MonthlyProjectionFixture::view('2025-05', '999')), new \DateTimeImmutable(self::CAPTURED_AT));
         $before = $this->snapshots->snapshots;
         $this->snapshots->writes = 0;
 
@@ -162,7 +163,7 @@ final class LoadAnnualMonthsTest extends TestCase
     {
         $month = new CalendarMonth(2025, 3);
         $this->closures->add(new PeriodClosure('c3', WorkspaceFixture::other(), $month, new \DateTimeImmutable('2026-09-01T10:00:00+00:00'), WorkspaceFixture::OWNER_ID, 1));
-        $this->snapshots->capture(WorkspaceFixture::other(), $month, 'c3', MonthFigures::fromProjection(MonthlyProjectionFixture::view($month->key(), '999')), new \DateTimeImmutable());
+        $this->snapshots->capture(WorkspaceFixture::other(), $month, 'c3', MonthFigures::fromProjection(MonthlyProjectionFixture::view($month->key(), '999')), new \DateTimeImmutable(self::CAPTURED_AT));
 
         $own = ($this->load)(WorkspaceFixture::own(), 2025, new CalendarMonth(2025, 1))[2];
         $other = ($this->load)(WorkspaceFixture::other(), 2025, new CalendarMonth(2025, 1))[2];
@@ -188,7 +189,7 @@ final class LoadAnnualMonthsTest extends TestCase
             [],
             [],
             [new AccountWeight('a1', '1000.00', 'EUR', true)],
-        ), new \DateTimeImmutable());
+        ), new \DateTimeImmutable(self::CAPTURED_AT));
         $this->groupTree->with(WorkspaceFixture::own(), new CurrentGroupTree(
             [new GroupLineage('invest', ['invest']), new GroupLineage('bourse', ['bourse', 'invest'])],
             ['a1' => 'bourse'],
@@ -222,7 +223,7 @@ final class LoadAnnualMonthsTest extends TestCase
             [],
             [],
             [],
-        ), new \DateTimeImmutable());
+        ), new \DateTimeImmutable(self::CAPTURED_AT));
         $this->groupTree->with(WorkspaceFixture::own(), new CurrentGroupTree([new GroupLineage('invest', ['invest'])], []));
 
         $months = ($this->load)(WorkspaceFixture::own(), 2025, new CalendarMonth(2025, 1));
@@ -247,7 +248,7 @@ final class LoadAnnualMonthsTest extends TestCase
     {
         $month = new CalendarMonth(2025, 3);
         $this->closures->add($this->closure('new-closure', $month));
-        $this->snapshots->capture(WorkspaceFixture::own(), $month, 'old-closure', MonthFigures::fromProjection(MonthlyProjectionFixture::view('2025-03', '999')), new \DateTimeImmutable());
+        $this->snapshots->capture(WorkspaceFixture::own(), $month, 'old-closure', MonthFigures::fromProjection(MonthlyProjectionFixture::view('2025-03', '999')), new \DateTimeImmutable(self::CAPTURED_AT));
 
         $months = ($this->load)(WorkspaceFixture::own(), 2025, new CalendarMonth(2025, 1));
 

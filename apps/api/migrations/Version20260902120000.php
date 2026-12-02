@@ -11,7 +11,7 @@ final class Version20260902120000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Creates the global read-only financial product catalogue with its dated, sourced rules.';
+        return '[data] Creates the global read-only financial product catalogue with its dated, sourced rules.';
     }
 
     public function up(Schema $schema): void

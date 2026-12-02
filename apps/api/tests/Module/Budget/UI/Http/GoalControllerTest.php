@@ -7,6 +7,7 @@ namespace App\Tests\Module\Budget\UI\Http;
 use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
 use App\Tests\Support\CapturesSnapshots;
+use App\Tests\Support\PostgresLockProbe;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Psr\Cache\CacheItemPoolInterface;
@@ -1302,7 +1303,7 @@ final class GoalControllerTest extends WebTestCase
                 usleep(1_000);
             }
             self::assertCount(2, glob($barrier.'.calling.*') ?: []);
-            usleep(50_000);
+            PostgresLockProbe::waitUntilBlocked($this->connection, 2);
             $this->connection->commit();
 
             $outcomes = [];
