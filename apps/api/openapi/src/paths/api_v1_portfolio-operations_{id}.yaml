@@ -7,7 +7,7 @@ get:
   security:
     - sessionCookie: []
   parameters:
-    - $ref: ../components/parameters/PortfolioOperationId.yaml
+    - $ref: ../components/parameters/ResourceId.yaml
   responses:
     '200':
       description: The operation.

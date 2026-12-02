@@ -93,8 +93,8 @@ inside the ticket, never deferred to a later "security phase".
 
 - The API is versioned under `/api/v1`. Input and output DTOs are distinct from ORM
   entities. Errors use `application/problem+json` per RFC 9457. Dates are ISO 8601.
-- OpenAPI 3.1 is generated and validated in CI, and the generated TypeScript client stays
-  in sync. No API type is duplicated by hand.
+- OpenAPI 3.1 is generated and validated in CI. The OpenAPI bundle is regenerated; the TypeScript
+  client is generated and never committed. No API type is duplicated by hand.
 - Every changed formula gets calculation documentation with a manual numeric example and
   reference tests.
 - Architecture decision records, catalog sources, operational documentation, demo data and

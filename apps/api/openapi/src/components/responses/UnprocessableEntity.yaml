@@ -1,4 +1,6 @@
-description: The password does not satisfy the account password policy.
+description: >-
+  The request is well formed but refused by a validation or business rule. The `type` and
+  `errors[]` of the problem name the cause and nothing is written.
 content:
   application/problem+json:
     schema:

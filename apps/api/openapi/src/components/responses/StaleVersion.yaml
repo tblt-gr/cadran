@@ -1,4 +1,4 @@
-description: The transaction JSON body exceeds 32 KiB.
+description: 'The submitted version is stale (`type: /problems/stale-version`).'
 content:
   application/problem+json:
     schema:

@@ -12,7 +12,7 @@ get:
   security:
     - sessionCookie: []
   parameters:
-    - $ref: ../components/parameters/InstrumentId.yaml
+    - $ref: ../components/parameters/ResourceId.yaml
   responses:
     '200':
       description: The instrument, retained holding and exact lifetime contributions.

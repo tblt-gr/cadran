@@ -201,9 +201,18 @@ jobs:
         run: pnpm openapi:check-bundle
       - name: Lint the OpenAPI document
         run: pnpm openapi:lint
-      - name: Regenerate the TypeScript client
+      - name: Reject identical OpenAPI components
+        run: pnpm openapi:duplicates
+      - name: Assert the generated client is not tracked
+        run: test -z "$(git ls-files packages/api-client/src/generated)"
+      - name: Generate the TypeScript client on the clean checkout
         run: pnpm generate:api
-      - name: Type-check the regenerated client against the contract
+      - name: Assert the client generation is repeatable
+        run: |
+          find packages/api-client/src/generated -type f -exec sha256sum {} + > "$RUNNER_TEMP/api-client.sha256"
+          pnpm generate:api
+          sha256sum --check --quiet "$RUNNER_TEMP/api-client.sha256"
+      - name: Type-check the generated client against the contract
         run: pnpm --filter @cadran/api-client typecheck
       - name: Assert the client and its request assertions still bind to the contract
         run: pnpm --filter @cadran/api-client test

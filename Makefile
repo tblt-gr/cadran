@@ -36,7 +36,6 @@ E2E_TOOLS_RUN_WITH_DB := $(TOOLS_DOCKER_RUN) --network $(E2E_STACK)_internal --m
 init:
 	sh scripts/init-local.sh
 	$(MAKE) install
-	$(MAKE) generate
 	$(COMPOSE) build
 	$(COMPOSE) up --detach --wait db
 	$(MAKE) migrate
@@ -49,6 +48,7 @@ install: tools
 	$(TOOLS_RUN) composer install --working-dir=apps/api --no-interaction --no-progress --prefer-dist --no-scripts
 	$(TOOLS_RUN) pnpm install --frozen-lockfile --ignore-scripts
 	$(TOOLS_RUN) sh scripts/install-git-hooks.sh
+	$(TOOLS_RUN) pnpm generate:api
 
 up:
 	sh scripts/check-local-runtime.sh
@@ -227,6 +227,7 @@ test-infrastructure: tools
 	$(COMPOSE_DEFAULT) config --format json | $(TOOLS_DOCKER_RUN) --interactive --env COMPOSE_CONFIG_PATH=/dev/stdin $(TOOLS_IMAGE) node scripts/test-infrastructure.mjs
 	$(TOOLS_RUN) node scripts/ci/test-ops-scripts.mjs
 	$(TOOLS_RUN) node scripts/ci/test-check-trivyignore-reviews.mjs
+	$(TOOLS_RUN) node scripts/ci/test-check-openapi-duplicates.mjs
 
 architecture: tools
 	$(TOOLS_RUN) sh scripts/test-architecture.sh

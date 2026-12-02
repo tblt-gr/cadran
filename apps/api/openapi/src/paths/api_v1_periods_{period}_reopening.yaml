@@ -18,7 +18,7 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../components/schemas/ReopenPeriodRequest.yaml
+          $ref: ../components/schemas/VersionReasonRequest.yaml
   responses:
     '200':
       description: The reopened closure.
@@ -42,13 +42,9 @@ post:
     '404':
       $ref: ../components/responses/NotFound.yaml
     '409':
-      description: 'The submitted version is stale (`type: /problems/stale-version`).'
-      content:
-        application/problem+json:
-          schema:
-            $ref: ../components/schemas/Problem.yaml
+      $ref: ../components/responses/StaleVersion.yaml
     '413':
-      $ref: ../components/responses/TransactionPayloadTooLarge.yaml
+      $ref: ../components/responses/PayloadTooLarge32KiB.yaml
     '415':
       $ref: ../components/responses/UnsupportedMediaType.yaml
     '422':

@@ -116,7 +116,7 @@ post:
     '401':
       $ref: ../components/responses/Unauthorized.yaml
     '403':
-      $ref: ../components/responses/AccountMutationForbidden.yaml
+      $ref: ../components/responses/MutationForbidden.yaml
     '409':
       description: >-
         The ISIN exists, similar candidates need confirmation, or the 500-row

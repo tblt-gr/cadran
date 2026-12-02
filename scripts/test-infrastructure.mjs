@@ -225,7 +225,9 @@ if (!makefile.includes('$(MAKE) install') || !makefile.includes('TOOLS_RUN_WITH_
   fail('Initialization and database tests must use the reproducible tools image');
 }
 
-if (!makefile.includes('$(MAKE) generate')) {
+const installTarget = makefile.match(/^install:[^\n]*(?:\n\t[^\n]*)*/m)?.[0] ?? '';
+
+if (!installTarget.endsWith('$(TOOLS_RUN) pnpm generate:api')) {
   fail('Initialization must generate the ignored API client in the workspace');
 }
 

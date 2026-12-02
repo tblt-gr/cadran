@@ -323,28 +323,18 @@ components:
       $ref: components/responses/NotFound.yaml
     CsrfFailure:
       $ref: components/responses/CsrfFailure.yaml
-    CategoryMutationForbidden:
-      $ref: components/responses/CategoryMutationForbidden.yaml
+    MutationForbidden:
+      $ref: components/responses/MutationForbidden.yaml
     CategoryOperationRefused:
       $ref: components/responses/CategoryOperationRefused.yaml
     CategoryVersionConflict:
       $ref: components/responses/CategoryVersionConflict.yaml
-    AccountMutationForbidden:
-      $ref: components/responses/AccountMutationForbidden.yaml
-    ProductModelMutationForbidden:
-      $ref: components/responses/ProductModelMutationForbidden.yaml
-    TransactionMutationForbidden:
-      $ref: components/responses/TransactionMutationForbidden.yaml
-    TransactionPayloadTooLarge:
-      $ref: components/responses/TransactionPayloadTooLarge.yaml
+    PayloadTooLarge32KiB:
+      $ref: components/responses/PayloadTooLarge32KiB.yaml
     PayloadTooLarge:
       $ref: components/responses/PayloadTooLarge.yaml
-    ProductModelPayloadTooLarge:
-      $ref: components/responses/ProductModelPayloadTooLarge.yaml
     OwnerNotProvisioned:
       $ref: components/responses/OwnerNotProvisioned.yaml
-    ProfileMutationForbidden:
-      $ref: components/responses/ProfileMutationForbidden.yaml
     ProfilePayloadTooLarge:
       $ref: components/responses/ProfilePayloadTooLarge.yaml
     InvalidDisplayName:
@@ -359,6 +349,16 @@ components:
       $ref: components/responses/Conflict.yaml
     UnprocessableEntity:
       $ref: components/responses/UnprocessableEntity.yaml
+    OwnerPasswordAlreadyDefined:
+      $ref: components/responses/OwnerPasswordAlreadyDefined.yaml
+    StaleVersion:
+      $ref: components/responses/StaleVersion.yaml
+    ProductModelNameTaken:
+      $ref: components/responses/ProductModelNameTaken.yaml
+    AccountBalanceInsufficient:
+      $ref: components/responses/AccountBalanceInsufficient.yaml
+    PortfolioOverviewRefused:
+      $ref: components/responses/PortfolioOverviewRefused.yaml
   headers:
     ListRevision:
       $ref: components/headers/ListRevision.yaml
@@ -375,16 +375,10 @@ components:
       $ref: components/parameters/PeriodMonth.yaml
     CsrfToken:
       $ref: components/parameters/CsrfToken.yaml
-    InstrumentId:
-      $ref: components/parameters/InstrumentId.yaml
+    ResourceId:
+      $ref: components/parameters/ResourceId.yaml
     PortfolioAccountId:
       $ref: components/parameters/PortfolioAccountId.yaml
-    LifeInsuranceRecordId:
-      $ref: components/parameters/LifeInsuranceRecordId.yaml
-    PortfolioValuationId:
-      $ref: components/parameters/PortfolioValuationId.yaml
-    PortfolioOperationId:
-      $ref: components/parameters/PortfolioOperationId.yaml
     IdempotencyKey:
       $ref: components/parameters/IdempotencyKey.yaml
     RequiredIdempotencyKey:
@@ -708,8 +702,6 @@ components:
       $ref: components/schemas/DuplicateProductModelRequest.yaml
     AddProductModelRuleRequest:
       $ref: components/schemas/AddProductModelRuleRequest.yaml
-    ArchiveProductModelRequest:
-      $ref: components/schemas/ArchiveProductModelRequest.yaml
     CategoryPage:
       $ref: components/schemas/CategoryPage.yaml
     Category:
@@ -726,8 +718,6 @@ components:
       $ref: components/schemas/MoveCategoryRequest.yaml
     MergeCategoryRequest:
       $ref: components/schemas/MergeCategoryRequest.yaml
-    ArchiveCategoryRequest:
-      $ref: components/schemas/ArchiveCategoryRequest.yaml
     ReplaceCategoryRequest:
       $ref: components/schemas/ReplaceCategoryRequest.yaml
     CategoryOperationProblem:
@@ -758,8 +748,6 @@ components:
       $ref: components/schemas/CreateInstrumentRequest.yaml
     UpdateInstrumentRequest:
       $ref: components/schemas/UpdateInstrumentRequest.yaml
-    InstrumentVersionRequest:
-      $ref: components/schemas/InstrumentVersionRequest.yaml
     AccountPage:
       $ref: components/schemas/AccountPage.yaml
     AccountOverview:
@@ -804,8 +792,6 @@ components:
       $ref: components/schemas/CreateAccountGroupRequest.yaml
     UpdateAccountGroupRequest:
       $ref: components/schemas/UpdateAccountGroupRequest.yaml
-    ArchiveAccountGroupRequest:
-      $ref: components/schemas/ArchiveAccountGroupRequest.yaml
     Account:
       $ref: components/schemas/Account.yaml
     AccountValuationHistory:
@@ -828,8 +814,6 @@ components:
       $ref: components/schemas/AccountBalanceSnapshot.yaml
     AccountBalanceSnapshotPage:
       $ref: components/schemas/AccountBalanceSnapshotPage.yaml
-    WithdrawAccountBalanceRequest:
-      $ref: components/schemas/WithdrawAccountBalanceRequest.yaml
     RecordAccountBalanceRequest:
       $ref: components/schemas/RecordAccountBalanceRequest.yaml
     CorrectAccountBalanceRequest:
@@ -838,8 +822,6 @@ components:
       $ref: components/schemas/CreateAccountRequest.yaml
     UpdateAccountRequest:
       $ref: components/schemas/UpdateAccountRequest.yaml
-    ArchiveAccountRequest:
-      $ref: components/schemas/ArchiveAccountRequest.yaml
     AccountKind:
       $ref: components/schemas/AccountKind.yaml
     AccountStatus:
@@ -1180,16 +1162,12 @@ components:
       $ref: components/schemas/BulkMoveImpact.yaml
     BulkEditPreview:
       $ref: components/schemas/BulkEditPreview.yaml
-    VoidTransactionRequest:
-      $ref: components/schemas/VoidTransactionRequest.yaml
     Transfer:
       $ref: components/schemas/Transfer.yaml
     CreateTransferRequest:
       $ref: components/schemas/CreateTransferRequest.yaml
     UpdateTransferRequest:
       $ref: components/schemas/UpdateTransferRequest.yaml
-    VoidTransferRequest:
-      $ref: components/schemas/VoidTransferRequest.yaml
     PortfolioOperationType:
       $ref: components/schemas/PortfolioOperationType.yaml
     PortfolioDecimal:
@@ -1208,8 +1186,8 @@ components:
       $ref: components/schemas/PortfolioOperationPage.yaml
     PortfolioOperationRequest:
       $ref: components/schemas/PortfolioOperationRequest.yaml
-    VoidPortfolioOperationRequest:
-      $ref: components/schemas/VoidPortfolioOperationRequest.yaml
+    VersionReasonRequest:
+      $ref: components/schemas/VersionReasonRequest.yaml
     CorrectPortfolioOperationRequest:
       $ref: components/schemas/CorrectPortfolioOperationRequest.yaml
     PortfolioOperationPreview:
@@ -1294,8 +1272,6 @@ components:
       $ref: components/schemas/PeriodStatus.yaml
     ClosePeriodRequest:
       $ref: components/schemas/ClosePeriodRequest.yaml
-    ReopenPeriodRequest:
-      $ref: components/schemas/ReopenPeriodRequest.yaml
     PeriodClosingBlockedProblem:
       $ref: components/schemas/PeriodClosingBlockedProblem.yaml
     PortfolioValuationDetail:
@@ -1308,8 +1284,6 @@ components:
       $ref: components/schemas/PortfolioValuationPriceEntry.yaml
     PortfolioValuationRequest:
       $ref: components/schemas/PortfolioValuationRequest.yaml
-    WithdrawPortfolioValuationRequest:
-      $ref: components/schemas/WithdrawPortfolioValuationRequest.yaml
     PortfolioValuationInstrument:
       $ref: components/schemas/PortfolioValuationInstrument.yaml
     PortfolioValuationSummary:

@@ -23,7 +23,7 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../components/schemas/ArchiveAccountRequest.yaml
+          $ref: ../components/schemas/VersionRequest.yaml
   responses:
     '200':
       description: The archived account.
@@ -36,15 +36,11 @@ post:
     '401':
       $ref: ../components/responses/Unauthorized.yaml
     '403':
-      $ref: ../components/responses/AccountMutationForbidden.yaml
+      $ref: ../components/responses/MutationForbidden.yaml
     '404':
       $ref: ../components/responses/NotFound.yaml
     '409':
-      description: 'The submitted version is stale (`type: /problems/stale-version`).'
-      content:
-        application/problem+json:
-          schema:
-            $ref: ../components/schemas/Problem.yaml
+      $ref: ../components/responses/StaleVersion.yaml
     '413':
       $ref: ../components/responses/PayloadTooLarge.yaml
     '415':

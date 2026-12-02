@@ -120,7 +120,7 @@ pnpm audit         # audit locked npm dependencies
 
 Every pull request runs the same gates in CI: the checks above, backend tests on a
 throwaway PostgreSQL, migrations from an empty database and from the released schema, an
-OpenAPI and generated-client drift check, a production build of both applications, Composer
+OpenAPI bundle, duplicate-component and client-generation check, a production build of both applications, Composer
 and npm audits, and a Trivy scan of the runtime images. The aggregate `CI gate` status is the
 one branch protection requires.
 
@@ -203,7 +203,13 @@ component in `components/`, referenced by `$ref` from `src/openapi.yaml`). Run `
 to regenerate `apps/api/openapi/openapi.yaml`, which stays committed because the PHP tests, the
 client generator and the CSRF check read it. Never edit the bundle by hand: `pnpm quality` and CI
 fail when it differs from a fresh bundle of the sources. A new component is also listed in
-`src/openapi.yaml` so the bundle keeps a stable order.
+`src/openapi.yaml` so the bundle keeps a stable order, and `pnpm openapi:duplicates` fails when two
+component files are identical.
+
+The TypeScript client under `packages/api-client/src/generated` is generated from the bundle,
+ignored by git and never committed. `make install`, `make generate`, `pnpm generate:api`,
+`pnpm test`, `pnpm build` and `pnpm quality` rebuild it. Regenerate it after a checkout that changes
+the bundle.
 
 ## Hooks and branch protection
 

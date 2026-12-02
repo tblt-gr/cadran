@@ -1,0 +1,5 @@
+description: Invalid query or bounded replay scope exceeded.
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/PortfolioOverviewProblem.yaml

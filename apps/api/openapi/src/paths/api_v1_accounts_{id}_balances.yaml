@@ -89,7 +89,7 @@ post:
     '401':
       $ref: ../components/responses/Unauthorized.yaml
     '403':
-      $ref: ../components/responses/AccountMutationForbidden.yaml
+      $ref: ../components/responses/MutationForbidden.yaml
     '404':
       $ref: ../components/responses/NotFound.yaml
     '409':
