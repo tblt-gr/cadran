@@ -16,6 +16,7 @@ use App\Module\Identity\Infrastructure\Persistence\DbalTransactionManager;
 use App\Module\Identity\Infrastructure\Persistence\DbalUserRepository;
 use App\Module\Identity\Infrastructure\Persistence\DbalWorkspaceRepository;
 use App\Module\Reference\Infrastructure\Persistence\DbalAssetCatalog;
+use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -32,13 +33,7 @@ final class ProvisionInitialWorkspaceRollbackTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        if (false === getenv('DATABASE_URL')) {
-            if (false !== getenv('CI')) {
-                self::fail('DATABASE_URL must be set in CI; PostgreSQL integration tests may not be skipped there.');
-            }
-
-            self::markTestSkipped('This PostgreSQL integration test requires DATABASE_URL.');
-        }
+        WorkspaceFixture::requireDatabase();
 
         self::bootKernel();
         $connection = self::getContainer()->get(Connection::class);

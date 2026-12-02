@@ -11,7 +11,7 @@ final class Version20260902130000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Adds normalized, validated capabilities to the system financial product catalogue.';
+        return '[data] Adds normalized, validated capabilities to the system financial product catalogue.';
     }
 
     public function up(Schema $schema): void

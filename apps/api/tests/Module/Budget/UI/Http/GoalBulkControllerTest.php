@@ -6,6 +6,7 @@ namespace App\Tests\Module\Budget\UI\Http;
 
 use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
+use App\Tests\Support\PostgresLockProbe;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Psr\Cache\CacheItemPoolInterface;
@@ -234,7 +235,7 @@ final class GoalBulkControllerTest extends WebTestCase
                 usleep(1_000);
             }
             self::assertCount(2, glob($barrier.'.calling.*') ?: []);
-            usleep(50_000);
+            PostgresLockProbe::waitUntilBlocked($this->connection, 2);
             if ($close) {
                 $this->connection->executeQuery('SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))', ['key' => 'period-closure:'.WorkspaceFixture::OWN_WORKSPACE]);
                 $this->connection->insert('account_period_closures', ['id' => '00000000-0000-7000-8000-0000000000e1', 'workspace_id' => WorkspaceFixture::OWN_WORKSPACE, 'year' => 2026, 'month' => 11, 'closed_at' => '2026-11-14 12:00:00+00', 'closed_by' => WorkspaceFixture::OWNER_ID, 'version' => 1]);

@@ -26,6 +26,7 @@ use Symfony\Component\Clock\MockClock;
 
 final class CaptureMissingSnapshotsTest extends TestCase
 {
+    private const string CAPTURED_AT = '2026-09-16T10:00:00+02:00';
     private CountingMonthlyProjector $projector;
     private InMemoryPeriodClosureRepository $closures;
     private InMemoryMonthSnapshotStore $snapshots;
@@ -52,7 +53,7 @@ final class CaptureMissingSnapshotsTest extends TestCase
         $this->closures->add($this->closure('c1', WorkspaceFixture::own(), new CalendarMonth(2025, 1)));
         $this->closures->add($this->closure('c2', WorkspaceFixture::own(), new CalendarMonth(2025, 2)));
         $this->closures->add($this->closure('c3', WorkspaceFixture::own(), new CalendarMonth(2025, 3)));
-        $this->snapshots->capture(WorkspaceFixture::own(), new CalendarMonth(2025, 2), 'c2', $this->figures('2025-02', true), new \DateTimeImmutable());
+        $this->snapshots->capture(WorkspaceFixture::own(), new CalendarMonth(2025, 2), 'c2', $this->figures('2025-02', true), new \DateTimeImmutable(self::CAPTURED_AT));
 
         $first = ($this->use())(WorkspaceFixture::own());
 
@@ -72,7 +73,7 @@ final class CaptureMissingSnapshotsTest extends TestCase
     {
         $month = new CalendarMonth(2025, 1);
         $this->closures->add($this->closure('c1', WorkspaceFixture::own(), $month));
-        $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c1', $this->figures('2025-01', false), new \DateTimeImmutable());
+        $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c1', $this->figures('2025-01', false), new \DateTimeImmutable(self::CAPTURED_AT));
 
         $result = ($this->use())(WorkspaceFixture::own());
 
@@ -119,7 +120,7 @@ final class CaptureMissingSnapshotsTest extends TestCase
     {
         $month = new CalendarMonth(2025, 1);
         $this->closures->add($this->closure('c1', WorkspaceFixture::own(), $month));
-        $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c1', $this->figures('2025-01', false), new \DateTimeImmutable());
+        $this->snapshots->capture(WorkspaceFixture::own(), $month, 'c1', $this->figures('2025-01', false), new \DateTimeImmutable(self::CAPTURED_AT));
         $this->projector->definitionAvailable = false;
 
         $result = ($this->use())(WorkspaceFixture::own());

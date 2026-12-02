@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Module\Reporting\UI\Http;
 
-use App\Module\Foundation\UI\Http\SignedCsrfToken;
 use App\Module\Identity\Domain\PasswordHasher;
 use App\Tests\Support\CapturesSnapshots;
 use App\Tests\Support\ClosesPeriods;
+use App\Tests\Support\FreezesApplicationClock;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -23,6 +23,7 @@ final class AnnualReportGroupColumnsTest extends WebTestCase
 {
     use CapturesSnapshots;
     use ClosesPeriods;
+    use FreezesApplicationClock;
 
     private const string INVEST = '00000000-0000-7000-8000-0000000000b1';
     private const string BOURSE = '00000000-0000-7000-8000-0000000000b2';
@@ -51,11 +52,8 @@ final class AnnualReportGroupColumnsTest extends WebTestCase
         $hasher = self::getContainer()->get(PasswordHasher::class);
         self::assertInstanceOf(PasswordHasher::class, $hasher);
         $this->fixture->seed($hasher);
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
-        $this->year = (int) (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y') - 1;
+        $this->freezeApplicationClock(self::FROZEN_INSTANT);
+        $this->year = (int) self::frozenToday()->format('Y') - 1;
 
         $this->group(self::INVEST, 'Investissement', null, 1, WorkspaceFixture::OWN_WORKSPACE);
         $this->group(self::BOURSE, 'Bourse', self::INVEST, 2, WorkspaceFixture::OWN_WORKSPACE);
