@@ -1000,7 +1000,7 @@ final class AccountControllerTest extends WebTestCase
         // Open-ended: it currently overlaps every future month, including one
         // closed ahead of time below.
         $account = $this->createAccount('Livret A', ['openedOn' => '2026-01-10', 'closedOn' => null]);
-        $this->closeMonthInDatabase($this->connection, 2026, 12);
+        $this->closeMonthInDatabase($this->connection, 2099, 12);
 
         // Archiving today closes the account as of yesterday, which no longer
         // overlaps the closed month it used to cover.
