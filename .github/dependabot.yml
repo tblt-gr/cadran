@@ -39,6 +39,7 @@ updates:
   - package-ecosystem: docker
     directories:
       - /docker/app
+      - /docker/backup
       - /docker/postgres
       - /docker/tools
       - /docker/e2e

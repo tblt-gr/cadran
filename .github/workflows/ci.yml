@@ -258,7 +258,7 @@ jobs:
       - run: composer audit --working-dir=apps/api --locked --no-interaction
 
   audit:
-    name: npm dependency audit
+    name: Dependency audit and licenses
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -271,6 +271,15 @@ jobs:
           node-version: 22
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm audit --audit-level=high
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:2.9.8
+      - name: Install production Composer dependencies
+        run: composer install --working-dir=apps/api --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Check production licenses
+        run: sh scripts/ci/check-licenses.sh
 
   image-scan:
     name: Runtime image scan

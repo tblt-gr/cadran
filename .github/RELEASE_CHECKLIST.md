@@ -97,6 +97,7 @@ against a developer's live installation.
       (schema only, no data) are attached and not empty.
 - [ ] Review every `.trivyignore` entry whose `# review:` date has passed; delete the entries Debian
       has fixed.
+- [ ] Confirm the `release-tags` ruleset is active (`gh api repos/tblt-gr/cadran/rulesets`).
 - [ ] After merging and successful CI, create the signed annotated matching version tag using
       the CONTRIBUTING procedure, then record the successful release workflow and artifacts.
 

@@ -40,11 +40,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Release tag must use the vMAJOR.MINOR.PATCH format" >&2
             exit 1
           fi
+
+          sh scripts/ci/verify-release-tag.sh "$TAG"
 
           COMPARE_STATUS="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status)"
           if [ "$COMPARE_STATUS" != ahead ] && [ "$COMPARE_STATUS" != identical ]; then

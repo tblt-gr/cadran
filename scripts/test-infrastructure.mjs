@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -605,4 +605,35 @@ if (
   !backupHost.includes('CADRAN_RESTORE_LEAVE_APP_STOPPED')
 ) {
   fail('The rollback must restore with the newer app image left stopped');
+}
+
+// Supply chain (SEC-012): every image is watched by Dependabot and published tags are immutable.
+const dependabot = readFileSync(new URL('../.github/dependabot.yml', import.meta.url), 'utf8');
+const dependabotLines = dependabot.split('\n').map((line) => line.trim());
+
+for (const entry of readdirSync(new URL('../docker/', import.meta.url), { withFileTypes: true })) {
+  if (
+    entry.isDirectory() &&
+    existsSync(new URL(`../docker/${entry.name}/Dockerfile`, import.meta.url)) &&
+    !dependabotLines.includes(`- /docker/${entry.name}`)
+  ) {
+    fail(`.github/dependabot.yml must watch /docker/${entry.name}`);
+  }
+}
+
+const tagRuleset = JSON.parse(
+  readFileSync(new URL('../.github/rulesets/release-tags.json', import.meta.url), 'utf8'),
+);
+
+if (
+  tagRuleset.name !== 'release-tags' ||
+  tagRuleset.target !== 'tag' ||
+  tagRuleset.enforcement !== 'active' ||
+  JSON.stringify(tagRuleset.conditions?.ref_name?.include) !== JSON.stringify(['refs/tags/v*']) ||
+  JSON.stringify(tagRuleset.conditions?.ref_name?.exclude) !== JSON.stringify([]) ||
+  JSON.stringify(tagRuleset.bypass_actors) !== JSON.stringify([]) ||
+  JSON.stringify(tagRuleset.rules?.map((rule) => rule.type).sort()) !==
+    JSON.stringify(['deletion', 'non_fast_forward', 'update'])
+) {
+  fail('The release-tags ruleset must keep every v* tag immutable, without bypass');
 }
