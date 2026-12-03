@@ -1,8 +1,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n';
+import en from '@/locales/en/translation.json';
 import { OperationTypeSelect } from './OperationTypeSelect';
 
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  await i18n.changeLanguage('fr');
+});
 
 describe('OperationTypeSelect', () => {
   it('offers insurance types without ordinary deposits, withdrawals or security transfers', () => {
@@ -47,5 +52,21 @@ describe('OperationTypeSelect', () => {
     expect(screen.getByRole('button', { name: 'Types d’opération 2 types' }).textContent).toBe(
       '2 types',
     );
+  });
+
+  it.each([
+    ['fr', 'Types d’opération', 'Tous les types', '2 types'],
+    ['en', 'Operation types', 'All types', '2 types'],
+  ])('translates the closed summaries in %s', async (language, label, all, two) => {
+    // The Vitest setup only loads French.
+    i18n.addResourceBundle('en', 'translation', en);
+    await i18n.changeLanguage(language);
+    const { container, rerender } = render(<OperationTypeSelect onChange={vi.fn()} value={[]} />);
+    expect(screen.getByRole('button', { name: `${label} ${all}` }).textContent).toBe(all);
+    const sizer = container.querySelector('[data-sizer]')!;
+    expect([...sizer.children].map((child) => child.textContent)).toContain(all);
+
+    rerender(<OperationTypeSelect onChange={vi.fn()} value={['BUY', 'SELL']} />);
+    expect(screen.getByRole('button', { name: `${label} ${two}` }).textContent).toBe(two);
   });
 });

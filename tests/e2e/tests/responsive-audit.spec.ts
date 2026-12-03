@@ -187,6 +187,7 @@ test.describe('portfolio operation type filter', () => {
       filters: 'Filtres des opérations',
       types: /Types d’opération/,
       to: 'Au',
+      all: 'Tous les types',
       longest: 'Transfert de titres sortant',
     },
     {
@@ -194,10 +195,11 @@ test.describe('portfolio operation type filter', () => {
       filters: 'Operation filters',
       types: /Operation types/,
       to: 'To',
+      all: 'All types',
       longest: 'Outgoing securities transfer',
     },
   ];
-  for (const { language, filters, types, to, longest } of languages) {
+  for (const { language, filters, types, to, longest, all } of languages) {
     test(`reads on one line and fills the row in ${language}`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem('cadran.language', value), language);
       await page.setViewportSize({ width: 1280, height: 800 });
@@ -214,6 +216,7 @@ test.describe('portfolio operation type filter', () => {
         to: (await dateTo.boundingBox())!,
         instrument: (await instrument.boundingBox())!,
       });
+      await expect(trigger).toHaveText(all);
       const before = await edges();
       expect(before.instrument.x + before.instrument.width).toBeCloseTo(
         before.content.x + before.content.width,
@@ -242,6 +245,9 @@ test.describe('portfolio operation type filter', () => {
       const after = await edges();
       expect(after.trigger).toEqual(before.trigger);
       expect(after.instrument).toEqual(before.instrument);
+      await list.getByRole('checkbox').first().check();
+      await expect(trigger).toHaveText('2 types');
+      expect(await edges()).toEqual(after);
 
       await page.setViewportSize({ width: 360, height: 740 });
       await expect(page.getByRole('group', { name: filters })).toHaveCount(0);

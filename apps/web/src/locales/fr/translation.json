@@ -2907,6 +2907,8 @@
       },
       "operationTypeField": "Type",
       "operationTypes": "Types d’opération",
+      "operationTypesAll": "Tous les types",
+      "operationTypesCount": "{{count}} types",
       "filters": {
         "period": "Du {{from}} au {{to}}",
         "since": "Depuis le {{date}}",

@@ -14,7 +14,16 @@ const options = [
 
 function Field() {
   const [value, setValue] = useState<('BUY' | 'SELL')[]>([]);
-  return <MultiSelect label="Types" onChange={setValue} options={options} value={value} />;
+  return (
+    <MultiSelect
+      countLabel={(count) => `${count} types`}
+      emptyLabel="Tous les types"
+      label="Types"
+      onChange={setValue}
+      options={options}
+      value={value}
+    />
+  );
 }
 
 function open() {

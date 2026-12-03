@@ -6,16 +6,16 @@ export function MultiSelect<T extends string>({
   value,
   onChange,
   label,
-  emptyLabel = 'Tous les types',
-  countLabel = (count) => `${count} types`,
+  emptyLabel,
+  countLabel,
 }: {
   options: readonly { value: T; label: string }[];
   value: readonly T[];
   onChange: (value: T[]) => void;
   label: string;
-  emptyLabel?: string;
+  emptyLabel: string;
   /** Summary shown when several options are selected. */
-  countLabel?: (count: number) => string;
+  countLabel: (count: number) => string;
 }) {
   const labelId = useId();
   const summaryId = useId();

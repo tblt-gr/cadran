@@ -31,6 +31,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- Translate the closed summaries of the portfolio operation type filter in English.
 - The account menu of the account page now offers Record balance.
 - The operation type filter is wide enough for its options.
 - Voiding or moving a transfer now voids the portfolio operation linked to it on every account type.
