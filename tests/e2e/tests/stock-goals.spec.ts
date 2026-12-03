@@ -1,11 +1,11 @@
 import { expect, test } from './support/test';
+import { parisToday } from './support/dates';
 import { settled, uniqueLabel } from './support/page';
 
-test('creates a yearly stock ceiling and shows its server start value', async ({ page }) => {
-  const year = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Paris', year: 'numeric' }).format(
-    new Date(),
-  );
-  await page.goto(`/budget/${year}?panel=goals`);
+test('creates a monthly stock ceiling and shows its server start value', async ({ page }) => {
+  // The demo never closes the current month, so the cleanup can delete the goal.
+  const [year, month] = parisToday().split('-');
+  await page.goto(`/budget/${year}/${month}?panel=goals`);
   await settled(page);
   await page.getByRole('button', { name: 'Nouvel objectif', exact: true }).click();
   await settled(page);
@@ -13,7 +13,7 @@ test('creates a yearly stock ceiling and shows its server start value', async ({
   const label = uniqueLabel('E2E patrimoine plafond');
   await form.getByLabel('Libellé', { exact: true }).fill(label);
   await form.getByRole('combobox', { name: 'Indicateur', exact: true }).selectOption('NET_WORTH');
-  await form.getByRole('radio', { name: 'Annuel', exact: true }).check();
+  await form.getByRole('radio', { name: 'Mensuel', exact: true }).check();
   await form
     .getByRole('combobox', { name: 'Sens de l’objectif', exact: true })
     .selectOption('CEILING');

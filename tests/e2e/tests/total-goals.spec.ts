@@ -1,5 +1,6 @@
 import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
+import { parisToday } from './support/dates';
 import { settled, uniqueLabel } from './support/page';
 
 for (const [metric, direction] of [
@@ -61,6 +62,9 @@ for (const periodicity of ['Mensuel', 'Annuel']) {
       .getByRole('combobox', { name: 'Indicateur', exact: true })
       .selectOption('TOTAL_SPENDING');
     await form.getByRole('radio', { name: periodicity, exact: true }).check();
+    // A period with a closed month cannot be deleted, and the demo closes every ended month.
+    const nextYear = String(Number(parisToday().slice(0, 4)) + 1);
+    if (periodicity === 'Annuel') await form.getByLabel('Début', { exact: true }).fill(nextYear);
     const valueType = form.getByRole('combobox', { name: 'Type de valeur', exact: true });
     await expect(valueType.locator('option')).toHaveCount(2);
     await valueType.selectOption('INCOME_SHARE');
@@ -82,6 +86,7 @@ for (const periodicity of ['Mensuel', 'Annuel']) {
     expect(goal.metric).toBe('TOTAL_SPENDING');
     expect(goal.periodicity).toBe(periodicity === 'Annuel' ? 'YEARLY' : 'MONTHLY');
     expect(goal.direction).toBe('CEILING');
+    if (periodicity === 'Annuel') expect(goal.startPeriod).toBe(nextYear);
     expect(goal.currentVersion.valueType).toBe('INCOME_SHARE');
     expect(goal.currentVersion.ratio).toMatch(/^0\.80*$/);
     expect(goal.currentVersion.tolerance).toMatch(/^0\.020*$/);
