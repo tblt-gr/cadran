@@ -20,6 +20,8 @@ export function OperationTypeSelect({
   return (
     <MultiSelect
       label={t('portfolio.account.operationTypes')}
+      emptyLabel={t('portfolio.account.operationTypesAll')}
+      countLabel={(count) => t('portfolio.account.operationTypesCount', { count })}
       value={value}
       onChange={onChange}
       options={(accountKind ? allowedOperationTypes(accountKind) : operationTypes).map((type) => ({
