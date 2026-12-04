@@ -75,8 +75,9 @@ put:
       $ref: ../components/responses/UnsupportedMediaType.yaml
     '422':
       description: >-
-        The body is not exactly a boolean `includeUpcoming` and an integer
-        `version`.
+        The body is not exactly a boolean `includeUpcoming`, a `dashboardPins`
+        list (at most eight entries, no duplicate, only the listed indicators
+        and goal UUIDs) and an integer `version`.
       content:
         application/problem+json:
           schema:

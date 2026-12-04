@@ -2,6 +2,7 @@ type: object
 additionalProperties: false
 required:
   - includeUpcoming
+  - dashboardPins
   - version
 properties:
   includeUpcoming:
@@ -9,6 +10,8 @@ properties:
       Whether the planned (upcoming) transactions of the current month count in
       the monthly budget and report figures.
     type: boolean
+  dashboardPins:
+    $ref: ./DashboardPins.yaml
   version:
     description: 0 when the workspace never saved a preference.
     type: integer

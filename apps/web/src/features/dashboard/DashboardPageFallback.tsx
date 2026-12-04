@@ -20,7 +20,7 @@ export function DashboardPageFallback() {
         description={null}
         icon="arrow-down"
         id="income-title"
-        title={t('dashboard.income.title')}
+        title={null}
         tone="positive"
         value={loading}
       />
@@ -28,7 +28,7 @@ export function DashboardPageFallback() {
         description={null}
         icon="arrow-up"
         id="spending-title"
-        title={t('dashboard.spending.title')}
+        title={null}
         tone="negative"
         value={loading}
       />
@@ -36,7 +36,7 @@ export function DashboardPageFallback() {
         description={null}
         icon="goals"
         id="saving-title"
-        title={t('dashboard.savingRate.title')}
+        title={null}
         tone="positive"
         value={loading}
       />

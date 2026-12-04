@@ -1,75 +1,66 @@
-import type { MonthlyProjectionMetric } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { formatMonthLabel } from '@/lib/monthLabel';
-import { useMonthlyReport } from '@/features/reports/useMonthlyReport';
-import { formatAmount } from '@/lib/decimal';
-import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
+import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
+import { useInterfacePreferences } from '@/features/settings/interface/useInterfacePreferences';
+import { useDashboardPins } from '@/features/pins/useDashboardPins';
+import { withoutPin } from '@/features/pins/dashboardPins';
+import { EmptyPinnedCards } from './EmptyPinnedCards';
+import { GoalMetricCard } from './GoalMetricCard';
+import { IndicatorMetricCard } from './IndicatorMetricCard';
 import { MetricCard } from './MetricCard';
-import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
-import { monthOf } from '@/lib/month';
+import { PinnedCardsError } from './PinnedCardsError';
 
-type CardValue = Parameters<typeof MetricCard>[0]['value'];
+const LOADING_CARDS = [
+  { icon: 'arrow-down', tone: 'positive' },
+  { icon: 'arrow-up', tone: 'negative' },
+  { icon: 'goals', tone: 'positive' },
+] as const;
 
 /**
- * The dashboard reads the workspace's current month from the monthly projection:
- * the figures are the report's own, never recomputed here.
+ * The cards the owner pinned on the summary, in the saved order. The page renders the server's
+ * figures: indicators come from the monthly projection, goals from their own evaluation, and each
+ * card fails alone.
  */
 export function DashboardMetrics() {
-  const { i18n, t } = useTranslation();
-  const month = monthOf(useWorkspaceToday());
-  const report = useMonthlyReport(month);
-  const monthLabel = t('dashboard.currentMonth', { month: formatMonthLabel(month, i18n.language) });
-  // The cards carry the mention themselves: a planned row is in these figures, not yet booked.
-  const period =
-    report.data?.includesUpcoming && report.data.upcomingCount > 0
-      ? t('dashboard.withUpcoming', { period: monthLabel })
-      : monthLabel;
+  const { t } = useTranslation();
+  const preferences = useInterfacePreferences();
+  const { owner, pins, write } = useDashboardPins();
 
-  function toValue(metric: MonthlyProjectionMetric | undefined, rate: boolean): CardValue {
-    if (report.isPending) return { kind: 'loading' };
-    if (report.isError || metric === undefined) {
-      return { kind: 'unavailable', text: t('states.error.title') };
-    }
-    if (metric.value === null)
-      return { kind: 'unavailable', text: t('states.notCalculable.label') };
-    if (rate && metric.assetCode === null) {
-      return { kind: 'money', text: formatRatioPercentage(metric.value, i18n.language) };
-    }
-    if (metric.assetCode === null) {
-      return { kind: 'unavailable', text: t('states.notCalculable.label') };
-    }
-    return { kind: 'money', text: formatAmount(metric.value, metric.assetCode, i18n.language) };
+  if (preferences.isPending) {
+    return (
+      <>
+        <SkeletonStatus>{t('dashboard.pins.loading')}</SkeletonStatus>
+        {LOADING_CARDS.map((card, index) => (
+          <MetricCard
+            description={null}
+            icon={card.icon}
+            id={`pinned-card-loading-${index}`}
+            key={card.icon}
+            title={null}
+            tone={card.tone}
+            value={{ kind: 'loading' }}
+          />
+        ))}
+      </>
+    );
   }
-
-  const data = report.data;
-  const savingRate = toValue(data?.cashSavingsRate, true);
+  if (pins === undefined) {
+    return <PinnedCardsError onRetry={() => void preferences.refetch()} />;
+  }
+  if (pins.length === 0) return <EmptyPinnedCards />;
 
   return (
     <>
-      <MetricCard
-        description={period}
-        icon="arrow-down"
-        id="income-title"
-        title={t('dashboard.income.title')}
-        tone="positive"
-        value={toValue(data?.cashIncome, false)}
-      />
-      <MetricCard
-        description={period}
-        icon="arrow-up"
-        id="spending-title"
-        title={t('dashboard.spending.title')}
-        tone="negative"
-        value={toValue(data?.budgetExpenses, false)}
-      />
-      <MetricCard
-        description={savingRate.kind === 'unavailable' ? t('states.notCalculable.reason') : period}
-        icon={savingRate.kind === 'unavailable' ? 'alert' : 'goals'}
-        id="saving-title"
-        title={t('dashboard.savingRate.title')}
-        tone={savingRate.kind === 'unavailable' ? 'warning' : 'positive'}
-        value={savingRate}
-      />
+      {pins.map((pin) =>
+        pin.kind === 'KPI' ? (
+          <IndicatorMetricCard key={`KPI:${pin.key}`} kpi={pin.key} />
+        ) : (
+          <GoalMetricCard
+            goalId={pin.goalId}
+            key={`GOAL:${pin.goalId}`}
+            onRemove={owner ? () => write(withoutPin(pins, pin)) : null}
+          />
+        ),
+      )}
     </>
   );
 }

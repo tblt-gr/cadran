@@ -20,6 +20,7 @@ final readonly class InterfacePreferences
     public function __construct(
         public WorkspaceScope $workspace,
         public bool $includeUpcoming,
+        public DashboardPins $dashboardPins,
         public int $version,
         public ?\DateTimeImmutable $updatedAt = null,
     ) {
@@ -30,11 +31,11 @@ final readonly class InterfacePreferences
 
     public static function unsaved(WorkspaceScope $workspace): self
     {
-        return new self($workspace, true, self::UNSAVED_VERSION);
+        return new self($workspace, true, DashboardPins::defaults(), self::UNSAVED_VERSION);
     }
 
-    public function saved(bool $includeUpcoming, \DateTimeImmutable $at): self
+    public function saved(bool $includeUpcoming, DashboardPins $dashboardPins, \DateTimeImmutable $at): self
     {
-        return new self($this->workspace, $includeUpcoming, $this->version + 1, $at);
+        return new self($this->workspace, $includeUpcoming, $dashboardPins, $this->version + 1, $at);
     }
 }

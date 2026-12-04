@@ -42,7 +42,7 @@ final readonly class SaveInterfacePreferences
             if ($before->version !== $input->version) {
                 throw new StaleInterfacePreferencesVersion('The interface preferences changed since they were read.');
             }
-            $saved = $before->saved($input->includeUpcoming, $this->calendar->now());
+            $saved = $before->saved($input->includeUpcoming, $input->dashboardPins, $this->calendar->now());
             if (!$this->preferences->save($saved, $input->version)) {
                 throw new StaleInterfacePreferencesVersion('The interface preferences changed since they were read.');
             }
@@ -53,8 +53,8 @@ final readonly class SaveInterfacePreferences
                 entityType: IdentityAuditEvents::ENTITY_WORKSPACE,
                 entityId: $context->workspace->id,
                 diff: AuditDiff::change(
-                    ['includeUpcoming' => $before->includeUpcoming],
-                    ['includeUpcoming' => $saved->includeUpcoming],
+                    ['includeUpcoming' => $before->includeUpcoming, ...$before->dashboardPins->auditSlots()],
+                    ['includeUpcoming' => $saved->includeUpcoming, ...$saved->dashboardPins->auditSlots()],
                 ),
             ));
 

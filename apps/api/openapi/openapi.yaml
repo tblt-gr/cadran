@@ -208,7 +208,7 @@ paths:
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
-          description: The body is not exactly a boolean `includeUpcoming` and an integer `version`.
+          description: The body is not exactly a boolean `includeUpcoming`, a `dashboardPins` list (at most eight entries, no duplicate, only the listed indicators and goal UUIDs) and an integer `version`.
           content:
             application/problem+json:
               schema:
@@ -1597,6 +1597,58 @@ paths:
           $ref: '#/components/responses/WorkspaceForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/goals/{id}/evaluation:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: readGoalEvaluation
+      summary: Evaluate one goal for one month or one year
+      description: 'Returns the entry `GET /goals/evaluations` would list for this goal and period, without loading the other goals. A monthly goal takes `month` (default: the workspace current month) and refuses `year`; a yearly goal takes `year` (default: the current year) and refuses `month`; a mismatch is `400 invalid_goal_query`. Whether planned transactions count follows the workspace interface preferences. A goal of another workspace answers like an unknown identifier.'
+      tags:
+        - Goals
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^\d{4}$
+      responses:
+        '200':
+          description: The evaluation of the goal for the period.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalEvaluation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/WorkspaceForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: The period is in the future (`future_goal_month`) or the goal does not cover it (`goal_not_in_period`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/GoalProblem'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/v1/goals/{id}/status:
@@ -17857,11 +17909,14 @@ components:
       additionalProperties: false
       required:
         - includeUpcoming
+        - dashboardPins
         - version
       properties:
         includeUpcoming:
           description: Whether the planned (upcoming) transactions of the current month count in the monthly budget and report figures.
           type: boolean
+        dashboardPins:
+          $ref: '#/components/schemas/DashboardPins'
         version:
           description: 0 when the workspace never saved a preference.
           type: integer
@@ -17871,10 +17926,13 @@ components:
       additionalProperties: false
       required:
         - includeUpcoming
+        - dashboardPins
         - version
       properties:
         includeUpcoming:
           type: boolean
+        dashboardPins:
+          $ref: '#/components/schemas/DashboardPins'
         version:
           description: The version the caller last read. A stale one is refused with 409.
           type: integer
@@ -22987,6 +23045,8 @@ components:
           description: 'The request is refused because of a business rule: goal identity immutable.'
         - const: /problems/goal_not_found
           description: The referenced goal does not exist in the workspace.
+        - const: /problems/goal_not_in_period
+          description: The goal does not cover the requested month or year.
         - const: /problems/goal_precondition_required
           description: 'The request is refused because of a business rule: goal precondition required.'
         - const: /problems/holdings-too-large
@@ -25424,6 +25484,58 @@ components:
               count:
                 type: integer
                 minimum: 1
+    DashboardPinIndicator:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - key
+      properties:
+        kind:
+          type: string
+          const: KPI
+        key:
+          description: A flow indicator of the monthly flows summary.
+          type: string
+          enum:
+            - cashIncome
+            - nonCashBenefits
+            - benefitSpending
+            - budgetExpenses
+            - uncategorizedExpenses
+            - budgetSurplus
+            - savingsTransfers
+            - cashSavingsRate
+            - savingsInflows
+            - savingsWithdrawals
+            - netSavingsTransfers
+            - netSavingsRate
+    DashboardPinGoal:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - goalId
+      properties:
+        kind:
+          type: string
+          const: GOAL
+        goalId:
+          type: string
+          format: uuid
+    DashboardPins:
+      description: 'The cards of the dashboard summary in display order: at most eight, none twice, possibly none. A pin carries an identifier only. The goal is not checked at save: a deleted or foreign goal shows as unavailable on the dashboard. Unsaved preferences read the three default cards (`cashIncome`, `budgetExpenses`, `cashSavingsRate`).'
+      type: array
+      maxItems: 8
+      items:
+        oneOf:
+          - $ref: '#/components/schemas/DashboardPinIndicator'
+          - $ref: '#/components/schemas/DashboardPinGoal'
+        discriminator:
+          propertyName: kind
+          mapping:
+            KPI: '#/components/schemas/DashboardPinIndicator'
+            GOAL: '#/components/schemas/DashboardPinGoal'
     AccountBalanceInsufficientProblem:
       description: Raised when an interactive write would create or deepen a negative balance on a current, savings or cash account. The document carries the account, the input to blame and the first day the balance would be negative, never an amount. Nothing is written.
       allOf:

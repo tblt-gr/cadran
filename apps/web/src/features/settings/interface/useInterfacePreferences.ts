@@ -11,6 +11,7 @@ import { invalidateUpcomingReads } from '@/lib/queryInvalidation';
 import { interfacePreferencesError } from './interfacePreferencesError';
 
 const interfacePreferencesQueryKey = ['interface-preferences'] as const;
+export const INTERFACE_PREFERENCES_SAVE_KEY = ['interface-preferences', 'save'] as const;
 
 /** The workspace's interface preferences, identical on every device. */
 export function useInterfacePreferences() {
@@ -31,6 +32,7 @@ export function useSaveInterfacePreferences() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: INTERFACE_PREFERENCES_SAVE_KEY,
     mutationFn: async (input: InterfacePreferencesInput) => {
       const result = await withCsrfRetry(() => saveInterfacePreferences({ body: input }));
       return unwrap(result, interfacePreferencesError);

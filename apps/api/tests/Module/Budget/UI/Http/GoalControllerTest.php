@@ -85,7 +85,7 @@ final class GoalControllerTest extends WebTestCase
         $this->requestJson('POST', '/api/v1/goals', ['label' => 'Income', 'periodicity' => 'MONTHLY', 'metric' => 'TOTAL_INCOME', 'scope' => ['type' => 'WORKSPACE', 'ref' => null], 'startPeriod' => '2026-09', 'valueType' => 'AMOUNT', 'targetAmount' => ['value' => '2000.00', 'assetCode' => 'EUR']]);
         self::assertResponseStatusCodeSame(201);
         foreach ([[true, 0, '1500.00'], [false, 1, '1000.00'], [true, 2, '1500.00']] as [$include, $version, $expected]) {
-            $this->requestJson('PUT', '/api/v1/interface-preferences', ['includeUpcoming' => $include, 'version' => $version]);
+            $this->requestJson('PUT', '/api/v1/interface-preferences', ['includeUpcoming' => $include, 'dashboardPins' => [], 'version' => $version]);
             self::assertResponseIsSuccessful();
             $this->client->request('GET', '/api/v1/goals/evaluations?from=2026-09&to=2026-09&granularity=MONTH');
             self::assertResponseIsSuccessful();
@@ -477,6 +477,72 @@ final class GoalControllerTest extends WebTestCase
             $this->client->request('GET', '/api/v1/goals?'.$query);
             self::assertTrue(in_array($this->client->getResponse()->getStatusCode(), [200, 400], true), $query);
         }
+    }
+
+    public function testTheSingleEvaluationReturnsTheListFiguresOfAMonthlyAndAYearlyGoal(): void
+    {
+        $this->requestJson('POST', '/api/v1/goals', ['label' => 'Spending cap', 'periodicity' => 'MONTHLY', 'metric' => 'TOTAL_SPENDING', 'scope' => ['type' => 'WORKSPACE', 'ref' => null], 'startPeriod' => '2026-01', 'valueType' => 'AMOUNT', 'targetAmount' => ['value' => '2500.00', 'assetCode' => 'EUR']]);
+        $monthly = $this->id($this->decode());
+        $this->requestJson('POST', '/api/v1/goals', $this->annualPayload());
+        $yearly = $this->id($this->decode());
+
+        $this->client->request('GET', '/api/v1/goals/evaluations?from=2026-09&to=2026-09');
+        $list = $this->decode();
+        $byGoal = [];
+        foreach ([...self::items(self::arr(self::items($list['months'])[0])['items']), ...self::items(self::arr(self::items($list['years'])[0])['items'])] as $item) {
+            $goalId = self::arr($item)['goalId'];
+            self::assertIsString($goalId);
+            $byGoal[$goalId] = $item;
+        }
+
+        $this->client->request('GET', '/api/v1/goals/'.$monthly.'/evaluation');
+        self::assertResponseIsSuccessful();
+        self::assertSame($byGoal[$monthly], $this->decode());
+        $this->client->request('GET', '/api/v1/goals/'.$monthly.'/evaluation?month=2026-09');
+        self::assertSame($byGoal[$monthly], $this->decode());
+        $this->client->request('GET', '/api/v1/goals/'.$yearly.'/evaluation?year=2026');
+        self::assertResponseIsSuccessful();
+        self::assertSame($byGoal[$yearly], $this->decode());
+        $this->client->request('GET', '/api/v1/goals/'.$yearly.'/evaluation');
+        self::assertSame($byGoal[$yearly], $this->decode());
+    }
+
+    public function testTheSingleEvaluationRefusesAMismatchedFutureOrUncoveredPeriod(): void
+    {
+        $this->requestJson('POST', '/api/v1/goals', ['label' => 'Spending cap', 'periodicity' => 'MONTHLY', 'metric' => 'TOTAL_SPENDING', 'scope' => ['type' => 'WORKSPACE', 'ref' => null], 'startPeriod' => '2026-05', 'valueType' => 'AMOUNT', 'targetAmount' => ['value' => '2500.00', 'assetCode' => 'EUR']]);
+        $monthly = $this->id($this->decode());
+        $this->requestJson('POST', '/api/v1/goals', $this->annualPayload());
+        $yearly = $this->id($this->decode());
+
+        foreach ([
+            [$monthly, '?year=2026', 400, 'invalid_goal_query'],
+            [$yearly, '?month=2026-09', 400, 'invalid_goal_query'],
+            [$monthly, '?month=2026-9', 400, 'invalid_goal_query'],
+            [$monthly, '?month=2026-10', 422, 'future_goal_month'],
+            [$yearly, '?year=2027', 422, 'future_goal_month'],
+            [$monthly, '?month=2026-04', 422, 'goal_not_in_period'],
+            [$yearly, '?year=2025', 422, 'goal_not_in_period'],
+        ] as [$id, $query, $status, $code]) {
+            $this->client->request('GET', '/api/v1/goals/'.$id.'/evaluation'.$query);
+            self::assertResponseStatusCodeSame($status, $query);
+            self::assertSame($code, $this->decode()['code']);
+        }
+    }
+
+    public function testTheSingleEvaluationOfAForeignGoalAnswersLikeAnUnknownOne(): void
+    {
+        $foreign = '00000000-0000-7000-8000-0000000000e9';
+        $this->insertGoal($foreign, WorkspaceFixture::OTHER_WORKSPACE, '00000000-0000-7000-8000-0000000000fa');
+
+        $this->client->request('GET', '/api/v1/goals/'.$foreign.'/evaluation?month=2026-09');
+        self::assertResponseStatusCodeSame(404);
+        $body = (string) $this->client->getResponse()->getContent();
+        $this->client->request('GET', '/api/v1/goals/00000000-0000-7000-8000-0000000000ea/evaluation?month=2026-09');
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame($body, (string) $this->client->getResponse()->getContent());
+        $this->client->request('GET', '/api/v1/goals/not-a-uuid/evaluation');
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame($body, (string) $this->client->getResponse()->getContent());
     }
 
     public function testFutureAndForeignGoalStatusAreRejectedWithoutLeakingTheGoal(): void

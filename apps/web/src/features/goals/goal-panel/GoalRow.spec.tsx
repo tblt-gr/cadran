@@ -1,6 +1,7 @@
 import type { GoalSummary } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { goalEvaluation } from '@/features/goals/goal-mark/goalEvaluationFixtures';
@@ -11,6 +12,11 @@ vi.mock('@cadran/api-client', async (original) => ({
   readGoal: vi.fn(() => new Promise(() => undefined)),
 }));
 afterEach(cleanup);
+
+/** The row holds the pin toggle, which reads the interface preferences. */
+function renderRow(ui: ReactElement) {
+  return render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+}
 it.each([
   ['MET', true, true],
   ['MET', false, false],
@@ -21,7 +27,7 @@ it.each([
 ] as const)(
   'announces tolerance only for an achieved goal (%s, %s)',
   (status, withinTolerance, visible) => {
-    render(
+    renderRow(
       <ul>
         <GoalRow
           row={{
@@ -38,7 +44,7 @@ it.each([
   },
 );
 it('shows no-data total income as non-calculable without a zero achieved value', () => {
-  render(
+  renderRow(
     <ul>
       <GoalRow
         row={{
@@ -65,7 +71,7 @@ it('shows no-data total income as non-calculable without a zero achieved value',
 it.each(['TOTAL_INCOME', 'TOTAL_SPENDING'] as const)(
   'renders a %s workspace row with the server status and values',
   (metric) => {
-    render(
+    renderRow(
       <ul>
         <GoalRow
           row={{
@@ -135,7 +141,7 @@ it('renders the server start, dated valuation and behind pace for a yearly stock
   expect(document.querySelector('[data-tone]')?.getAttribute('data-tone')).toBe('negative');
 });
 it('names an axis scope from the interface translations rather than the server label', () => {
-  render(
+  renderRow(
     <ul>
       <GoalRow
         row={{

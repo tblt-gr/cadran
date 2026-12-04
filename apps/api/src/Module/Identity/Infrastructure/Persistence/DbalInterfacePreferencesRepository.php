@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Module\Identity\Infrastructure\Persistence;
 
 use App\Module\Foundation\Domain\WorkspaceScope;
+use App\Module\Identity\Domain\DashboardPins;
 use App\Module\Identity\Domain\InterfacePreferences;
 use App\Module\Identity\Domain\InterfacePreferencesRepository;
 use Doctrine\DBAL\Connection;
@@ -22,7 +23,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
     public function find(WorkspaceScope $workspace): InterfacePreferences
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT include_upcoming, version, updated_at FROM identity_interface_preferences WHERE workspace_id = :workspace_id',
+            'SELECT include_upcoming, dashboard_pins, version, updated_at FROM identity_interface_preferences WHERE workspace_id = :workspace_id',
             ['workspace_id' => $workspace->id],
         );
         if (false === $row) {
@@ -34,13 +35,20 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             throw new \UnexpectedValueException('Unreadable interface preferences row.');
         }
 
-        return new InterfacePreferences($workspace, (bool) $row['include_upcoming'], (int) $version, new \DateTimeImmutable($updatedAt));
+        $document = $row['dashboard_pins'] ?? null;
+        $pins = is_string($document) ? json_decode($document, true, 8, JSON_THROW_ON_ERROR) : null;
+        if (!is_array($pins)) {
+            throw new \UnexpectedValueException('Unreadable dashboard pins.');
+        }
+
+        return new InterfacePreferences($workspace, (bool) $row['include_upcoming'], DashboardPins::fromDocument($pins), (int) $version, new \DateTimeImmutable($updatedAt));
     }
 
     public function save(InterfacePreferences $preferences, int $expectedVersion): bool
     {
         $columns = [
             'include_upcoming' => $preferences->includeUpcoming,
+            'dashboard_pins' => json_encode($preferences->dashboardPins->toDocument(), JSON_THROW_ON_ERROR),
             'version' => $preferences->version,
             'updated_at' => ($preferences->updatedAt ?? new \DateTimeImmutable())->format('Y-m-d H:i:s.uP'),
         ];

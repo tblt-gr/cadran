@@ -188,9 +188,15 @@ function monthlyReport() {
   };
 }
 
+const defaultPins = [
+  { kind: 'KPI', key: 'cashIncome' },
+  { kind: 'KPI', key: 'budgetExpenses' },
+  { kind: 'KPI', key: 'cashSavingsRate' },
+];
+
 function renderDashboard(
   report: object = monthlyReport(),
-  preferences = { includeUpcoming: true, version: 0 },
+  preferences: object = { includeUpcoming: true, dashboardPins: defaultPins, version: 0 },
 ) {
   api.readMonthlyProjection.mockImplementation(() => success(report));
   api.readInterfacePreferences.mockImplementation(() => success(preferences));
@@ -877,7 +883,7 @@ describe('DashboardPage', () => {
 
     renderDashboard(
       { ...monthlyReport(), includesUpcoming: false, upcomingCount: 0 },
-      { includeUpcoming: false, version: 3 },
+      { includeUpcoming: false, dashboardPins: defaultPins, version: 3 },
     );
     await loaded();
 
