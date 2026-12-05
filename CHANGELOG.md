@@ -45,6 +45,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- Keep report column and monthly flows summary choices from being overwritten or dropped when they
+  were changed elsewhere in the meantime.
 - Translate the closed summaries of the portfolio operation type filter in English.
 - The account menu of the account page now offers Record balance.
 - The operation type filter is wide enough for its options.

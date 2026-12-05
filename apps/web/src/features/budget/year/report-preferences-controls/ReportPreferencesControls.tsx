@@ -1,3 +1,4 @@
+import type { AnnualReportPreferences } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
@@ -17,7 +18,9 @@ export function ReportPreferencesControls({ changes = false }: { changes?: boole
   const { t } = useTranslation();
   const preferences = useAnnualReportPreferences();
   const save = useSaveAnnualReportPreferences();
-  const [pickerOpen, setPickerOpen] = useState(false);
+  // The draft of the picker keeps the version it was opened on, so a change made meanwhile is refused.
+  const [editing, setEditing] = useState<AnnualReportPreferences | null>(null);
+  const pickerOpen = editing !== null;
   const [notice, setNotice] = useState<string | null>(null);
   const [attempted, setAttempted] = useState<Setting | null>(null);
   const busy = save.isPending || preferences.isFetching;
@@ -80,7 +83,7 @@ export function ReportPreferencesControls({ changes = false }: { changes?: boole
           aria-label={t('reports.annual.columns')}
           className={`icon-ghost ${styles.columns}`}
           disabled={disabled}
-          onClick={() => setPickerOpen(true)}
+          onClick={() => setEditing(preferences.data ?? null)}
           title={t('reports.annual.columns')}
           type="button"
         >
@@ -118,11 +121,11 @@ export function ReportPreferencesControls({ changes = false }: { changes?: boole
           </button>
         </div>
       ) : null}
-      {pickerOpen && preferences.data ? (
+      {editing ? (
         <ColumnPickerModal
-          close={() => setPickerOpen(false)}
+          close={() => setEditing(null)}
           onConflict={() => setNotice(t('reports.annual.conflict'))}
-          preferences={preferences.data}
+          preferences={editing}
         />
       ) : null}
       {notice ? <Toast onDismiss={() => setNotice(null)}>{notice}</Toast> : null}
