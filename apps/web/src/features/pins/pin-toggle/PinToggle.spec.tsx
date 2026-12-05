@@ -103,8 +103,8 @@ describe('PinToggle', () => {
     );
   });
 
-  it('explains why an unpinned card cannot be added once eight are pinned', async () => {
-    setup(PINNABLE_INDICATORS.slice(1, 9).map(indicatorPin));
+  it('explains why an unpinned card cannot be added once nine are pinned', async () => {
+    setup(PINNABLE_INDICATORS.slice(1, 10).map(indicatorPin));
 
     const toggle = await screen.findByRole('button', {
       name: 'Épingler sur la Synthèse : Revenus',
@@ -112,7 +112,7 @@ describe('PinToggle', () => {
 
     expect((toggle as HTMLButtonElement).disabled).toBe(true);
     const description = document.getElementById(toggle.getAttribute('aria-describedby') ?? '');
-    expect(description?.textContent).toContain('Huit cartes');
+    expect(description?.textContent).toContain('Neuf cartes');
   });
 
   it('is offered to the owner only', async () => {

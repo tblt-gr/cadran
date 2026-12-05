@@ -300,12 +300,21 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         self::assertSame([], $this->read()['dashboardPins']);
     }
 
+    public function testNinePinnedCardsAreStoredAndReadBack(): void
+    {
+        $this->signIn();
+        $nine = array_map(static fn (string $key): array => ['kind' => 'KPI', 'key' => $key], array_slice(\App\Module\Identity\Domain\DashboardPin::INDICATORS, 0, 9));
+
+        self::assertSame($nine, $this->save(true, 0, $nine)['dashboardPins']);
+        self::assertSame($nine, $this->read()['dashboardPins']);
+    }
+
     public function testInvalidPinDocumentsAreRefused(): void
     {
         $this->signIn();
-        $nine = array_map(static fn (string $key): array => ['kind' => 'KPI', 'key' => $key], [...\App\Module\Identity\Domain\DashboardPin::INDICATORS]);
+        $indicators = array_map(static fn (string $key): array => ['kind' => 'KPI', 'key' => $key], [...\App\Module\Identity\Domain\DashboardPin::INDICATORS]);
         foreach ([
-            'ninth entry' => array_slice($nine, 0, 9),
+            'tenth entry' => array_slice($indicators, 0, 10),
             'duplicate KPI' => [['kind' => 'KPI', 'key' => 'cashIncome'], ['kind' => 'KPI', 'key' => 'cashIncome']],
             'duplicate goal' => [['kind' => 'GOAL', 'goalId' => self::GOAL], ['kind' => 'GOAL', 'goalId' => self::GOAL]],
             'unknown key' => [['kind' => 'KPI', 'key' => 'netWorth']],

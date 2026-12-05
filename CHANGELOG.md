@@ -21,6 +21,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Changed
 
+- Pin up to nine dashboard cards, and read a pinned goal as met or missed from the green or red colour
+  of its achieved value.
 - The investment value chart draws smooth lines like the net worth curve instead of stairs.
 - Pick several categories from the category tree in the monthly summary display and the emergency fund essential categories.
 - Keep hidden amounts, performance table columns, year-over-year changes and empty transfer accounts

@@ -77,7 +77,7 @@ put:
     '422':
       description: >-
         The body is not exactly the booleans `includeUpcoming`, `amountsHidden`,
-        `showEmptyTransferAccounts` and `showEmergencyFund`, a `dashboardPins` list (at most eight
+        `showEmptyTransferAccounts` and `showEmergencyFund`, a `dashboardPins` list (at most nine
         entries, no duplicate, only the listed indicators and goal UUIDs), a
         `performanceColumns` object (at most 200 account UUIDs, each with at most
         20 distinct column ids), a `theme` and an `accent` of their closed sets and an integer `version`.

@@ -1,11 +1,11 @@
 description: >-
-  The cards of the dashboard summary in display order: at most eight, none
+  The cards of the dashboard summary in display order: at most nine, none
   twice, possibly none. A pin carries an identifier only. The goal is not
   checked at save: a deleted or foreign goal shows as unavailable on the
   dashboard. Unsaved preferences read the three default cards (`cashIncome`,
   `budgetExpenses`, `cashSavingsRate`).
 type: array
-maxItems: 8
+maxItems: 9
 items:
   oneOf:
     - $ref: ./DashboardPinIndicator.yaml
