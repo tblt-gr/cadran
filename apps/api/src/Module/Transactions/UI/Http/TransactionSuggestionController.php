@@ -13,6 +13,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 /** Previous entries to repeat while typing a label: read only, no audit and nothing logged. */
 final readonly class TransactionSuggestionController
@@ -28,10 +30,11 @@ final readonly class TransactionSuggestionController
     }
 
     #[Route('/api/v1/transactions/suggestions', name: 'api_v1_transactions_suggestions', methods: ['GET'], priority: 10)]
-    public function suggestions(Request $request, SuggestLabelMatches $suggest): Response
+    public function suggestions(Request $request, #[CurrentUser] UserInterface $user, SuggestLabelMatches $suggest): Response
     {
-        // One budget for each session, keyed by a digest so the limiter's storage never holds the identifier.
-        $quota = $this->limiter->create(hash('sha256', $request->getSession()->getId()))->consume();
+        // One budget per user, so a new session does not refill it, keyed by a digest so the
+        // limiter's storage never holds the email itself.
+        $quota = $this->limiter->create(hash('sha256', $user->getUserIdentifier()))->consume();
         if (!$quota->isAccepted()) {
             return $this->envelope->problem(
                 Response::HTTP_TOO_MANY_REQUESTS,

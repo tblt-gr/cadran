@@ -12,7 +12,7 @@ get:
     category is resolved at read time (merges and replacements in force are
     followed) and a split representative offers no category. Read only: nothing
     is written, audited or logged. The fee of a transfer is never suggested.
-    Throttled to 120 requests per minute for each session, separately from every
+    Throttled to 120 requests per minute for each user, separately from every
     other limit.
   tags:
     - Transactions

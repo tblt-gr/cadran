@@ -24,7 +24,7 @@ framework:
       policy: sliding_window
       limit: 120
       interval: '1 minute'
-    # Label suggestions are asked while the owner types: a bounded scan per call, so each session has its own budget.
+    # Label suggestions are asked while the owner types: a bounded scan per call, with a per-user budget.
     transaction_suggestions:
       policy: sliding_window
       limit: 120

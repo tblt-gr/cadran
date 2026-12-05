@@ -56,15 +56,7 @@ final class TransactionSuggestionControllerTest extends WebTestCase
         $this->data->category(self::INCOME_CATEGORY, WorkspaceFixture::OWN_WORKSPACE, 'Salaire', null, 1);
         $this->connection->executeStatement('UPDATE category_categories SET type = \'INCOME\' WHERE id = :id', ['id' => self::INCOME_CATEGORY]);
 
-        $this->client->request('GET', '/api/v1/session');
-        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
-        self::assertNotNull($csrf);
-        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
-        $this->client->request('POST', '/api/v1/session', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], content: json_encode([
-            'email' => WorkspaceFixture::OWNER_EMAIL,
-            'password' => WorkspaceFixture::OWNER_PASSWORD,
-        ], JSON_THROW_ON_ERROR));
-        self::assertResponseStatusCodeSame(204);
+        $this->signIn();
     }
 
     protected function tearDown(): void
@@ -282,6 +274,13 @@ final class TransactionSuggestionControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(429);
         self::assertNotNull($this->client->getResponse()->headers->get('Retry-After'));
+
+        // The budget belongs to the user: signing in again does not refill it.
+        $this->client->request('DELETE', '/api/v1/session');
+        $this->signIn();
+        $this->client->request('GET', '/api/v1/transactions/suggestions?q=zz');
+
+        self::assertResponseStatusCodeSame(429);
     }
 
     public function testItRequiresASession(): void
@@ -290,6 +289,19 @@ final class TransactionSuggestionControllerTest extends WebTestCase
         $this->client->request('GET', '/api/v1/transactions/suggestions?q=loyer');
 
         self::assertResponseStatusCodeSame(401);
+    }
+
+    private function signIn(): void
+    {
+        $this->client->request('GET', '/api/v1/session');
+        $csrf = $this->client->getCookieJar()->get(SignedCsrfToken::COOKIE_NAME);
+        self::assertNotNull($csrf);
+        $this->client->setServerParameter('HTTP_X_CSRF_TOKEN', $csrf->getValue());
+        $this->client->request('POST', '/api/v1/session', server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], content: json_encode([
+            'email' => WorkspaceFixture::OWNER_EMAIL,
+            'password' => WorkspaceFixture::OWNER_PASSWORD,
+        ], JSON_THROW_ON_ERROR));
+        self::assertResponseStatusCodeSame(204);
     }
 
     /**
