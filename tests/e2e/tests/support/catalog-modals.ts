@@ -109,7 +109,11 @@ export const modalEntries: CatalogEntry[] = [
   modal(
     'settings portfolio columns',
     '/parameters/interface',
-    (page) => page.getByRole('button', { name: /^Modifier : colonnes de/ }).first().click(),
+    (page) =>
+      page
+        .getByRole('button', { name: /^Modifier : colonnes de/ })
+        .first()
+        .click(),
     { confirm: 'Enregistrer' },
   ),
   modal('catalog settings', '/parameters/catalog', (page) => click(page, 'Filtres du catalogue'), {
