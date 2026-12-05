@@ -1,17 +1,7 @@
 import { unwrap } from '@/lib/apiRequest';
-import { readHoldings, type ReadHoldingsData } from '@cadran/api-client';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { readHoldings } from '@cadran/api-client';
+import { useQuery } from '@tanstack/react-query';
 import { operationRequestError } from '@/features/portfolio/portfolio-account/operations/operationError';
-
-export type HoldingsSort = NonNullable<NonNullable<ReadHoldingsData['query']>['sort']>;
-
-export const DEFAULT_HOLDINGS_SORT: HoldingsSort = 'VALUE_DESC';
-const SORTS: readonly HoldingsSort[] = ['VALUE_DESC', 'GAIN_DESC', 'PERFORMANCE_DESC', 'NAME_ASC'];
-
-/** Only the published orders reach the server; anything else in the URL is the default. */
-export function parseHoldingsSort(value: string | null): HoldingsSort {
-  return SORTS.find((sort) => sort === value) ?? DEFAULT_HOLDINGS_SORT;
-}
 
 export type HoldingsViewMode = 'asset' | 'account';
 
@@ -20,13 +10,11 @@ export function parseHoldingsView(value: string | null): HoldingsViewMode {
 }
 
 /** One read of every holding. The key stays under `holdings`, which every portfolio write invalidates. */
-export function useHoldings(sort: HoldingsSort) {
+export function useHoldings() {
   return useQuery({
-    queryKey: ['holdings', sort],
-    // A sort click keeps the rows, and the disclosures opened on them, while the new order loads.
-    placeholderData: keepPreviousData,
+    queryKey: ['holdings'],
     queryFn: async ({ signal }) => {
-      const result = await readHoldings({ query: { sort }, signal });
+      const result = await readHoldings({ signal });
       return unwrap(result, operationRequestError);
     },
   });

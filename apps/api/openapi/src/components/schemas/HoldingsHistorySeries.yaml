@@ -1,0 +1,39 @@
+type: object
+additionalProperties: false
+required:
+  - key
+  - kind
+  - label
+  - accountId
+  - primaryGroupId
+  - values
+properties:
+  key:
+    description: The account or instrument identifier, or UNSPLIT.
+    type: string
+  kind:
+    type: string
+    enum:
+      - ACCOUNT
+      - INSTRUMENT
+      - UNSPLIT
+  label:
+    type: string
+  accountId:
+    description: Set for an account series only.
+    type:
+      - string
+      - 'null'
+    format: uuid
+  primaryGroupId:
+    description: Primary group of the account, null when ungrouped or not an account series.
+    type:
+      - string
+      - 'null'
+    format: uuid
+  values:
+    description: One exact decimal string or null per date, in the order of `dates`.
+    type: array
+    maxItems: 240
+    items:
+      $ref: ./HoldingsNullableDecimal.yaml

@@ -1,0 +1,77 @@
+get:
+  operationId: readHoldingsHistory
+  x-cadran-bounded: >-
+    At most 50 portfolio accounts, 240 dates (the most recent kept) and 60
+    series; beyond the account or series bound the read is refused.
+  summary: >-
+    Read the value over time of each investment account or of each instrument
+  description: >-
+    One series per portfolio account (`by=ACCOUNT`) or per instrument across
+    accounts (`by=INSTRUMENT`, plus one `UNSPLIT` series for the accounts valued
+    in total). The dates are the union of the active valuation dates of the
+    accounts in the range; a value at a date is the one of the latest active
+    valuation on or before it, nothing is interpolated. A partial valuation or a
+    line without value is `null`, never zero. Sums are exact decimals computed
+    by the server. Accounts holding several assets answer an empty `series` with
+    the reason `MIXED_ASSETS`. `to` defaults to today and cannot be in the
+    future; `from` omitted means since the first valuation.
+  tags:
+    - Portfolio
+  security:
+    - sessionCookie: []
+  parameters:
+    - name: by
+      in: query
+      required: true
+      description: Whether a series is an account or an instrument.
+      schema:
+        type: string
+        enum:
+          - ACCOUNT
+          - INSTRUMENT
+    - name: from
+      in: query
+      required: false
+      description: >-
+        First valuation date kept, inclusive. Omitted: since the first
+        valuation.
+      schema:
+        type: string
+        format: date
+    - name: to
+      in: query
+      required: false
+      description: >-
+        Last valuation date kept, inclusive. Defaults to today and cannot be in
+        the future.
+      schema:
+        type: string
+        format: date
+  responses:
+    '200':
+      description: Workspace-scoped exact series. Response uses no-store cache control.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/HoldingsHistory.yaml
+    '400':
+      description: >-
+        The grouping is unknown, a date is malformed, the range is empty or ends
+        in the future (code invalid_holdings_history_query).
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yaml
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '403':
+      $ref: ../components/responses/WorkspaceForbidden.yaml
+    '422':
+      description: >-
+        More than 50 accounts or 60 series (type /problems/holdings-too-large).
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yaml
+    '500':
+      $ref: ../components/responses/InternalServerError.yaml

@@ -4,11 +4,11 @@ import { auditLayout } from './support/audit';
 import { settled } from './support/page';
 
 for (const width of [1280, 360]) {
-  test(`total-valued accounts are explained where the positions table is at ${width}px`, async ({
+  test(`total-valued accounts are explained where the value chart is at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.route('**/api/v1/holdings?*', async (route) => {
+    await page.route('**/api/v1/holdings', async (route) => {
       const response = await route.fetch();
       const holdings = await response.json();
       await route.fulfill({
@@ -34,7 +34,7 @@ for (const width of [1280, 360]) {
     });
     await page.goto('/investments?view=asset');
     await settled(page);
-    // Visible without opening anything, below the view switch, in place of the table.
+    // Visible without opening anything, below the view switch, beside the value chart.
     const first = page.getByText(/Compte global A est valorisé en total/);
     await expect(first).toBeVisible();
     await expect(page.getByText(/Compte global B est valorisé en total/)).toBeVisible();
@@ -45,9 +45,117 @@ for (const width of [1280, 360]) {
       .getByRole('group', { name: 'Affichage des positions' })
       .boundingBox();
     expect((await first.boundingBox())!.y).toBeGreaterThan(viewSwitch!.y + viewSwitch!.height);
-    await expect(page.getByRole('table', { name: 'Positions par actif' })).toHaveCount(0);
+    await expect(
+      page.getByRole('heading', { name: 'Valeur de chaque actif dans le temps' }),
+    ).toBeVisible();
     await expect(page.getByText('Aucune position détenue')).toHaveCount(0);
     expect(await auditLayout(page, false)).toEqual([]);
     await auditAccessibility(page);
   });
+}
+
+const ACCOUNT_A = '00000000-0000-7000-8000-0000000000a1';
+const ACCOUNT_B = '00000000-0000-7000-8000-0000000000a2';
+
+/** A deterministic history, so the chart specs do not depend on the dates of the demo valuations. */
+async function mockHistory(page: import('@playwright/test').Page) {
+  await page.route('**/api/v1/holdings/history?*', async (route) => {
+    const by = new URL(route.request().url()).searchParams.get('by');
+    await route.fulfill({
+      json: {
+        by,
+        from: null,
+        to: '2026-12-04',
+        assetCode: 'EUR',
+        reason: null,
+        truncated: false,
+        dates: ['2026-10-31', '2026-11-30'],
+        series:
+          by === 'ACCOUNT'
+            ? [
+                {
+                  key: ACCOUNT_A,
+                  kind: 'ACCOUNT',
+                  label: 'Compte A',
+                  accountId: ACCOUNT_A,
+                  primaryGroupId: null,
+                  values: ['1000.00', '1100.00'],
+                },
+                {
+                  key: ACCOUNT_B,
+                  kind: 'ACCOUNT',
+                  label: 'Compte B',
+                  accountId: ACCOUNT_B,
+                  primaryGroupId: null,
+                  values: ['500.00', null],
+                },
+              ]
+            : [
+                {
+                  key: 'i1',
+                  kind: 'INSTRUMENT',
+                  label: 'ETF Un',
+                  accountId: null,
+                  primaryGroupId: null,
+                  values: ['700.00', '800.00'],
+                },
+                {
+                  key: 'UNSPLIT',
+                  kind: 'UNSPLIT',
+                  label: 'Comptes valorisés en total',
+                  accountId: null,
+                  primaryGroupId: null,
+                  values: ['800.00', null],
+                },
+              ],
+      },
+    });
+  });
+}
+
+for (const width of [1280, 360]) {
+  for (const view of ['', '?view=asset']) {
+    test(`charts the value of each ${view ? 'asset' : 'account'} with a legend and a table at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await mockHistory(page);
+      await page.goto(`/investments${view}`);
+      await settled(page);
+
+      const chart = page.getByRole('img', {
+        name: view
+          ? 'Valeur de chaque actif dans le temps'
+          : 'Valeur de chaque compte d’investissement dans le temps',
+      });
+      await expect(chart).toBeVisible();
+      const legend = page.getByRole('list', { name: 'Légende des courbes' });
+      const rows = legend.getByRole('button');
+      await expect(rows).toHaveCount(2);
+
+      // A press hides the line, a second one shows it again.
+      const lines = chart.locator('[data-series]');
+      await expect(lines).toHaveCount(2);
+      await rows.first().click();
+      await expect(rows.first()).toHaveAttribute('aria-pressed', 'false');
+      await expect(lines).toHaveCount(1);
+      await rows.first().click();
+      await expect(lines).toHaveCount(2);
+
+      // The table alternative is collapsed, then readable without scrolling the page sideways.
+      const disclosure = page.getByText('Voir en tableau');
+      await expect(page.getByRole('table', { name: /Valeur dans le temps/ })).toBeHidden();
+      await disclosure.click();
+      const table = page.getByRole('table', { name: /Valeur dans le temps/ });
+      await expect(table).toBeVisible();
+      await expect(table.getByRole('columnheader')).toHaveCount(3);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+      expect(await auditLayout(page, false)).toEqual([]);
+      await auditAccessibility(page);
+    });
+  }
 }

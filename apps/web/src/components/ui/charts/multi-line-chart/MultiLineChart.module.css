@@ -1,0 +1,73 @@
+/* The colour of a line is its series' own, set on the element: it is a user or palette colour. */
+.line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+  animation: reveal-line var(--duration-chart-draw) var(--ease-out) both;
+}
+
+.point {
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+g[data-dim] {
+  opacity: 0.25;
+}
+
+.tooltip {
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.rows {
+  display: grid;
+  gap: var(--spacing-1);
+  margin: var(--spacing-1) var(--spacing-none) var(--spacing-none);
+  padding: var(--spacing-none);
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.rowLabel {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.swatch {
+  flex: none;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  border-radius: var(--radius-circle);
+}
+
+.rows .rowLabel {
+  flex: 1;
+}
+
+@keyframes reveal-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+    clip-path: none;
+  }
+}

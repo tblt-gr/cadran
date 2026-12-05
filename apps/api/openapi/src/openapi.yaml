@@ -281,6 +281,8 @@ paths:
     $ref: paths/api_v1_portfolios.yaml
   /api/v1/holdings:
     $ref: paths/api_v1_holdings.yaml
+  /api/v1/holdings/history:
+    $ref: paths/api_v1_holdings_history.yaml
   /api/v1/portfolio-valuation-reminders:
     $ref: paths/api_v1_portfolio-valuation-reminders.yaml
   /api/v1/accounts/{accountId}/portfolio-summary:
@@ -436,6 +438,10 @@ components:
       $ref: components/schemas/HoldingAllocationSlice.yaml
     HoldingsWarning:
       $ref: components/schemas/HoldingsWarning.yaml
+    HoldingsHistory:
+      $ref: components/schemas/HoldingsHistory.yaml
+    HoldingsHistorySeries:
+      $ref: components/schemas/HoldingsHistorySeries.yaml
     HoldingsUnsplitAccount:
       $ref: components/schemas/HoldingsUnsplitAccount.yaml
     HoldingsAccountSummaryLine:

@@ -234,6 +234,10 @@ oneOf:
   - const: /problems/invalid-history-range
     description: >-
       The request carries an invalid history range (malformed or out of range).
+  - const: /problems/invalid-holdings-history-query
+    description: >-
+      The request carries an invalid holdings history query (unknown grouping,
+      malformed date or empty range).
   - const: /problems/invalid-holdings-query
     description: >-
       The request carries an invalid holdings query (malformed or out of range).

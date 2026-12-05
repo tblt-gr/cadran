@@ -57,6 +57,16 @@
   --chart-allocation-2: #8e96a3;
   --chart-allocation-3: #5a626f;
   --chart-allocation-4: #363c46;
+  /* One hue per instrument line of the holdings history, cycled after eight. Muted, each at least
+     3:1 on the #0a0a0b field (checked by chartSeriesContrast.spec.ts). */
+  --chart-series-1: #6fa8dc;
+  --chart-series-2: #e0a458;
+  --chart-series-3: #7bc8a4;
+  --chart-series-4: #c792ea;
+  --chart-series-5: #e57f84;
+  --chart-series-6: #66c3c9;
+  --chart-series-7: #b5c46a;
+  --chart-series-8: #d19a7a;
   /* A group tile is a tint of its colour over the plate, never a full flood of it. */
   --chart-tile-fill-opacity: 0.12;
   --chart-slice-fill-opacity: 0.5;

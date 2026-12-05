@@ -9,9 +9,18 @@ import {
   unsplitAccount,
 } from './holdingsFixture';
 import { expectExplanation } from '@/features/investments/explain-info/explanationDialog';
+import {
+  accountHistoryFixture,
+  groupFixture,
+  instrumentHistoryFixture,
+} from './holdings-history/holdingsHistoryFixture';
 import { InvestmentsPage } from './InvestmentsPage';
 
-const api = vi.hoisted(() => ({ readHoldings: vi.fn() }));
+const api = vi.hoisted(() => ({
+  readHoldings: vi.fn(),
+  readHoldingsHistory: vi.fn(),
+  listAccountGroups: vi.fn(),
+}));
 vi.mock('@cadran/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@cadran/api-client')>()),
   ...api,
@@ -19,6 +28,10 @@ vi.mock('@cadran/api-client', async (importOriginal) => ({
 
 function success<T>(data: T) {
   return Promise.resolve({ data, response: new Response(JSON.stringify(data), { status: 200 }) });
+}
+/** The page is loaded once its skeleton is gone: until then the view control is disabled. */
+async function loaded() {
+  await waitFor(() => expect(screen.queryByTestId('investments-skeleton')).toBeNull());
 }
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -30,7 +43,15 @@ function renderPage() {
 }
 
 describe('InvestmentsPage', () => {
-  beforeEach(() => window.history.replaceState({}, '', '/investments?view=asset'));
+  beforeEach(() => {
+    window.history.replaceState({}, '', '/investments?view=asset');
+    api.readHoldingsHistory.mockImplementation(({ query }) =>
+      success(query.by === 'ACCOUNT' ? accountHistoryFixture() : instrumentHistoryFixture()),
+    );
+    api.listAccountGroups.mockImplementation(() =>
+      success({ items: [groupFixture()], page: 1, pageSize: 100, total: 1 }),
+    );
+  });
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -49,57 +70,29 @@ describe('InvestmentsPage', () => {
     expect(screen.getByRole('link', { name: 'Positions' })).toBeTruthy();
     const skeleton = screen.getByTestId('investments-skeleton');
     expect(skeleton.querySelectorAll('[role="status"]')).toHaveLength(1);
-    expect(within(skeleton).getByRole('table', { name: 'Positions par actif' })).toBeTruthy();
+    expect(
+      within(skeleton).getByRole('heading', { name: 'Valeur de chaque actif dans le temps' }),
+    ).toBeTruthy();
 
     resolve?.(await success(holdingsFixture()));
-    expect(await screen.findByText('MSCI World')).toBeTruthy();
+    expect(
+      await screen.findByRole('img', { name: 'Valeur de chaque actif dans le temps' }),
+    ).toBeTruthy();
     expect(screen.queryByTestId('investments-skeleton')).toBeNull();
-    expect(screen.getAllByText('MSCI World')).toHaveLength(1);
+    expect(screen.getAllByText('MSCI World').length).toBeGreaterThan(0);
     expect(screen.getByText('Valorisations du 31 octobre 2026 au 3 novembre 2026')).toBeTruthy();
   });
 
   it('links the two tabs and marks Positions as the current page', async () => {
     api.readHoldings.mockImplementation(() => success(holdingsFixture()));
     renderPage();
-    await screen.findByText('MSCI World');
+    await screen.findByRole('img', { name: 'Valeur de chaque actif dans le temps' });
     expect(screen.getByRole('link', { name: 'Positions' }).getAttribute('aria-current')).toBe(
       'page',
     );
     const instruments = screen.getByRole('link', { name: 'Instruments' });
     expect(instruments.getAttribute('href')).toBe('/investments/instruments');
     expect(instruments.getAttribute('aria-current')).toBeNull();
-  });
-
-  it('reads the order from the sort parameter and writes it back when a header is used', async () => {
-    window.history.replaceState({}, '', '/investments?view=asset&sort=NAME_ASC');
-    api.readHoldings.mockImplementation(() => success(holdingsFixture()));
-    renderPage();
-    await screen.findByText('MSCI World');
-    expect(api.readHoldings.mock.calls[0]![0].query).toEqual({ sort: 'NAME_ASC' });
-
-    fireEvent.click(
-      within(screen.getByRole('columnheader', { name: /Plus-value latente/ })).getByRole('button'),
-    );
-    await waitFor(() =>
-      expect(api.readHoldings.mock.calls.at(-1)![0].query).toEqual({ sort: 'GAIN_DESC' }),
-    );
-    expect(window.location.search).toBe('?view=asset&sort=GAIN_DESC');
-  });
-
-  it('keeps the rows and the opened details while another order is read', async () => {
-    api.readHoldings.mockImplementation(() => success(holdingsFixture()));
-    renderPage();
-    await screen.findByText('MSCI World');
-    fireEvent.click(screen.getAllByRole('button', { name: /Détail par compte/ })[0]!);
-    expect(screen.getByRole('link', { name: 'PEA' })).toBeTruthy();
-
-    api.readHoldings.mockImplementation(() => new Promise(() => undefined));
-    fireEvent.click(
-      within(screen.getByRole('columnheader', { name: /Plus-value latente/ })).getByRole('button'),
-    );
-    await waitFor(() => expect(api.readHoldings).toHaveBeenCalledTimes(2));
-    expect(screen.queryByTestId('investments-skeleton')).toBeNull();
-    expect(screen.getByRole('link', { name: 'PEA' })).toBeTruthy();
   });
 
   it('shows the known-cost figures as the gain and cost card values', async () => {
@@ -124,34 +117,36 @@ describe('InvestmentsPage', () => {
     );
   });
 
-  it('keeps the view control above the table, outside its card, in both views', async () => {
+  it('keeps the view control above the value chart, outside its card, in both views', async () => {
     window.history.replaceState({}, '', '/investments');
     api.readHoldings.mockImplementation(() => success(holdingsFixture()));
     renderPage();
     const follows = (a: Element, b: Element) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
-    const check = (tableName: string) => {
+    const check = async (title: string) => {
+      await loaded();
+      const heading = await screen.findByRole('heading', { name: title });
       const control = screen.getByRole('group', { name: 'Affichage des positions' });
-      const table = screen.getByRole('table', { name: tableName });
-      expect(table.closest('.card')!.contains(control)).toBe(false);
-      expect(follows(control, table)).toBeTruthy();
+      expect(heading.closest('.card')!.contains(control)).toBe(false);
+      expect(follows(control, heading)).toBeTruthy();
       expect(
         follows(screen.getByRole('table', { name: 'Détail de la répartition' }), control),
       ).toBeTruthy();
     };
-    await screen.findByRole('link', { name: 'CTO' });
-    check('Positions par compte');
+    await check('Valeur de chaque compte dans le temps');
     fireEvent.click(screen.getByRole('button', { name: 'Par actif' }));
-    check('Positions par actif');
+    await check('Valeur de chaque actif dans le temps');
     fireEvent.click(screen.getByRole('button', { name: 'Par compte' }));
-    check('Positions par compte');
+    await check('Valeur de chaque compte dans le temps');
   });
 
   it('keeps the allocation criterion when the positions view changes', async () => {
     window.history.replaceState({}, '', '/investments');
     api.readHoldings.mockImplementation(() => success(holdingsFixture()));
     renderPage();
-    await screen.findByRole('link', { name: 'CTO' });
+    await screen.findByRole('img', {
+      name: 'Valeur de chaque compte d’investissement dans le temps',
+    });
     const pressed = () =>
       screen.getByRole('button', { name: "Classe d'actifs" }).getAttribute('aria-pressed');
     expect(pressed()).toBe('true');
@@ -169,7 +164,9 @@ describe('InvestmentsPage', () => {
     for (const url of ['/investments', '/investments?view=bogus']) {
       window.history.replaceState({}, '', url);
       const { unmount } = renderPage();
-      expect(await screen.findByRole('link', { name: 'CTO' })).toBeTruthy();
+      expect(
+        await screen.findByRole('heading', { name: 'Valeur de chaque compte dans le temps' }),
+      ).toBeTruthy();
       const segments = screen
         .getByRole('group', { name: 'Affichage des positions' })
         .querySelectorAll('button');
@@ -180,26 +177,50 @@ describe('InvestmentsPage', () => {
       expect(screen.getByRole('button', { name: 'Par compte' }).getAttribute('aria-pressed')).toBe(
         'true',
       );
-      expect(screen.queryByRole('table', { name: 'Positions par actif' })).toBeNull();
+      expect(
+        screen.queryByRole('heading', { name: 'Valeur de chaque actif dans le temps' }),
+      ).toBeNull();
       unmount();
     }
   });
 
-  it('switches views through the view parameter and keeps the sort', async () => {
-    window.history.replaceState({}, '', '/investments?sort=GAIN_DESC');
+  it('switches views through the view parameter and reads the history of the new view', async () => {
+    window.history.replaceState({}, '', '/investments');
     api.readHoldings.mockImplementation(() => success(holdingsFixture()));
     renderPage();
-    await screen.findByRole('link', { name: 'CTO' });
+    await loaded();
+    await screen.findByRole('img', {
+      name: 'Valeur de chaque compte d’investissement dans le temps',
+    });
+    expect(api.readHoldingsHistory.mock.calls.at(-1)![0].query.by).toBe('ACCOUNT');
 
     fireEvent.click(screen.getByRole('button', { name: 'Par actif' }));
-    expect(screen.getByRole('table', { name: 'Positions par actif' })).toBeTruthy();
-    expect(screen.queryByRole('table', { name: 'Positions par compte' })).toBeNull();
-    expect(window.location.search).toBe('?sort=GAIN_DESC&view=asset');
+    await screen.findByRole('heading', { name: 'Valeur de chaque actif dans le temps' });
+    expect(window.location.search).toBe('?view=asset');
+    expect(api.readHoldingsHistory.mock.calls.at(-1)![0].query.by).toBe('INSTRUMENT');
     expect(api.readHoldings).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Par compte' }));
-    expect(window.location.search).toBe('?sort=GAIN_DESC');
-    expect(screen.getByRole('table', { name: 'Positions par compte' })).toBeTruthy();
+    expect(window.location.search).toBe('');
+    await screen.findByRole('heading', { name: 'Valeur de chaque compte dans le temps' });
+  });
+
+  it('keeps the chosen period and the open table across a view switch', async () => {
+    window.history.replaceState({}, '', '/investments');
+    api.readHoldings.mockImplementation(() => success(holdingsFixture()));
+    renderPage();
+    await loaded();
+    await screen.findByRole('img', {
+      name: 'Valeur de chaque compte d’investissement dans le temps',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Tout' }));
+    fireEvent.click(screen.getByText('Voir en tableau'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Par actif' }));
+    await screen.findByRole('img', { name: 'Valeur de chaque actif dans le temps' });
+    expect(screen.getByRole('button', { name: 'Tout' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Voir en tableau').closest('details')!.open).toBe(true);
+    expect(api.readHoldingsHistory.mock.calls.at(-1)![0].query.from).toBeUndefined();
   });
 
   it('shows the unsplit notice only in the asset view', async () => {
@@ -208,12 +229,12 @@ describe('InvestmentsPage', () => {
       success(holdingsFixture({ unsplitAccounts: [unsplitAccount] })),
     );
     renderPage();
-    expect(await screen.findByRole('link', { name: 'CTO' })).toBeTruthy();
+    await loaded();
     expect(screen.queryByText(/est valorisé en total : ses titres/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Par actif' }));
-    const table = screen.getByRole('table', { name: 'Positions par actif' });
+    const chart = screen.getByRole('heading', { name: 'Valeur de chaque actif dans le temps' });
     const notice = screen.getByText(/est valorisé en total : ses titres/);
-    expect(table.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(chart.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(notice.closest('details')).toBeNull();
   });
 
@@ -221,8 +242,10 @@ describe('InvestmentsPage', () => {
     window.history.replaceState({}, '', '/investments');
     api.readHoldings.mockImplementation(() => success(allTotalHoldings()));
     renderPage();
-    expect(await screen.findByText('Valorisation en total : titres non détaillés')).toBeTruthy();
-    expect(screen.getByRole('table', { name: 'Positions par compte' })).toBeTruthy();
+    await loaded();
+    expect(
+      screen.getByRole('heading', { name: 'Valeur de chaque compte dans le temps' }),
+    ).toBeTruthy();
     const panel = screen.getByRole('region', { name: 'Synthèse des positions' });
     expect(within(panel).getByText(/800,00/)).toBeTruthy();
     expect(
@@ -249,15 +272,12 @@ describe('InvestmentsPage', () => {
     const byAccount = within(skeleton).getByRole('button', { name: 'Par compte' });
     expect((byAccount as HTMLButtonElement).disabled).toBe(true);
     expect(byAccount.getAttribute('aria-pressed')).toBe('true');
-    expect(within(skeleton).getByRole('table', { name: 'Positions par compte' })).toBeTruthy();
-  });
-
-  it('ignores an unknown sort parameter', async () => {
-    window.history.replaceState({}, '', '/investments?view=asset&sort=DROP');
-    api.readHoldings.mockImplementation(() => success(holdingsFixture()));
-    renderPage();
-    await screen.findByText('MSCI World');
-    expect(api.readHoldings.mock.calls[0]![0].query).toEqual({ sort: 'VALUE_DESC' });
+    expect(
+      within(skeleton).getByRole('heading', { name: 'Valeur de chaque compte dans le temps' }),
+    ).toBeTruthy();
+    expect(
+      (within(skeleton).getByRole('button', { name: '12 mois' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it('keeps the header and tabs usable on error and retries', async () => {
@@ -269,7 +289,9 @@ describe('InvestmentsPage', () => {
     expect(await screen.findByText('Les positions sont indisponibles.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Instruments' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
-    expect(await screen.findByText('MSCI World')).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Valeur de chaque actif dans le temps' }),
+    ).toBeTruthy();
   });
 
   it('offers to add an account when there is no investment account', async () => {

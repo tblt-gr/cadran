@@ -144,25 +144,12 @@
       "unsplit": "Comptes valorisés en total"
     },
     "table": {
-      "caption": "Positions par actif",
-      "asset": "Actif",
-      "quantity": "Quantité",
-      "averageCost": "PRU",
-      "lastPrice": "Dernier cours",
-      "value": "Valeur",
-      "gain": "Plus-value latente",
-      "share": "Part",
-      "detail": "Détail",
-      "accountsToggle": "Détail par compte : {{name}}",
-      "valuedOn": "Valorisé le {{date}}",
       "unknownCost": "Plus-value non calculable : coût d'origine inconnu",
-      "missingPrice": "Valeur non calculable : cours manquant",
       "gainNotCalculable": "Plus-value non calculable",
       "notCalculable": "Non calculable"
     },
     "notComputable": {
       "explain": "Expliquer : {{label}} non calculable",
-      "figure": "{{column}} ({{name}})",
       "costUnknown": "Prix de revient non calculable : coût d'origine inconnu"
     },
     "partial": {
@@ -176,19 +163,6 @@
       "label": "Affichage des positions",
       "asset": "Par actif",
       "account": "Par compte"
-    },
-    "byAccount": {
-      "caption": "Positions par compte",
-      "account": "Compte",
-      "securities": "Valeur des titres",
-      "gain": "Plus-value latente",
-      "share": "Part",
-      "valuedOn": "Valorisé le",
-      "detail": "Détail",
-      "linesToggle": "Détail par actif : {{name}}",
-      "TOTAL": "Valorisation en total : titres non détaillés",
-      "PARTIAL": "Valorisation partielle : titres non détaillés",
-      "NONE": "Aucune valorisation"
     },
     "coverage": {
       "summary_one": "{{valued}} compte sur {{total}} valorisé à cette date",
@@ -395,6 +369,35 @@
         "incompatible": "Cet instrument ne correspond pas à la devise ou au type du compte.",
         "useThis": "Utiliser cet instrument"
       }
+    },
+    "history": {
+      "titleByAccount": "Valeur de chaque compte dans le temps",
+      "titleByAsset": "Valeur de chaque actif dans le temps",
+      "loading": "Chargement de l’historique des valeurs…",
+      "period": "Période de l’historique",
+      "chartLabelAccount": "Valeur de chaque compte d’investissement dans le temps",
+      "chartLabelAsset": "Valeur de chaque actif dans le temps",
+      "valueAxis": "Valeur ({{assetCode}})",
+      "timeAxis": "Dates de valorisation",
+      "legend": "Légende des courbes",
+      "legendToggle": "Afficher ou masquer la courbe",
+      "legendHidden": "courbe masquée",
+      "unsplitLabel": "Comptes valorisés en total",
+      "unsplitGain": "Plus-value non détaillée : comptes valorisés en total",
+      "valueNotCalculable": "Valeur non calculable",
+      "gapNotCalculable": "Non calculable : valorisation partielle ou cours manquant",
+      "empty": "Aucune valorisation sur la période : enregistrez une valorisation pour tracer la courbe.",
+      "nothingToPlot": "Aucune valeur calculable sur la période : les valorisations sont partielles.",
+      "mixedAssets": "Les comptes ne partagent pas le même actif : les valeurs ne sont pas additionnables et aucune courbe n’est tracée.",
+      "truncated": "Seules les 240 dates les plus récentes sont tracées.",
+      "error": "Impossible de charger l’historique des valeurs",
+      "viewTable": "Voir en tableau",
+      "tableLabel": "Valeur dans le temps, une colonne par courbe",
+      "tableCount_one": "{{count}} date",
+      "tableCount_other": "{{count}} dates",
+      "date": "Date",
+      "hitLabel": "{{date}} : {{figures}}",
+      "hitFigure": "{{label}} {{value}}"
     }
   },
   "navigation": {
