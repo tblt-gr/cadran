@@ -6,6 +6,7 @@ import { goalIsUnavailable, useGoalEvaluation } from '@/features/goals/useGoalEv
 import { formatMonthLabel } from '@/lib/monthLabel';
 import { monthOf } from '@/lib/month';
 import { MetricCard } from './MetricCard';
+import styles from './MetricCard.module.css';
 
 interface GoalMetricCardProps {
   goalId: string;
@@ -65,6 +66,13 @@ export function GoalMetricCard({ goalId, onRemove }: GoalMetricCardProps) {
   const evaluation = goal.data;
   const achieved = formatEvaluationFigure(evaluation.achieved, i18n.language);
   const target = formatEvaluationFigure(evaluation.target, i18n.language);
+  // The server status alone decides the colour: a respected ceiling is below its limit and met.
+  const achievedTone =
+    evaluation.status === 'MET'
+      ? styles.positive
+      : evaluation.status === 'MISSED'
+        ? styles.negative
+        : undefined;
   const period =
     evaluation.periodicity === 'YEARLY'
       ? t('dashboard.pins.currentYear', { year: month.slice(0, 4) })
@@ -83,10 +91,12 @@ export function GoalMetricCard({ goalId, onRemove }: GoalMetricCardProps) {
           ? { kind: 'unavailable', text: t('states.notCalculable.label') }
           : {
               kind: 'money',
-              text: t('dashboard.pins.goalFigures', {
-                achieved,
-                target: target ?? t('goals.noValue'),
-              }),
+              text: (
+                <>
+                  <span className={achievedTone}>{achieved}</span>
+                  {` / ${target ?? t('goals.noValue')}`}
+                </>
+              ),
             }
       }
     />

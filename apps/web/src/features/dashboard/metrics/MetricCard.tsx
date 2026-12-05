@@ -5,7 +5,7 @@ import styles from './MetricCard.module.css';
 
 type MetricTone = 'negative' | 'neutral' | 'positive' | 'warning';
 type MetricValue =
-  { kind: 'loading' } | { kind: 'money'; text: string } | { kind: 'unavailable'; text: string };
+  { kind: 'loading' } | { kind: 'money'; text: ReactNode } | { kind: 'unavailable'; text: string };
 
 interface MetricCardProps {
   /** `null` while the period is not known yet (page chunk still loading). */

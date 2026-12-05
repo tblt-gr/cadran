@@ -2,8 +2,8 @@ import type { DashboardPinIndicator, DashboardPins } from '@cadran/api-client';
 
 export type DashboardPin = DashboardPins[number];
 
-/** The server refuses a ninth card; the interface stops at the same bound. */
-export const MAX_DASHBOARD_PINS = 8;
+/** The server refuses a tenth card; the interface stops at the same bound. */
+export const MAX_DASHBOARD_PINS = 9;
 
 export type PinnableIndicator = DashboardPinIndicator['key'];
 

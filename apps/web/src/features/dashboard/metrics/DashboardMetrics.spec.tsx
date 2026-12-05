@@ -106,6 +106,35 @@ describe('DashboardMetrics', () => {
     );
   });
 
+  it.each([
+    // A ceiling of 1 200 respected by 900: below the limit, yet met.
+    ['met ceiling', { status: 'MET', achieved: '900.00' }, /positive/, 'Atteint'],
+    ['missed ceiling', { status: 'MISSED', achieved: '1250.00' }, /negative/, 'Dépassé'],
+    ['running goal', { status: 'IN_PROGRESS', achieved: '600.00' }, null, 'En cours'],
+  ] as const)('colours only the achieved value of a %s', async (_, goal, tone, status) => {
+    api.readGoalEvaluation.mockReturnValue(
+      ok(
+        goalEvaluation({
+          goalId: GOAL,
+          status: goal.status,
+          achieved: { value: goal.achieved, assetCode: 'EUR' },
+        }),
+      ),
+    );
+    setup([{ kind: 'GOAL', goalId: GOAL }]);
+
+    const card = (await screen.findByRole('heading', { name: 'Essentiel' })).closest('section')!;
+    const figures = card.querySelector('.money')!;
+    const achieved = figures.querySelector('span')!;
+
+    expect(achieved.textContent).not.toContain('/');
+    if (tone) expect(achieved.className).toMatch(tone);
+    else expect(achieved.className).toBe('');
+    expect(figures.className).not.toMatch(/positive|negative/);
+    expect(figures.querySelectorAll('span')).toHaveLength(1);
+    expect(within(card).getByText(status)).toBeTruthy();
+  });
+
   it('names the year of a yearly goal', async () => {
     api.readGoalEvaluation.mockReturnValue(
       ok(goalEvaluation({ goalId: GOAL, label: 'Épargne', periodicity: 'YEARLY' })),

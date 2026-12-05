@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Module\Identity\Domain;
 
-/** The ordered cards of the dashboard summary: at most eight, none twice, possibly none. */
+/** The ordered cards of the dashboard summary: at most nine, none twice, possibly none. */
 final readonly class DashboardPins
 {
-    public const int MAX = 8;
+    public const int MAX = 9;
 
     /** @param list<DashboardPin> $pins */
     private function __construct(public array $pins)

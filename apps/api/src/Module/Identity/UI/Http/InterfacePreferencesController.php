@@ -103,7 +103,7 @@ final readonly class InterfacePreferencesController
     private static function pins(mixed $document): DashboardPins
     {
         if (!is_array($document) || count($document) > DashboardPins::MAX) {
-            throw new MalformedPayload('dashboardPins is a list of at most eight pins.');
+            throw new MalformedPayload('dashboardPins is a list of at most nine pins.');
         }
 
         return DashboardPins::fromDocument($document);

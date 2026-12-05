@@ -105,7 +105,10 @@ describe('DashboardPinsCard', () => {
   });
 
   it('adds the chosen indicators and goals not yet pinned, in a modal capped to the free slots', async () => {
-    const onChange = renderCard(PINNABLE_INDICATORS.slice(0, 6).map(indicatorPin));
+    const pinned = [...PINNABLE_INDICATORS.slice(0, 6), 'netSavingsRate' as const].map(
+      indicatorPin,
+    );
+    const onChange = renderCard(pinned);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Ajouter' }));
     const dialog = await screen.findByRole('dialog');
@@ -121,15 +124,15 @@ describe('DashboardPinsCard', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }));
 
     expect(onChange).toHaveBeenCalledWith([
-      ...PINNABLE_INDICATORS.slice(0, 6).map(indicatorPin),
+      ...pinned,
       goalPin(GOAL),
       indicatorPin('savingsTransfers'),
     ]);
   });
 
-  it('disables adding once eight cards are pinned and says nothing is pinned when empty', async () => {
+  it('disables adding once nine cards are pinned and says nothing is pinned when empty', async () => {
     cleanup();
-    renderCard(PINNABLE_INDICATORS.slice(0, 8).map(indicatorPin));
+    renderCard(PINNABLE_INDICATORS.slice(0, 9).map(indicatorPin));
     expect(
       ((await screen.findByRole('button', { name: 'Ajouter' })) as HTMLButtonElement).disabled,
     ).toBe(true);
