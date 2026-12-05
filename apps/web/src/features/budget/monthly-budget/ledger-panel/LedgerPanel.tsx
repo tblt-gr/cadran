@@ -4,15 +4,14 @@ import type {
   MonthlyRecapMetric,
 } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { usePersistedToggle } from '@/hooks/use-persisted-toggle';
+import { interfaceSaveFailureKey } from '@/features/settings/interface/interfacePreferencesError';
 import { type BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
 import { LedgerRow, type LedgerKind } from '@/features/budget/monthly-budget/ledger-row/LedgerRow';
 import { LedgerRowsPlaceholder } from '@/features/budget/monthly-budget/ledger-panel/LedgerPanelsPlaceholder';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import styles from './LedgerPanel.module.css';
 import { LedgerPanelHeader } from './LedgerPanelHeader';
-
-const EMPTY_ACCOUNTS_KEY = 'cadran.budget.showEmptyTransferAccounts';
+import { useShowEmptyTransferAccounts } from './useShowEmptyTransferAccounts';
 
 interface LedgerPanelProps {
   actionsAllowed: boolean;
@@ -50,9 +49,9 @@ export function LedgerPanel({
 }: LedgerPanelProps) {
   const { t } = useTranslation();
   const titleId = `monthly-ledger-${kind}`;
-  const [showEmptyAccounts, changeShowEmptyAccounts] = usePersistedToggle(EMPTY_ACCOUNTS_KEY);
+  const emptyAccounts = useShowEmptyTransferAccounts();
   const visibleRows =
-    kind === 'account' && !showEmptyAccounts
+    kind === 'account' && !emptyAccounts.shown
       ? rows.filter((row) => row.hasMovements || row.pendingCount > 0)
       : rows;
 
@@ -65,12 +64,19 @@ export function LedgerPanel({
         month={month}
         onAddFree={onAddFree}
         onAxisChange={onAxisChange}
-        onShowEmptyAccountsChange={changeShowEmptyAccounts}
-        showEmptyAccounts={showEmptyAccounts}
+        onShowEmptyAccountsChange={emptyAccounts.change}
+        showEmptyAccounts={emptyAccounts.shown}
+        showEmptyAccountsReady={emptyAccounts.ready}
         titleId={titleId}
         total={total}
         totalState={totalState}
       />
+
+      {emptyAccounts.error ? (
+        <p className={styles.empty} role="alert">
+          {t(interfaceSaveFailureKey(emptyAccounts.error))}
+        </p>
+      ) : null}
 
       {rowsPending ? (
         <>

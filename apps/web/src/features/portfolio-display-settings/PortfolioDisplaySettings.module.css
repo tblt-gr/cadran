@@ -1,0 +1,40 @@
+.accounts {
+  display: flex;
+  flex-direction: column;
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  gap: var(--spacing-3);
+  list-style: none;
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.text {
+  min-width: 0;
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+
+.label,
+.summary,
+.empty {
+  margin: var(--spacing-none);
+  font-size: var(--font-size-body);
+}
+
+.summary,
+.empty {
+  color: var(--text-secondary);
+}
+
+.block {
+  display: inline-block;
+  width: 8rem;
+  height: 1em;
+}

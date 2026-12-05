@@ -580,7 +580,8 @@
       "goalMarksToggle": "Repères d’objectifs",
       "goalMarksError": "Les repères d’objectifs n’ont pas pu être enregistrés.",
       "preferencesError": "Les préférences du rapport n’ont pas pu être chargées.",
-      "aggregationRule": "Règle d’agrégation"
+      "aggregationRule": "Règle d’agrégation",
+      "changesError": "Le choix d’afficher les évolutions n’a pas été enregistré."
     },
     "multiYear": {
       "title": "Rapport pluriannuel",
@@ -3720,6 +3721,10 @@
         "monthly": {
           "title": "Budget mensuel",
           "description": "Les axes et les catégories détaillés dans la synthèse des flux du mois."
+        },
+        "portfolio": {
+          "title": "Portefeuille",
+          "description": "Les colonnes du tableau de performance de chaque compte d’investissement."
         }
       },
       "reports": {
@@ -3734,6 +3739,18 @@
         "categories_one": "{{count}} catégorie",
         "categories_other": "{{count}} catégories",
         "edit": "Modifier l’affichage"
+      },
+      "emptyTransferAccounts": "Afficher les comptes sans mouvement dans les virements",
+      "portfolio": {
+        "summary_one": "{{count}} colonne sur {{total}}",
+        "summary_other": "{{count}} colonnes sur {{total}}",
+        "edit": "Modifier",
+        "editAccount": "Modifier : colonnes de {{account}}",
+        "modalTitle": "Colonnes de {{account}}",
+        "empty": "Aucun compte d’investissement.",
+        "error": "Les comptes d’investissement n’ont pas pu être chargés.",
+        "loading": "Chargement des comptes d’investissement…",
+        "save": "Enregistrer"
       }
     },
     "version": {

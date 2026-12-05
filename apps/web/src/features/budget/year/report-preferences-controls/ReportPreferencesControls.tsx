@@ -10,27 +10,30 @@ import {
 } from '@/features/reports/annual/useAnnualReport';
 import styles from './ReportPreferencesControls.module.css';
 
+type Setting = { goalMarks: boolean } | { showChanges: boolean };
+
 /** Both entry points edit one versioned preference, so a toolbar save cannot open a stale draft. */
-export function ReportPreferencesControls() {
+export function ReportPreferencesControls({ changes = false }: { changes?: boolean }) {
   const { t } = useTranslation();
   const preferences = useAnnualReportPreferences();
   const save = useSaveAnnualReportPreferences();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [attempted, setAttempted] = useState<boolean | null>(null);
+  const [attempted, setAttempted] = useState<Setting | null>(null);
   const busy = save.isPending || preferences.isFetching;
   const disabled = !preferences.data || preferences.isError || busy || pickerOpen;
   const failed =
     save.isError && !(save.error instanceof AnnualRequestError && save.error.status === 409);
 
-  function updateMarks(goalMarks: boolean) {
+  function update(setting: Setting) {
     if (!preferences.data || busy || pickerOpen) return;
-    setAttempted(goalMarks);
+    setAttempted(setting);
     save.mutate(
       {
         columns: preferences.data.columns,
         incompleteMonths: preferences.data.incompleteMonths,
-        goalMarks,
+        goalMarks: preferences.data.goalMarks,
+        ...setting,
         version: preferences.data.version,
       },
       {
@@ -48,13 +51,26 @@ export function ReportPreferencesControls() {
   return (
     <div className={styles.controls}>
       <div className={styles.buttons}>
+        {changes ? (
+          <button
+            aria-label={t('reports.multiYear.changesToggle')}
+            aria-pressed={preferences.data?.showChanges === true}
+            className={`icon-ghost ${styles.changes}`}
+            disabled={disabled}
+            onClick={() => update({ showChanges: preferences.data?.showChanges !== true })}
+            title={t('reports.multiYear.changesToggle')}
+            type="button"
+          >
+            <Icon name="chart-line" size={16} />
+          </button>
+        ) : null}
         <button
           aria-busy={save.isPending || undefined}
           aria-label={t('reports.annual.goalMarksToggle')}
           aria-pressed={preferences.data?.goalMarks === true}
           className="icon-ghost"
           disabled={disabled}
-          onClick={() => updateMarks(preferences.data?.goalMarks !== true)}
+          onClick={() => update({ goalMarks: preferences.data?.goalMarks !== true })}
           title={t('reports.annual.goalMarksToggle')}
           type="button"
         >
@@ -85,11 +101,17 @@ export function ReportPreferencesControls() {
         </div>
       ) : failed && attempted !== null ? (
         <div className={styles.error} role="alert">
-          <p>{t('reports.annual.goalMarksError')}</p>
+          <p>
+            {t(
+              'showChanges' in attempted
+                ? 'reports.annual.changesError'
+                : 'reports.annual.goalMarksError',
+            )}
+          </p>
           <button
             className="secondary-action"
             disabled={disabled}
-            onClick={() => updateMarks(attempted)}
+            onClick={() => update(attempted)}
             type="button"
           >
             {t('reports.retry')}

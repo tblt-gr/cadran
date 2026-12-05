@@ -19,6 +19,11 @@ properties:
       Omitted keeps the stored setting, or false when no preference has been
       saved.
     type: boolean
+  showChanges:
+    description: >-
+      Omitted keeps the stored setting, or false when no preference has been
+      saved.
+    type: boolean
   version:
     description: The version the caller last read. A stale one is refused with 409.
     type: integer

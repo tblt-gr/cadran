@@ -27,6 +27,7 @@ const api = vi.hoisted(() => ({
   readMonthlyProjection: vi.fn(),
   readMonthlyRecap: vi.fn(),
   readMonthlyRecapPreferences: vi.fn(),
+  saveInterfacePreferences: vi.fn(),
   saveMonthlyRecapPreferences: vi.fn(),
   updateTransaction: vi.fn(),
 }));
@@ -371,12 +372,16 @@ describe('MonthlyBudgetPage', () => {
       data: { months: [], years: [] },
       response: new Response('{}'),
     });
-    window.localStorage.removeItem('cadran.budget.showEmptyTransferAccounts');
     window.history.replaceState({}, '', '/budget/2026/03');
     api.readMonthlyBounds.mockReturnValue(
       ok({ firstDataMonth: '2025-06', currentMonth: '2026-03' }),
     );
-    api.readInterfacePreferences.mockReturnValue(ok({ includeUpcoming: true, version: 0 }));
+    let stored = { includeUpcoming: true, version: 0 };
+    api.readInterfacePreferences.mockImplementation(() => ok(stored));
+    api.saveInterfacePreferences.mockImplementation(({ body }: { body: typeof stored }) => {
+      stored = { ...body, version: body.version + 1 };
+      return ok(stored);
+    });
     api.readMonthlyLedger.mockReturnValue(ok(ledger));
     api.countTransactions.mockReturnValue(ok({ count: 0 }));
     api.readMonthlyProjection.mockReturnValue(ok(projection));
@@ -928,12 +933,12 @@ describe('MonthlyBudgetPage', () => {
     ).toBeGreaterThan(0);
     expect(screen.getByText('Compte courant')).toBeTruthy();
     expect(screen.queryByText('Livret vide')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Afficher les comptes sans mouvement' }));
-    expect(screen.getByText('Livret vide')).toBeTruthy();
-    expect(screen.getByText('Aucun mouvement')).toBeTruthy();
     expect(screen.queryByText('Voyages')).toBeNull();
     expect(screen.queryByText('Hors budget')).toBeNull();
     expect(screen.getByText('2 transactions en attente')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Afficher les comptes sans mouvement' }));
+    expect(await screen.findByText('Livret vide')).toBeTruthy();
+    expect(screen.getByText('Aucun mouvement')).toBeTruthy();
   });
 
   it('lists an expense category holding only pending movements, greyed and expandable', async () => {
@@ -1005,6 +1010,7 @@ describe('MonthlyBudgetPage', () => {
     toggle.focus();
     expect(document.activeElement).toBe(toggle);
     fireEvent.click(toggle);
+    await within(panel).findByText('Livret vide');
     expect(
       within(panel)
         .getAllByRole('listitem')
@@ -1209,7 +1215,7 @@ describe('MonthlyBudgetPage', () => {
     fireEvent.click(
       within(transfers).getByRole('button', { name: 'Afficher les comptes sans mouvement' }),
     );
-    const emptyRow = within(transfers).getByText('Livret vide').closest('li')!;
+    const emptyRow = (await within(transfers).findByText('Livret vide')).closest('li')!;
     expect(
       screen.queryByRole('button', { name: 'Afficher les mouvements de Livret vide' }),
     ).toBeNull();

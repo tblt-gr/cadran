@@ -32,6 +32,13 @@ function ok<T>(data: T) {
 function failure(status: number) {
   return { data: undefined, response: { ok: false, status } };
 }
+async function showChanges() {
+  const toggle = screen.getByRole<HTMLButtonElement>('button', { name: /afficher l’évolution/i });
+  await waitFor(() => expect(toggle.disabled).toBe(false));
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe('true'));
+}
+
 function HeaderTitleProbe({ path }: { path: string }) {
   return <span data-testid="header-title">{useHeaderTitleValue(path)}</span>;
 }
@@ -76,11 +83,12 @@ beforeEach(() => {
       columns: ['cashIncome', 'endNetWorth'],
       goalMarks: true,
       incompleteMonths: 'exclude',
+      showChanges: false,
       version: 3,
     }),
   );
-  api.saveAnnualReportPreferences.mockResolvedValue(
-    ok({ columns: ['cashIncome', 'endNetWorth'], incompleteMonths: 'include', version: 4 }),
+  api.saveAnnualReportPreferences.mockImplementation(({ body }: { body: object }) =>
+    Promise.resolve(ok({ ...body, version: 4 })),
   );
 });
 afterEach(() => {
@@ -196,15 +204,15 @@ describe('MultiYearReportPage', () => {
     expect(within(table).getAllByText(/24\s?000,00\s?€/).length).toBeGreaterThan(0);
     // The change is hidden until the toolbar toggle asks for it.
     expect(within(table).queryByText(/\+2\s?000,00\s?€/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /afficher l’évolution/i }));
-    expect(within(table).getAllByText(/\+2\s?000,00\s?€/).length).toBeGreaterThan(0);
+    await showChanges();
+    expect((await within(table).findAllByText(/\+2\s?000,00\s?€/)).length).toBeGreaterThan(0);
   });
 
   it('shows a RATE column change in points, never as a percentage', async () => {
     renderPage();
     const table = await screen.findByRole('table', { name: /rapport détaillé/i });
-    fireEvent.click(screen.getByRole('button', { name: /afficher l’évolution/i }));
-    expect(within(table).getAllByText(/\+5,00\s?points/).length).toBeGreaterThan(0);
+    await showChanges();
+    expect((await within(table).findAllByText(/\+5,00\s?points/)).length).toBeGreaterThan(0);
   });
 
   it('shows the changeRatio reason inline when it fails on its own (ZERO_BASE / NEGATIVE_BASE)', async () => {
@@ -233,8 +241,8 @@ describe('MultiYearReportPage', () => {
     );
     renderPage();
     const table = await screen.findByRole('table', { name: /rapport détaillé/i });
-    fireEvent.click(screen.getByRole('button', { name: /afficher l’évolution/i }));
-    expect(within(table).getAllByText(/\+2\s?000,00\s?€/).length).toBeGreaterThan(0);
+    await showChanges();
+    expect((await within(table).findAllByText(/\+2\s?000,00\s?€/)).length).toBeGreaterThan(0);
     // The ratio failed on its own: a bare dash in its place, its reason only as hidden text.
     expect(within(table).getByText(/valeur nulle l.année précédente/i).className).toContain(
       'sr-only',

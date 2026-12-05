@@ -48,6 +48,7 @@ beforeEach(() => {
     columns: ['cashIncome', 'axis:FIXED', 'category:rent', 'budgetExpenses'],
     incompleteMonths: 'exclude',
     goalMarks: false,
+    showChanges: false,
     version: 3,
   };
   api.getSession.mockResolvedValue(ok({ workspace: { role: 'OWNER' } }));

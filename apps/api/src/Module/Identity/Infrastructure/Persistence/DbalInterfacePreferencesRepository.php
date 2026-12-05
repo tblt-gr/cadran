@@ -8,6 +8,7 @@ use App\Module\Foundation\Domain\WorkspaceScope;
 use App\Module\Identity\Domain\DashboardPins;
 use App\Module\Identity\Domain\InterfacePreferences;
 use App\Module\Identity\Domain\InterfacePreferencesRepository;
+use App\Module\Identity\Domain\PerformanceColumns;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
@@ -23,7 +24,8 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
     public function find(WorkspaceScope $workspace): InterfacePreferences
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT include_upcoming, dashboard_pins, version, updated_at FROM identity_interface_preferences WHERE workspace_id = :workspace_id',
+            'SELECT include_upcoming, dashboard_pins, amounts_hidden, show_empty_transfer_accounts, performance_columns, version, updated_at
+             FROM identity_interface_preferences WHERE workspace_id = :workspace_id',
             ['workspace_id' => $workspace->id],
         );
         if (false === $row) {
@@ -35,13 +37,16 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             throw new \UnexpectedValueException('Unreadable interface preferences row.');
         }
 
-        $document = $row['dashboard_pins'] ?? null;
-        $pins = is_string($document) ? json_decode($document, true, 8, JSON_THROW_ON_ERROR) : null;
-        if (!is_array($pins)) {
-            throw new \UnexpectedValueException('Unreadable dashboard pins.');
-        }
-
-        return new InterfacePreferences($workspace, (bool) $row['include_upcoming'], DashboardPins::fromDocument($pins), (int) $version, new \DateTimeImmutable($updatedAt));
+        return new InterfacePreferences(
+            $workspace,
+            (bool) $row['include_upcoming'],
+            DashboardPins::fromDocument(self::document($row['dashboard_pins'] ?? null, 'Unreadable dashboard pins.')),
+            (bool) $row['amounts_hidden'],
+            (bool) $row['show_empty_transfer_accounts'],
+            PerformanceColumns::fromDocument(self::document($row['performance_columns'] ?? null, 'Unreadable performance columns.')),
+            (int) $version,
+            new \DateTimeImmutable($updatedAt),
+        );
     }
 
     public function save(InterfacePreferences $preferences, int $expectedVersion): bool
@@ -49,16 +54,24 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
         $columns = [
             'include_upcoming' => $preferences->includeUpcoming,
             'dashboard_pins' => json_encode($preferences->dashboardPins->toDocument(), JSON_THROW_ON_ERROR),
+            'amounts_hidden' => $preferences->amountsHidden,
+            'show_empty_transfer_accounts' => $preferences->showEmptyTransferAccounts,
+            // An object even when empty: an empty PHP array would be stored as a list.
+            'performance_columns' => json_encode((object) $preferences->performanceColumns->byAccount, JSON_THROW_ON_ERROR),
             'version' => $preferences->version,
             'updated_at' => ($preferences->updatedAt ?? new \DateTimeImmutable())->format('Y-m-d H:i:s.uP'),
         ];
-        $types = ['include_upcoming' => ParameterType::BOOLEAN];
+        $types = [
+            'include_upcoming' => ParameterType::BOOLEAN,
+            'amounts_hidden' => ParameterType::BOOLEAN,
+            'show_empty_transfer_accounts' => ParameterType::BOOLEAN,
+        ];
         if (InterfacePreferences::UNSAVED_VERSION === $expectedVersion) {
             try {
                 $this->connection->insert(
                     'identity_interface_preferences',
                     ['workspace_id' => $preferences->workspace->id, ...$columns],
-                    ['include_upcoming' => ParameterType::BOOLEAN],
+                    $types,
                 );
             } catch (UniqueConstraintViolationException) {
                 // Another writer inserted the row between this caller's read and its save.
@@ -74,5 +87,13 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             ['workspace_id' => $preferences->workspace->id, 'version' => $expectedVersion],
             $types,
         );
+    }
+
+    /** @return array<mixed> */
+    private static function document(mixed $json, string $unreadable): array
+    {
+        $document = is_string($json) ? json_decode($json, true, 8, JSON_THROW_ON_ERROR) : null;
+
+        return is_array($document) ? $document : throw new \UnexpectedValueException($unreadable);
     }
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AmountVisibilityToggle } from '@/components/ui/amount-visibility-toggle/AmountVisibilityToggle';
+import { AmountVisibilityToggle } from '@/features/settings/interface/amount-privacy/AmountVisibilityToggle';
 import { SkeletonBlock, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { AllocationChartsSkeleton } from './allocation-charts/AllocationChartsSkeleton';
 import allocationStyles from './allocation-panel/AllocationPanel.module.css';

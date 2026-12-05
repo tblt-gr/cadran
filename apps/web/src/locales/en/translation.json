@@ -580,7 +580,8 @@
       "goalMarksToggle": "Goal markers",
       "goalMarksError": "The goal markers could not be saved.",
       "preferencesError": "The report preferences could not be loaded.",
-      "aggregationRule": "Aggregation rule"
+      "aggregationRule": "Aggregation rule",
+      "changesError": "The choice to show changes could not be saved."
     },
     "multiYear": {
       "title": "Multi-year report",
@@ -3720,6 +3721,10 @@
         "monthly": {
           "title": "Monthly budget",
           "description": "The axes and categories detailed in the monthly flows summary."
+        },
+        "portfolio": {
+          "title": "Portfolio",
+          "description": "The columns of the performance table of each investment account."
         }
       },
       "reports": {
@@ -3734,6 +3739,18 @@
         "categories_one": "{{count}} category",
         "categories_other": "{{count}} categories",
         "edit": "Edit display"
+      },
+      "emptyTransferAccounts": "Show accounts with no movement in transfers",
+      "portfolio": {
+        "summary_one": "{{count}} column of {{total}}",
+        "summary_other": "{{count}} columns of {{total}}",
+        "edit": "Edit",
+        "editAccount": "Edit: columns of {{account}}",
+        "modalTitle": "Columns of {{account}}",
+        "empty": "No investment account.",
+        "error": "The investment accounts could not be loaded.",
+        "loading": "Loading investment accounts…",
+        "save": "Save"
       }
     },
     "version": {

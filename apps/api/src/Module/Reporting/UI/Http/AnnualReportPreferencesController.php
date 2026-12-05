@@ -21,7 +21,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Reads and stores which columns the annual report shows and whether its aggregates count the running month and whether the goals colour its figures.
+ * Reads and stores which columns the annual report shows, whether its aggregates count the running month, whether
+ * the goals colour its figures and whether the multi-year report shows the change against the previous year.
  *
  * The selection picks columns and nothing else, so it has no bearing on any
  * published figure.
@@ -29,7 +30,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final readonly class AnnualReportPreferencesController
 {
     private const array FIELDS = ['columns', 'incompleteMonths', 'version'];
-    private const string OPTIONAL_FIELD = 'goalMarks';
+    private const array OPTIONAL_FIELDS = ['goalMarks', 'showChanges'];
 
     public function __construct(private JsonRequestEnvelope $envelope)
     {
@@ -71,14 +72,17 @@ final readonly class AnnualReportPreferencesController
     /** @param array<mixed> $body */
     private static function input(array $body): SaveAnnualPreferencesInput
     {
-        $payload = JsonPayload::of($body, self::FIELDS, [self::OPTIONAL_FIELD]);
+        $payload = JsonPayload::of($body, self::FIELDS, self::OPTIONAL_FIELDS);
+        // Absent keeps the stored setting; present has to be a real boolean.
+        $setting = static fn (string $field): ?bool => array_key_exists($field, $body) ? $payload->boolean($field) : null;
 
         return new SaveAnnualPreferencesInput(
             // The use case bounds the selection against the column catalogue.
             $payload->stringList('columns', \PHP_INT_MAX),
             $payload->string('incompleteMonths'),
             $payload->integer('version'),
-            array_key_exists(self::OPTIONAL_FIELD, $body) ? $payload->boolean(self::OPTIONAL_FIELD) : null,
+            $setting('goalMarks'),
+            $setting('showChanges'),
         );
     }
 
@@ -88,6 +92,7 @@ final readonly class AnnualReportPreferencesController
             'columns' => $view->columns,
             'incompleteMonths' => $view->incompleteMonths,
             'goalMarks' => $view->goalMarks,
+            'showChanges' => $view->showChanges,
             'version' => $view->version,
         ]);
     }

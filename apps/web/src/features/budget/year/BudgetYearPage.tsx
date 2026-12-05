@@ -11,7 +11,7 @@ import { annualReportQueryOptions } from '@/features/reports/annual/useAnnualRep
 import { useMultiYearReport } from '@/features/reports/multi-year/useMultiYearReport';
 import { useMonthlyBounds } from '@/features/budget/monthly-budget/useMonthlyBounds';
 import { annualHref } from '@/features/budget/monthly-budget/budgetPeriod';
-import { usePersistedToggle } from '@/hooks/use-persisted-toggle';
+import { useAnnualReportPreferences } from '@/features/reports/annual/useAnnualReport';
 import { MonthNavigator } from '@/features/budget/monthly-budget/month-navigator/MonthNavigator';
 import { BudgetNavigation } from '@/features/budget/budget-navigation/BudgetNavigation';
 import styles from './BudgetYearPage.module.css';
@@ -29,7 +29,7 @@ export function BudgetYearPage({ today, year }: BudgetYearPageProps) {
   const [state, setState] = useState<YearViewState>(() => readYearView(window.location.search));
   // Every year starts folded; the change against the previous year is shown on request.
   const [expanded, setExpanded] = useState(false);
-  const [showChanges, setShowChanges] = usePersistedToggle('cadran.report.multiYear.changes');
+  const showChanges = useAnnualReportPreferences().data?.showChanges ?? false;
   const goalPanel = useGoalPanelOpen();
   const goalsButton = useRef<HTMLButtonElement>(null);
   const bounds = useMonthlyBounds();
@@ -115,9 +115,7 @@ export function BudgetYearPage({ today, year }: BudgetYearPageProps) {
                 maxYear: currentYear,
                 minYear: years.data?.availableFrom ?? years.data?.from ?? currentYear,
                 onExpandedChange: setExpanded,
-                onShowChangesChange: setShowChanges,
                 onRangeChange: (range) => navigate({ ...state, range }),
-                showChanges,
                 range:
                   state.range ?? (years.data ? { from: years.data.from, to: years.data.to } : null),
               }

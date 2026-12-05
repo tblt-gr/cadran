@@ -8,17 +8,23 @@ export function PerformanceToolbar({
   onYearChange,
   selected,
   onColumnsChange,
+  columnsReady = true,
 }: {
   year: number;
   bounds: { from: number; to: number; years: number[] } | null;
   onYearChange: (year: number) => void;
   selected: readonly string[];
   onColumnsChange: (selected: readonly string[]) => void;
+  columnsReady?: boolean;
 }) {
   return (
     <div className={styles.toolbar}>
       <YearNavigator year={year} bounds={bounds} onChange={onYearChange} />
-      <PerformanceColumns selected={selected} onChange={onColumnsChange} disabled={!bounds} />
+      <PerformanceColumns
+        selected={selected}
+        onChange={onColumnsChange}
+        disabled={!bounds || !columnsReady}
+      />
     </div>
   );
 }

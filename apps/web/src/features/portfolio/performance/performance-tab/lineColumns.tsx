@@ -14,6 +14,7 @@ import {
   type ReasonContext,
 } from '@/features/portfolio/performance/performanceReasons';
 import { formatAmount } from '@/lib/decimal';
+import type { PerformanceColumnId } from './performance-columns/performanceColumnChoice';
 
 export interface LineContext extends ReasonContext {
   /** The year line labels its MWR as not chained; a month shows its period rate. */
@@ -21,7 +22,7 @@ export interface LineContext extends ReasonContext {
 }
 
 export interface LineColumn {
-  id: string;
+  id: PerformanceColumnId;
   /** Translation key of the column heading. */
   label: ParseKeys;
   /** Present when the cell opens a PERF-005 explanation. */

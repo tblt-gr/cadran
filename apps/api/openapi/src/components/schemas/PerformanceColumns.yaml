@@ -1,0 +1,17 @@
+description: >-
+  The columns of the performance table per investment account, keyed by account
+  UUID, in display order. An account without an entry shows every column. The
+  web client owns the set of column ids: it drops the ones it does not know and
+  shows every column when none is left. Display only: the performance reads
+  always return the full figures.
+type: object
+maxProperties: 200
+propertyNames:
+  format: uuid
+additionalProperties:
+  type: array
+  maxItems: 20
+  uniqueItems: true
+  items:
+    type: string
+    pattern: '^[a-z][A-Za-z0-9_.-]{0,40}$'

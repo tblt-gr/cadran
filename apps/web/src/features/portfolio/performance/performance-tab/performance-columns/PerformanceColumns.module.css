@@ -1,4 +1,42 @@
 .picker {
+  position: relative;
   display: flex;
   justify-content: flex-end;
+}
+
+.panel {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: var(--spacing-none);
+  width: max-content;
+  max-width: calc(100vw - var(--spacing-8));
+  max-height: 20rem;
+  margin-top: var(--spacing-1);
+  padding: var(--spacing-1);
+  overflow-y: auto;
+  border: var(--border-line-subtle);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface-2);
+  box-shadow: var(--shadow-popover);
+}
+
+.choices {
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  list-style: none;
+}
+
+.choices label {
+  display: flex;
+  min-height: var(--control-height);
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-3);
+  font-size: var(--font-size-label);
+  cursor: pointer;
+}
+
+.choices input {
+  accent-color: var(--accent);
 }

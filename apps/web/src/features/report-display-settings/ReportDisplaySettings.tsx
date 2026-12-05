@@ -16,7 +16,7 @@ import styles from './ReportDisplaySettings.module.css';
 
 const isStale = (error: unknown) => error instanceof AnnualRequestError && error.status === 409;
 
-/** The columns and goal marks of the annual and multi-year reports, shared with their toolbar. */
+/** The columns, goal marks and year-over-year changes of the annual and multi-year reports, shared with their toolbar. */
 export function ReportDisplaySettings() {
   const { t } = useTranslation();
   const preferences = useAnnualReportPreferences();
@@ -39,14 +39,15 @@ export function ReportDisplaySettings() {
     );
   }
 
-  function updateMarks(goalMarks: boolean) {
+  function update(setting: { goalMarks: boolean } | { showChanges: boolean }) {
     if (!data) return;
     setNotice(null);
     save.mutate(
       {
         columns: data.columns,
         incompleteMonths: data.incompleteMonths,
-        goalMarks,
+        goalMarks: data.goalMarks,
+        ...setting,
         version: data.version,
       },
       {
@@ -77,13 +78,28 @@ export function ReportDisplaySettings() {
         <input
           checked={data?.goalMarks ?? false}
           disabled={disabled || readOnly}
-          onChange={(event) => updateMarks(event.target.checked)}
+          onChange={(event) => update({ goalMarks: event.target.checked })}
           type="checkbox"
         />
         <span>{t('reports.annual.picker.goalMarks')}</span>
       </label>
+      <label className={styles.goalMarks}>
+        <input
+          checked={data?.showChanges ?? false}
+          disabled={disabled || readOnly}
+          onChange={(event) => update({ showChanges: event.target.checked })}
+          type="checkbox"
+        />
+        <span>{t('reports.multiYear.changesToggle')}</span>
+      </label>
       {save.isError && !isStale(save.error) ? (
-        <InlineError message={t('reports.annual.goalMarksError')} />
+        <InlineError
+          message={t(
+            save.variables && 'showChanges' in save.variables
+              ? 'reports.annual.changesError'
+              : 'reports.annual.goalMarksError',
+          )}
+        />
       ) : null}
       {editing ? (
         <ColumnPickerModal

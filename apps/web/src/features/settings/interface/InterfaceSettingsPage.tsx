@@ -1,4 +1,3 @@
-import type { DashboardPins } from '@cadran/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsTabs } from '@/components/layout/settings-tabs/SettingsTabs';
@@ -7,14 +6,22 @@ import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { Toast } from '@/components/ui/toast/Toast';
 import { DashboardPinsCard } from '@/features/dashboard-pins-settings/DashboardPinsCard';
 import { useDashboardPinsHelp } from '@/features/dashboard-pins-settings/useDashboardPinsHelp';
+import { PortfolioDisplaySettings } from '@/features/portfolio-display-settings/PortfolioDisplaySettings';
 import { RecapDisplaySettings } from '@/features/recap-display-settings/RecapDisplaySettings';
 import { ReportDisplaySettings } from '@/features/report-display-settings/ReportDisplaySettings';
+import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import { AboutCard } from './AboutCard';
+import { useChangeAmountsHidden } from './amount-privacy/useAmountsHidden';
+import { CheckboxSetting } from './CheckboxSetting';
 import { InterfaceSection } from './interface-section/InterfaceSection';
-import { InterfacePreferencesError } from './interfacePreferencesError';
+import { interfaceSaveFailureKey } from './interfacePreferencesError';
 import { LanguageCard } from './LanguageCard';
 import { UpcomingSetting } from './UpcomingSetting';
-import { useInterfacePreferences, useSaveInterfacePreferences } from './useInterfacePreferences';
+import {
+  useInterfacePreferences,
+  useUpdateInterfacePreferences,
+  type InterfacePreferencesPatch,
+} from './useInterfacePreferences';
 import styles from './InterfaceSettingsPage.module.css';
 
 /**
@@ -24,29 +31,25 @@ import styles from './InterfaceSettingsPage.module.css';
 export function InterfaceSettingsPage() {
   const { t } = useTranslation();
   const preferences = useInterfacePreferences();
-  const save = useSaveInterfacePreferences();
+  const save = useUpdateInterfacePreferences();
+  const amountsHidden = useAmountPrivacy();
+  const changeAmountsHidden = useChangeAmountsHidden();
   const pinsHelp = useDashboardPinsHelp();
   const [saved, setSaved] = useState(false);
+  const [failure, setFailure] = useState<ReturnType<typeof interfaceSaveFailureKey> | null>(null);
   const data = preferences.data ?? null;
   const loading = data === null && !preferences.isError;
 
-  const change = (patch: { includeUpcoming?: boolean; dashboardPins?: DashboardPins }) => {
-    if (!data) return;
+  const confirm = async (write: Promise<unknown>) => {
     setSaved(false);
-    save.mutate(
-      {
-        includeUpcoming: patch.includeUpcoming ?? data.includeUpcoming,
-        dashboardPins: patch.dashboardPins ?? data.dashboardPins,
-        version: data.version,
-      },
-      { onSuccess: () => setSaved(true) },
-    );
+    setFailure(null);
+    await write;
+    setSaved(true);
   };
-  const failure =
-    save.error instanceof InterfacePreferencesError &&
-    (save.error.kind === 'stale' || save.error.kind === 'conflict')
-      ? 'settings.interface.stale'
-      : 'settings.interface.saveError';
+  const track = (write: Promise<unknown>) => {
+    confirm(write).catch((error: unknown) => setFailure(interfaceSaveFailureKey(error)));
+  };
+  const change = (patch: InterfacePreferencesPatch) => track(save.mutateAsync(patch));
   const unreadable =
     data === null && preferences.isError ? (
       <InlineError
@@ -62,7 +65,7 @@ export function InterfaceSettingsPage() {
       {saved ? (
         <Toast onDismiss={() => setSaved(false)}>{t('settings.interface.saved')}</Toast>
       ) : null}
-      {save.isError ? (
+      {failure ? (
         <p className={styles.help} role="alert">
           {t(failure)}
         </p>
@@ -73,11 +76,19 @@ export function InterfaceSettingsPage() {
         title={t('settings.interface.sections.general.title')}
       >
         {unreadable ?? (
-          <UpcomingSetting
-            onChange={(includeUpcoming) => change({ includeUpcoming })}
-            pending={save.isPending}
-            preferences={data}
-          />
+          <>
+            <UpcomingSetting
+              onChange={(includeUpcoming) => change({ includeUpcoming })}
+              pending={save.isPending}
+              preferences={data}
+            />
+            <CheckboxSetting
+              checked={data !== null && amountsHidden}
+              disabled={data === null}
+              label={t('privacy.hide')}
+              onChange={(next) => track(changeAmountsHidden(next))}
+            />
+          </>
         )}
       </InterfaceSection>
       <InterfaceSection
@@ -106,6 +117,26 @@ export function InterfaceSettingsPage() {
         title={t('settings.interface.sections.monthly.title')}
       >
         <RecapDisplaySettings />
+        {unreadable ?? (
+          <CheckboxSetting
+            checked={data?.showEmptyTransferAccounts ?? false}
+            disabled={data === null || save.isPending}
+            label={t('settings.interface.emptyTransferAccounts')}
+            onChange={(showEmptyTransferAccounts) => change({ showEmptyTransferAccounts })}
+          />
+        )}
+      </InterfaceSection>
+      <InterfaceSection
+        description={t('settings.interface.sections.portfolio.description')}
+        id="settings-portfolio"
+        title={t('settings.interface.sections.portfolio.title')}
+      >
+        {unreadable ?? (
+          <PortfolioDisplaySettings
+            onChange={(patch) => confirm(save.mutateAsync(patch))}
+            preferences={data}
+          />
+        )}
       </InterfaceSection>
       <LanguageCard />
       <AboutCard />

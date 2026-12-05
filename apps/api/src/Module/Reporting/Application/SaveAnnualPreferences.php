@@ -52,16 +52,20 @@ final readonly class SaveAnnualPreferences
             }
         }
 
-        $goalMarks = $input->goalMarks;
-        if (null === $goalMarks) {
-            $goalMarks = $this->preferences->find($workspace)->goalMarks ?? false;
-        }
-        $saved = (new AnnualReportPreferences($workspace, [], $incomplete, $input->version))
-            ->saved($input->columns, $incomplete, $this->calendar->now(), $goalMarks);
+        // A setting left out of the body keeps its stored value.
+        $stored = $this->preferences->find($workspace);
+        $saved = (new AnnualReportPreferences(
+            $workspace,
+            [],
+            $incomplete,
+            $input->version,
+            goalMarks: $stored->goalMarks ?? false,
+            showChanges: $stored->showChanges ?? false,
+        ))->saved($input->columns, $incomplete, $this->calendar->now(), $input->goalMarks, $input->showChanges);
         if (!$this->preferences->save($saved, $input->version)) {
             throw new StaleAnnualPreferencesVersion('The annual report selection changed since it was read.');
         }
 
-        return new AnnualPreferencesView($saved->columns, $saved->incompleteMonths->value, $saved->version, $saved->goalMarks);
+        return new AnnualPreferencesView($saved->columns, $saved->incompleteMonths->value, $saved->version, $saved->goalMarks, $saved->showChanges);
     }
 }

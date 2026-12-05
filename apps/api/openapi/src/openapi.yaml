@@ -968,6 +968,8 @@ components:
       $ref: components/schemas/InterfacePreferences.yaml
     InterfacePreferencesInput:
       $ref: components/schemas/InterfacePreferencesInput.yaml
+    PerformanceColumns:
+      $ref: components/schemas/PerformanceColumns.yaml
     MonthlyRecapPreferencesInput:
       $ref: components/schemas/MonthlyRecapPreferencesInput.yaml
     AnnualIncompleteMonths:

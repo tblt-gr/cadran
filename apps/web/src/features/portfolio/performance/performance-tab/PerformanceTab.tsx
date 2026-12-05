@@ -1,5 +1,6 @@
 import { ProblemError } from '@/lib/apiRequest';
-import { usePerformanceColumns } from './performance-columns/PerformanceColumns';
+import { usePerformanceColumns } from './performance-columns/usePerformanceColumns';
+import { interfaceSaveFailureKey } from '@/features/settings/interface/interfacePreferencesError';
 import type { PortfolioOverviewSource } from '@cadran/api-client';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -111,7 +112,13 @@ export function PerformanceTab({ accountId, asOf }: { accountId: string; asOf: s
         year={year}
         selected={columns.selected}
         onColumnsChange={columns.change}
+        columnsReady={columns.ready}
       />
+      {columns.error ? (
+        <p className={`card ${styles.notice}`} role="alert">
+          {t(interfaceSaveFailureKey(columns.error))}
+        </p>
+      ) : null}
       <PerformanceSummary
         failed={yearPerformance.isError}
         onExplain={setExplaining}

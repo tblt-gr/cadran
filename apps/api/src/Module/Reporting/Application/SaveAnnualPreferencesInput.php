@@ -11,8 +11,10 @@ final readonly class SaveAnnualPreferencesInput
         public array $columns,
         public string $incompleteMonths,
         public int $version,
-        /** Null keeps the stored setting (true when nothing is stored). */
+        /** Null keeps the stored setting (false when nothing is stored). */
         public ?bool $goalMarks = null,
+        /** Null keeps the stored setting (false when nothing is stored). */
+        public ?bool $showChanges = null,
     ) {
     }
 }

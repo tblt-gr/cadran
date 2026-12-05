@@ -15,9 +15,6 @@ interface MultiYearControls {
   onRangeChange: (range: { from: number; to: number }) => void;
   /** Null while the default bounds are still loading: the selector waits for them. */
   range: { from: number; to: number } | null;
-  /** Whether the change against the previous year shows under each yearly figure. */
-  showChanges: boolean;
-  onShowChangesChange: (shown: boolean) => void;
 }
 
 interface ReportToolbarProps {
@@ -58,33 +55,21 @@ export function ReportToolbar({
       ) : null}
       <div className={styles.actions}>
         {multi ? (
-          <>
-            <button
-              aria-label={t(
-                multi.expanded ? 'reports.multiYear.collapseAll' : 'reports.multiYear.expandAll',
-              )}
-              className="icon-ghost"
-              onClick={() => multi.onExpandedChange(!multi.expanded)}
-              title={t(
-                multi.expanded ? 'reports.multiYear.collapseAll' : 'reports.multiYear.expandAll',
-              )}
-              type="button"
-            >
-              <Icon name={multi.expanded ? 'chevrons-up' : 'chevrons-down'} size={16} />
-            </button>
-            <button
-              aria-label={t('reports.multiYear.changesToggle')}
-              aria-pressed={multi.showChanges}
-              className={`icon-ghost ${styles.changes}`}
-              onClick={() => multi.onShowChangesChange(!multi.showChanges)}
-              title={t('reports.multiYear.changesToggle')}
-              type="button"
-            >
-              <Icon name="chart-line" size={16} />
-            </button>
-          </>
+          <button
+            aria-label={t(
+              multi.expanded ? 'reports.multiYear.collapseAll' : 'reports.multiYear.expandAll',
+            )}
+            className="icon-ghost"
+            onClick={() => multi.onExpandedChange(!multi.expanded)}
+            title={t(
+              multi.expanded ? 'reports.multiYear.collapseAll' : 'reports.multiYear.expandAll',
+            )}
+            type="button"
+          >
+            <Icon name={multi.expanded ? 'chevrons-up' : 'chevrons-down'} size={16} />
+          </button>
         ) : null}
-        <ReportPreferencesControls />
+        <ReportPreferencesControls changes={multi !== undefined} />
       </div>
     </div>
   );

@@ -24,7 +24,7 @@ final readonly class DbalAnnualReportPreferencesRepository implements AnnualRepo
     public function find(WorkspaceScope $workspace): ?AnnualReportPreferences
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT workspace_id, columns, incomplete_months, goal_marks, version, updated_at
+            'SELECT workspace_id, columns, incomplete_months, goal_marks, show_changes, version, updated_at
              FROM reporting_annual_report_preferences WHERE workspace_id = :workspace_id',
             ['workspace_id' => $workspace->id],
         );
@@ -46,6 +46,7 @@ final readonly class DbalAnnualReportPreferencesRepository implements AnnualRepo
             (int) DbalValue::text($row['version']),
             new \DateTimeImmutable(DbalValue::text($row['updated_at'])),
             (bool) $row['goal_marks'],
+            (bool) $row['show_changes'],
         );
     }
 
@@ -58,12 +59,14 @@ final readonly class DbalAnnualReportPreferencesRepository implements AnnualRepo
             'columns' => json_encode($preferences->columns, JSON_THROW_ON_ERROR),
             'incomplete_months' => $preferences->incompleteMonths->value,
             'goal_marks' => $preferences->goalMarks,
+            'show_changes' => $preferences->showChanges,
             'version' => $preferences->version,
             'updated_at' => $preferences->updatedAt->format('Y-m-d H:i:s.uP'),
         ];
+        $types = ['goal_marks' => ParameterType::BOOLEAN, 'show_changes' => ParameterType::BOOLEAN];
         if (AnnualReportPreferences::UNSAVED_VERSION === $expectedVersion) {
             try {
-                $this->connection->insert('reporting_annual_report_preferences', ['workspace_id' => $preferences->workspace->id, ...$columns], ['goal_marks' => ParameterType::BOOLEAN]);
+                $this->connection->insert('reporting_annual_report_preferences', ['workspace_id' => $preferences->workspace->id, ...$columns], $types);
             } catch (UniqueConstraintViolationException) {
                 return false;
             }
@@ -75,7 +78,7 @@ final readonly class DbalAnnualReportPreferencesRepository implements AnnualRepo
             'reporting_annual_report_preferences',
             $columns,
             ['workspace_id' => $preferences->workspace->id, 'version' => $expectedVersion],
-            ['goal_marks' => ParameterType::BOOLEAN],
+            $types,
         );
     }
 }

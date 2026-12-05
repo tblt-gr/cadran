@@ -16,6 +16,8 @@ final class InterfacePreferencesControllerTest extends WebTestCase
 {
     private const string URI = '/api/v1/interface-preferences';
     private const string GOAL = '00000000-0000-7000-8000-0000000000c1';
+    private const string ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
+    private const array DEFAULT_CHOICES = ['amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => []];
     private const array DEFAULT_PINS = [
         ['kind' => 'KPI', 'key' => 'cashIncome'],
         ['kind' => 'KPI', 'key' => 'budgetExpenses'],
@@ -57,7 +59,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
     {
         $this->signIn();
 
-        self::assertSame(['includeUpcoming' => true, 'dashboardPins' => self::DEFAULT_PINS, 'version' => 0], $this->read());
+        self::assertSame(['includeUpcoming' => true, 'dashboardPins' => self::DEFAULT_PINS, ...self::DEFAULT_CHOICES, 'version' => 0], $this->read());
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
     }
 
@@ -67,7 +69,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
 
         $saved = $this->save(false, 0);
 
-        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, 'version' => 1], $saved);
+        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, ...self::DEFAULT_CHOICES, 'version' => 1], $saved);
         self::assertSame($saved, $this->read());
     }
 
@@ -77,7 +79,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         $this->save(false, 0);
         $second = $this->save(true, 1);
 
-        self::assertSame(['includeUpcoming' => true, 'dashboardPins' => self::DEFAULT_PINS, 'version' => 2], $second);
+        self::assertSame(['includeUpcoming' => true, 'dashboardPins' => self::DEFAULT_PINS, ...self::DEFAULT_CHOICES, 'version' => 2], $second);
         $events = $this->connection->fetchFirstColumn(
             'SELECT after_json::text FROM audit_events WHERE event_type = ? ORDER BY occurred_at, id',
             ['workspace.interface_preferences_updated'],
@@ -100,7 +102,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         $this->put(true, 1);
         self::assertResponseStatusCodeSame(409);
         self::assertResponseHeaderSame('content-type', 'application/problem+json');
-        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, 'version' => 2], $this->read());
+        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, ...self::DEFAULT_CHOICES, 'version' => 2], $this->read());
     }
 
     public function testASaveAtVersionZeroOnAnExistingRowIsStale(): void
@@ -111,7 +113,114 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         $this->put(true, 0);
 
         self::assertResponseStatusCodeSame(409);
-        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, 'version' => 1], $this->read());
+        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, ...self::DEFAULT_CHOICES, 'version' => 1], $this->read());
+    }
+
+    public function testTheDisplayChoicesAreStoredReadBackAndAudited(): void
+    {
+        $this->signIn();
+        $columns = [self::ACCOUNT => ['taxes', 'startValue']];
+
+        $saved = $this->save(true, 0, choices: ['amountsHidden' => true, 'showEmptyTransferAccounts' => true, 'performanceColumns' => $columns]);
+
+        self::assertTrue($saved['amountsHidden']);
+        self::assertTrue($saved['showEmptyTransferAccounts']);
+        // The order of a list is the stored one.
+        self::assertSame($columns, $saved['performanceColumns']);
+        self::assertSame($saved, $this->read());
+        $after = $this->connection->fetchOne('SELECT after_json::text FROM audit_events WHERE event_type = ?', ['workspace.interface_preferences_updated']);
+        self::assertIsString($after);
+        self::assertStringContainsString('"amountsHidden": "true"', $after);
+        self::assertStringContainsString('"showEmptyTransferAccounts": "true"', $after);
+        self::assertStringContainsString('"performanceColumnSets": "1"', $after);
+        self::assertStringNotContainsString('startValue', $after);
+    }
+
+    public function testNoCustomColumnsReadAsAnEmptyObject(): void
+    {
+        $this->signIn();
+        $this->read();
+        self::assertStringContainsString('"performanceColumns":{}', (string) $this->client->getResponse()->getContent());
+
+        $this->save(true, 0);
+
+        self::assertStringContainsString('"performanceColumns":{}', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheLargestColumnDocumentIsAccepted(): void
+    {
+        $this->signIn();
+        $ids = array_map(static fn (int $n): string => 'column'.$n, range(1, 20));
+        $columns = [];
+        for ($n = 1; $n <= 200; ++$n) {
+            $columns[self::accountId($n)] = 1 === $n ? $ids : ['gain'];
+        }
+
+        $saved = $this->save(true, 0, choices: ['performanceColumns' => $columns]);
+
+        self::assertIsArray($saved['performanceColumns']);
+        self::assertCount(200, $saved['performanceColumns']);
+        self::assertSame($ids, $saved['performanceColumns'][self::accountId(1)]);
+    }
+
+    public function testInvalidDisplayChoicesAreRefused(): void
+    {
+        $this->signIn();
+        $tooManyAccounts = [];
+        for ($n = 1; $n <= 201; ++$n) {
+            $tooManyAccounts[self::accountId($n)] = ['gain'];
+        }
+        foreach ([
+            '201st account' => ['performanceColumns' => $tooManyAccounts],
+            'twenty-first column' => ['performanceColumns' => [self::ACCOUNT => array_map(static fn (int $n): string => 'column'.$n, range(1, 21))]],
+            'upper case id' => ['performanceColumns' => [self::ACCOUNT => ['Gain']]],
+            'blank in id' => ['performanceColumns' => [self::ACCOUNT => ['gain ']]],
+            'trailing newline' => ['performanceColumns' => [self::ACCOUNT => ["gain\n"]]],
+            '42 characters' => ['performanceColumns' => [self::ACCOUNT => [str_repeat('a', 42)]]],
+            'number id' => ['performanceColumns' => [self::ACCOUNT => [1]]],
+            'duplicate id' => ['performanceColumns' => [self::ACCOUNT => ['gain', 'gain']]],
+            'ids not a list' => ['performanceColumns' => [self::ACCOUNT => ['a' => 'gain']]],
+            'ids not an array' => ['performanceColumns' => [self::ACCOUNT => 'gain']],
+            'non-UUID account' => ['performanceColumns' => ['account-1' => ['gain']]],
+            'list instead of object' => ['performanceColumns' => [['gain']]],
+            'not an object' => ['performanceColumns' => 'gain'],
+            'null columns' => ['performanceColumns' => null],
+            'text flag' => ['amountsHidden' => 'true'],
+            'numeric flag' => ['showEmptyTransferAccounts' => 1],
+            'unknown field' => ['columns' => []],
+        ] as $label => $choices) {
+            $this->put(true, 0, choices: $choices);
+            self::assertResponseStatusCodeSame(422, $label);
+        }
+        foreach (['amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns'] as $field) {
+            $body = ['includeUpcoming' => true, 'dashboardPins' => [], ...self::DEFAULT_CHOICES, 'version' => 0];
+            unset($body[$field]);
+            $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($body, JSON_THROW_ON_ERROR));
+            self::assertResponseStatusCodeSame(422, $field.' missing');
+        }
+        self::assertSame(0, $this->rows());
+    }
+
+    public function testAnOversizedBodyIsRefusedWith413(): void
+    {
+        $this->signIn();
+
+        $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: str_repeat(' ', 65_537));
+
+        self::assertResponseStatusCodeSame(413);
+    }
+
+    public function testDisplayChoicesOfOneWorkspaceAreNeverReadByAnother(): void
+    {
+        $this->signIn();
+        $this->save(true, 0, choices: ['amountsHidden' => true, 'performanceColumns' => [self::ACCOUNT => ['gain']]]);
+        $this->client->request('DELETE', '/api/v1/session');
+        $this->signIn(WorkspaceFixture::OTHER_OWNER_EMAIL);
+
+        $other = $this->read();
+
+        self::assertFalse($other['amountsHidden']);
+        self::assertSame([], $other['performanceColumns']);
     }
 
     public function testMalformedBodiesAreRefused(): void
@@ -125,7 +234,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
             ['includeUpcoming' => true, 'dashboardPins' => [], 'version' => 0, 'workspaceId' => WorkspaceFixture::OTHER_WORKSPACE],
             ['includeUpcoming' => true, 'dashboardPins' => [], 'version' => -1],
         ] as $body) {
-            $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($body, JSON_THROW_ON_ERROR));
+            $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode([...self::DEFAULT_CHOICES, ...$body], JSON_THROW_ON_ERROR));
             self::assertResponseStatusCodeSame(422);
         }
         self::assertSame(0, $this->read()['version']);
@@ -202,12 +311,12 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(204);
         $this->signIn(WorkspaceFixture::OTHER_OWNER_EMAIL);
 
-        self::assertSame(['includeUpcoming' => true, 'dashboardPins' => self::DEFAULT_PINS, 'version' => 0], $this->read());
+        self::assertSame(['includeUpcoming' => true, 'dashboardPins' => self::DEFAULT_PINS, ...self::DEFAULT_CHOICES, 'version' => 0], $this->read());
         $this->save(true, 0);
 
         $this->client->request('DELETE', '/api/v1/session');
         $this->signIn();
-        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, 'version' => 1], $this->read());
+        self::assertSame(['includeUpcoming' => false, 'dashboardPins' => self::DEFAULT_PINS, ...self::DEFAULT_CHOICES, 'version' => 1], $this->read());
         self::assertSame(2, $this->rows());
     }
 
@@ -266,25 +375,36 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         return $this->decode();
     }
 
+    private static function accountId(int $n): string
+    {
+        return sprintf('00000000-0000-7000-8000-%012d', $n);
+    }
+
     /**
-     * @param ?array<mixed> $pins
+     * @param ?array<mixed>        $pins
+     * @param array<string, mixed> $choices
      *
      * @return array<string, mixed>
      */
-    private function save(bool $includeUpcoming, int $version, ?array $pins = null): array
+    private function save(bool $includeUpcoming, int $version, ?array $pins = null, array $choices = []): array
     {
-        $this->put($includeUpcoming, $version, $pins);
+        $this->put($includeUpcoming, $version, $pins, $choices);
         self::assertResponseIsSuccessful();
 
         return $this->decode();
     }
 
-    /** @param ?array<mixed> $pins */
-    private function put(bool $includeUpcoming, int $version, ?array $pins = null): void
+    /**
+     * @param ?array<mixed>        $pins
+     * @param array<string, mixed> $choices
+     */
+    private function put(bool $includeUpcoming, int $version, ?array $pins = null, array $choices = []): void
     {
         $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode([
             'includeUpcoming' => $includeUpcoming,
             'dashboardPins' => $pins ?? self::DEFAULT_PINS,
+            ...self::DEFAULT_CHOICES,
+            ...$choices,
             'version' => $version,
         ], JSON_THROW_ON_ERROR));
     }

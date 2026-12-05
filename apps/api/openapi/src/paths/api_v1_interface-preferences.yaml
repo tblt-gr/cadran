@@ -3,7 +3,8 @@ get:
   summary: Read the interface preferences of the calling workspace
   description: >-
     With no stored row the response carries the defaults (`includeUpcoming`
-    true) at version 0. The server never reads this setting itself: the web
+    true, amounts shown, empty transfer accounts left out, every performance
+    column) at version 0. The server never reads this setting itself: the web
     client reads it and passes `includeUpcoming` on the monthly reads, so those
     reads stay deterministic and cacheable by their parameters.
   tags:
@@ -75,9 +76,11 @@ put:
       $ref: ../components/responses/UnsupportedMediaType.yaml
     '422':
       description: >-
-        The body is not exactly a boolean `includeUpcoming`, a `dashboardPins`
-        list (at most eight entries, no duplicate, only the listed indicators
-        and goal UUIDs) and an integer `version`.
+        The body is not exactly the booleans `includeUpcoming`, `amountsHidden`
+        and `showEmptyTransferAccounts`, a `dashboardPins` list (at most eight
+        entries, no duplicate, only the listed indicators and goal UUIDs), a
+        `performanceColumns` object (at most 200 account UUIDs, each with at most
+        20 distinct column ids) and an integer `version`.
       content:
         application/problem+json:
           schema:

@@ -12,6 +12,7 @@ final readonly class AnnualPreferencesView
         public string $incompleteMonths,
         public int $version,
         public bool $goalMarks = false,
+        public bool $showChanges = false,
     ) {
     }
 }

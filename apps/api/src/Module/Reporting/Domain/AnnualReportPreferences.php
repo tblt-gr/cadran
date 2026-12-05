@@ -8,8 +8,9 @@ use App\Module\Foundation\Domain\WorkspaceScope;
 use App\Module\Reporting\Domain\Aggregation\IncompleteMonths;
 
 /**
- * The columns, the incomplete-month setting and the goal colouring the annual report of one workspace shows. It picks
- * what is displayed and never changes a formula or a policy. Version 0 means nothing is stored yet.
+ * The columns, the incomplete-month setting, the goal colouring and the year-over-year changes the annual and
+ * multi-year reports of one workspace show. It picks what is displayed and never changes a formula or a policy.
+ * Version 0 means nothing is stored yet.
  */
 final readonly class AnnualReportPreferences
 {
@@ -24,6 +25,7 @@ final readonly class AnnualReportPreferences
         public int $version,
         public ?\DateTimeImmutable $updatedAt = null,
         public bool $goalMarks = false,
+        public bool $showChanges = false,
     ) {
         if ($version < self::UNSAVED_VERSION) {
             throw new \InvalidArgumentException('An annual report preference version is never negative.');
@@ -34,8 +36,8 @@ final readonly class AnnualReportPreferences
     }
 
     /** @param list<string> $columns */
-    public function saved(array $columns, IncompleteMonths $incompleteMonths, \DateTimeImmutable $at, ?bool $goalMarks = null): self
+    public function saved(array $columns, IncompleteMonths $incompleteMonths, \DateTimeImmutable $at, ?bool $goalMarks = null, ?bool $showChanges = null): self
     {
-        return new self($this->workspace, $columns, $incompleteMonths, $this->version + 1, $at, $goalMarks ?? $this->goalMarks);
+        return new self($this->workspace, $columns, $incompleteMonths, $this->version + 1, $at, $goalMarks ?? $this->goalMarks, $showChanges ?? $this->showChanges);
     }
 }

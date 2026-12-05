@@ -176,5 +176,6 @@ export const annualPreferences: AnnualReportPreferences = {
   columns: ['cashIncome', 'cashSavingsRate'],
   incompleteMonths: 'exclude',
   goalMarks: true,
+  showChanges: false,
   version: 3,
 };
