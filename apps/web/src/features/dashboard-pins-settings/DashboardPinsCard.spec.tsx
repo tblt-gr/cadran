@@ -20,7 +20,14 @@ function goal(id: string, label: string, endPeriod: string | null = null) {
 }
 
 function preferences(pins: InterfacePreferences['dashboardPins']): InterfacePreferences {
-  return { includeUpcoming: true, dashboardPins: pins, version: 1 };
+  return {
+    includeUpcoming: true,
+    dashboardPins: pins,
+    amountsHidden: false,
+    showEmptyTransferAccounts: false,
+    performanceColumns: {},
+    version: 1,
+  };
 }
 
 function renderCard(pins: InterfacePreferences['dashboardPins'], onChange = vi.fn()) {

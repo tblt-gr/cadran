@@ -25,3 +25,10 @@
 .error p {
   margin: var(--spacing-none);
 }
+
+/* The cards of a phone carry no evolution: its toggle has nothing to switch. */
+@media (max-width: 639px) {
+  .changes {
+    display: none;
+  }
+}

@@ -8,7 +8,7 @@ use App\Module\Foundation\Domain\WorkspaceScope;
 
 /**
  * The display preferences of one workspace, with the version a concurrent
- * editor has to match.
+ * editor has to match. They only change what is shown, never a figure.
  *
  * Version 0 means "nothing stored yet": the workspace reads the defaults and
  * its first save inserts the row.
@@ -21,6 +21,9 @@ final readonly class InterfacePreferences
         public WorkspaceScope $workspace,
         public bool $includeUpcoming,
         public DashboardPins $dashboardPins,
+        public bool $amountsHidden,
+        public bool $showEmptyTransferAccounts,
+        public PerformanceColumns $performanceColumns,
         public int $version,
         public ?\DateTimeImmutable $updatedAt = null,
     ) {
@@ -31,11 +34,17 @@ final readonly class InterfacePreferences
 
     public static function unsaved(WorkspaceScope $workspace): self
     {
-        return new self($workspace, true, DashboardPins::defaults(), self::UNSAVED_VERSION);
+        return new self($workspace, true, DashboardPins::defaults(), false, false, PerformanceColumns::none(), self::UNSAVED_VERSION);
     }
 
-    public function saved(bool $includeUpcoming, DashboardPins $dashboardPins, \DateTimeImmutable $at): self
-    {
-        return new self($this->workspace, $includeUpcoming, $dashboardPins, $this->version + 1, $at);
+    public function saved(
+        bool $includeUpcoming,
+        DashboardPins $dashboardPins,
+        bool $amountsHidden,
+        bool $showEmptyTransferAccounts,
+        PerformanceColumns $performanceColumns,
+        \DateTimeImmutable $at,
+    ): self {
+        return new self($this->workspace, $includeUpcoming, $dashboardPins, $amountsHidden, $showEmptyTransferAccounts, $performanceColumns, $this->version + 1, $at);
     }
 }

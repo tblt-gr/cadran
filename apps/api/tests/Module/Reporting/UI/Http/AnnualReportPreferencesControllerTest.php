@@ -126,6 +126,43 @@ final class AnnualReportPreferencesControllerTest extends WebTestCase
         self::assertSame($offAgain, $this->read());
     }
 
+    public function testYearOverYearChangesAreOffByDefaultKeptWhenOmittedAndStoredWhenSet(): void
+    {
+        $this->signIn();
+        self::assertFalse($this->read()['showChanges']);
+
+        $on = $this->save(['cashIncome'], 'exclude', 0, showChanges: true);
+        self::assertTrue($on['showChanges']);
+        self::assertFalse($on['goalMarks']);
+
+        // A body without the field keeps the stored setting.
+        $kept = $this->save(['cashIncome'], 'include', 1, true);
+        self::assertTrue($kept['showChanges']);
+        self::assertTrue($kept['goalMarks']);
+        self::assertSame($kept, $this->read());
+
+        $off = $this->save(['cashIncome'], 'include', 2, showChanges: false);
+        self::assertFalse($off['showChanges']);
+        self::assertTrue($off['goalMarks']);
+    }
+
+    public function testYearOverYearChangesArePerWorkspaceAndMustBeABoolean(): void
+    {
+        $this->signIn();
+        $this->save(['cashIncome'], 'exclude', 0, showChanges: true);
+        foreach (['yes', 0, null] as $invalid) {
+            $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode([
+                'columns' => ['cashIncome'], 'incompleteMonths' => 'exclude', 'version' => 1, 'showChanges' => $invalid,
+            ], JSON_THROW_ON_ERROR));
+            self::assertResponseStatusCodeSame(422);
+        }
+        self::assertTrue($this->read()['showChanges']);
+
+        $this->client->request('DELETE', '/api/v1/session');
+        $this->signIn(WorkspaceFixture::OTHER_OWNER_EMAIL);
+        self::assertFalse($this->read()['showChanges']);
+    }
+
     public function testGoalColouringIsPerWorkspaceAndMustBeABoolean(): void
     {
         $this->signIn();
@@ -260,22 +297,23 @@ final class AnnualReportPreferencesControllerTest extends WebTestCase
      *
      * @return array<string, mixed>
      */
-    private function save(array $columns, string $incomplete, int $version, ?bool $goalMarks = null): array
+    private function save(array $columns, string $incomplete, int $version, ?bool $goalMarks = null, ?bool $showChanges = null): array
     {
-        $this->put($columns, $incomplete, $version, $goalMarks);
+        $this->put($columns, $incomplete, $version, $goalMarks, $showChanges);
         self::assertResponseIsSuccessful();
 
         return $this->decode();
     }
 
     /** @param list<string> $columns */
-    private function put(array $columns, string $incomplete, int $version, ?bool $goalMarks = null): void
+    private function put(array $columns, string $incomplete, int $version, ?bool $goalMarks = null, ?bool $showChanges = null): void
     {
         $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode([
             'columns' => $columns,
             'incompleteMonths' => $incomplete,
             'version' => $version,
             ...(null === $goalMarks ? [] : ['goalMarks' => $goalMarks]),
+            ...(null === $showChanges ? [] : ['showChanges' => $showChanges]),
         ], JSON_THROW_ON_ERROR));
     }
 

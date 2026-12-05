@@ -29,7 +29,17 @@ test.describe('amount privacy', () => {
           expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
         };
 
-        await page.getByRole('button', { name: 'Masquer les montants' }).click();
+        const stored = () =>
+          page.waitForResponse(
+            (response) =>
+              response.url().endsWith('/api/v1/interface-preferences') &&
+              response.request().method() === 'PUT' &&
+              response.ok(),
+          );
+        await Promise.all([
+          stored(),
+          page.getByRole('button', { name: 'Masquer les montants' }).click(),
+        ]);
         const toggle = page.getByRole('button', { name: 'Afficher les montants' });
         await expect(toggle).toHaveAttribute('aria-pressed', 'true');
         await expect(toggle).toBeFocused();
@@ -42,12 +52,12 @@ test.describe('amount privacy', () => {
         await expect(netWorth.locator('[data-tone]')).toHaveCount(0);
         await expectSamePage();
 
-        await toggle.click();
+        await Promise.all([stored(), toggle.click()]);
         const shownToggle = page.getByRole('button', { name: 'Masquer les montants' });
         await expect(shownToggle).toBeFocused();
         await expect(netWorth).toContainText('€');
         await expectSamePage();
-        await shownToggle.click();
+        await Promise.all([stored(), shownToggle.click()]);
         await expect(netWorth).not.toContainText('€');
 
         await page.reload();
@@ -81,9 +91,31 @@ test.describe('amount privacy', () => {
 
         await page.goto('/');
         await settled(page);
-        await page.getByRole('button', { name: 'Afficher les montants' }).click();
+        await Promise.all([
+          stored(),
+          page.getByRole('button', { name: 'Afficher les montants' }).click(),
+        ]);
         await expect(page.getByRole('region', { name: 'Patrimoine net' })).toContainText('€');
         await expect(page.locator('[data-chart-point]').first()).toBeVisible();
       });
     });
+
+  test('paints no amount while the preferences are unread on a new device', async ({ page }) => {
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/v1/interface-preferences', async (route) => {
+      await held;
+      await route.continue();
+    });
+    // A browser holding no mirror of the choice.
+    await page.addInitScript(() => localStorage.removeItem('cadran.amountsHidden.mirror'));
+    await page.goto('/');
+
+    const netWorth = page.getByRole('region', { name: 'Patrimoine net' });
+    await expect(netWorth).toContainText('••••••');
+    await expect(page.locator('main')).not.toContainText(/\d[,.]\d{2}\s*€/);
+
+    release();
+    await expect(netWorth).toContainText('€');
+  });
 });

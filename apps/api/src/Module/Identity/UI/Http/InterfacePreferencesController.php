@@ -17,6 +17,8 @@ use App\Module\Identity\Application\SaveInterfacePreferencesInput;
 use App\Module\Identity\Application\StaleInterfacePreferencesVersion;
 use App\Module\Identity\Domain\DashboardPins;
 use App\Module\Identity\Domain\InvalidDashboardPins;
+use App\Module\Identity\Domain\InvalidPerformanceColumns;
+use App\Module\Identity\Domain\PerformanceColumns;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,7 +33,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final readonly class InterfacePreferencesController
 {
-    private const array FIELDS = ['includeUpcoming', 'dashboardPins', 'version'];
+    private const array FIELDS = ['includeUpcoming', 'dashboardPins', 'amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'version'];
 
     public function __construct(private JsonRequestEnvelope $envelope)
     {
@@ -52,14 +54,15 @@ final readonly class InterfacePreferencesController
     #[Route('/api/v1/interface-preferences', name: 'api_v1_interface_preferences_save', methods: ['PUT'])]
     public function save(Request $request, SaveInterfacePreferences $save): Response
     {
-        $body = $this->envelope->body($request, BodyLimit::Tiny, 'api.problem.invalid_interface_preferences');
+        // Room for the column choice of every account: 200 accounts showing today's columns.
+        $body = $this->envelope->body($request, BodyLimit::XLarge, 'api.problem.invalid_interface_preferences');
         if ($body instanceof Response) {
             return $body;
         }
 
         try {
             $preferences = $save(self::input($body));
-        } catch (InvalidInterfacePreferencesInput|InvalidDashboardPins|MalformedPayload) {
+        } catch (InvalidInterfacePreferencesInput|InvalidDashboardPins|InvalidPerformanceColumns|MalformedPayload) {
             return $this->envelope->problem(Response::HTTP_UNPROCESSABLE_ENTITY, 'api.problem.invalid_interface_preferences');
         } catch (StaleInterfacePreferencesVersion) {
             return $this->envelope->problem(Response::HTTP_CONFLICT, 'api.problem.interface_preferences_conflict');
@@ -75,7 +78,21 @@ final readonly class InterfacePreferencesController
     {
         $payload = JsonPayload::of($body, self::FIELDS);
 
-        return new SaveInterfacePreferencesInput($payload->boolean('includeUpcoming'), self::pins($payload->raw('dashboardPins')), $payload->integer('version'));
+        return new SaveInterfacePreferencesInput(
+            $payload->boolean('includeUpcoming'),
+            self::pins($payload->raw('dashboardPins')),
+            $payload->boolean('amountsHidden'),
+            $payload->boolean('showEmptyTransferAccounts'),
+            self::columns($payload->raw('performanceColumns')),
+            $payload->integer('version'),
+        );
+    }
+
+    private static function columns(mixed $document): PerformanceColumns
+    {
+        return is_array($document)
+            ? PerformanceColumns::fromDocument($document)
+            : throw new MalformedPayload('performanceColumns is an object of column lists.');
     }
 
     private static function pins(mixed $document): DashboardPins
@@ -89,6 +106,13 @@ final readonly class InterfacePreferencesController
 
     private function answer(InterfacePreferencesView $view): JsonResponse
     {
-        return $this->envelope->json(['includeUpcoming' => $view->includeUpcoming, 'dashboardPins' => $view->dashboardPins->toDocument(), 'version' => $view->version]);
+        return $this->envelope->json([
+            'includeUpcoming' => $view->includeUpcoming,
+            'dashboardPins' => $view->dashboardPins->toDocument(),
+            'amountsHidden' => $view->amountsHidden,
+            'showEmptyTransferAccounts' => $view->showEmptyTransferAccounts,
+            'performanceColumns' => (object) $view->performanceColumns->byAccount,
+            'version' => $view->version,
+        ]);
     }
 }

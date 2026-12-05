@@ -1,13 +1,15 @@
 import { FrozenQueries } from '@/components/layout/frozen-queries/FrozenQueries';
 import type { InterfacePreferences } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { setAmountsHidden } from '@/lib/amountPrivacy';
 import { InterfaceSettingsPage } from './InterfaceSettingsPage';
 
 const api = vi.hoisted(() => ({
   getSession: vi.fn(),
+  listAccounts: vi.fn(),
   listGoals: vi.fn(),
   readAnnualReportPreferences: vi.fn(),
   readInterfacePreferences: vi.fn(),
@@ -27,6 +29,9 @@ const defaults: InterfacePreferences = {
     { kind: 'KPI', key: 'budgetExpenses' },
     { kind: 'KPI', key: 'cashSavingsRate' },
   ],
+  amountsHidden: false,
+  showEmptyTransferAccounts: false,
+  performanceColumns: {},
   version: 0,
 };
 
@@ -76,11 +81,20 @@ function isChecked() {
   ).checked;
 }
 
-const SECTIONS = ['Général', 'Synthèse', 'Rapports', 'Budget mensuel', 'Langue', 'À propos'];
+const SECTIONS = [
+  'Général',
+  'Synthèse',
+  'Rapports',
+  'Budget mensuel',
+  'Portefeuille',
+  'Langue',
+  'À propos',
+];
 const headings = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
 
 beforeEach(() => {
   api.getSession.mockReturnValue(ok({ workspace: { role: 'OWNER' } }));
+  api.listAccounts.mockReturnValue(ok({ items: [], total: 0, page: 1, pageSize: 100 }));
   api.listGoals.mockReturnValue(ok({ items: [], total: 0, page: 1, pageSize: 100 }));
   api.readAnnualReportPreferences.mockReturnValue(
     ok({ columns: ['cashIncome'], incompleteMonths: 'include', goalMarks: false, version: 1 }),
@@ -96,6 +110,55 @@ afterEach(() => {
 });
 
 describe('InterfaceSettingsPage', () => {
+  it('retries a change made elsewhere once, on the value read again', async () => {
+    api.readInterfacePreferences
+      .mockReturnValueOnce(ok(defaults))
+      .mockReturnValue(ok({ ...defaults, showEmptyTransferAccounts: true, version: 4 }));
+    api.saveInterfacePreferences
+      .mockReturnValueOnce(failure(409))
+      .mockReturnValue(ok({ ...defaults, includeUpcoming: false, version: 5 }));
+    renderPage();
+
+    fireEvent.click(await loadedCheckbox());
+
+    await waitFor(() => expect(api.saveInterfacePreferences).toHaveBeenCalledTimes(2));
+    expect(api.saveInterfacePreferences.mock.calls[1]?.[0].body).toEqual({
+      ...defaults,
+      includeUpcoming: false,
+      showEmptyTransferAccounts: true,
+      version: 4,
+    });
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'La préférence a été enregistrée.',
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('runs two quick changes one after the other so both persist', async () => {
+    api.readInterfacePreferences.mockReturnValue(ok(defaults));
+    let version = 0;
+    api.saveInterfacePreferences.mockImplementation(({ body }: { body: InterfacePreferences }) =>
+      ok({ ...body, version: ++version }),
+    );
+    renderPage();
+    await loadedCheckbox();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Masquer les montants' }));
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Afficher les comptes sans mouvement dans les virements',
+      }),
+    );
+
+    await waitFor(() => expect(api.saveInterfacePreferences).toHaveBeenCalledTimes(2));
+    expect(api.saveInterfacePreferences.mock.calls[1]?.[0].body).toMatchObject({
+      amountsHidden: true,
+      showEmptyTransferAccounts: true,
+      version: 1,
+    });
+    act(() => setAmountsHidden(false));
+  });
+
   it('shows the upcoming checkbox on by default once loaded', async () => {
     api.readInterfacePreferences.mockReturnValue(ok(defaults));
     renderPage();
@@ -118,7 +181,7 @@ describe('InterfaceSettingsPage', () => {
     await waitFor(() =>
       expect(api.saveInterfacePreferences).toHaveBeenCalledWith(
         expect.objectContaining({
-          body: { includeUpcoming: false, dashboardPins: defaults.dashboardPins, version: 0 },
+          body: { ...defaults, includeUpcoming: false },
         }),
       ),
     );
@@ -138,7 +201,9 @@ describe('InterfaceSettingsPage', () => {
     fireEvent.click(await loadedCheckbox());
 
     expect((await screen.findByRole('alert')).textContent).toMatch(/modifié ailleurs/);
-    await waitFor(() => expect(api.readInterfacePreferences).toHaveBeenCalledTimes(2));
+    // One silent retry on the value read again, then the message.
+    expect(api.saveInterfacePreferences).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(api.readInterfacePreferences).toHaveBeenCalledTimes(3));
   });
 
   it('keeps the previous value when the save fails', async () => {
@@ -172,9 +237,9 @@ describe('InterfaceSettingsPage', () => {
     renderPage();
 
     const alerts = await screen.findAllByRole('alert');
-    expect(alerts).toHaveLength(2);
+    expect(alerts).toHaveLength(4);
     expect(alerts[0]!.textContent).toContain('n’ont pas pu être chargées');
-    expect(screen.getAllByRole('button', { name: 'Réessayer' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Réessayer' })).toHaveLength(4);
     expect(headings()).toEqual(SECTIONS);
     expect(await screen.findByText('1 colonne affichée : Revenus')).toBeTruthy();
     expect(await screen.findByText('1 axe, 0 catégorie affichés')).toBeTruthy();

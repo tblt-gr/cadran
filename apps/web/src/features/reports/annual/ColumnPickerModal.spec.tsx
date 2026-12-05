@@ -276,6 +276,13 @@ describe('reordered column drafts', () => {
     columns: ['cashIncome', 'budgetExpenses', 'cashSavingsRate', 'endNetWorth'],
   };
   const moved = ['budgetExpenses', 'cashSavingsRate', 'endNetWorth', 'cashIncome'];
+  // The picker leaves the year-over-year changes out: the server keeps the stored value.
+  const sent = {
+    columns: preferences.columns,
+    incompleteMonths: preferences.incompleteMonths,
+    goalMarks: preferences.goalMarks,
+    version: preferences.version,
+  };
   function moveToEnd() {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Déplacer : Revenus' }), { key: 'End' });
   }
@@ -286,7 +293,7 @@ describe('reordered column drafts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() =>
       expect(api.saveAnnualReportPreferences).toHaveBeenCalledWith(
-        expect.objectContaining({ body: { ...preferences, columns: moved } }),
+        expect.objectContaining({ body: { ...sent, columns: moved } }),
       ),
     );
   });
@@ -315,11 +322,11 @@ describe('reordered column drafts', () => {
     await waitFor(() => expect(close).toHaveBeenCalledOnce());
     expect(api.saveAnnualReportPreferences).toHaveBeenCalledTimes(2);
     expect(api.saveAnnualReportPreferences.mock.calls[0]?.[0].body).toEqual({
-      ...preferences,
+      ...sent,
       columns: moved,
     });
     expect(api.saveAnnualReportPreferences.mock.calls[1]?.[0].body).toEqual({
-      ...preferences,
+      ...sent,
       columns: moved,
     });
   });

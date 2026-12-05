@@ -19,6 +19,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Changed
 
+- Keep hidden amounts, performance table columns, year-over-year changes and empty transfer accounts
+  with the workspace instead of the browser, and set them in the interface settings.
 - Record scheduled job results in var/log/cron.log, refuse concurrent backup operations and take
   the pre-restore backup with the application stopped.
 - The category form accepts a hexadecimal colour again and shows a cleaner preview.

@@ -23,7 +23,7 @@ final readonly class ReadAnnualPreferences
     {
         $stored = $this->stored();
 
-        return new AnnualPreferencesView($stored->columns, $stored->incompleteMonths->value, $stored->version, $stored->goalMarks);
+        return new AnnualPreferencesView($stored->columns, $stored->incompleteMonths->value, $stored->version, $stored->goalMarks, $stored->showChanges);
     }
 
     public function stored(): AnnualReportPreferences

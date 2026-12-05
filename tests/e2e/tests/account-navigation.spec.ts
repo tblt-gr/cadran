@@ -138,18 +138,32 @@ for (const width of [1440, 360]) {
     await nav.getByRole('link', { name: 'Performance' }).click();
     await settled(page);
     await expect(page.getByRole('heading', { name: 'Évolution de la valeur' })).toHaveCount(0);
+    const taxes = page.getByRole('checkbox', { name: 'Taxes', exact: true });
+    const saved = () =>
+      page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/api/v1/interface-preferences') &&
+          response.request().method() === 'PUT' &&
+          response.ok(),
+      );
     await page.getByRole('button', { name: 'Colonnes affichées' }).click();
-    await page.getByRole('menuitemcheckbox', { name: 'Taxes', exact: true }).click();
-    await page.reload();
-    await settled(page);
-    await page.getByRole('button', { name: 'Colonnes affichées' }).click();
-    await expect(
-      page.getByRole('menuitemcheckbox', { name: 'Taxes', exact: true }),
-    ).toHaveAttribute('aria-checked', 'false');
-    await page.screenshot({
-      path: `${process.env.E2E_OUTPUT_DIR ?? 'test-results'}/performance-${width}.png`,
-      fullPage: true,
-    });
+    await Promise.all([saved(), taxes.click()]);
+    try {
+      await page.reload();
+      await settled(page);
+      await page.getByRole('button', { name: 'Colonnes affichées' }).click();
+      await expect(taxes).not.toBeChecked();
+      await page.screenshot({
+        path: `${process.env.E2E_OUTPUT_DIR ?? 'test-results'}/performance-${width}.png`,
+        fullPage: true,
+      });
+    } finally {
+      // The choice is stored with the workspace: the next test starts from every column.
+      await page.reload();
+      await settled(page);
+      await page.getByRole('button', { name: 'Colonnes affichées' }).click();
+      if (!(await taxes.isChecked())) await Promise.all([saved(), taxes.click()]);
+    }
   });
 }
 

@@ -10,6 +10,7 @@ use App\Module\Audit\Domain\AuditDiff;
 use App\Module\Foundation\Application\CallerWorkspaceContext;
 use App\Module\Foundation\Application\WorkspaceAccessDenied;
 use App\Module\Foundation\Application\WorkspaceCalendar;
+use App\Module\Identity\Domain\InterfacePreferences;
 use App\Module\Identity\Domain\InterfacePreferencesRepository;
 
 /**
@@ -42,7 +43,14 @@ final readonly class SaveInterfacePreferences
             if ($before->version !== $input->version) {
                 throw new StaleInterfacePreferencesVersion('The interface preferences changed since they were read.');
             }
-            $saved = $before->saved($input->includeUpcoming, $input->dashboardPins, $this->calendar->now());
+            $saved = $before->saved(
+                $input->includeUpcoming,
+                $input->dashboardPins,
+                $input->amountsHidden,
+                $input->showEmptyTransferAccounts,
+                $input->performanceColumns,
+                $this->calendar->now(),
+            );
             if (!$this->preferences->save($saved, $input->version)) {
                 throw new StaleInterfacePreferencesVersion('The interface preferences changed since they were read.');
             }
@@ -52,13 +60,22 @@ final readonly class SaveInterfacePreferences
                 eventType: IdentityAuditEvents::INTERFACE_PREFERENCES_UPDATED,
                 entityType: IdentityAuditEvents::ENTITY_WORKSPACE,
                 entityId: $context->workspace->id,
-                diff: AuditDiff::change(
-                    ['includeUpcoming' => $before->includeUpcoming, ...$before->dashboardPins->auditSlots()],
-                    ['includeUpcoming' => $saved->includeUpcoming, ...$saved->dashboardPins->auditSlots()],
-                ),
+                diff: AuditDiff::change(self::audited($before), self::audited($saved)),
             ));
 
             return InterfacePreferencesView::of($saved);
         });
+    }
+
+    /** @return array<string, scalar|null> flags, identifiers and a count: no account or column id of the columns */
+    private static function audited(InterfacePreferences $preferences): array
+    {
+        return [
+            'includeUpcoming' => $preferences->includeUpcoming,
+            'amountsHidden' => $preferences->amountsHidden,
+            'showEmptyTransferAccounts' => $preferences->showEmptyTransferAccounts,
+            'performanceColumnSets' => count($preferences->performanceColumns->byAccount),
+            ...$preferences->dashboardPins->auditSlots(),
+        ];
     }
 }

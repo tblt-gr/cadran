@@ -4,6 +4,7 @@ required:
   - columns
   - goalMarks
   - incompleteMonths
+  - showChanges
   - version
 properties:
   columns:
@@ -19,6 +20,11 @@ properties:
     description: >-
       Whether goals colour report figures and show their target. False for
       unsaved preferences; existing saved choices are preserved.
+    type: boolean
+  showChanges:
+    description: >-
+      Whether the multi-year detailed report shows the change against the
+      previous year. False for unsaved preferences.
     type: boolean
   version:
     type: integer

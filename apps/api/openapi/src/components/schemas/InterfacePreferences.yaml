@@ -3,6 +3,9 @@ additionalProperties: false
 required:
   - includeUpcoming
   - dashboardPins
+  - amountsHidden
+  - showEmptyTransferAccounts
+  - performanceColumns
   - version
 properties:
   includeUpcoming:
@@ -12,6 +15,16 @@ properties:
     type: boolean
   dashboardPins:
     $ref: ./DashboardPins.yaml
+  amountsHidden:
+    description: Whether the web client masks every amount. No read is affected.
+    type: boolean
+  showEmptyTransferAccounts:
+    description: >-
+      Whether the transfers of the monthly budget also list the accounts without
+      movement.
+    type: boolean
+  performanceColumns:
+    $ref: ./PerformanceColumns.yaml
   version:
     description: 0 when the workspace never saved a preference.
     type: integer

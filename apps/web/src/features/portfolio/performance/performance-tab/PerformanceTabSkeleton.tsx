@@ -1,4 +1,4 @@
-import { usePerformanceColumns } from './performance-columns/PerformanceColumns';
+import { usePerformanceColumns } from './performance-columns/usePerformanceColumns';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';

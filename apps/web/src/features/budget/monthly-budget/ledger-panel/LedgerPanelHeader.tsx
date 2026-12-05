@@ -21,6 +21,8 @@ interface LedgerPanelHeaderProps {
   onAxisChange?: (axis: BudgetAxis | null) => void;
   onShowEmptyAccountsChange?: (show: boolean) => void;
   showEmptyAccounts?: boolean;
+  /** False until the stored choice is read: there is nothing to change yet. */
+  showEmptyAccountsReady?: boolean;
   titleId: string;
   total?: MonthlyRecapMetric;
   totalState: 'loading' | 'ready' | 'unavailable';
@@ -74,6 +76,7 @@ export function LedgerPanelHeader({
   onAxisChange,
   onShowEmptyAccountsChange,
   showEmptyAccounts = false,
+  showEmptyAccountsReady = true,
   titleId,
   total,
   totalState,
@@ -123,7 +126,7 @@ export function LedgerPanelHeader({
             aria-label={t('budget.monthly.showEmptyAccounts')}
             aria-pressed={showEmptyAccounts}
             className={styles.add}
-            disabled={disabled}
+            disabled={disabled || !showEmptyAccountsReady}
             onClick={() => onShowEmptyAccountsChange?.(!showEmptyAccounts)}
             title={t(
               showEmptyAccounts
