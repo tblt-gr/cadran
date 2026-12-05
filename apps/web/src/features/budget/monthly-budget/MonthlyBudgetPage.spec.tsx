@@ -21,6 +21,7 @@ const api = vi.hoisted(() => ({
   listCategories: vi.fn(),
   readInterfacePreferences: vi.fn(),
   readMonthlyBounds: vi.fn(),
+  readMonthlyFlows: vi.fn(),
   readMonthlyLedger: vi.fn(),
   readMonthlyLedgerMovements: vi.fn(),
   readMonthlyProjection: vi.fn(),
@@ -380,6 +381,29 @@ describe('MonthlyBudgetPage', () => {
     api.countTransactions.mockReturnValue(ok({ count: 0 }));
     api.readMonthlyProjection.mockReturnValue(ok(projection));
     api.readMonthlyRecap.mockReturnValue(ok(recap));
+    // The flow card has its own spec: here it answers an empty month, which adds no control. It must
+    // answer, since a write waits for the invalidated flow before closing its modal.
+    api.readMonthlyFlows.mockReturnValue(
+      ok({
+        month: '2026-03',
+        periodStart: '2026-03-01',
+        periodEnd: '2026-03-31',
+        axis: null,
+        state: 'EMPTY',
+        quality: 'CURRENT',
+        pendingCount: 0,
+        includesUpcoming: false,
+        upcomingCount: 0,
+        total: {
+          income: projectionMetric(null),
+          expenses: projectionMetric(null),
+          balance: projectionMetric(null),
+        },
+        nodes: [],
+        links: [],
+        mergedCategories: [],
+      }),
+    );
     api.readMonthlyRecapPreferences.mockReturnValue(
       ok({ visibleCategoryIds: [expenseId], visibleAxes: ['ESSENTIAL'], version: 0 }),
     );
@@ -759,12 +783,24 @@ describe('MonthlyBudgetPage', () => {
     expect(screen.queryByText(/transactions? à venir/)).toBeNull();
   });
 
+  it('asks for the flow of the displayed month once the ledger is read', async () => {
+    renderPage();
+
+    await waitFor(() =>
+      expect(api.readMonthlyFlows).toHaveBeenCalledWith(
+        expect.objectContaining({ query: { month: '2026-03', includeUpcoming: true } }),
+      ),
+    );
+    expect(screen.getByRole('heading', { name: 'Flux du mois' })).toBeTruthy();
+  });
+
   it('keeps its skeleton and reads nothing while the setting loads', async () => {
     api.readInterfacePreferences.mockReturnValue(new Promise(() => undefined));
     renderPage();
 
     expect(await screen.findByTestId('monthly-budget-skeleton')).toBeTruthy();
     expect(api.readMonthlyLedger).not.toHaveBeenCalled();
+    expect(api.readMonthlyFlows).not.toHaveBeenCalled();
   });
 
   it('replaces its one named cold-load skeleton and keeps the ledger during a refetch', async () => {
@@ -873,9 +909,11 @@ describe('MonthlyBudgetPage', () => {
     failed.unmount();
     api.readMonthlyRecap.mockReturnValue(ok({ ...recap, state: 'EMPTY' }));
     renderPage();
-    expect(
-      await screen.findByText('Aucune donnée comptabilisée pour cette synthèse.'),
-    ).toBeTruthy();
+    // The flow card says the same about its own month, so the assertion stays inside the recap.
+    await waitFor(() => {
+      const recapAside = document.querySelector('aside:not([aria-busy])')!;
+      expect(recapAside.textContent).toContain('Aucune donnée comptabilisée pour cette synthèse.');
+    });
     expect(screen.queryByTestId('monthly-budget-skeleton')).toBeNull();
   });
 

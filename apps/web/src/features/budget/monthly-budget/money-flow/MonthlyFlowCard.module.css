@@ -1,0 +1,39 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+}
+
+.card h3 {
+  margin: var(--spacing-none);
+  color: var(--text-primary);
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-card);
+}
+
+.description,
+.state {
+  margin: var(--spacing-none);
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-body);
+}
+
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-2);
+}
+
+.plotSkeleton {
+  min-width: 0;
+  height: var(--chart-plot-height-donut);
+}
+
+.plotSkeleton > * {
+  height: 100%;
+}

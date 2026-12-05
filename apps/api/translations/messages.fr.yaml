@@ -981,3 +981,11 @@ api:
     instrument_field_not_allowed:
       title: 'Champ interdit pour ce support'
       detail: 'Un fonds en euros ne porte ni ISIN, ni ticker, ni place de cotation.'
+  report:
+    flow:
+      total: 'Revenus'
+      savings: 'Épargne'
+      deficit: "Prélevé sur l'épargne"
+      others: 'Autres'
+      direct: '%label% (direct)'
+      refund: '%label% (remboursement)'

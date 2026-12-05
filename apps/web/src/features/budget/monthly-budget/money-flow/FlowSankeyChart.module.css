@@ -1,0 +1,76 @@
+.chart {
+  position: relative;
+  min-width: 0;
+}
+
+.node {
+  fill: var(--bg-surface-2);
+  stroke-width: var(--border-width-thin);
+}
+
+/* Painted, so it takes the pointer, and invisible. */
+.hit {
+  fill-opacity: 0;
+}
+
+.button {
+  cursor: pointer;
+  outline: none;
+}
+
+.focusable,
+.flow {
+  outline: none;
+}
+
+.button:focus-visible .node,
+.focusable:focus-visible .node {
+  stroke: var(--focus);
+  stroke-width: var(--border-width-focus);
+}
+
+.label {
+  fill: var(--text-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-label);
+}
+
+.link {
+  cursor: pointer;
+}
+
+.link:hover .label,
+.link:focus-visible .label {
+  text-decoration: underline;
+}
+
+.linkBase {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-opacity: 0.4;
+}
+
+.linkTint {
+  fill: none;
+  stroke-opacity: 0.18;
+}
+
+.flow:hover .linkTint,
+.flow:focus-visible .linkTint {
+  stroke-opacity: 0.5;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  max-width: 50%;
+  padding: var(--spacing-2);
+  border: var(--border-width-thin) solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-meta);
+  pointer-events: none;
+  transform: translateY(-100%);
+}
