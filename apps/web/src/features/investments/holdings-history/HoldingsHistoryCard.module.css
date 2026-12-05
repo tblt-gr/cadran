@@ -1,0 +1,28 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.card h3,
+.card p {
+  margin: var(--spacing-none);
+}
+
+.card h3 {
+  font-size: var(--font-size-card-title);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.notice {
+  color: var(--text-secondary);
+}

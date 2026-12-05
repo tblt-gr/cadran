@@ -8011,6 +8011,65 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /api/v1/holdings/history:
+    get:
+      operationId: readHoldingsHistory
+      x-cadran-bounded: At most 50 portfolio accounts, 240 dates (the most recent kept) and 60 series; beyond the account or series bound the read is refused.
+      summary: Read the value over time of each investment account or of each instrument
+      description: One series per portfolio account (`by=ACCOUNT`) or per instrument across accounts (`by=INSTRUMENT`, plus one `UNSPLIT` series for the accounts valued in total). The dates are the union of the active valuation dates of the accounts in the range; a value at a date is the one of the latest active valuation on or before it, nothing is interpolated. A partial valuation or a line without value is `null`, never zero. Sums are exact decimals computed by the server. Accounts holding several assets answer an empty `series` with the reason `MIXED_ASSETS`. `to` defaults to today and cannot be in the future; `from` omitted means since the first valuation.
+      tags:
+        - Portfolio
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: by
+          in: query
+          required: true
+          description: Whether a series is an account or an instrument.
+          schema:
+            type: string
+            enum:
+              - ACCOUNT
+              - INSTRUMENT
+        - name: from
+          in: query
+          required: false
+          description: 'First valuation date kept, inclusive. Omitted: since the first valuation.'
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          description: Last valuation date kept, inclusive. Defaults to today and cannot be in the future.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Workspace-scoped exact series. Response uses no-store cache control.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoldingsHistory'
+        '400':
+          description: The grouping is unknown, a date is malformed, the range is empty or ends in the future (code invalid_holdings_history_query).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/WorkspaceForbidden'
+        '422':
+          description: More than 50 accounts or 60 series (type /problems/holdings-too-large).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/v1/portfolio-valuation-reminders:
     get:
       operationId: listPortfolioValuationReminders
@@ -9297,6 +9356,102 @@ components:
           items:
             type: string
             format: uuid
+    HoldingsHistory:
+      type: object
+      additionalProperties: false
+      required:
+        - by
+        - from
+        - to
+        - assetCode
+        - reason
+        - truncated
+        - dates
+        - series
+      properties:
+        by:
+          type: string
+          enum:
+            - ACCOUNT
+            - INSTRUMENT
+        from:
+          description: The requested first day, null when omitted (since the first valuation).
+          type:
+            - string
+            - 'null'
+          format: date
+        to:
+          description: 'The last day of the range: the requested one, or today.'
+          type: string
+          format: date
+        assetCode:
+          description: Null when the accounts mix assets.
+          type:
+            - string
+            - 'null'
+          pattern: ^[A-Z][A-Z0-9]{1,11}$
+        reason:
+          description: MIXED_ASSETS when the accounts hold several assets, null otherwise.
+          type:
+            - string
+            - 'null'
+          enum:
+            - MIXED_ASSETS
+            - null
+        truncated:
+          description: True when older dates exist inside the range beyond the 240 returned.
+          type: boolean
+        dates:
+          type: array
+          maxItems: 240
+          items:
+            type: string
+            format: date
+        series:
+          type: array
+          maxItems: 60
+          items:
+            $ref: '#/components/schemas/HoldingsHistorySeries'
+    HoldingsHistorySeries:
+      type: object
+      additionalProperties: false
+      required:
+        - key
+        - kind
+        - label
+        - accountId
+        - primaryGroupId
+        - values
+      properties:
+        key:
+          description: The account or instrument identifier, or UNSPLIT.
+          type: string
+        kind:
+          type: string
+          enum:
+            - ACCOUNT
+            - INSTRUMENT
+            - UNSPLIT
+        label:
+          type: string
+        accountId:
+          description: Set for an account series only.
+          type:
+            - string
+            - 'null'
+          format: uuid
+        primaryGroupId:
+          description: Primary group of the account, null when ungrouped or not an account series.
+          type:
+            - string
+            - 'null'
+          format: uuid
+        values:
+          description: One exact decimal string or null per date, in the order of `dates`.
+          type: array
+          maxItems: 240
+          items:
+            $ref: '#/components/schemas/HoldingsNullableDecimal'
     HoldingsUnsplitAccount:
       type: object
       additionalProperties: false
@@ -23111,6 +23266,8 @@ components:
           description: The request carries an invalid fee terms date (malformed or out of range).
         - const: /problems/invalid-history-range
           description: The request carries an invalid history range (malformed or out of range).
+        - const: /problems/invalid-holdings-history-query
+          description: The request carries an invalid holdings history query (unknown grouping, malformed date or empty range).
         - const: /problems/invalid-holdings-query
           description: The request carries an invalid holdings query (malformed or out of range).
         - const: /problems/invalid-instrument-classification

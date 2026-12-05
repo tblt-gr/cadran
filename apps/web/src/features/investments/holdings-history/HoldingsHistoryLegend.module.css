@@ -1,0 +1,78 @@
+.legend {
+  display: grid;
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  width: 100%;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-none);
+  border-bottom: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-small);
+  background: var(--color-transparent);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.row:not(:disabled) {
+  cursor: pointer;
+}
+
+.row:not(:disabled):hover {
+  background: var(--bg-surface-hover);
+}
+
+/* A hidden line keeps its row: the figures stay readable, the name is struck through. */
+.row[data-hidden] .name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--spacing-2);
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pendingLabel {
+  display: block;
+  width: 9rem;
+  max-width: 100%;
+  height: var(--font-size-sm);
+}
+
+.pendingFigure {
+  display: inline-block;
+  width: 5rem;
+  height: var(--font-size-sm);
+}
+
+/* On a phone the two figures drop under the name, one legend row per series. */
+@media (max-width: 479px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .label {
+    grid-column: 1 / -1;
+  }
+}

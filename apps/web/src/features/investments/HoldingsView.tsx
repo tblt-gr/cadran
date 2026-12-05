@@ -2,34 +2,25 @@ import type { Holdings } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { HoldingsAllocationCard } from './holdings-allocation/HoldingsAllocationCard';
 import { HoldingsSummary } from './holdings-summary/HoldingsSummary';
-import { HoldingsTable } from './holdings-table/HoldingsTable';
 import { HoldingsAlerts } from './holdings-alerts/HoldingsAlerts';
 import { HoldingsCoverage } from './holdings-coverage/HoldingsCoverage';
 import { isNoInvestmentAccount } from './holdingsFormat';
-import { HoldingsByAccountTable } from './holdings-by-account/HoldingsByAccountTable';
+import { HoldingsHistoryCard } from './holdings-history/HoldingsHistoryCard';
 import { UnsplitAccountsNotice } from './unsplit-accounts-notice/UnsplitAccountsNotice';
 import { SegmentedControl } from '@/components/ui/segmented-control/SegmentedControl';
-import type { HoldingsSort, HoldingsViewMode } from './useHoldings';
+import type { HoldingsViewMode } from './useHoldings';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import styles from './InvestmentsPage.module.css';
 
 interface HoldingsViewProps {
   /** Null while the read is pending: the same layout with its values as blocks. */
   holdings: Holdings | null;
-  sort: HoldingsSort;
-  onSortChange: (sort: HoldingsSort) => void;
   view: HoldingsViewMode;
   onViewChange: (view: HoldingsViewMode) => void;
 }
 
-/** Summary, allocation and table of the positions, or the reason there is nothing to list. */
-export function HoldingsView({
-  holdings,
-  sort,
-  onSortChange,
-  view,
-  onViewChange,
-}: HoldingsViewProps) {
+/** Summary, allocation and value history of the positions, or the reason there is nothing to list. */
+export function HoldingsView({ holdings, view, onViewChange }: HoldingsViewProps) {
   const { t } = useTranslation();
 
   const byAccount = view === 'account';
@@ -83,11 +74,14 @@ export function HoldingsView({
     );
   }
 
-  // Accounts but no instrument line: the by-asset view keeps the same page and swaps the table for
+  // Accounts but no instrument line: the by-asset view keeps the same page and swaps the chart for
   // the reason, so the switch never moves between the two views. Accounts valued as a total are that
-  // reason when there are any, and stay explained under the table once there are lines.
+  // reason when there are any, and stay explained under the chart once there are lines.
   const noLine = holdings !== null && holdings.items.length === 0;
   const unsplit = holdings?.unsplitAccounts ?? [];
+  const charted = byAccount
+    ? !(holdings && valued.length === 0 && unvalued.length > 0)
+    : !(noLine && unsplit.length === 0);
   return (
     <>
       <HoldingsSummary holdings={holdings} />
@@ -99,22 +93,15 @@ export function HoldingsView({
         <HoldingsAllocationCard holdings={holdings} />
       </div>
       {viewControl}
-      {byAccount ? (
-        holdings && valued.length === 0 && unvalued.length > 0 ? null : (
-          <HoldingsByAccountTable holdings={holdings && { ...holdings, accounts: valued }} />
-        )
-      ) : noLine && unsplit.length === 0 ? (
+      {/* One place in both views: the period and the open table survive the switch. */}
+      {charted ? (
+        <HoldingsHistoryCard holdings={holdings} view={view} />
+      ) : byAccount ? null : (
         <section className={`card ${styles.empty}`}>
           <h3>{t('investments.empty.noPosition')}</h3>
         </section>
-      ) : (
-        <>
-          {noLine ? null : (
-            <HoldingsTable holdings={holdings} onSortChange={onSortChange} sort={sort} />
-          )}
-          <UnsplitAccountsNotice accounts={unsplit} />
-        </>
       )}
+      {!byAccount && charted ? <UnsplitAccountsNotice accounts={unsplit} /> : null}
     </>
   );
 }

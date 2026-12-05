@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { ValuationPositionsTable } from '@/features/portfolio/valuations/valuation-detail-modal/ValuationPositionsTable';
@@ -6,9 +6,6 @@ import { positionsValuationFixture } from '@/features/portfolio/valuations/valua
 import { OperationLegsTable } from '@/features/portfolio/portfolio-account/operations/operation-detail-modal/OperationLegsTable';
 import { switchFixture } from '@/features/portfolio/portfolio-account/operations/operations-table/operationFixtures';
 import { EuroFundRatesCard } from '@/features/portfolio/life-insurance/euro-fund-rates-card/EuroFundRatesCard';
-import { HoldingsTable } from '@/features/investments/holdings-table/HoldingsTable';
-import { HoldingsByAccountTable } from '@/features/investments/holdings-by-account/HoldingsByAccountTable';
-import { holdingsFixture } from '@/features/investments/holdingsFixture';
 import { AllocationCard } from '@/features/portfolio/portfolio-account/allocation-card/AllocationCard';
 import { allocationFixture } from '@/features/portfolio/portfolio-account/overviewFixtures';
 import { instrumentSheetFixture } from '@/features/investments/instrument-sheet/instrumentSheetFixture';
@@ -25,15 +22,6 @@ describe('read-only instrument names', () => {
   it('links outgoing and incoming detail legs', () => {
     render(<OperationLegsTable legs={switchFixture().legs!} />);
     expect(links()).toHaveLength(2);
-  });
-  it('links holdings by asset', () => {
-    render(<HoldingsTable holdings={holdingsFixture()} sort="VALUE_DESC" onSortChange={vi.fn()} />);
-    expect(links()).toHaveLength(2);
-  });
-  it('links holdings by account', () => {
-    render(<HoldingsByAccountTable holdings={holdingsFixture()} />);
-    fireEvent.click(screen.getAllByRole('button', { expanded: false })[0]!);
-    expect(links().length).toBeGreaterThan(0);
   });
   it('links an instrument allocation table row', () => {
     const allocation = allocationFixture();

@@ -384,6 +384,9 @@ api:
     invalid_holdings_query:
       title: 'Requête de positions invalide'
       detail: 'Choisissez un tri parmi VALUE_DESC, GAIN_DESC, PERFORMANCE_DESC ou NAME_ASC.'
+    invalid_holdings_history_query:
+      title: 'Requête d’historique des positions invalide'
+      detail: 'Choisissez by=ACCOUNT ou by=INSTRUMENT et une période de dates réelles, sans fin dans le futur.'
     holdings_too_large:
       title: 'Trop d’actifs à regrouper'
       detail: 'Les comptes détiennent plus de 1 000 actifs distincts : les positions ne sont pas regroupées.'

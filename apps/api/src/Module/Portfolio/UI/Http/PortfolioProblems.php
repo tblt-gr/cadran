@@ -17,6 +17,7 @@ use App\Module\Portfolio\Application\InstrumentLimitReached;
 use App\Module\Portfolio\Application\InstrumentNotFound;
 use App\Module\Portfolio\Application\InvalidCashQuery;
 use App\Module\Portfolio\Application\InvalidHistoryRange;
+use App\Module\Portfolio\Application\InvalidHoldingsHistoryQuery;
 use App\Module\Portfolio\Application\InvalidHoldingsQuery;
 use App\Module\Portfolio\Application\InvalidInstrumentInput;
 use App\Module\Portfolio\Application\InvalidOperationQuery;
@@ -243,6 +244,15 @@ final class PortfolioProblems
                 HoldingsController::TYPE_TOO_LARGE,
                 ['code' => 'holdings_too_large'],
             ),
+        ];
+    }
+
+    /** @return array<class-string<\Throwable>, ProblemRule> */
+    public static function holdingsHistory(): array
+    {
+        return [
+            InvalidHoldingsHistoryQuery::class => self::coded(Response::HTTP_BAD_REQUEST, 'invalid_holdings_history_query'),
+            ...self::holdings(),
         ];
     }
 

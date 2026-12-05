@@ -47,6 +47,29 @@ final class PortfolioOverviewOpenApiContractTest extends TestCase
         self::assertSame(8, self::map($allocation['slices'])['maxItems']);
     }
 
+    public function testTheHoldingsHistoryContractIsBoundedExactAndClosed(): void
+    {
+        $document = self::map(Yaml::parseFile(dirname(__DIR__, 2).'/openapi/openapi.yaml'));
+        $get = self::map(self::map(self::map($document['paths'])['/api/v1/holdings/history'])['get']);
+        self::assertSame('readHoldingsHistory', $get['operationId']);
+        self::assertSame([['sessionCookie' => []]], $get['security']);
+        $responses = $get['responses'];
+        self::assertIsArray($responses);
+        foreach (['200', '400', '401', '403', '422', '500'] as $status) {
+            self::assertArrayHasKey($status, $responses);
+        }
+        $schemas = self::map(self::map($document['components'])['schemas']);
+        $history = self::map($schemas['HoldingsHistory']);
+        self::assertFalse($history['additionalProperties']);
+        self::assertSame(['by', 'from', 'to', 'assetCode', 'reason', 'truncated', 'dates', 'series'], $history['required']);
+        $properties = self::map($history['properties']);
+        self::assertSame(240, self::map($properties['dates'])['maxItems']);
+        self::assertSame(60, self::map($properties['series'])['maxItems']);
+        $series = self::map($schemas['HoldingsHistorySeries']);
+        self::assertSame(['key', 'kind', 'label', 'accountId', 'primaryGroupId', 'values'], $series['required']);
+        self::assertSame(['$ref' => '#/components/schemas/HoldingsNullableDecimal'], self::map(self::map($series['properties'])['values'])['items']);
+    }
+
     public function testTheHoldingsContractIsBoundedExactAndClosed(): void
     {
         $document = self::map(Yaml::parseFile(dirname(__DIR__, 2).'/openapi/openapi.yaml'));

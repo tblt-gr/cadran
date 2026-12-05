@@ -1,0 +1,55 @@
+type: object
+additionalProperties: false
+required:
+  - by
+  - from
+  - to
+  - assetCode
+  - reason
+  - truncated
+  - dates
+  - series
+properties:
+  by:
+    type: string
+    enum:
+      - ACCOUNT
+      - INSTRUMENT
+  from:
+    description: The requested first day, null when omitted (since the first valuation).
+    type:
+      - string
+      - 'null'
+    format: date
+  to:
+    description: 'The last day of the range: the requested one, or today.'
+    type: string
+    format: date
+  assetCode:
+    description: Null when the accounts mix assets.
+    type:
+      - string
+      - 'null'
+    pattern: ^[A-Z][A-Z0-9]{1,11}$
+  reason:
+    description: MIXED_ASSETS when the accounts hold several assets, null otherwise.
+    type:
+      - string
+      - 'null'
+    enum:
+      - MIXED_ASSETS
+      - null
+  truncated:
+    description: True when older dates exist inside the range beyond the 240 returned.
+    type: boolean
+  dates:
+    type: array
+    maxItems: 240
+    items:
+      type: string
+      format: date
+  series:
+    type: array
+    maxItems: 60
+    items:
+      $ref: ./HoldingsHistorySeries.yaml

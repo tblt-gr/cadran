@@ -37,6 +37,8 @@ export function plotRuns(
   values: readonly (string | null)[],
   area: PlotArea,
   dates?: readonly string[],
+  /** The scale of a chart that draws several series on one axis; by default the series' own. */
+  bounds?: { highest: string; lowest: string },
 ): PlotPoint[][] {
   const known = values
     .map((value, index) => ({ index, value }))
@@ -46,14 +48,18 @@ export function plotRuns(
     return [];
   }
 
-  const lowest = known.reduce(
-    (current, entry) => (compareDecimals(entry.value, current) < 0 ? entry.value : current),
-    known[0].value,
-  );
-  const highest = known.reduce(
-    (current, entry) => (compareDecimals(entry.value, current) > 0 ? entry.value : current),
-    known[0].value,
-  );
+  const lowest =
+    bounds?.lowest ??
+    known.reduce(
+      (current, entry) => (compareDecimals(entry.value, current) < 0 ? entry.value : current),
+      known[0].value,
+    );
+  const highest =
+    bounds?.highest ??
+    known.reduce(
+      (current, entry) => (compareDecimals(entry.value, current) > 0 ? entry.value : current),
+      known[0].value,
+    );
   const span = subtractDecimals(highest, lowest);
   const usable = area.height - area.padding * 2;
   const step = values.length > 1 ? area.width / (values.length - 1) : 0;

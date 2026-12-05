@@ -144,25 +144,12 @@
       "unsplit": "Accounts valued as a total"
     },
     "table": {
-      "caption": "Positions by asset",
-      "asset": "Asset",
-      "quantity": "Quantity",
-      "averageCost": "Avg. cost",
-      "lastPrice": "Last price",
-      "value": "Value",
-      "gain": "Unrealized gain",
-      "share": "Share",
-      "detail": "Details",
-      "accountsToggle": "Details by account: {{name}}",
-      "valuedOn": "Valued on {{date}}",
       "unknownCost": "Gain not calculable: original cost unknown",
-      "missingPrice": "Value not calculable: price missing",
       "gainNotCalculable": "Gain not calculable",
       "notCalculable": "Not calculable"
     },
     "notComputable": {
       "explain": "Explain: {{label}} not calculable",
-      "figure": "{{column}} ({{name}})",
       "costUnknown": "Cost basis not calculable: original cost unknown"
     },
     "partial": {
@@ -176,19 +163,6 @@
       "label": "Positions view",
       "asset": "By asset",
       "account": "By account"
-    },
-    "byAccount": {
-      "caption": "Positions by account",
-      "account": "Account",
-      "securities": "Securities value",
-      "gain": "Unrealized gain",
-      "share": "Share",
-      "valuedOn": "Valued on",
-      "detail": "Details",
-      "linesToggle": "Details by asset: {{name}}",
-      "TOTAL": "Valued as a total: securities not itemized",
-      "PARTIAL": "Partial valuation: securities not itemized",
-      "NONE": "No valuation"
     },
     "coverage": {
       "summary_one": "{{valued}} account of {{total}} valued on this date",
@@ -395,6 +369,35 @@
         "incompatible": "This instrument does not match the account currency or type.",
         "useThis": "Use this instrument"
       }
+    },
+    "history": {
+      "titleByAccount": "Value of each account over time",
+      "titleByAsset": "Value of each asset over time",
+      "loading": "Loading the value history…",
+      "period": "History period",
+      "chartLabelAccount": "Value of each investment account over time",
+      "chartLabelAsset": "Value of each asset over time",
+      "valueAxis": "Value ({{assetCode}})",
+      "timeAxis": "Valuation dates",
+      "legend": "Line legend",
+      "legendToggle": "Show or hide the line",
+      "legendHidden": "line hidden",
+      "unsplitLabel": "Accounts valued as a total",
+      "unsplitGain": "Gain not itemized: accounts valued as a total",
+      "valueNotCalculable": "Value not calculable",
+      "gapNotCalculable": "Not calculable: partial valuation or missing price",
+      "empty": "No valuation in the period: record a valuation to draw the line.",
+      "nothingToPlot": "No calculable value in the period: the valuations are partial.",
+      "mixedAssets": "The accounts do not share one asset: the values cannot be added and no line is drawn.",
+      "truncated": "Only the 240 most recent dates are drawn.",
+      "error": "The value history could not be loaded",
+      "viewTable": "View as a table",
+      "tableLabel": "Value over time, one column per line",
+      "tableCount_one": "{{count}} date",
+      "tableCount_other": "{{count}} dates",
+      "date": "Date",
+      "hitLabel": "{{date}}: {{figures}}",
+      "hitFigure": "{{label}} {{value}}"
     }
   },
   "navigation": {

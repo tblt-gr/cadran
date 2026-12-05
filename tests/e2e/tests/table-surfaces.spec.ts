@@ -24,7 +24,13 @@ for (const width of [360, 768, 1440]) {
       test(`keeps ${route} tables within the viewport`, async ({ page }) => {
         await page.goto(route);
         await settled(page);
-        await expectNoOverflow(page.getByRole('main').getByRole('table').last());
+        // The collapsed value table of the investments is checked by its own spec.
+        const tables = page.getByRole('main').getByRole('table');
+        await expectNoOverflow(
+          route.startsWith('/investments?') || route === '/investments'
+            ? page.getByRole('table', { name: 'Détail de la répartition' })
+            : tables.last(),
+        );
       });
     }
 
@@ -81,13 +87,8 @@ for (const width of [360, 768, 1440]) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sanofi');
 
       // A listed instrument need not be held. Use a position to check the account table.
-      await page.goto('/investments?view=asset');
-      await settled(page);
-      await page
-        .getByRole('table', { name: 'Positions par actif', exact: true })
-        .getByRole('link', { name: /^Voir l'instrument/ })
-        .first()
-        .click();
+      const held = (await (await page.request.get('/api/v1/holdings')).json()).items[0].instrument;
+      await page.goto(`/investments/instruments/${held.id}`);
       await settled(page);
       await expectNoOverflow(page.getByRole('table', { name: 'Par compte', exact: true }));
     });
