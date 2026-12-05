@@ -1,0 +1,87 @@
+.picker {
+  min-width: 0;
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  border: var(--border-none);
+  font-size: var(--font-size-body);
+}
+
+.picker legend {
+  margin-bottom: var(--spacing-2);
+  padding: var(--spacing-none);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: var(--border-line-subtle);
+  border-radius: var(--radius-control);
+  gap: var(--spacing-2);
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  border: var(--border-line-strong);
+  background: var(--bg-selected);
+}
+
+.option:has(input:focus-visible) {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset-focus);
+}
+
+.picker:disabled .option {
+  cursor: default;
+}
+
+.swatch {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  border-radius: var(--radius-circle);
+}
+
+.option input:checked + .swatch {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset-focus);
+}
+
+/* Hidden but still taking its room, so choosing never moves the other options. */
+.check {
+  visibility: hidden;
+}
+
+.option:has(input:checked) .check {
+  visibility: visible;
+}
+
+.swatch[data-swatch='platine'] {
+  background: var(--swatch-platine);
+}
+
+.swatch[data-swatch='azur'] {
+  background: var(--swatch-azur);
+}
+
+.swatch[data-swatch='indigo'] {
+  background: var(--swatch-indigo);
+}
+
+.swatch[data-swatch='violet'] {
+  background: var(--swatch-violet);
+}
+
+.swatch[data-swatch='orchidee'] {
+  background: var(--swatch-orchidee);
+}
+
+.swatch[data-swatch='cyan'] {
+  background: var(--swatch-cyan);
+}

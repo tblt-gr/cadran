@@ -22,6 +22,8 @@ const interfaceDefaults = {
   amountsHidden: false,
   showEmptyTransferAccounts: false,
   showEmergencyFund: true,
+  theme: 'dark',
+  accent: 'platine',
   performanceColumns: {},
   version: 2,
 };

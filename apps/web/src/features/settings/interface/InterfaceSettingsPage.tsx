@@ -11,6 +11,7 @@ import { RecapDisplaySettings } from '@/features/recap-display-settings/RecapDis
 import { ReportDisplaySettings } from '@/features/report-display-settings/ReportDisplaySettings';
 import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import { AboutCard } from './AboutCard';
+import { AppearanceSetting } from './appearance/AppearanceSetting';
 import { useChangeAmountsHidden } from './amount-privacy/useAmountsHidden';
 import { CheckboxSetting } from './CheckboxSetting';
 import { EmergencyFundSetting } from './EmergencyFundSetting';
@@ -20,6 +21,7 @@ import { LanguageCard } from './LanguageCard';
 import { UpcomingSetting } from './UpcomingSetting';
 import {
   useInterfacePreferences,
+  useShownInterfacePreferences,
   useUpdateInterfacePreferences,
   type InterfacePreferencesPatch,
 } from './useInterfacePreferences';
@@ -33,6 +35,7 @@ export function InterfaceSettingsPage() {
   const { t } = useTranslation();
   const preferences = useInterfacePreferences();
   const save = useUpdateInterfacePreferences();
+  const shown = useShownInterfacePreferences();
   const amountsHidden = useAmountPrivacy();
   const changeAmountsHidden = useChangeAmountsHidden();
   const pinsHelp = useDashboardPinsHelp();
@@ -89,6 +92,7 @@ export function InterfaceSettingsPage() {
               label={t('privacy.hide')}
               onChange={(next) => track(changeAmountsHidden(next))}
             />
+            <AppearanceSetting onChange={change} preferences={shown ?? null} />
           </>
         )}
       </InterfaceSection>

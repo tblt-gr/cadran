@@ -17,7 +17,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
     private const string URI = '/api/v1/interface-preferences';
     private const string GOAL = '00000000-0000-7000-8000-0000000000c1';
     private const string ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
-    private const array DEFAULT_CHOICES = ['amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => [], 'showEmergencyFund' => true];
+    private const array DEFAULT_CHOICES = ['amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => [], 'showEmergencyFund' => true, 'theme' => 'dark', 'accent' => 'platine'];
     private const array DEFAULT_PINS = [
         ['kind' => 'KPI', 'key' => 'cashIncome'],
         ['kind' => 'KPI', 'key' => 'budgetExpenses'],
@@ -147,6 +147,30 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         $after = $this->connection->fetchOne('SELECT after_json::text FROM audit_events WHERE event_type = ?', ['workspace.interface_preferences_updated']);
         self::assertIsString($after);
         self::assertStringContainsString('"showEmergencyFund": "false"', $after);
+    }
+
+    public function testTheThemeAndAccentAreStoredReadBackAndAudited(): void
+    {
+        $this->signIn();
+
+        $this->save(true, 0, choices: ['theme' => 'system', 'accent' => 'orchidee']);
+
+        $read = $this->read();
+        self::assertSame(['system', 'orchidee'], [$read['theme'], $read['accent']]);
+        $after = $this->connection->fetchOne('SELECT after_json::text FROM audit_events WHERE event_type = ?', ['workspace.interface_preferences_updated']);
+        self::assertIsString($after);
+        self::assertStringContainsString('"theme": "system"', $after);
+        self::assertStringContainsString('"accent": "orchidee"', $after);
+    }
+
+    public function testAThemeOrAccentOutsideTheClosedSetsIsRefused(): void
+    {
+        $this->signIn();
+        foreach ([['theme' => 'sepia'], ['theme' => null], ['accent' => 'vert'], ['accent' => '"><style>'], ['accent' => 1]] as $choice) {
+            $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode(['includeUpcoming' => true, 'dashboardPins' => [], ...self::DEFAULT_CHOICES, 'performanceColumns' => new \stdClass(), 'version' => 0, ...$choice], JSON_THROW_ON_ERROR));
+            self::assertResponseStatusCodeSame(422);
+        }
+        self::assertSame(0, $this->rows());
     }
 
     public function testNoCustomColumnsReadAsAnEmptyObject(): void

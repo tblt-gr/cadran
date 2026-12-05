@@ -7,6 +7,8 @@ required:
   - showEmptyTransferAccounts
   - performanceColumns
   - showEmergencyFund
+  - theme
+  - accent
   - version
 properties:
   includeUpcoming:
@@ -29,6 +31,14 @@ properties:
   showEmergencyFund:
     description: Whether the dashboard shows the emergency fund card.
     type: boolean
+  theme:
+    description: Colour theme; `system` follows the device preference.
+    type: string
+    enum: [dark, light, system]
+  accent:
+    description: Main colour, from a closed palette.
+    type: string
+    enum: [platine, azur, indigo, violet, orchidee, cyan]
   version:
     description: 0 when the workspace never saved a preference.
     type: integer

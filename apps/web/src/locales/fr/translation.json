@@ -3711,7 +3711,7 @@
       "sections": {
         "general": {
           "title": "Général",
-          "description": "Ce que comptent les chiffres du mois en cours."
+          "description": "L’apparence et ce que comptent les chiffres du mois en cours."
         },
         "summary": {
           "title": "Synthèse"
@@ -3757,6 +3757,29 @@
       "emergencyFund": {
         "label": "Afficher le fonds d’urgence sur la Synthèse",
         "help": "L’onglet Fonds d’urgence des Comptes reste disponible."
+      },
+      "appearance": {
+        "theme": "Thème",
+        "themes": {
+          "dark": "Sombre",
+          "light": "Clair",
+          "system": "Système"
+        },
+        "accent": "Couleur principale",
+        "accents": {
+          "platine": "platine",
+          "azur": "azur",
+          "indigo": "indigo",
+          "violet": "violet",
+          "orchidee": "orchidée",
+          "cyan": "cyan"
+        },
+        "preview": "Aperçu des couleurs",
+        "sample": {
+          "button": "Bouton",
+          "tab": "Onglet",
+          "focus": "Focus"
+        }
       }
     },
     "version": {
