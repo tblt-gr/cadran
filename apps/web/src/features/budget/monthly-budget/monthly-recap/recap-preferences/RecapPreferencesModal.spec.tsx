@@ -20,9 +20,18 @@ const preferences = {
   version: 4,
 };
 
+const category = (
+  id: string,
+  label: string,
+  parentId: string | null,
+  archivedAt: string | null = null,
+) => ({ id, label, parentId, archivedAt, sortOrder: 1, effectiveColor: null, effectiveIcon: null });
+
 function renderModal(representedCategoryIds: string[] | null) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <RecapPreferencesModal
         close={vi.fn()}
         onReload={vi.fn()}
@@ -37,10 +46,13 @@ beforeEach(() => {
   api.listCategories.mockResolvedValue(
     ok({
       items: [
-        { id: 'rent', label: 'Loyer' },
-        { id: 'food', label: 'Courses' },
+        category('home', 'Maison', null),
+        category('rent', 'Loyer', 'home'),
+        category('food', 'Courses', null),
+        category('archived', 'Ancienne', null, '2026-01-01T00:00:00Z'),
+        category('gone', 'Abandonnée', null, '2026-01-01T00:00:00Z'),
       ],
-      total: 2,
+      total: 5,
     }),
   );
   api.saveMonthlyRecapPreferences.mockResolvedValue(ok({ ...preferences, version: 5 }));
@@ -51,24 +63,40 @@ afterEach(() => {
 });
 
 describe('RecapPreferencesModal', () => {
+  it('draws the tree skeleton, then offers a retry when the categories fail', async () => {
+    api.listCategories.mockResolvedValueOnce({ error: {}, response: { ok: false, status: 500 } });
+    renderModal(null);
+
+    expect(document.querySelector('input[type="checkbox"] ~ [data-skeleton]')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Réessayer' }));
+
+    expect(await screen.findByLabelText('Courses')).toBeTruthy();
+  });
+
   it('lists only the categories represented in the month it is opened from', async () => {
     renderModal(['food']);
 
     expect(await screen.findByLabelText('Courses')).toBeTruthy();
-    expect(screen.queryByLabelText('Loyer')).toBeNull();
+    expect(screen.queryByLabelText('Maison › Loyer')).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>('Ancienne').checked).toBe(true);
     expect(api.listCategories).toHaveBeenCalledWith(
       expect.objectContaining({ query: expect.objectContaining({ includeArchived: true }) }),
     );
   });
 
+  it('shows the parent of a represented category as a disabled row', async () => {
+    renderModal(['rent']);
+
+    expect((await screen.findByLabelText<HTMLInputElement>('Maison › Loyer')).disabled).toBe(false);
+    expect(screen.getByLabelText<HTMLInputElement>('Maison').disabled).toBe(true);
+  });
+
   it('lists every non-archived category outside a month and keeps the hidden choices', async () => {
     renderModal(null);
 
-    expect((await screen.findByLabelText<HTMLInputElement>('Loyer')).checked).toBe(true);
+    expect((await screen.findByLabelText<HTMLInputElement>('Maison › Loyer')).checked).toBe(true);
+    expect(screen.queryByLabelText('Abandonnée')).toBeNull();
     expect(screen.getByLabelText<HTMLInputElement>('Courses').checked).toBe(false);
-    expect(api.listCategories).toHaveBeenCalledWith(
-      expect.objectContaining({ query: expect.objectContaining({ includeArchived: false }) }),
-    );
 
     fireEvent.click(screen.getByLabelText('Courses'));
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));

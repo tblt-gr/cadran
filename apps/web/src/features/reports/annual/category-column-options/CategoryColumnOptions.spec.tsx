@@ -44,8 +44,8 @@ describe('CategoryColumnOptions', () => {
     const root = screen.getByRole('checkbox', { name: 'Alimentation' }).closest('li')!;
     const nested = root.querySelector(':scope > ul') as HTMLElement;
     expect(within(nested).getAllByRole('checkbox')).toHaveLength(3);
-    expect(root.querySelector('span[aria-hidden]')?.getAttribute('style')).toContain(
-      'rgb(170, 85, 0)',
+    expect(root.querySelector('[data-color]')?.getAttribute('data-color')?.toUpperCase()).toBe(
+      '#AA5500',
     );
   });
 

@@ -2153,7 +2153,7 @@ describe('MonthlyBudgetPage', () => {
     expect(categoryUrl.searchParams.get('includeDescendants')).toBeNull();
   });
 
-  it('retries loading recap preferences and preference categories after errors', async () => {
+  it('retries loading recap preferences after an error', async () => {
     api.readMonthlyRecapPreferences.mockReturnValueOnce(
       Promise.resolve({ data: undefined, response: new Response('{}', { status: 500 }) }),
     );
@@ -2163,17 +2163,6 @@ describe('MonthlyBudgetPage', () => {
     fireEvent.click(retry);
     await waitFor(() =>
       expect(api.readMonthlyRecapPreferences.mock.calls.length).toBeGreaterThan(preferenceReads),
-    );
-
-    api.listCategories.mockReturnValueOnce(
-      Promise.resolve({ data: undefined, response: new Response('{}', { status: 500 }) }),
-    );
-    fireEvent.click(await screen.findByRole('button', { name: 'Configurer l’affichage' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Affichage de la synthèse' });
-    const categoryReads = api.listCategories.mock.calls.length;
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Réessayer' }));
-    await waitFor(() =>
-      expect(api.listCategories.mock.calls.length).toBeGreaterThan(categoryReads),
     );
   });
 

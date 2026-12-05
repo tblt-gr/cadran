@@ -27,6 +27,7 @@ interface CategoryMeta {
   sortOrder: number;
   /** Colour inherited from the nearest coloured ancestor, as the Transactions filter shows it. */
   effectiveColor: string | null;
+  effectiveIcon?: string | null;
 }
 
 interface RawEntry {
@@ -36,6 +37,7 @@ interface RawEntry {
   parentId?: string | null;
   sortOrder?: number;
   effectiveColor?: string | null;
+  effectiveIcon?: string | null;
 }
 
 interface Page<T> {
@@ -52,7 +54,7 @@ async function collect<T extends RawEntry>(
     { maxPages: MAX_PAGES },
   );
 
-  return items.map(({ id, institution, label, parentId, sortOrder, effectiveColor }) => ({
+  return items.map(({ id, institution, label, parentId, sortOrder, ...mark }) => ({
     id,
     label,
     ...(institution ? { institution } : {}),
@@ -61,7 +63,8 @@ async function collect<T extends RawEntry>(
           category: {
             parentId: parentId ?? null,
             sortOrder: sortOrder ?? 0,
-            effectiveColor: effectiveColor ?? null,
+            effectiveColor: mark.effectiveColor ?? null,
+            effectiveIcon: mark.effectiveIcon ?? null,
           },
         }
       : {}),

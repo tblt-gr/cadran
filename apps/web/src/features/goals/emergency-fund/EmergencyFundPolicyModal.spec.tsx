@@ -52,6 +52,7 @@ describe('EmergencyFundPolicyModal', () => {
     api.listAccountGroups.mockImplementation(() => respond({ items: [], total: 0 }));
     api.readEmergencyFundPolicy.mockImplementation(() => respond(defaultPolicy));
     api.readEmergencyFundCoverage.mockImplementation(() => respond(coverageShortfall));
+    api.listCategories.mockImplementation(() => respond({ items: [], total: 0 }));
     api.getSession.mockImplementation(() => respond({ workspace: { baseCurrency: 'EUR' } }));
     api.updateEmergencyFundPolicy.mockImplementation(() => respond(defaultPolicy));
   });
@@ -179,10 +180,19 @@ describe('EmergencyFundPolicyModal', () => {
         version: 2,
       }),
     );
+    api.listCategories.mockImplementation(() =>
+      respond({
+        items: [
+          { id: 'c1', label: 'Loyer', parentId: null, sortOrder: 1, archivedAt: '2026-01-01' },
+        ],
+        total: 1,
+      }),
+    );
     renderModal();
-    expect(await screen.findByText('Loyer')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer Loyer' }));
-    expect(screen.queryByText('Loyer')).toBeNull();
+    const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Loyer' });
+    expect(box.checked).toBe(true);
+    fireEvent.click(box);
+    expect(screen.queryByRole('checkbox', { name: 'Loyer', checked: true })).toBeNull();
   });
 
   it('says the policy changed elsewhere on a 409 and keeps the modal open', async () => {
@@ -229,30 +239,49 @@ describe('EmergencyFundPolicyModal', () => {
     expect(await screen.findByText(/n’est pas éligible/)).toBeTruthy();
   });
 
-  it('offers only active budget-included expense categories', async () => {
-    const category = (id: string, label: string, budgetIncluded: boolean) => ({
+  it('offers active budget-included expense categories as a tree and saves the choice', async () => {
+    const category = (
+      id: string,
+      label: string,
+      budgetIncluded: boolean,
+      parentId: string | null = null,
+    ) => ({
       id,
       label,
       type: 'EXPENSE',
       budgetIncluded,
       archivedAt: null,
-      parentId: null,
+      parentId,
+      sortOrder: 1,
+      effectiveColor: null,
+      effectiveIcon: null,
     });
     api.listCategories.mockImplementation(() =>
       respond({
-        items: [category('k1', 'Courses', true), category('k2', 'Hors budget', false)],
+        items: [
+          category('k1', 'Courses', true, 'k3'),
+          category('k2', 'Hors budget', false),
+          category('k3', 'Maison', false),
+        ],
         page: 1,
-        pageSize: 50,
-        total: 2,
+        pageSize: 100,
+        total: 3,
       }),
     );
-    renderModal();
+    const close = renderModal();
     await waitFor(() => expect(screen.queryByTestId('emergency-policy-skeleton')).toBeNull());
     await screen.findByLabelText(/objectif en mois/i);
     fireEvent.click(screen.getByRole('radio', { name: /catégories choisies/i }));
-    fireEvent.focus(screen.getByRole('combobox'));
-    expect(await screen.findByText('Courses')).toBeTruthy();
-    expect(screen.queryByText('Hors budget')).toBeNull();
+    const child = await screen.findByRole('checkbox', { name: 'Maison › Courses' });
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Maison' }).disabled).toBe(true);
+    expect(screen.queryByRole('checkbox', { name: 'Hors budget' })).toBeNull();
+    fireEvent.click(child);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(close).toHaveBeenCalled());
+    expect(api.updateEmergencyFundPolicy.mock.calls[0][0].body).toMatchObject({
+      essentialMode: 'CATEGORIES',
+      essentialCategoryIds: ['k1'],
+    });
   });
 
   it('shows a generic refusal on a 422', async () => {
