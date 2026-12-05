@@ -21,6 +21,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 ### Changed
 
 - The investment value chart draws smooth lines like the net worth curve instead of stairs.
+- Pick several categories from the category tree in the monthly summary display and the emergency fund essential categories.
 - Keep hidden amounts, performance table columns, year-over-year changes and empty transfer accounts
   with the workspace instead of the browser, and set them in the interface settings.
 - Record scheduled job results in var/log/cron.log, refuse concurrent backup operations and take

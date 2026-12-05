@@ -9,65 +9,9 @@
   gap: var(--spacing-1);
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  margin: var(--spacing-none);
-  padding: var(--spacing-none);
-  list-style: none;
-  gap: var(--spacing-0-5);
-}
-
-.children {
-  padding-inline-start: var(--spacing-6);
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: var(--control-height-compact);
-  color: var(--text-secondary);
-  font-size: var(--font-size-label);
-  cursor: pointer;
-  gap: var(--spacing-2);
-}
-
 /* No transaction would remain: the row is muted, never disabled, and its zero stays readable. */
 .option[data-empty='true'] {
   color: var(--text-muted);
-}
-
-.option:hover {
-  color: var(--text-primary);
-}
-
-.option input {
-  flex: 0 0 auto;
-  margin: var(--spacing-none);
-  accent-color: var(--accent);
-}
-
-/* Every option keeps the same mark column, whether it holds an icon, a dot or nothing. */
-.markSlot {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: var(--category-glyph-size);
-  height: var(--category-glyph-size);
-}
-
-.mark {
-  flex: 0 0 auto;
-  width: var(--color-mark-size);
-  height: var(--color-mark-size);
-  border-radius: var(--radius-full);
-}
-
-.neutral {
-  border: var(--border-line-strong);
 }
 
 .label {
@@ -85,10 +29,6 @@
 
 .descendants {
   margin-top: var(--spacing-2);
-}
-
-.skeleton {
-  width: 60%;
 }
 
 .status {

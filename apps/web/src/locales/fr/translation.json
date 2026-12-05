@@ -4993,9 +4993,9 @@
         "CATEGORIES": "Catégories choisies"
       },
       "chosenCategories": "Catégories choisies",
-      "addCategory": "Ajouter une catégorie de dépense",
-      "removeCategory": "Retirer {{label}}",
-      "remove": "Retirer",
+      "categoriesLoading": "Chargement des catégories…",
+      "categoriesError": "Catégories indisponibles.",
+      "categoriesEmpty": "Aucune catégorie de dépense disponible.",
       "categoryLimit": "Limite de 50 catégories atteinte.",
       "descendantsHint": "Les sous-catégories sont incluses, sans double compte.",
       "referenceMode": "Période de référence",

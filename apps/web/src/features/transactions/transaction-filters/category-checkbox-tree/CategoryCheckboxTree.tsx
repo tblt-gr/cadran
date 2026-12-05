@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { CategoryMark, hasCategoryMark } from '@/features/categories/category-mark/CategoryMark';
+import tree from '@/features/categories/category-tree-select/CategoryTreeSelect.module.css';
 import { useCategoryIdentities } from '@/features/categories/useCategoryIdentities';
 import { FacetCount } from '@/features/transactions/transaction-filters/facet-count/FacetCount';
 import {
@@ -72,25 +73,25 @@ export function CategoryCheckboxTree({
       const count = optionCount(counts, item.id);
       return (
         <li key={item.id}>
-          <label className={styles.option} data-empty={count === 0 || undefined}>
+          <label className={tree.option} data-empty={count === 0 || undefined}>
             <input
               checked={categoryIds.includes(item.id)}
               onChange={() => toggle(item.id)}
               type="checkbox"
             />
             {/* The category's mark, as in the picker: its icon in its colour, else a dot. */}
-            <span aria-hidden="true" className={styles.markSlot}>
+            <span aria-hidden="true" className={tree.markSlot}>
               {marked ? (
                 <CategoryMark color={item.effectiveColor} icon={item.effectiveIcon} />
               ) : (
-                <span className={`${styles.mark} ${styles.neutral}`} />
+                <span className={`${tree.mark} ${tree.neutral}`} />
               )}
             </span>
             <span className={styles.label}>{item.label}</span>
             {count === undefined ? null : <FacetCount count={count} />}
           </label>
           {children.length > 0 ? (
-            <ul className={`${styles.list} ${styles.children}`}>{renderNodes(children)}</ul>
+            <ul className={`${tree.list} ${tree.children}`}>{renderNodes(children)}</ul>
           ) : null}
         </li>
       );
@@ -100,12 +101,12 @@ export function CategoryCheckboxTree({
   let content;
   if (identities.isPending) {
     content = (
-      <ul className={styles.list}>
+      <ul className={tree.list}>
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
           <li key={index}>
-            <label className={styles.option}>
+            <label className={tree.option}>
               <input disabled type="checkbox" />
-              <SkeletonBlock className={styles.skeleton} />
+              <SkeletonBlock className={tree.skeleton} />
               {counts === undefined ? null : <FacetCount count={null} />}
             </label>
           </li>
@@ -138,7 +139,7 @@ export function CategoryCheckboxTree({
         {roots.length === 0 ? (
           <p className={styles.status}>{t('transactions.filters.categoriesEmpty')}</p>
         ) : (
-          <ul className={styles.list}>{renderNodes(visibleRoots)}</ul>
+          <ul className={tree.list}>{renderNodes(visibleRoots)}</ul>
         )}
         {roots.length > ROOT_LIMIT && (expanded || hiddenCount > 0) ? (
           <button
@@ -159,19 +160,19 @@ export function CategoryCheckboxTree({
   return (
     <fieldset className={styles.group}>
       <legend className="sr-only">{legend}</legend>
-      <label className={`${styles.option} ${styles.uncategorized}`}>
+      <label className={`${tree.option} ${styles.uncategorized}`}>
         <input
           checked={uncategorized}
           onChange={(event) => onUncategorizedChange(event.target.checked)}
           type="checkbox"
         />
-        <span aria-hidden="true" className={styles.markSlot}>
-          <span className={`${styles.mark} ${styles.neutral}`} />
+        <span aria-hidden="true" className={tree.markSlot}>
+          <span className={`${tree.mark} ${tree.neutral}`} />
         </span>
         <span className={styles.label}>{t('transactions.filters.uncategorized')}</span>
       </label>
       {content}
-      <label className={`${styles.option} ${styles.descendants}`}>
+      <label className={`${tree.option} ${styles.descendants}`}>
         <input
           checked={includeDescendants}
           onChange={(event) => onIncludeDescendantsChange(event.target.checked)}

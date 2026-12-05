@@ -1,6 +1,8 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CategoryPicker } from '@/features/categories/category-picker/CategoryPicker';
+import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
+import { CategoryTreeSelect } from '@/features/categories/category-tree-select/CategoryTreeSelect';
+import { categoryTreeOptions } from '@/features/categories/category-tree-select/categoryTreeOptions';
+import { useCategoryIdentities } from '@/features/categories/useCategoryIdentities';
 import {
   MAX_ESSENTIAL_CATEGORIES,
   type PolicyDraft,
@@ -13,51 +15,63 @@ interface EssentialCategoriesProps {
   onChange: (categories: PolicyDraft['categories']) => void;
 }
 
-/** The expense categories counted as essential: the chosen ones, then a picker while room remains. */
+/** The expense categories counted as essential, picked from the category tree. */
 export function EssentialCategories({ categories, invalid, onChange }: EssentialCategoriesProps) {
   const { t } = useTranslation();
-  const [pickerKey, setPickerKey] = useState(0);
+  const identities = useCategoryIdentities();
+  const selected = categories.map((category) => category.id);
+  const full = selected.length >= MAX_ESSENTIAL_CATEGORIES;
+  // A chosen category stays listed whatever became of it, so it can always be unchecked.
+  const options = identities.data
+    ? categoryTreeOptions(
+        identities.data,
+        (category) =>
+          selected.includes(category.id) ||
+          (category.type === 'EXPENSE' && category.budgetIncluded && category.archivedAt === null),
+      )
+    : null;
 
-  const addCategory = (id: string, category: { label: string } | null) => {
-    if (!id || categories.some((entry) => entry.id === id)) return;
-    onChange([...categories, { id, label: category?.label ?? id, archived: false }]);
-    setPickerKey((key) => key + 1);
-  };
+  const toggle = (id: string) =>
+    onChange(
+      selected.includes(id)
+        ? categories.filter((entry) => entry.id !== id)
+        : [...categories, { id, label: identities.data?.get(id)?.label ?? id, archived: false }],
+    );
 
   return (
     <div className={styles.categories}>
-      {categories.length > 0 ? (
-        <ul aria-label={t('goals.emergencyFund.chosenCategories')}>
-          {categories.map((category) => (
-            <li key={category.id}>
-              <span>{category.label}</span>
-              <button
-                aria-label={t('goals.emergencyFund.removeCategory', { label: category.label })}
-                className="secondary-action"
-                onClick={() => onChange(categories.filter((entry) => entry.id !== category.id))}
-                type="button"
-              >
-                {t('goals.emergencyFund.remove')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {categories.length < MAX_ESSENTIAL_CATEGORIES ? (
-        <CategoryPicker
-          error={invalid ? t('goals.emergencyFund.validation.categories') : null}
-          isEligible={(category) =>
-            category.budgetIncluded && !categories.some((entry) => entry.id === category.id)
-          }
-          key={pickerKey}
-          label={t('goals.emergencyFund.addCategory')}
-          onChange={addCategory}
-          type="EXPENSE"
-          value=""
-        />
+      {identities.isError ? (
+        <div role="alert">
+          <p>{t('goals.emergencyFund.categoriesError')}</p>
+          <button
+            className="secondary-action"
+            onClick={() => void identities.refetch()}
+            type="button"
+          >
+            {t('foundation.retry')}
+          </button>
+        </div>
       ) : (
-        <p className={styles.hint}>{t('goals.emergencyFund.categoryLimit')}</p>
+        <div aria-busy={identities.isPending || undefined}>
+          {identities.isPending ? (
+            <SkeletonStatus>{t('goals.emergencyFund.categoriesLoading')}</SkeletonStatus>
+          ) : null}
+          <CategoryTreeSelect
+            emptyLabel={t('goals.emergencyFund.categoriesEmpty')}
+            full={full}
+            legend={t('goals.emergencyFund.chosenCategories')}
+            onToggle={toggle}
+            options={options}
+            selected={selected}
+          />
+        </div>
       )}
+      {invalid ? (
+        <p className={styles.error} role="alert">
+          {t('goals.emergencyFund.validation.categories')}
+        </p>
+      ) : null}
+      {full ? <p className={styles.hint}>{t('goals.emergencyFund.categoryLimit')}</p> : null}
       <p className={styles.hint}>{t('goals.emergencyFund.descendantsHint')}</p>
     </div>
   );

@@ -59,3 +59,18 @@
 .skeleton {
   width: 60%;
 }
+
+.option:has(input:disabled) {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* Every option keeps the same mark column, whether it holds an icon, a dot or nothing. */
+.markSlot {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--category-glyph-size);
+  height: var(--category-glyph-size);
+}

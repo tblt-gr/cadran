@@ -4993,9 +4993,9 @@
         "CATEGORIES": "Chosen categories"
       },
       "chosenCategories": "Chosen categories",
-      "addCategory": "Add a spending category",
-      "removeCategory": "Remove {{label}}",
-      "remove": "Remove",
+      "categoriesLoading": "Loading categories…",
+      "categoriesError": "Categories unavailable.",
+      "categoriesEmpty": "No spending category available.",
       "categoryLimit": "Limit of 50 categories reached.",
       "descendantsHint": "Subcategories are included, without double counting.",
       "referenceMode": "Reference period",

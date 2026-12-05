@@ -50,7 +50,9 @@ beforeEach(() => {
     stored = { ...body, version: stored.version + 1 };
     return ok(stored);
   });
-  api.listCategories.mockResolvedValue(ok({ items: [{ id: 'food', label: 'Courses' }], total: 1 }));
+  api.listCategories.mockResolvedValue(
+    ok({ items: [{ id: 'food', label: 'Courses', parentId: null, archivedAt: null }], total: 1 }),
+  );
 });
 afterEach(() => {
   cleanup();
