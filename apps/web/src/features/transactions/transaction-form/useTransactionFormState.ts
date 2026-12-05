@@ -11,6 +11,7 @@ import { isBalanceGuarded, wouldGoNegative } from '@/features/transactions/would
 import { isUpcomingDay } from '@/lib/workspaceTime';
 import { ADVANCED_FIELDS } from './advanced-fields/advancedFields';
 import type { SavedCategory } from './transaction-category-field/TransactionCategoryField';
+import { useAppliedTransactionSuggestion } from '@/features/transactions/label-suggestions/useAppliedTransactionSuggestion';
 import {
   categoryTypeForAmount,
   initialTransactionValues,
@@ -80,7 +81,11 @@ export function useTransactionFormState({
   });
   const [showErrors, setShowErrors] = useState(false);
   const [accountChosen, setAccountChosen] = useState(false);
-  const savedCategory = savedCategoryOf(transaction) ?? defaults?.category ?? null;
+  const suggestion = useAppliedTransactionSuggestion(setValues, () => setAccountChosen(true));
+  const savedCategory =
+    suggestion.category?.id === values.categoryId
+      ? suggestion.category
+      : (savedCategoryOf(transaction) ?? defaults?.category ?? null);
   // Category allocation stays beside the amount; metadata keeps its own disclosure.
   const categoryDefaultAxes = useCategoryDefaultAxes(
     values.categoryId,
@@ -148,6 +153,7 @@ export function useTransactionFormState({
       : null;
 
   function set<K extends keyof TransactionFormValues>(field: K, value: TransactionFormValues[K]) {
+    if (field === 'rawLabel') suggestion.forget();
     setValues((current) => ({ ...current, [field]: value }));
   }
 
@@ -169,6 +175,8 @@ export function useTransactionFormState({
   return {
     advancedOpen,
     amountAssetCode,
+    appliedSuggestion: suggestion.applied,
+    applySuggestion: suggestion.apply,
     balanceAfter,
     categoryDefaultAxes,
     direction,

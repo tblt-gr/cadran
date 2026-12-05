@@ -1,7 +1,9 @@
 import type { Account } from '@cadran/api-client';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { createQueryClient } from '@/lib/queryClient';
 import { TransactionMainFields } from './TransactionMainFields';
 import type { TransactionFormValues } from '@/features/transactions/transaction-form/transactionFormValues';
 
@@ -30,12 +32,14 @@ function renderFields(overrides: Partial<Parameters<typeof TransactionMainFields
     <TransactionMainFields
       accounts={[account]}
       amountAssetCode="EUR"
+      appliedSuggestion={null}
       balanceAfter={null}
       direction={null}
       editing={false}
       errors={{}}
       insufficient={null}
       onAccountChosen={onAccountChosen}
+      onApplySuggestion={vi.fn()}
       onChange={onChange}
       rawLabelLocked={false}
       resolvedAccountId="account-1"
@@ -45,6 +49,12 @@ function renderFields(overrides: Partial<Parameters<typeof TransactionMainFields
       values={values}
       {...overrides}
     />,
+    {
+      // The label of a new entry reads the previous ones.
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={createQueryClient()}>{children}</QueryClientProvider>
+      ),
+    },
   );
   return { onAccountChosen, onChange };
 }

@@ -16,6 +16,8 @@ final class OpenApiConventionsContractTest extends TestCase
     private const array HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
     private const array MUTATIONS = ['post', 'put', 'patch', 'delete'];
     private const array FORBIDDEN_PAGINATION = ['limit', 'offset', 'perPage'];
+    /** Here `limit` caps a ranked list of suggestions: there is no page to ask for next. */
+    private const array CAPPED_LISTS = ['GET /api/v1/transactions/suggestions'];
 
     /** @var array<string, mixed>|null */
     private static ?array $document = null;
@@ -71,7 +73,7 @@ final class OpenApiConventionsContractTest extends TestCase
                 }
                 $name = self::text($parameter['name'] ?? '');
                 $schema = self::map($parameter['schema'] ?? []);
-                if (in_array($name, self::FORBIDDEN_PAGINATION, true)) {
+                if (in_array($name, self::FORBIDDEN_PAGINATION, true) && !('limit' === $name && in_array($id, self::CAPPED_LISTS, true))) {
                     $violations[] = sprintf('%s: forbidden query parameter "%s"', $id, $name);
                 }
                 if ('pageSize' === $name && !self::isBoundedPageSize($schema)) {
@@ -250,7 +252,7 @@ final class OpenApiConventionsContractTest extends TestCase
         if (in_array($property, ['from', 'to', 'status'], true)) {
             return true;
         }
-        $allowed = ['count', 'total', 'version', 'versions', 'year', 'month', 'months', 'precision', 'rank', 'order', 'sequence', 'priority', 'position', 'depth', 'level', 'size', 'page', 'day', 'days', 'sign', 'matched', 'examined', 'created', 'booked', 'changed', 'change', 'skipped', 'generated', 'index', 'length', 'decimals', 'digits', 'maximum', 'minimum'];
+        $allowed = ['count', 'occurrences', 'total', 'version', 'versions', 'year', 'month', 'months', 'precision', 'rank', 'order', 'sequence', 'priority', 'position', 'depth', 'level', 'size', 'page', 'day', 'days', 'sign', 'matched', 'examined', 'created', 'booked', 'changed', 'change', 'skipped', 'generated', 'index', 'length', 'decimals', 'digits', 'maximum', 'minimum'];
 
         return [] !== array_intersect(self::words($property), $allowed);
     }

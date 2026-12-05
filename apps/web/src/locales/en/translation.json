@@ -4341,7 +4341,16 @@
       "title": "No entry matches the filters",
       "description": "Change your criteria or clear the filters to find your transactions again."
     },
-    "accountContextError": "The account names could not be loaded. The entry amounts remain available."
+    "accountContextError": "The account names could not be loaded. The entry amounts remain available.",
+    "suggestions": {
+      "list": "Previous entries",
+      "count_one": "{{count}} suggestion",
+      "count_other": "{{count}} suggestions",
+      "lastSeen": "latest: {{date}}",
+      "appliedFrom": "Taken from the entry of {{date}}",
+      "variation": "Variable amount: {{min}} to {{max}}",
+      "unavailable": "Suggestions unavailable"
+    }
   },
   "recurrences": {
     "add": "New recurring transaction",

@@ -1,3 +1,4 @@
+import type { AmountVariation } from '@cadran/api-client';
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/ui/form-layout/FormField';
@@ -5,6 +6,7 @@ import {
   hasRecordedAmount,
   SignedAmountHint,
 } from '@/components/ui/signed-amount-hint/SignedAmountHint';
+import { AmountVariationHint } from '@/features/transactions/label-suggestions/AmountVariationHint';
 import { InsufficientBalanceMessage } from '@/features/transactions/insufficient-balance/InsufficientBalanceMessage';
 import type { AmountDirection } from '@/lib/signedAmount';
 import styles from './TransactionAmountField.module.css';
@@ -21,6 +23,8 @@ interface TransactionAmountFieldProps {
   invalid: boolean;
   onChange: (value: string) => void;
   value: string;
+  /** Spread of the amounts of the previous entry just copied. */
+  variation?: AmountVariation | null;
 }
 
 /** The amount, with the figure it will record and the overdraft warning or refusal. */
@@ -31,9 +35,11 @@ export function TransactionAmountField({
   invalid,
   onChange,
   value,
+  variation = null,
 }: TransactionAmountFieldProps) {
   const { t } = useTranslation();
   const amountHintId = useId();
+  const variationId = useId();
   const input = useRef<HTMLInputElement>(null);
   const refused = insufficient?.refused === true;
 
@@ -63,7 +69,11 @@ export function TransactionAmountField({
         <>
           <input
             aria-describedby={
-              [hasRecordedAmount(value) ? amountHintId : null, describedBy]
+              [
+                hasRecordedAmount(value) ? amountHintId : null,
+                variation ? variationId : null,
+                describedBy,
+              ]
                 .filter(Boolean)
                 .join(' ') || undefined
             }
@@ -84,6 +94,7 @@ export function TransactionAmountField({
             recordedOnly
             typed={value}
           />
+          {variation ? <AmountVariationHint id={variationId} variation={variation} /> : null}
         </>
       )}
     </FormField>

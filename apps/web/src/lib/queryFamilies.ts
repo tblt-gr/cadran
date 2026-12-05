@@ -86,6 +86,7 @@ export const QUERY_FAMILIES = [
   'transaction-inspection',
   'transaction-reconciliation',
   'transaction-refundable',
+  'transaction-suggestions',
   'transactions',
   'transactions-count',
   'transfer-workflow',

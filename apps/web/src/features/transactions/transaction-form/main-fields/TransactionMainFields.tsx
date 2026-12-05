@@ -1,4 +1,8 @@
-import type { Account, CreateTransactionRequest } from '@cadran/api-client';
+import type {
+  Account,
+  CreateTransactionRequest,
+  TransactionLabelSuggestion,
+} from '@cadran/api-client';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '@/components/ui/form-layout/FormField';
@@ -25,6 +29,8 @@ const PAYMENT_METHODS: Array<NonNullable<CreateTransactionRequest['paymentMethod
 interface TransactionMainFieldsProps {
   accounts: Account[];
   amountAssetCode: string;
+  /** The previous entry the draft was filled from, while its label is untouched. */
+  appliedSuggestion: TransactionLabelSuggestion | null;
   /** The exact balance after this entry, or `null` when it cannot be calculated. */
   balanceAfter: { value: string; assetCode: string } | null;
   direction: AmountDirection | null;
@@ -38,6 +44,7 @@ interface TransactionMainFieldsProps {
    */
   insufficient: { day: string | null; refused: boolean } | null;
   onAccountChosen: () => void;
+  onApplySuggestion: (suggestion: TransactionLabelSuggestion) => void;
   onChange: <K extends keyof TransactionFormValues>(
     field: K,
     value: TransactionFormValues[K],
@@ -57,6 +64,7 @@ interface TransactionMainFieldsProps {
 export function TransactionMainFields({
   accounts,
   amountAssetCode,
+  appliedSuggestion,
   balanceAfter,
   direction,
   editing,
@@ -64,6 +72,7 @@ export function TransactionMainFields({
   insufficient,
   loadingRow = false,
   onAccountChosen,
+  onApplySuggestion,
   onChange: set,
   rawLabelLocked,
   resolvedAccountId,
@@ -156,6 +165,15 @@ export function TransactionMainFields({
         errors={errors}
         locked={rawLabelLocked}
         onChange={set}
+        suggestions={
+          editing
+            ? null
+            : {
+                accounts,
+                appliedOn: appliedSuggestion?.lastBookedOn ?? null,
+                onApply: onApplySuggestion,
+              }
+        }
         showErrors={showErrors}
         values={values}
       />
@@ -167,6 +185,7 @@ export function TransactionMainFields({
         invalid={showErrors && Boolean(errors.amountValue)}
         onChange={(value) => set('amountValue', value)}
         value={values.amountValue}
+        variation={appliedSuggestion?.amountVariation ?? null}
       />
 
       <FormField

@@ -13,6 +13,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - The monthly budget shows a Sankey diagram of the month's money flow, from income through the category tree to savings, with a table and a phone list.
 - Chart the value of each investment account or instrument over time on the Investments page, with a
   legend of current values and gains and a table alternative, replacing the two position tables.
+- Suggest previous transactions and transfers while their label is typed and prefill the new entry,
+  keeping its date.
 
 ### Changed
 

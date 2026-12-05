@@ -4341,7 +4341,16 @@
       "title": "Aucun mouvement ne correspond aux filtres",
       "description": "Modifiez vos critères ou effacez les filtres pour retrouver vos transactions."
     },
-    "accountContextError": "Les noms de compte n’ont pas pu être chargés. Les montants des mouvements restent disponibles."
+    "accountContextError": "Les noms de compte n’ont pas pu être chargés. Les montants des mouvements restent disponibles.",
+    "suggestions": {
+      "list": "Entrées précédentes",
+      "count_one": "{{count}} suggestion",
+      "count_other": "{{count}} suggestions",
+      "lastSeen": "dernière : {{date}}",
+      "appliedFrom": "Repris de l’entrée du {{date}}",
+      "variation": "Montant variable : de {{min}} à {{max}}",
+      "unavailable": "Suggestions indisponibles"
+    }
   },
   "recurrences": {
     "add": "Nouvelle récurrence",

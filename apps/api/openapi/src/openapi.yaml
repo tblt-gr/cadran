@@ -255,6 +255,8 @@ paths:
     $ref: paths/api_v1_transactions_count.yaml
   /api/v1/transactions/facets:
     $ref: paths/api_v1_transactions_facets.yaml
+  /api/v1/transactions/suggestions:
+    $ref: paths/api_v1_transactions_suggestions.yaml
   /api/v1/transactions/bulk-edit:
     $ref: paths/api_v1_transactions_bulk-edit.yaml
   /api/v1/transactions/{id}/void:
@@ -1154,6 +1156,14 @@ components:
       $ref: components/schemas/TransactionCount.yaml
     TransactionFacets:
       $ref: components/schemas/TransactionFacets.yaml
+    TransactionLabelSuggestion:
+      $ref: components/schemas/TransactionLabelSuggestion.yaml
+    TransferLabelSuggestion:
+      $ref: components/schemas/TransferLabelSuggestion.yaml
+    TransactionLabelSuggestions:
+      $ref: components/schemas/TransactionLabelSuggestions.yaml
+    AmountVariation:
+      $ref: components/schemas/AmountVariation.yaml
     BulkTransactionFilters:
       $ref: components/schemas/BulkTransactionFilters.yaml
     BulkIdsScope:

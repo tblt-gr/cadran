@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+required:
+  - items
+properties:
+  items:
+    type: array
+    maxItems: 10
+    items:
+      oneOf:
+        - $ref: ./TransactionLabelSuggestion.yaml
+        - $ref: ./TransferLabelSuggestion.yaml
+      discriminator:
+        propertyName: kind
+        mapping:
+          TRANSACTION: ./TransactionLabelSuggestion.yaml
+          TRANSFER: ./TransferLabelSuggestion.yaml

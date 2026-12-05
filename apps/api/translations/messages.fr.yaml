@@ -618,6 +618,12 @@ api:
     transaction_facets_throttled:
       title: 'Trop de demandes de décompte'
       detail: 'Les décomptes des filtres sont demandés trop souvent. Réessayez dans quelques secondes.'
+    transaction_suggestions_throttled:
+      title: 'Trop de demandes de suggestions'
+      detail: 'Les suggestions de libellé sont demandées trop souvent. Réessayez dans quelques secondes.'
+    invalid_suggestion_query:
+      title: 'Requête de suggestions invalide'
+      detail: 'Le texte doit compter de 2 à 100 caractères, le type valoir TRANSACTION ou TRANSFER et la limite être comprise entre 1 et 10.'
     transaction_facets_scope_too_large:
       title: 'Trop de catégories pour les sous-catégories'
       detail: 'Le décompte avec les sous-catégories lit au plus 500 catégories. Décochez les sous-catégories pour compter par catégorie directe.'
