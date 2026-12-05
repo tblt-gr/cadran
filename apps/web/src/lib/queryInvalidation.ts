@@ -89,6 +89,9 @@ export function invalidateAccountReads(client: QueryClient): Promise<void> {
     ...YEARLY_REPORT_FAMILIES,
     'annual-report-catalogue',
     'goal-evaluations',
+    // The fund is backed by flagged accounts: any account write can change it.
+    'emergency-fund',
+    'emergency-fund-policy',
     'holdings',
     'transaction-suggestions',
   ]);

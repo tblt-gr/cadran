@@ -167,6 +167,13 @@ export const routeTable = [
     trail: fixed(ACCOUNTS, ['accounts.tabs.groups']),
   },
   {
+    id: 'accountEmergencyFund',
+    pattern: /^\/accounts\/emergency-fund$/,
+    titleKey: 'navigation.accountEmergencyFund',
+    nav: 'accounts',
+    trail: fixed(ACCOUNTS, ['accounts.tabs.emergencyFund']),
+  },
+  {
     id: 'account',
     pattern: uuidRoute('/accounts'),
     titleKey: 'routes.accountDetail',

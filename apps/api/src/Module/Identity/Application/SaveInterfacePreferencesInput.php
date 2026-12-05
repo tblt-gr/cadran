@@ -15,6 +15,7 @@ final readonly class SaveInterfacePreferencesInput
         public bool $amountsHidden,
         public bool $showEmptyTransferAccounts,
         public PerformanceColumns $performanceColumns,
+        public bool $showEmergencyFund,
         public int $version,
     ) {
     }

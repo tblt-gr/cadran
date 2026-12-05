@@ -28,6 +28,10 @@ const AccountGroupsPage = lazyComponent(
   () => import('@/features/accounts/groups/AccountGroupsPage'),
   'AccountGroupsPage',
 );
+const EmergencyFundPage = lazyComponent(
+  () => import('@/features/accounts/emergency-fund/EmergencyFundPage'),
+  'EmergencyFundPage',
+);
 const ProductCatalogPage = lazyComponent(
   () => import('@/features/catalog/ProductCatalogPage'),
   'ProductCatalogPage',
@@ -160,6 +164,7 @@ export const RENDERERS: Record<RouteId, Renderer> = {
   },
   accounts: { preload: AccountsPage.preload, render: () => <AccountsPage /> },
   accountGroups: { preload: AccountGroupsPage.preload, render: () => <AccountGroupsPage /> },
+  accountEmergencyFund: { preload: EmergencyFundPage.preload, render: () => <EmergencyFundPage /> },
   account: {
     preload: AccountDetailPage.preload,
     render: (match) => <AccountDetailPage accountId={match[1]!} />,

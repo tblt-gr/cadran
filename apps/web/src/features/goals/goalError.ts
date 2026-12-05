@@ -12,6 +12,7 @@ export type GoalErrorKind =
   | 'goal_covers_closed_period'
   | 'goal_limit_reached'
   | 'goal_version_limit'
+  | 'invalid_emergency_fund_account'
   | 'invalid_emergency_fund_category'
   | 'invalid'
   | 'invalid_goal_tolerance'
@@ -42,6 +43,7 @@ const CODE_KINDS: Record<string, GoalErrorKind> = {
   goal_covers_closed_period: 'goal_covers_closed_period',
   goal_limit_reached: 'goal_limit_reached',
   goal_version_limit: 'goal_version_limit',
+  invalid_emergency_fund_account: 'invalid_emergency_fund_account',
   invalid_emergency_fund_category: 'invalid_emergency_fund_category',
   invalid_goal_schedule: 'invalid_goal_schedule',
   invalid_effective_month: 'invalid_effective_month',

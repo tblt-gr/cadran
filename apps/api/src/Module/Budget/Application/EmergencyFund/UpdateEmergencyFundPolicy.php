@@ -23,6 +23,7 @@ use App\Module\Foundation\Domain\AssetCode;
 use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\MalformedDecimal;
 use App\Module\Foundation\Domain\PrecisionExceeded;
+use App\Module\Foundation\Domain\Uuid;
 
 /**
  * Replaces the emergency-fund policy of the calling workspace under optimistic concurrency.
@@ -34,6 +35,8 @@ use App\Module\Foundation\Domain\PrecisionExceeded;
  */
 final readonly class UpdateEmergencyFundPolicy
 {
+    private const int MAX_ACCOUNTS = 200;
+
     public function __construct(
         private CallerWorkspaceContext $caller,
         private EmergencyFundPolicyRepository $policies,
@@ -41,6 +44,7 @@ final readonly class UpdateEmergencyFundPolicy
         private WorkspaceCalendar $calendar,
         private TransactionBoundary $transactions,
         private RecordAuditEvent $audit,
+        private EmergencyFundMembership $membership,
     ) {
     }
 
@@ -66,6 +70,9 @@ final readonly class UpdateEmergencyFundPolicy
         } catch (\InvalidArgumentException) {
             throw new EmergencyFundInputError('invalid_target_amount', 'A fixed target is a positive amount in one asset.');
         }
+        if (null !== $input->accountIds) {
+            self::assertAccountList($input->accountIds);
+        }
         $now = $this->calendar->now();
         $revise = static fn (EmergencyFundPolicy $policy): EmergencyFundPolicy => $policy->revise($essentialMode, $input->essentialCategoryIds, $referenceMode, $input->trailingMonths, $target, $now, $context->actorId, $targetMode, $amount, $asset, $ratio);
         try {
@@ -83,8 +90,12 @@ final readonly class UpdateEmergencyFundPolicy
             self::assertListable($input->essentialCategoryIds, $categories, $current);
             $revised = $revise($current);
             $changed = $current->changedFields($revised);
+            // A refused account throws here, before the policy is written: the transaction keeps nothing.
+            if (null !== $input->accountIds && $this->membership->replace($context, $input->accountIds)) {
+                $changed[] = 'accountIds';
+            }
             if ([] === $changed) {
-                return EmergencyFundPolicyView::of($current, $categories);
+                return EmergencyFundPolicyView::of($current, $categories, $this->membership->accountIds($workspace));
             }
             if (!$this->policies->save($revised, $current->version)) {
                 throw new EmergencyFundConflict('stale_emergency_fund_policy', 'The emergency-fund policy changed; reload and try again.');
@@ -98,8 +109,20 @@ final readonly class UpdateEmergencyFundPolicy
                 AuditDiff::change(['version' => $current->version], ['version' => $revised->version, 'changedFields' => implode(',', $changed)]),
             ));
 
-            return EmergencyFundPolicyView::of($revised, $categories);
+            return EmergencyFundPolicyView::of($revised, $categories, $this->membership->accountIds($workspace));
         });
+    }
+
+    /** @param list<string> $ids */
+    private static function assertAccountList(array $ids): void
+    {
+        $valid = count($ids) <= self::MAX_ACCOUNTS && count(array_unique($ids)) === count($ids);
+        foreach ($ids as $id) {
+            $valid = $valid && Uuid::isValid($id);
+        }
+        if (!$valid) {
+            throw new EmergencyFundInputError('invalid_emergency_fund_account', 'A fund account is an account of this workspace, not archived and counted in net worth.');
+        }
     }
 
     private static function decimal(?string $raw, string $code, string $message): ?DecimalValue

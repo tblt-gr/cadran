@@ -17,7 +17,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
     private const string URI = '/api/v1/interface-preferences';
     private const string GOAL = '00000000-0000-7000-8000-0000000000c1';
     private const string ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
-    private const array DEFAULT_CHOICES = ['amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => []];
+    private const array DEFAULT_CHOICES = ['amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => [], 'showEmergencyFund' => true];
     private const array DEFAULT_PINS = [
         ['kind' => 'KPI', 'key' => 'cashIncome'],
         ['kind' => 'KPI', 'key' => 'budgetExpenses'],
@@ -136,6 +136,19 @@ final class InterfacePreferencesControllerTest extends WebTestCase
         self::assertStringNotContainsString('startValue', $after);
     }
 
+    public function testTheEmergencyFundCardCanBeHiddenFromTheDashboard(): void
+    {
+        $this->signIn();
+        self::assertTrue($this->read()['showEmergencyFund']);
+
+        $this->save(true, 0, choices: ['showEmergencyFund' => false]);
+
+        self::assertFalse($this->read()['showEmergencyFund']);
+        $after = $this->connection->fetchOne('SELECT after_json::text FROM audit_events WHERE event_type = ?', ['workspace.interface_preferences_updated']);
+        self::assertIsString($after);
+        self::assertStringContainsString('"showEmergencyFund": "false"', $after);
+    }
+
     public function testNoCustomColumnsReadAsAnEmptyObject(): void
     {
         $this->signIn();
@@ -192,7 +205,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
             $this->put(true, 0, choices: $choices);
             self::assertResponseStatusCodeSame(422, $label);
         }
-        foreach (['amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns'] as $field) {
+        foreach (['amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'showEmergencyFund'] as $field) {
             $body = ['includeUpcoming' => true, 'dashboardPins' => [], ...self::DEFAULT_CHOICES, 'version' => 0];
             unset($body[$field]);
             $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($body, JSON_THROW_ON_ERROR));

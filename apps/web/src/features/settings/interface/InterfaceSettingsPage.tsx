@@ -13,6 +13,7 @@ import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import { AboutCard } from './AboutCard';
 import { useChangeAmountsHidden } from './amount-privacy/useAmountsHidden';
 import { CheckboxSetting } from './CheckboxSetting';
+import { EmergencyFundSetting } from './EmergencyFundSetting';
 import { InterfaceSection } from './interface-section/InterfaceSection';
 import { interfaceSaveFailureKey } from './interfacePreferencesError';
 import { LanguageCard } from './LanguageCard';
@@ -97,11 +98,18 @@ export function InterfaceSettingsPage() {
         title={t('settings.interface.sections.summary.title')}
       >
         {unreadable ?? (
-          <DashboardPinsCard
-            onChange={(dashboardPins) => change({ dashboardPins })}
-            pending={save.isPending}
-            preferences={data}
-          />
+          <>
+            <DashboardPinsCard
+              onChange={(dashboardPins) => change({ dashboardPins })}
+              pending={save.isPending}
+              preferences={data}
+            />
+            <EmergencyFundSetting
+              onChange={(showEmergencyFund) => change({ showEmergencyFund })}
+              pending={save.isPending}
+              preferences={data}
+            />
+          </>
         )}
       </InterfaceSection>
       <InterfaceSection

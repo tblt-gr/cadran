@@ -6,7 +6,10 @@ namespace App\Module\Budget\Application\EmergencyFund;
 
 final readonly class EmergencyFundPolicyInput
 {
-    /** @param list<string> $essentialCategoryIds */
+    /**
+     * @param list<string>      $essentialCategoryIds
+     * @param list<string>|null $accountIds           null keeps the current membership
+     */
     public function __construct(
         public string $essentialMode,
         public array $essentialCategoryIds,
@@ -18,6 +21,7 @@ final readonly class EmergencyFundPolicyInput
         public ?string $targetAmount = null,
         public ?string $targetAssetCode = null,
         public ?string $targetRatio = null,
+        public ?array $accountIds = null,
     ) {
     }
 }

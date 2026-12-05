@@ -28,6 +28,7 @@ const preferences = {
   dashboardPins: [],
   amountsHidden: false,
   showEmptyTransferAccounts: false,
+  showEmergencyFund: true,
   performanceColumns: {},
   version: 1,
 };

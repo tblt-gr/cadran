@@ -49,6 +49,7 @@ final readonly class SaveInterfacePreferences
                 $input->amountsHidden,
                 $input->showEmptyTransferAccounts,
                 $input->performanceColumns,
+                $input->showEmergencyFund,
                 $this->calendar->now(),
             );
             if (!$this->preferences->save($saved, $input->version)) {
@@ -74,6 +75,7 @@ final readonly class SaveInterfacePreferences
             'includeUpcoming' => $preferences->includeUpcoming,
             'amountsHidden' => $preferences->amountsHidden,
             'showEmptyTransferAccounts' => $preferences->showEmptyTransferAccounts,
+            'showEmergencyFund' => $preferences->showEmergencyFund,
             'performanceColumnSets' => count($preferences->performanceColumns->byAccount),
             ...$preferences->dashboardPins->auditSlots(),
         ];

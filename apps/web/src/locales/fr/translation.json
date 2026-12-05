@@ -413,7 +413,8 @@
     "settings": "Paramètres",
     "transactions": "Transactions",
     "catalog": "Catalogue produits",
-    "productModels": "Modèles de produits"
+    "productModels": "Modèles de produits",
+    "accountEmergencyFund": "Fonds d’urgence"
   },
   "routes": {
     "transactions": "Transactions",
@@ -734,7 +735,8 @@
     "tabs": {
       "label": "Comptes et groupes",
       "accounts": "Comptes",
-      "groups": "Groupes"
+      "groups": "Groupes",
+      "emergencyFund": "Fonds d’urgence"
     },
     "overviewComposition": {
       "title": "Répartition par compte",
@@ -3751,6 +3753,10 @@
         "error": "Les comptes d’investissement n’ont pas pu être chargés.",
         "loading": "Chargement des comptes d’investissement…",
         "save": "Enregistrer"
+      },
+      "emergencyFund": {
+        "label": "Afficher le fonds d’urgence sur la Synthèse",
+        "help": "L’onglet Fonds d’urgence des Comptes reste disponible."
       }
     },
     "version": {
@@ -4875,7 +4881,8 @@
       "goal_limit_reached": "La limite de 100 objectifs en cours est atteinte.",
       "goal_version_limit": "Cet objectif a atteint sa limite de versions.",
       "goal_covers_closed_period": "Cet objectif couvre un mois clôturé : arrêtez-le plutôt.",
-      "invalid_goal_tolerance": "Saisissez une tolérance positive ou nulle, inférieure ou égale à la cible : au plus 8 décimales pour un montant ou 6 pour des points."
+      "invalid_goal_tolerance": "Saisissez une tolérance positive ou nulle, inférieure ou égale à la cible : au plus 8 décimales pour un montant ou 6 pour des points.",
+      "invalid_emergency_fund_account": "Un compte choisi ne peut pas alimenter le fonds d’urgence. Rechargez puis choisissez à nouveau."
     },
     "history": {
       "title": "Historique des versions",
@@ -4939,7 +4946,6 @@
       "explain": "Voir le calcul",
       "editPolicy": "Modifier la politique",
       "empty": "Aucun compte n’est inclus dans le fonds d’urgence. Cochez cette option sur un compte pour l’y compter.",
-      "manageAccounts": "Gérer les comptes",
       "months": "{{value}} mois",
       "monthsOfTarget": "{{value}} / {{target}} mois",
       "meterLabel": "{{value}} mois couverts sur {{target}}",
@@ -5011,7 +5017,8 @@
         "conflict": "La politique a été modifiée ailleurs. Vos saisies sont conservées : enregistrez de nouveau pour les appliquer à la version actuelle.",
         "invalid": "La politique est refusée : vérifiez les catégories et les valeurs saisies.",
         "invalid_emergency_fund_category": "Une catégorie choisie n’est pas éligible : seules les catégories de dépense actives et incluses au budget peuvent être retenues.",
-        "emergency_fund_scope_too_large": "L’espace contient trop de comptes ou de catégories pour calculer le fonds d’urgence."
+        "emergency_fund_scope_too_large": "L’espace contient trop de comptes ou de catégories pour calculer le fonds d’urgence.",
+        "invalid_emergency_fund_account": "Un compte choisi ne peut pas alimenter le fonds d’urgence. Rechargez puis choisissez à nouveau."
       },
       "coverageOf": "pour {{target}} mois visés",
       "positionLabel": "Montant mis de côté, puis montant requis",
@@ -5027,7 +5034,10 @@
       "coverageOnly": "de dépenses essentielles couverts",
       "targetTitle": "Montant visé",
       "targetFixed": "Montant fixé à {{amount}}, indépendamment des dépenses.",
-      "targetIncome": "{{ratio}} du revenu annuel, soit 12 fois le revenu mensuel moyen ({{income}}) sur les 12 derniers mois complets."
+      "targetIncome": "{{ratio}} du revenu annuel, soit 12 fois le revenu mensuel moyen ({{income}}) sur les 12 derniers mois complets.",
+      "accounts": "Comptes du fonds d’urgence",
+      "chooseAccounts": "Choisir les comptes",
+      "noAccount": "Aucun compte à proposer."
     },
     "periodicity": "Périodicité",
     "periodicities": {

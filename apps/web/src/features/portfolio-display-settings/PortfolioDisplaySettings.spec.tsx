@@ -30,6 +30,7 @@ const preferences: InterfacePreferences = {
   dashboardPins: [],
   amountsHidden: false,
   showEmptyTransferAccounts: false,
+  showEmergencyFund: true,
   performanceColumns: { a: ['gain', 'taxes'] },
   version: 1,
 };

@@ -15,6 +15,7 @@ final readonly class ReadEmergencyFundPolicy
         private CallerWorkspace $caller,
         private EmergencyFundPolicyRepository $policies,
         private ReadBudgetCategoryFacts $categories,
+        private EmergencyFundMembership $membership,
     ) {
     }
 
@@ -23,6 +24,6 @@ final readonly class ReadEmergencyFundPolicy
         $workspace = $this->caller->resolve();
         $policy = $this->policies->find($workspace) ?? EmergencyFundPolicy::default($workspace);
 
-        return EmergencyFundPolicyView::of($policy, [] === $policy->essentialCategoryIds ? [] : ($this->categories)($workspace));
+        return EmergencyFundPolicyView::of($policy, [] === $policy->essentialCategoryIds ? [] : ($this->categories)($workspace), $this->membership->accountIds($workspace));
     }
 }

@@ -25,6 +25,7 @@ function preferences(pins: InterfacePreferences['dashboardPins']): InterfacePref
     dashboardPins: pins,
     amountsHidden: false,
     showEmptyTransferAccounts: false,
+    showEmergencyFund: true,
     performanceColumns: {},
     version: 1,
   };

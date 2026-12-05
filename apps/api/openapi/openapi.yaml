@@ -208,7 +208,7 @@ paths:
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
-          description: The body is not exactly the booleans `includeUpcoming`, `amountsHidden` and `showEmptyTransferAccounts`, a `dashboardPins` list (at most eight entries, no duplicate, only the listed indicators and goal UUIDs), a `performanceColumns` object (at most 200 account UUIDs, each with at most 20 distinct column ids) and an integer `version`.
+          description: The body is not exactly the booleans `includeUpcoming`, `amountsHidden`, `showEmptyTransferAccounts` and `showEmergencyFund`, a `dashboardPins` list (at most eight entries, no duplicate, only the listed indicators and goal UUIDs), a `performanceColumns` object (at most 200 account UUIDs, each with at most 20 distinct column ids) and an integer `version`.
           content:
             application/problem+json:
               schema:
@@ -1316,7 +1316,7 @@ paths:
     put:
       operationId: updateEmergencyFundPolicy
       summary: Replace the emergency-fund policy of the calling workspace
-      description: Saving at version 0 creates the policy. A listed category is an active expense category counted in the budget; an unknown, foreign, income, unbudgeted or archived category is refused with one and the same answer. A category archived after being listed may stay listed.
+      description: Saving at version 0 creates the policy. A listed category is an active expense category counted in the budget; an unknown, foreign, income, unbudgeted or archived category is refused with one and the same answer. A category archived after being listed may stay listed. With `accountIds`, the account flags are written in the same transaction as the policy.
       tags:
         - Goals
       security:
@@ -1349,7 +1349,7 @@ paths:
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
-          description: invalid_emergency_fund_policy, invalid_emergency_fund_category, too_many_emergency_fund_categories, invalid_trailing_months or invalid_target_months.
+          description: invalid_emergency_fund_policy, invalid_emergency_fund_category, too_many_emergency_fund_categories, invalid_trailing_months or invalid_target_months, or invalid_emergency_fund_account (an unknown, foreign, archived, net-worth-excluded or duplicate account, or more than 200).
           content:
             application/problem+json:
               schema:
@@ -11682,7 +11682,14 @@ components:
         - targetMode
         - targetAmount
         - targetRatio
+        - accountIds
       properties:
+        accountIds:
+          description: The non-archived accounts currently flagged for the emergency fund.
+          type: array
+          items:
+            type: string
+            format: uuid
         essentialMode:
           $ref: '#/components/schemas/EmergencyFundEssentialMode'
         essentialCategories:
@@ -11777,6 +11784,14 @@ components:
           oneOf:
             - $ref: '#/components/schemas/EmergencyFundTargetRatio'
             - type: 'null'
+        accountIds:
+          description: Omitted keeps the membership; present, exactly these non-archived accounts back the fund. Each must be counted in net worth.
+          type: array
+          maxItems: 200
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
     EmergencyFundCoverage:
       x-cadran-asset-scope: Amounts are in `reference.assetCode`.
       type: object
@@ -18650,6 +18665,7 @@ components:
         - amountsHidden
         - showEmptyTransferAccounts
         - performanceColumns
+        - showEmergencyFund
         - version
       properties:
         includeUpcoming:
@@ -18665,6 +18681,9 @@ components:
           type: boolean
         performanceColumns:
           $ref: '#/components/schemas/PerformanceColumns'
+        showEmergencyFund:
+          description: Whether the dashboard shows the emergency fund card.
+          type: boolean
         version:
           description: 0 when the workspace never saved a preference.
           type: integer
@@ -18678,6 +18697,7 @@ components:
         - amountsHidden
         - showEmptyTransferAccounts
         - performanceColumns
+        - showEmergencyFund
         - version
       properties:
         includeUpcoming:
@@ -18692,6 +18712,9 @@ components:
           type: boolean
         performanceColumns:
           $ref: '#/components/schemas/PerformanceColumns'
+        showEmergencyFund:
+          description: Whether the dashboard shows the emergency fund card.
+          type: boolean
         version:
           description: The version the caller last read. A stale one is refused with 409.
           type: integer
@@ -24114,6 +24137,8 @@ components:
           description: The requested range of report years is malformed.
         - const: /problems/invalid_effective_month
           description: The request carries an invalid effective month (malformed or out of range).
+        - const: /problems/invalid_emergency_fund_account
+          description: A chosen account cannot back the emergency fund.
         - const: /problems/invalid_emergency_fund_as_of
           description: The request carries an invalid emergency fund as of (malformed or out of range).
         - const: /problems/invalid_emergency_fund_category

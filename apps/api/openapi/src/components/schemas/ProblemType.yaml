@@ -355,6 +355,8 @@ oneOf:
   - const: /problems/invalid_effective_month
     description: >-
       The request carries an invalid effective month (malformed or out of range).
+  - const: /problems/invalid_emergency_fund_account
+    description: A chosen account cannot back the emergency fund.
   - const: /problems/invalid_emergency_fund_as_of
     description: >-
       The request carries an invalid emergency fund as of (malformed or out of range).

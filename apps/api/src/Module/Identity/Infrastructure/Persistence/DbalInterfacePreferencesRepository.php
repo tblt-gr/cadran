@@ -24,7 +24,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
     public function find(WorkspaceScope $workspace): InterfacePreferences
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT include_upcoming, dashboard_pins, amounts_hidden, show_empty_transfer_accounts, performance_columns, version, updated_at
+            'SELECT include_upcoming, dashboard_pins, amounts_hidden, show_empty_transfer_accounts, performance_columns, show_emergency_fund, version, updated_at
              FROM identity_interface_preferences WHERE workspace_id = :workspace_id',
             ['workspace_id' => $workspace->id],
         );
@@ -44,6 +44,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             (bool) $row['amounts_hidden'],
             (bool) $row['show_empty_transfer_accounts'],
             PerformanceColumns::fromDocument(self::document($row['performance_columns'] ?? null, 'Unreadable performance columns.')),
+            (bool) $row['show_emergency_fund'],
             (int) $version,
             new \DateTimeImmutable($updatedAt),
         );
@@ -58,6 +59,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             'show_empty_transfer_accounts' => $preferences->showEmptyTransferAccounts,
             // An object even when empty: an empty PHP array would be stored as a list.
             'performance_columns' => json_encode((object) $preferences->performanceColumns->byAccount, JSON_THROW_ON_ERROR),
+            'show_emergency_fund' => $preferences->showEmergencyFund,
             'version' => $preferences->version,
             'updated_at' => ($preferences->updatedAt ?? new \DateTimeImmutable())->format('Y-m-d H:i:s.uP'),
         ];
@@ -65,6 +67,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             'include_upcoming' => ParameterType::BOOLEAN,
             'amounts_hidden' => ParameterType::BOOLEAN,
             'show_empty_transfer_accounts' => ParameterType::BOOLEAN,
+            'show_emergency_fund' => ParameterType::BOOLEAN,
         ];
         if (InterfacePreferences::UNSAVED_VERSION === $expectedVersion) {
             try {

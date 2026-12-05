@@ -16,6 +16,7 @@ final readonly class InterfacePreferencesView
         public bool $amountsHidden,
         public bool $showEmptyTransferAccounts,
         public PerformanceColumns $performanceColumns,
+        public bool $showEmergencyFund,
         public int $version,
     ) {
     }
@@ -28,6 +29,7 @@ final readonly class InterfacePreferencesView
             $preferences->amountsHidden,
             $preferences->showEmptyTransferAccounts,
             $preferences->performanceColumns,
+            $preferences->showEmergencyFund,
             $preferences->version,
         );
     }

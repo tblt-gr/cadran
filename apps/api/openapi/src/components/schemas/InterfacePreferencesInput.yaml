@@ -6,6 +6,7 @@ required:
   - amountsHidden
   - showEmptyTransferAccounts
   - performanceColumns
+  - showEmergencyFund
   - version
 properties:
   includeUpcoming:
@@ -22,6 +23,9 @@ properties:
     type: boolean
   performanceColumns:
     $ref: ./PerformanceColumns.yaml
+  showEmergencyFund:
+    description: Whether the dashboard shows the emergency fund card.
+    type: boolean
   version:
     description: The version the caller last read. A stale one is refused with 409.
     type: integer

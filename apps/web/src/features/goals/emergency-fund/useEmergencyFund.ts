@@ -8,6 +8,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { withCsrfRetry } from '@/features/auth/withCsrfRetry';
 import { goalRequestError } from '@/features/goals/goalError';
+import { invalidateAccountReads } from '@/lib/queryInvalidation';
 
 const COVERAGE_KEY = ['emergency-fund'] as const;
 const POLICY_KEY = ['emergency-fund-policy'] as const;
@@ -33,7 +34,7 @@ export function useEmergencyFundPolicy(enabled: boolean) {
   });
 }
 
-/** Saves the policy, then refreshes both the policy and the coverage it drives. */
+/** Saves the policy and its accounts, then refreshes every read either one drives. */
 export function useUpdateEmergencyFundPolicy() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -42,10 +43,8 @@ export function useUpdateEmergencyFundPolicy() {
       return unwrap(result, goalRequestError);
     },
     onSettled: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: POLICY_KEY }),
-        queryClient.invalidateQueries({ queryKey: COVERAGE_KEY }),
-      ]);
+      // Covers the coverage and policy reads too, along with the account list and detail.
+      await invalidateAccountReads(queryClient);
     },
   });
 }

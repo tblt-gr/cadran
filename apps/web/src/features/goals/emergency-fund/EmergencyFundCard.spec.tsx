@@ -11,6 +11,8 @@ const api = vi.hoisted(() => ({
   updateEmergencyFundPolicy: vi.fn(),
   listCategories: vi.fn(),
   getSession: vi.fn(),
+  listAccounts: vi.fn(),
+  listAccountGroups: vi.fn(),
 }));
 vi.mock('@cadran/api-client', async (original) => ({
   ...(await original<typeof import('@cadran/api-client')>()),
@@ -33,6 +35,8 @@ function renderCard() {
 
 describe('EmergencyFundCard', () => {
   beforeEach(() => {
+    api.listAccounts.mockImplementation(() => ok({ items: [], total: 0 }));
+    api.listAccountGroups.mockImplementation(() => ok({ items: [], total: 0 }));
     api.readEmergencyFundPolicy.mockImplementation(() => ok(defaultPolicy));
     api.getSession.mockImplementation(() => ok({ workspace: { baseCurrency: 'EUR' } }));
   });
@@ -255,11 +259,15 @@ describe('EmergencyFundCard', () => {
     expect(screen.queryByRole('button', { name: /réessayer/i })).toBeNull();
   });
 
-  it('shows the empty state with a link to the accounts', async () => {
+  it('offers the owner to choose the accounts from the empty state', async () => {
     api.readEmergencyFundCoverage.mockImplementation(() => ok(coverageNoAccount));
+    api.getSession.mockImplementation(() =>
+      ok({ workspace: { baseCurrency: 'EUR', role: 'OWNER' } }),
+    );
     renderCard();
-    const link = await screen.findByRole('link', { name: /comptes/i });
-    expect(link.getAttribute('href')).toBe('/accounts');
+    fireEvent.click(await screen.findByRole('button', { name: 'Choisir les comptes' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByRole('meter')).toBeNull();
   });
 

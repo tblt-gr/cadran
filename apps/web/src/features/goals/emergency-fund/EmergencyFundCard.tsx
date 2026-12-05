@@ -5,10 +5,10 @@ import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { InfoButton } from '@/components/ui/info-button/InfoButton';
 import { Icon } from '@/components/ui/icon/Icon';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
-import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { compareDecimals, negateDecimal } from '@/lib/decimal';
 import { formatCeiledFigure, formatFigure } from './formatFigure';
 import { formatMonths } from './formatMonths';
+import { useSession } from '@/features/auth/useSession';
 import { goalErrorKind } from '@/features/goals/goalError';
 import { CoverageGauge } from './CoverageGauge';
 import { EmergencyFundExplainModal } from './EmergencyFundExplainModal';
@@ -58,6 +58,7 @@ export function EmergencyFundCard() {
   const { t, i18n } = useTranslation();
   const [dialog, setDialog] = useState<Dialog>(null);
   const query = useEmergencyFundCoverage();
+  const owner = useSession().data?.workspace?.role === 'OWNER';
   const coverage = query.data;
   const assetCode = coverage?.liquidAssets.assetCode ?? null;
 
@@ -142,13 +143,11 @@ export function EmergencyFundCard() {
       {empty ? (
         <div className={styles.empty}>
           <p>{t('goals.emergencyFund.empty')}</p>
-          <a
-            className="secondary-action"
-            href="/accounts"
-            onClick={(event) => handleClientNavigation(event, '/accounts')}
-          >
-            {t('goals.emergencyFund.manageAccounts')}
-          </a>
+          {owner ? (
+            <button className="secondary-action" onClick={() => setDialog('policy')} type="button">
+              {t('goals.emergencyFund.chooseAccounts')}
+            </button>
+          ) : null}
         </div>
       ) : (
         <>

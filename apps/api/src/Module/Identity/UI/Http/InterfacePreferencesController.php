@@ -33,7 +33,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final readonly class InterfacePreferencesController
 {
-    private const array FIELDS = ['includeUpcoming', 'dashboardPins', 'amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'version'];
+    private const array FIELDS = ['includeUpcoming', 'dashboardPins', 'amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'showEmergencyFund', 'version'];
 
     public function __construct(private JsonRequestEnvelope $envelope)
     {
@@ -84,6 +84,7 @@ final readonly class InterfacePreferencesController
             $payload->boolean('amountsHidden'),
             $payload->boolean('showEmptyTransferAccounts'),
             self::columns($payload->raw('performanceColumns')),
+            $payload->boolean('showEmergencyFund'),
             $payload->integer('version'),
         );
     }
@@ -112,6 +113,7 @@ final readonly class InterfacePreferencesController
             'amountsHidden' => $view->amountsHidden,
             'showEmptyTransferAccounts' => $view->showEmptyTransferAccounts,
             'performanceColumns' => (object) $view->performanceColumns->byAccount,
+            'showEmergencyFund' => $view->showEmergencyFund,
             'version' => $view->version,
         ]);
     }

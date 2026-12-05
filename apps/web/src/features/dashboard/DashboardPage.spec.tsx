@@ -196,7 +196,12 @@ const defaultPins = [
 
 function renderDashboard(
   report: object = monthlyReport(),
-  preferences: object = { includeUpcoming: true, dashboardPins: defaultPins, version: 0 },
+  preferences: object = {
+    includeUpcoming: true,
+    dashboardPins: defaultPins,
+    showEmergencyFund: true,
+    version: 0,
+  },
 ) {
   api.readMonthlyProjection.mockImplementation(() => success(report));
   api.readInterfacePreferences.mockImplementation(() => success(preferences));
@@ -241,6 +246,19 @@ describe('DashboardPage', () => {
     expect(clock.parentElement).toBe(title.parentElement);
     expect(clock.getAttribute('title')).toBe('Valorisation la plus ancienne : 14 jours');
     expect(screen.queryByText('Valorisation la plus ancienne : 14 jours')).toBeNull();
+  });
+
+  it('leaves the emergency fund out, without any request, when the setting is off', async () => {
+    renderDashboard(monthlyReport(), {
+      includeUpcoming: true,
+      dashboardPins: defaultPins,
+      showEmergencyFund: false,
+      version: 1,
+    });
+
+    await waitFor(() => expect(screen.queryByTestId('emergency-fund-skeleton')).toBeNull());
+    expect(screen.queryByRole('heading', { name: 'Fonds d’urgence' })).toBeNull();
+    expect(api.readEmergencyFundCoverage).not.toHaveBeenCalled();
   });
 
   it('shows the emergency fund card after the metric cards, with its policy action', async () => {
