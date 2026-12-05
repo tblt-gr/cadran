@@ -51,6 +51,28 @@ describe('smoothPath', () => {
     expect(path.includes('L') && !path.includes('C')).toBe(false);
   });
 
+  it('never runs backwards in time between unevenly spaced dates', () => {
+    const path = smoothPath([
+      { index: 0, x: 0, y: 10 },
+      { index: 1, x: 280, y: 30 },
+      { index: 2, x: 290, y: 20 },
+      { index: 3, x: 300, y: 40 },
+    ]);
+    const segments = path.split('C').slice(1);
+    let start = 0;
+    for (const segment of segments) {
+      const xs = segment
+        .trim()
+        .split(' ')
+        .map((pair) => Number(pair.split(',')[0]));
+      for (const x of xs) {
+        expect(x).toBeGreaterThanOrEqual(start);
+        expect(x).toBeLessThanOrEqual(xs[2]);
+      }
+      start = xs[2];
+    }
+  });
+
   it('draws nothing, a move, or a line for shorter runs', () => {
     expect(smoothPath([])).toBe('');
     expect(smoothPath([{ index: 0, x: 10, y: 20 }])).toBe('M10,20');

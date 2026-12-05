@@ -6,7 +6,7 @@ import curve from '@/components/ui/charts/curve-chart/CurveChart.module.css';
 import {
   datePosition,
   plotRuns,
-  stepAfterPath,
+  smoothPath,
   type PlotPoint,
 } from '@/components/ui/charts/curve-chart/plotGeometry';
 import {
@@ -46,8 +46,8 @@ interface MultiLineChartProps {
 }
 
 /**
- * Several step-after lines on one shared scale, with one cursor over the dates. A sibling of
- * CurveChart: same plot frame, axes, guide and tooltip, one line per series and no area.
+ * Several lines on one shared scale, with one cursor over the dates. A sibling of CurveChart: same
+ * plot frame, axes, guide, tooltip and smoothed line shape, one line per series and no area.
  */
 export function MultiLineChart({
   label,
@@ -140,18 +140,14 @@ export function MultiLineChart({
               data-series={line.key}
               key={line.key}
             >
-              {runs.map((run) => {
-                const last = run[run.length - 1];
-                const next = line.values[last.index + 1];
-                return (
-                  <path
-                    className={styles.line}
-                    d={stepAfterPath(run, next === null ? xAt(last.index + 1) : undefined)}
-                    key={`line-${run[0].index}`}
-                    stroke={line.color}
-                  />
-                );
-              })}
+              {runs.map((run) => (
+                <path
+                  className={styles.line}
+                  d={smoothPath(run)}
+                  key={`line-${run[0].index}`}
+                  stroke={line.color}
+                />
+              ))}
               {runs
                 .filter((run) => run.length === 1)
                 .map((run) => (

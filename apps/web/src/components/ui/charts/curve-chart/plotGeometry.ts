@@ -109,7 +109,8 @@ export function plotRuns(
 
 /**
  * Catmull-Rom spline as cubic Bézier commands. Coordinates only - never a
- * published figure.
+ * published figure. Control points stay within their segment's x range, so unevenly
+ * spaced dates cannot make the line loop back in time.
  */
 export function smoothPath(run: readonly PlotPoint[]): string {
   if (run.length === 0) {
@@ -131,9 +132,9 @@ export function smoothPath(run: readonly PlotPoint[]): string {
     const current = run[index];
     const next = run[index + 1];
     const after = run[index + 2] ?? next;
-    const control1x = current.x + (next.x - previous.x) / 6;
+    const control1x = Math.min(current.x + (next.x - previous.x) / 6, next.x);
     const control1y = current.y + (next.y - previous.y) / 6;
-    const control2x = next.x - (after.x - current.x) / 6;
+    const control2x = Math.max(next.x - (after.x - current.x) / 6, current.x);
     const control2y = next.y - (after.y - current.y) / 6;
     parts.push(`C${control1x},${control1y} ${control2x},${control2y} ${next.x},${next.y}`);
   }
