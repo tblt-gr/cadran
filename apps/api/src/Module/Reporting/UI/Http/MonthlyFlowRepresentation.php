@@ -47,7 +47,7 @@ final class MonthlyFlowRepresentation
     }
 
     /** @return array<string, mixed> */
-    private static function node(MonthlyFlowNode $node, TranslatorInterface $translator): array
+    public static function node(MonthlyFlowNode $node, TranslatorInterface $translator): array
     {
         $label = match ($node->role) {
             MonthlyFlowNode::ROLE_CATEGORY => (string) $node->label,
@@ -66,7 +66,7 @@ final class MonthlyFlowRepresentation
     }
 
     /** @return array{value: ?string, assetCode: ?string, reason: ?string} */
-    private static function metric(MonthlyMetricView $metric): array
+    public static function metric(MonthlyMetricView $metric): array
     {
         return ['value' => $metric->value, 'assetCode' => $metric->assetCode, 'reason' => $metric->reason];
     }

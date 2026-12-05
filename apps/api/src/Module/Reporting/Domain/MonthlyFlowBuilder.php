@@ -8,9 +8,9 @@ use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\ExactDecimal;
 
 /**
- * Builds the month's money flow: income categories, a central total, then the expense tree level by
- * level and the savings or the draw on savings. Every amount is rolled up here, exactly, so the
- * width of a node is always the sum of its outgoing flows.
+ * Builds the money flow of a month or of a period: income categories, a central total, then the
+ * expense tree level by level and the savings or the draw on savings. Every amount is rolled up
+ * here, exactly, so the width of a node is always the sum of its outgoing flows.
  */
 final class MonthlyFlowBuilder
 {
@@ -20,24 +20,44 @@ final class MonthlyFlowBuilder
     public const int MERGE_PERCENT = 2;
 
     /**
+     * `$averagedOver` draws the monthly average over that many months. The nodes, their order and
+     * the merge are decided on the sums, so both views show the same diagram; each booked amount is
+     * then divided (scale 24, HALF_UP) and rolled up again, and the savings or the draw on savings
+     * is the difference of the averaged figures, which carries the rounding residual.
+     *
      * @param list<MonthlyFlowCategory> $income   a null or non-positive amount draws nothing
      * @param list<MonthlyFlowCategory> $expenses net of refunds; a negative amount flows back as a refund source
      */
-    public static function build(array $income, array $expenses): MonthlyFlowGraph
+    public static function build(array $income, array $expenses, ?int $averagedOver = null): MonthlyFlowGraph
     {
+        if (null !== $averagedOver && $averagedOver < 1) {
+            throw new \InvalidArgumentException('An average needs at least one month.');
+        }
         $incomeRoots = self::forest($income, 'i');
-        $incomeTotal = ExactDecimal::sum(...array_map(static fn (MonthlyFlowTreeNode $node): DecimalValue => $node->rolled, $incomeRoots));
+        $incomeTotal = self::rolled($incomeRoots);
         $expenseRoots = self::fold(self::forest($expenses, 'e'), $incomeTotal, 'root');
-        $spent = ExactDecimal::sum(...array_map(static fn (MonthlyFlowTreeNode $node): DecimalValue => $node->rolled, $expenseRoots));
         $refunds = array_values(array_filter($expenses, static fn (MonthlyFlowCategory $category): bool => $category->direct?->isNegative() ?? false));
+        $refunded = array_map(static function (MonthlyFlowCategory $category): DecimalValue {
+            assert(null !== $category->direct);
+
+            return $category->direct;
+        }, $refunds);
         // Net expenses, exactly as the ledger rows add up: a net refund lowers them.
-        $expenseTotal = $spent;
-        foreach ($refunds as $refund) {
-            assert(null !== $refund->direct);
-            $expenseTotal = ExactDecimal::add($expenseTotal, $refund->direct);
+        $expenseTotal = ExactDecimal::add(self::rolled($expenseRoots), ExactDecimal::sum(...$refunded));
+        $periodIncome = null;
+        $periodExpenses = null;
+        $periodRefunded = [];
+        if (null !== $averagedOver) {
+            $months = DecimalValue::fromString((string) $averagedOver);
+            [$periodIncome, $periodExpenses, $periodRefunded] = [$incomeTotal, $expenseTotal, $refunded];
+            $incomeRoots = array_map(static fn (MonthlyFlowTreeNode $node): MonthlyFlowTreeNode => $node->averaged($months), $incomeRoots);
+            $expenseRoots = array_map(static fn (MonthlyFlowTreeNode $node): MonthlyFlowTreeNode => $node->averaged($months), $expenseRoots);
+            $refunded = array_map(static fn (DecimalValue $amount): DecimalValue => ExactDecimal::divide($amount, $months), $refunded);
+            $incomeTotal = self::rolled($incomeRoots);
+            $expenseTotal = ExactDecimal::add(self::rolled($expenseRoots), ExactDecimal::sum(...$refunded));
         }
         if ([] === $incomeRoots && [] === $expenseRoots && [] === $refunds) {
-            return new MonthlyFlowGraph([], [], [], $incomeTotal, $expenseTotal);
+            return new MonthlyFlowGraph([], [], [], $incomeTotal, $expenseTotal, $periodIncome, $periodExpenses);
         }
 
         $incomeDepth = max([1, ...array_map(static fn (MonthlyFlowTreeNode $node): int => $node->depth(), $incomeRoots)]);
@@ -50,26 +70,32 @@ final class MonthlyFlowBuilder
         foreach ($expenseRoots as $root) {
             self::emitExpense($root, 1, $incomeDepth, 'total', $nodes, $links, $merged);
         }
-        foreach ($refunds as $refund) {
-            assert(null !== $refund->direct);
+        foreach ($refunds as $index => $refund) {
             $id = 'e:'.$refund->id.':refund';
             $nodes[] = new MonthlyFlowNode($id, $incomeDepth - 1, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_REFUND, $refund->label, $refund->color, $refund->id);
-            $links[] = new MonthlyFlowLink($id, 'total', ExactDecimal::negate($refund->direct));
+            $links[] = new MonthlyFlowLink($id, 'total', ExactDecimal::negate($refunded[$index]), isset($periodRefunded[$index]) ? ExactDecimal::negate($periodRefunded[$index]) : null);
         }
 
         $balance = ExactDecimal::subtract($incomeTotal, $expenseTotal);
+        $periodBalance = isset($periodIncome, $periodExpenses) ? ExactDecimal::subtract($periodIncome, $periodExpenses) : null;
         if ($balance->isNegative()) {
             $nodes[] = new MonthlyFlowNode('deficit', $incomeDepth - 1, MonthlyFlowNode::KIND_DEFICIT, MonthlyFlowNode::ROLE_DEFICIT, null, null, null);
-            $links[] = new MonthlyFlowLink('deficit', 'total', ExactDecimal::negate($balance));
+            $links[] = new MonthlyFlowLink('deficit', 'total', ExactDecimal::negate($balance), null === $periodBalance ? null : ExactDecimal::negate($periodBalance));
         } elseif (!ExactDecimal::isZero($balance)) {
             $nodes[] = new MonthlyFlowNode('savings', $incomeDepth + 1, MonthlyFlowNode::KIND_SAVINGS, MonthlyFlowNode::ROLE_SAVINGS, null, null, null);
-            $links[] = new MonthlyFlowLink('total', 'savings', $balance);
+            $links[] = new MonthlyFlowLink('total', 'savings', $balance, $periodBalance);
         }
         if (count($nodes) > self::MAX_NODES) {
-            throw new MonthlyFlowTooLarge('The monthly flow exceeds its node bound.');
+            throw new MonthlyFlowTooLarge('The money flow exceeds its node bound.');
         }
 
-        return new MonthlyFlowGraph($nodes, $links, $merged, $incomeTotal, $expenseTotal);
+        return new MonthlyFlowGraph($nodes, $links, $merged, $incomeTotal, $expenseTotal, $periodIncome, $periodExpenses);
+    }
+
+    /** @param list<MonthlyFlowTreeNode> $nodes */
+    private static function rolled(array $nodes): DecimalValue
+    {
+        return ExactDecimal::sum(...array_map(static fn (MonthlyFlowTreeNode $node): DecimalValue => $node->rolled, $nodes));
     }
 
     /**
@@ -123,7 +149,7 @@ final class MonthlyFlowBuilder
             return null;
         }
         if ($depth > self::MAX_EXPENSE_LEVELS) {
-            throw new MonthlyFlowTooLarge('The monthly flow exceeds its depth bound.');
+            throw new MonthlyFlowTooLarge('The money flow exceeds its depth bound.');
         }
 
         return new MonthlyFlowTreeNode($prefix.':'.$category->id, $category->label, $category->color, $category->id, $direct, $rolled, self::ordered($nodes));
@@ -200,10 +226,10 @@ final class MonthlyFlowBuilder
     {
         $column = $incomeDepth - $depth;
         $nodes[] = new MonthlyFlowNode($node->id, $column, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_CATEGORY, $node->label, $node->color, $node->categoryId);
-        $links[] = new MonthlyFlowLink($node->id, $target, $node->rolled);
+        $links[] = new MonthlyFlowLink($node->id, $target, $node->rolled, $node->periodRolled);
         if ($node->hasDirectNode()) {
             $nodes[] = new MonthlyFlowNode($node->id.':direct', $column - 1, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_DIRECT, $node->label, $node->color, $node->categoryId);
-            $links[] = new MonthlyFlowLink($node->id.':direct', $node->id, $node->direct);
+            $links[] = new MonthlyFlowLink($node->id.':direct', $node->id, $node->direct, $node->periodDirect);
         }
         foreach ($node->children as $child) {
             self::emitIncome($child, $depth + 1, $incomeDepth, $node->id, $nodes, $links);
@@ -220,11 +246,11 @@ final class MonthlyFlowBuilder
         $column = $incomeDepth + $level;
         $role = $node->isOthers() ? MonthlyFlowNode::ROLE_OTHERS : MonthlyFlowNode::ROLE_CATEGORY;
         $nodes[] = new MonthlyFlowNode($node->id, $column, MonthlyFlowNode::KIND_EXPENSE, $role, $node->label, $node->color, $node->categoryId);
-        $links[] = new MonthlyFlowLink($source, $node->id, $node->rolled);
+        $links[] = new MonthlyFlowLink($source, $node->id, $node->rolled, $node->periodRolled);
         array_push($merged, ...$node->folded);
         if ($node->hasDirectNode()) {
             $nodes[] = new MonthlyFlowNode($node->id.':direct', $column + 1, MonthlyFlowNode::KIND_EXPENSE, MonthlyFlowNode::ROLE_DIRECT, $node->label, $node->color, $node->categoryId);
-            $links[] = new MonthlyFlowLink($node->id, $node->id.':direct', $node->direct);
+            $links[] = new MonthlyFlowLink($node->id, $node->id.':direct', $node->direct, $node->periodDirect);
         }
         foreach ($node->children as $child) {
             self::emitExpense($child, $level + 1, $incomeDepth, $node->id, $nodes, $links, $merged);

@@ -10,10 +10,12 @@ import { annualReport } from '@/features/reports/annual/annualFixtures';
 import { goalEvaluation, goalPeriod } from '@/features/goals/goal-mark/goalEvaluationFixtures';
 import { multiYearReport } from './multiYearFixtures';
 import { BudgetYearPage } from '@/features/budget/year/BudgetYearPage';
+import { emptyPeriodFlow } from '@/features/reports/period-flow/periodFlowFixtures';
 
 const api = vi.hoisted(() => ({
   listGoalEvaluations: vi.fn(),
   readAnnualReport: vi.fn(),
+  readReportFlows: vi.fn(),
   readMultiYearReport: vi.fn(),
   readMonthlyBounds: vi.fn(),
   readAnnualReportPreferences: vi.fn(),
@@ -62,6 +64,10 @@ beforeEach(() => {
   );
   api.readMultiYearReport.mockResolvedValue(ok(multiYearReport));
   // The annual reports carry the same column set as the multi-year report, as they do for real.
+  api.readReportFlows.mockResolvedValue({
+    data: emptyPeriodFlow,
+    response: { ok: true, status: 200 },
+  });
   api.readAnnualReport.mockResolvedValue(
     ok({ ...annualReport, columns: multiYearReport.columns as typeof annualReport.columns }),
   );
@@ -383,10 +389,11 @@ describe('MultiYearReportPage', () => {
     const overview = screen.getByRole('region', { name: 'Vue d’ensemble 2024-2026' });
     expect(within(overview).getAllByText(/principales catégories de dépenses/i)).toHaveLength(1);
     expect(screen.queryByRole('region', { name: /^Rapport 20/ })).toBeNull();
-    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(2));
+    // The two chart tables, then the one of the money flow card.
+    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(3));
     const alternatives = [...document.querySelectorAll('details table')];
     expect(alternatives.map((table) => table.querySelectorAll('tbody tr').length)).toEqual([
-      36, 36,
+      36, 36, 0,
     ]);
     expect(api.readAnnualReport).toHaveBeenCalledWith(
       expect.objectContaining({ path: { year: 2024 } }),
@@ -428,7 +435,8 @@ describe('MultiYearReportPage', () => {
     await screen.findByRole('table', { name: /rapport détaillé/i });
 
     await screen.findByRole('table', { name: /rapport détaillé 2024-2026/i });
-    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(2));
+    // The two chart tables, then the one of the money flow card.
+    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(3));
 
     const netWorth = [...document.querySelectorAll('details table')][1]!;
     const labels = [...netWorth.querySelectorAll('tbody th')].map((cell) => cell.textContent);
@@ -464,7 +472,9 @@ describe('MultiYearReportPage', () => {
     await screen.findByTestId('detailed-reports-skeleton');
 
     expect(screen.getByRole('group', { name: /type de rapport/i })).toBeTruthy();
-    expect((await screen.findAllByRole('status')).length).toBe(1);
+    // The money flow card says its own state; the report skeleton is announced once.
+    await screen.findByText('Aucune donnée comptabilisée pour cette synthèse.');
+    expect(screen.getAllByText(/chargement/i)).toHaveLength(1);
     expect(screen.getByTestId('detailed-reports-skeleton').getAttribute('aria-busy')).toBe('true');
   });
 
@@ -608,5 +618,21 @@ describe('MultiYearReportPage', () => {
       expect(year2026Card.textContent).toMatch(/8 mois clôturés, 1 en direct/i);
       expect(year2025Card.textContent).not.toMatch(/v1/);
     });
+  });
+
+  it('shows the money flow card of the selected years', async () => {
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Flux de la période' })).toBeTruthy();
+    await waitFor(() =>
+      expect(api.readReportFlows).toHaveBeenCalledWith(
+        expect.objectContaining({
+          query: expect.objectContaining({
+            from: `${multiYearReport.from}-01`,
+            to: `${multiYearReport.to}-12`,
+          }),
+        }),
+      ),
+    );
   });
 });

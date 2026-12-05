@@ -19,6 +19,9 @@ final readonly class MonthlyFlowGraph
         public array $merged,
         public DecimalValue $income,
         public DecimalValue $expenses,
+        /** The sums over the period when the figures are monthly averages, null otherwise. */
+        public ?DecimalValue $periodIncome = null,
+        public ?DecimalValue $periodExpenses = null,
     ) {
     }
 }

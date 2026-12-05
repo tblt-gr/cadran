@@ -683,6 +683,36 @@
     "upcomingNote": {
       "included": "Les opérations à venir planifiées sont comptées comme comptabilisées à leur date.",
       "excluded": "Les opérations à venir planifiées ne sont jamais comptées."
+    },
+    "flow": {
+      "yearTitle": "Flux de l’année",
+      "periodTitle": "Flux de la période",
+      "mode": "Vue du flux",
+      "total": "Total",
+      "monthlyAverage": "Moyenne mensuelle",
+      "subtitle": {
+        "TOTAL": "Total, de {{from}} à {{to}}",
+        "MONTHLY_AVERAGE": "Moyenne mensuelle, de {{from}} à {{to}}"
+      },
+      "counted": {
+        "TOTAL_one": "Total sur {{count}} mois.",
+        "TOTAL_other": "Total sur {{count}} mois.",
+        "MONTHLY_AVERAGE_one": "Moyenne sur {{count}} mois.",
+        "MONTHLY_AVERAGE_other": "Moyenne sur {{count}} mois."
+      },
+      "notCounted": "Non comptés : {{months}}.",
+      "range": "{{from}} à {{to}}",
+      "excluded": {
+        "PROVISIONAL": "{{months}} (mois en cours)",
+        "FUTURE": "{{months}} (à venir)",
+        "NO_DATA": "{{months}} (sans données)"
+      },
+      "chart": "Flux des revenus vers les dépenses et l’épargne de la période",
+      "list": "Flux de la période par catégorie",
+      "tableCaption": "Chaque flux de la période, de sa source à sa cible",
+      "loading": "Chargement du flux de la période…",
+      "error": "Le flux de la période n’a pas pu être chargé.",
+      "mixedPolicies": "La période mêle plusieurs versions de la politique d’indicateurs : aucun flux n’est calculé."
     }
   },
   "states": {
@@ -5187,7 +5217,10 @@
         "source": "Source",
         "target": "Cible",
         "amount": "Montant",
-        "share": "Part des revenus"
+        "share": "Part des revenus",
+        "withPeriodAmount": "{{description}}, total sur la période {{total}}",
+        "average": "Moyenne mensuelle",
+        "periodAmount": "Total sur la période"
       },
       "expenseDonut": {
         "title": "Répartition des dépenses",

@@ -683,6 +683,36 @@
     "upcomingNote": {
       "included": "Planned upcoming transactions are counted as posted on their date.",
       "excluded": "Planned upcoming transactions are never counted."
+    },
+    "flow": {
+      "yearTitle": "Money flow of the year",
+      "periodTitle": "Money flow of the period",
+      "mode": "Flow view",
+      "total": "Total",
+      "monthlyAverage": "Monthly average",
+      "subtitle": {
+        "TOTAL": "Total, from {{from}} to {{to}}",
+        "MONTHLY_AVERAGE": "Monthly average, from {{from}} to {{to}}"
+      },
+      "counted": {
+        "TOTAL_one": "Total over {{count}} month.",
+        "TOTAL_other": "Total over {{count}} months.",
+        "MONTHLY_AVERAGE_one": "Average over {{count}} month.",
+        "MONTHLY_AVERAGE_other": "Average over {{count}} months."
+      },
+      "notCounted": "Not counted: {{months}}.",
+      "range": "{{from}} to {{to}}",
+      "excluded": {
+        "PROVISIONAL": "{{months}} (running month)",
+        "FUTURE": "{{months}} (upcoming)",
+        "NO_DATA": "{{months}} (no data)"
+      },
+      "chart": "Flow of income to the expenses and savings of the period",
+      "list": "Money flow of the period by category",
+      "tableCaption": "Every flow of the period, from its source to its target",
+      "loading": "Loading the money flow of the period…",
+      "error": "The money flow of the period could not be loaded.",
+      "mixedPolicies": "The period mixes several metric policy versions: no flow is computed."
     }
   },
   "states": {
@@ -5187,7 +5217,10 @@
         "source": "Source",
         "target": "Target",
         "amount": "Amount",
-        "share": "Share of income"
+        "share": "Share of income",
+        "withPeriodAmount": "{{description}}, period total {{total}}",
+        "average": "Monthly average",
+        "periodAmount": "Period total"
       },
       "expenseDonut": {
         "title": "Spending breakdown",

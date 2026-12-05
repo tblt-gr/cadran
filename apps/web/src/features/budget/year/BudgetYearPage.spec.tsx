@@ -5,11 +5,13 @@ import '@/i18n';
 import { annualPreferences, annualReport } from '@/features/reports/annual/annualFixtures';
 import { multiYearReport } from '@/features/reports/multi-year/multiYearFixtures';
 import { BudgetYearPage } from './BudgetYearPage';
+import { emptyPeriodFlow } from '@/features/reports/period-flow/periodFlowFixtures';
 
 const api = vi.hoisted(() => ({
   listGoalEvaluations: vi.fn(),
   listGoals: vi.fn(),
   readAnnualReport: vi.fn(),
+  readReportFlows: vi.fn(),
   readMultiYearReport: vi.fn(),
   readMonthlyBounds: vi.fn(),
   readAnnualReportPreferences: vi.fn(),
@@ -42,6 +44,10 @@ function renderPage(search = '') {
 beforeEach(() => {
   api.listGoals.mockResolvedValue(ok({ items: [] }));
   api.listGoalEvaluations.mockResolvedValue(ok({ months: [], years: [] }));
+  api.readReportFlows.mockResolvedValue({
+    data: emptyPeriodFlow,
+    response: { ok: true, status: 200 },
+  });
   api.readAnnualReport.mockResolvedValue(ok(annualReport));
   api.readMultiYearReport.mockResolvedValue(ok(multiYearReport));
   api.readMonthlyBounds.mockResolvedValue(

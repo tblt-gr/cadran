@@ -34,7 +34,12 @@ const MONTHLY = [
   'monthly-recap',
   'monthly-report',
 ] as const;
-const YEARLY = ['annual-report', 'annual-report-explanation', 'multi-year-report'] as const;
+const YEARLY = [
+  'annual-report',
+  'annual-report-explanation',
+  'multi-year-report',
+  'period-flow',
+] as const;
 const PORTFOLIO = [
   'holdings',
   'instrument-holding',

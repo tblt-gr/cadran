@@ -67,6 +67,8 @@
   --chart-series-6: #66c3c9;
   --chart-series-7: #b5c46a;
   --chart-series-8: #d19a7a;
+  /* Content kept on screen while its replacement loads. */
+  --busy-opacity: 0.6;
   /* A group tile is a tint of its colour over the plate, never a full flood of it. */
   --chart-tile-fill-opacity: 0.12;
   --chart-slice-fill-opacity: 0.5;

@@ -12,6 +12,12 @@ api:
     invalid_monthly_ledger_query:
       title: 'Requête de registre mensuel invalide'
       detail: 'Vérifiez le mois, l’axe, la ligne et le curseur demandés.'
+    invalid_period_flow_query:
+      title: 'Requête de flux de période invalide'
+      detail: 'Vérifiez les mois, le mode, les mois incomplets et l’axe demandés.'
+    period_flow_scope_too_large:
+      title: 'Flux de période trop volumineux'
+      detail: 'La période dépasse les limites de lecture autorisées.'
     monthly_ledger_row_not_found:
       title: 'Ligne de registre introuvable'
       detail: "Cette catégorie ou ce compte n'existe pas dans cet espace de travail."

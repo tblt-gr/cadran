@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Module\Reporting\Domain;
 
 use App\Module\Foundation\Domain\DecimalValue;
+use App\Module\Foundation\Domain\ExactDecimal;
 use App\Module\Reporting\Domain\MonthlyFlowBuilder;
 use App\Module\Reporting\Domain\MonthlyFlowCategory;
 use App\Module\Reporting\Domain\MonthlyFlowGraph;
@@ -97,6 +98,69 @@ final class MonthlyFlowBuilderTest extends TestCase
         self::assertNull(self::node($graph, 'e:others:root')->categoryId);
     }
 
+    public function testAveragingDividesEveryFlowKeepsTheTotalAndBalancesToTheLastDecimal(): void
+    {
+        $graph = MonthlyFlowBuilder::build(
+            [self::cat('salary', null, '12000')],
+            [self::cat('home', null, '600'), self::cat('rent', 'home', '6000'), self::cat('food', null, '1000'), self::cat('travel', null, '-120')],
+            12,
+        );
+
+        self::assertSame('1000.000000000000000000000000', self::linkAmount($graph, 'i:salary', 'total'));
+        self::assertSame('12000', self::linkTotal($graph, 'i:salary', 'total'));
+        self::assertSame('50.000000000000000000000000', self::linkAmount($graph, 'e:home', 'e:home:direct'));
+        self::assertSame('500.000000000000000000000000', self::linkAmount($graph, 'e:home', 'e:rent'));
+        self::assertSame('550.000000000000000000000000', self::linkAmount($graph, 'total', 'e:home'));
+        self::assertSame('6600', self::linkTotal($graph, 'total', 'e:home'));
+        self::assertSame('83.333333333333333333333333', self::linkAmount($graph, 'total', 'e:food'));
+        self::assertSame('10.000000000000000000000000', self::linkAmount($graph, 'e:travel:refund', 'total'));
+        self::assertSame('120', self::linkTotal($graph, 'e:travel:refund', 'total'));
+        // Savings = averaged income - averaged expenses, so it carries the residual of the divisions.
+        self::assertSame('376.666666666666666666666667', self::linkAmount($graph, 'total', 'savings'));
+        self::assertSame('4520', self::linkTotal($graph, 'total', 'savings'));
+        self::assertSame('1000.000000000000000000000000', $graph->income->toString());
+        self::assertSame('623.333333333333333333333333', $graph->expenses->toString());
+        self::assertSame('12000', $graph->periodIncome?->toString());
+        self::assertSame('7480', $graph->periodExpenses?->toString());
+    }
+
+    public function testAverageKeepsTheNodesOfTheTotalViewAndEveryNodeEqualsItsFlows(): void
+    {
+        $income = [self::cat('salary', null, '1000')];
+        // `a` and `b` are folded; `edge` sits exactly on the threshold and must stay out in both modes.
+        $expenses = [self::cat('home', null, '0'), self::cat('x', 'home', '100'), self::cat('y', 'home', '100'), self::cat('z', 'home', '100'), self::cat('a', null, '10'), self::cat('b', null, '10'), self::cat('edge', null, '20')];
+        $total = MonthlyFlowBuilder::build($income, $expenses);
+        $average = MonthlyFlowBuilder::build($income, $expenses, 7);
+
+        self::assertSame(self::columns($total), self::columns($average));
+        self::assertNull($total->periodIncome);
+        self::assertNull($total->links[0]->periodTotal);
+        self::assertSame(
+            ExactDecimal::sum(...array_map(static fn (string $id): DecimalValue => self::amountOf($average, 'e:home', 'e:'.$id), ['x', 'y', 'z']))->toString(),
+            self::linkAmount($average, 'total', 'e:home'),
+        );
+        self::assertSame(
+            ExactDecimal::sum(...array_map(static fn ($merged): DecimalValue => $merged->amount, $average->merged))->toString(),
+            self::linkAmount($average, 'total', 'e:others:root'),
+        );
+        self::assertSame(['10', '10'], array_map(static fn ($merged): ?string => $merged->periodTotal?->toString(), $average->merged));
+        $out = ExactDecimal::sum(...array_map(
+            static fn (string $target): DecimalValue => self::amountOf($average, 'total', $target),
+            ['e:home', 'e:edge', 'e:others:root', 'savings'],
+        ));
+        self::assertSame(0, $out->compareTo(self::amountOf($average, 'i:salary', 'total')));
+    }
+
+    public function testAveragedDeficitIsTheShortfallOfTheAveragedFigures(): void
+    {
+        $graph = MonthlyFlowBuilder::build([self::cat('salary', null, '100')], [self::cat('food', null, '250')], 3);
+
+        self::assertSame('50.000000000000000000000000', self::linkAmount($graph, 'deficit', 'total'));
+        self::assertSame('150', self::linkTotal($graph, 'deficit', 'total'));
+        $this->expectException(\InvalidArgumentException::class);
+        MonthlyFlowBuilder::build([], [], 0);
+    }
+
     public function testMoreThanEightLevelsIsRefused(): void
     {
         $categories = [];
@@ -127,6 +191,21 @@ final class MonthlyFlowBuilderTest extends TestCase
         foreach ($graph->links as $link) {
             if ($link->source === $source && $link->target === $target) {
                 return $link->amount->toString();
+            }
+        }
+        self::fail(sprintf('No link %s -> %s.', $source, $target));
+    }
+
+    private static function amountOf(MonthlyFlowGraph $graph, string $source, string $target): DecimalValue
+    {
+        return DecimalValue::fromString(self::linkAmount($graph, $source, $target));
+    }
+
+    private static function linkTotal(MonthlyFlowGraph $graph, string $source, string $target): ?string
+    {
+        foreach ($graph->links as $link) {
+            if ($link->source === $source && $link->target === $target) {
+                return $link->periodTotal?->toString();
             }
         }
         self::fail(sprintf('No link %s -> %s.', $source, $target));

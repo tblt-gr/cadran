@@ -29,7 +29,7 @@ export function sankeyGeometry(
   model: FlowModel,
   nodes: readonly FlowDrawNode[],
   reference: string,
-  describeLink: (source: string, target: string, amount: string) => string,
+  describeLink: (link: FlowModel['links'][number]) => string,
 ): { nodes: FlowDrawNode[]; links: FlowDrawLink[] } {
   const index = new Map(nodes.map((node, position) => [node.id, position]));
   const links: FlowDrawLink[] = [];
@@ -41,7 +41,7 @@ export function sankeyGeometry(
       source,
       target,
       value: Math.max(decimalRatioForGeometry(link.amount, reference), MIN_GEOMETRY),
-      description: describeLink(link.source, link.target, link.amount),
+      description: describeLink(link),
     });
   }
 
