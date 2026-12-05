@@ -1,6 +1,7 @@
 import { createClient, createConfig } from '@cadran/api-client/client-factory';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureApiClient } from '@/features/auth/configureApiClient';
+import { setLanguage } from '@/i18n';
 
 function clearCookies() {
   for (const pair of document.cookie.split(';')) {
@@ -62,6 +63,19 @@ describe('configureApiClient', () => {
 
     expect(sent().url).toBe(`${window.location.origin}/api/v1/thing`);
     expect(sent().credentials).toBe('include');
+  });
+
+  it('asks the server for the texts of the active language', async () => {
+    const { client, sent } = setup();
+
+    await client.get({ url: '/api/v1/thing' });
+    expect(sent().headers.get('Accept-Language')).toBe('fr');
+
+    await setLanguage('en');
+    await client.get({ url: '/api/v1/thing' });
+    expect(sent().headers.get('Accept-Language')).toBe('en');
+    await setLanguage('fr');
+    window.localStorage.clear();
   });
 
   it('stops adding the header once ejected', async () => {

@@ -48,6 +48,8 @@ final class RecurrenceControllerTest extends WebTestCase
     {
         WorkspaceFixture::requireDatabase();
         $this->client = self::createClient();
+        // BrowserKit asks for English by default; this suite reads the French texts.
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
         $connection = self::getContainer()->get(Connection::class);
         self::assertInstanceOf(Connection::class, $connection);
         $this->connection = $connection;

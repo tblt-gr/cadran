@@ -8,6 +8,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Added
 
+- Choose French or English in the interface settings: the language is kept with the workspace, and error
+  messages and money flow labels from the server follow it.
 - Choose a light, dark or system theme and a main color in the interface settings.
 - A new Emergency fund tab in Accounts shows the fund, its policy form chooses the accounts that back it, and an interface setting hides it from the dashboard.
 - The annual and multi-year reports draw the money flow of the period, as a total or as a monthly average.

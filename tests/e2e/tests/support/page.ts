@@ -58,3 +58,16 @@ export async function clickPageAction(page: Page, name: string): Promise<void> {
   await menuButton.click();
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
+
+/**
+ * Shows this page in `language` without changing the shared demo workspace: the mirror the first
+ * paint reads, and the stored preference the application applies over it. Call
+ * `page.unrouteAll({ behavior: 'ignoreErrors' })` before closing a context early.
+ */
+export async function readInLanguage(page: Page, language: string): Promise<void> {
+  await page.addInitScript((value) => localStorage.setItem('cadran.language', value), language);
+  await page.route('**/api/v1/interface-preferences', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), language } });
+  });
+}

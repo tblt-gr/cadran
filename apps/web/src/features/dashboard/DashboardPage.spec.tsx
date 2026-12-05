@@ -202,6 +202,7 @@ function renderDashboard(
     showEmergencyFund: true,
     theme: 'dark',
     accent: 'platine',
+    language: 'fr',
     version: 0,
   },
 ) {

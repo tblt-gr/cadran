@@ -32,6 +32,8 @@ final class MonthlyFlowControllerTest extends WebTestCase
     {
         WorkspaceFixture::requireDatabase();
         $this->client = self::createClient();
+        // BrowserKit asks for English by default; this suite reads the French texts.
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
         $connection = self::getContainer()->get(Connection::class);
         self::assertInstanceOf(Connection::class, $connection);
         $this->connection = $connection;
@@ -130,6 +132,12 @@ final class MonthlyFlowControllerTest extends WebTestCase
         self::assertFalse($flow['includesUpcoming']);
         $refunded = self::rows($flow, 'nodes');
         self::assertContains('Transport (remboursement)', array_column($refunded, 'label'));
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'en');
+        $english = array_column(self::rows($this->read('/api/v1/reports/monthly/flows?month=2026-09'), 'nodes'), 'label');
+        self::assertContains('Transport (refund)', $english);
+        self::assertContains('Income', $english);
+        self::assertContains('Savings', $english);
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
 
         $essential = $this->read('/api/v1/reports/monthly/flows?month=2026-09&axis=ESSENTIAL');
         self::assertSame('300.00', self::fields(self::fields($essential['total'])['expenses'])['value']);

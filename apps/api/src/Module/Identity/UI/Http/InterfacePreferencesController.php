@@ -19,6 +19,7 @@ use App\Module\Identity\Domain\Accent;
 use App\Module\Identity\Domain\DashboardPins;
 use App\Module\Identity\Domain\InvalidDashboardPins;
 use App\Module\Identity\Domain\InvalidPerformanceColumns;
+use App\Module\Identity\Domain\Language;
 use App\Module\Identity\Domain\PerformanceColumns;
 use App\Module\Identity\Domain\Theme;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -35,7 +36,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final readonly class InterfacePreferencesController
 {
-    private const array FIELDS = ['includeUpcoming', 'dashboardPins', 'amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'showEmergencyFund', 'theme', 'accent', 'version'];
+    private const array FIELDS = ['includeUpcoming', 'dashboardPins', 'amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'showEmergencyFund', 'theme', 'accent', 'language', 'version'];
 
     public function __construct(private JsonRequestEnvelope $envelope)
     {
@@ -89,6 +90,7 @@ final readonly class InterfacePreferencesController
             $payload->boolean('showEmergencyFund'),
             Theme::tryFrom($payload->string('theme')) ?? throw new MalformedPayload('theme is dark, light or system.'),
             Accent::tryFrom($payload->string('accent')) ?? throw new MalformedPayload('accent is one of the proposed colours.'),
+            Language::tryFrom($payload->string('language')) ?? throw new MalformedPayload('language is fr or en.'),
             $payload->integer('version'),
         );
     }
@@ -120,6 +122,7 @@ final readonly class InterfacePreferencesController
             'showEmergencyFund' => $view->showEmergencyFund,
             'theme' => $view->theme->value,
             'accent' => $view->accent->value,
+            'language' => $view->language->value,
             'version' => $view->version,
         ]);
     }

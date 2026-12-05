@@ -14,7 +14,6 @@ test('display choices edited in the settings are the ones the reports read', asy
     'Rapports',
     'Budget mensuel',
     'Portefeuille',
-    'Langue',
     'À propos',
   ]);
   const reports = page.getByRole('region', { name: 'Rapports' });

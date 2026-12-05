@@ -52,6 +52,7 @@ final readonly class SaveInterfacePreferences
                 $input->showEmergencyFund,
                 $input->theme,
                 $input->accent,
+                $input->language,
                 $this->calendar->now(),
             );
             if (!$this->preferences->save($saved, $input->version)) {
@@ -80,6 +81,7 @@ final readonly class SaveInterfacePreferences
             'showEmergencyFund' => $preferences->showEmergencyFund,
             'theme' => $preferences->theme->value,
             'accent' => $preferences->accent->value,
+            'language' => $preferences->language->value,
             'performanceColumnSets' => count($preferences->performanceColumns->byAccount),
             ...$preferences->dashboardPins->auditSlots(),
         ];

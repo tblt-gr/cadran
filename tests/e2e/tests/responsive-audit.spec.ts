@@ -1,7 +1,7 @@
 import { appendFileSync } from 'node:fs';
 import { auditLayout, expectFormActionLayout, type AuditFinding } from './support/audit';
 
-import { settled } from './support/page';
+import { readInLanguage, settled } from './support/page';
 import { openMovementEditModal } from './support/edit-movement';
 import { auditAccessibility } from './support/a11y';
 import { auditedModals, auditedRoutes, openCatalogModal } from './support/catalog';
@@ -105,6 +105,27 @@ test.describe('responsive audit', () => {
   }
 });
 
+/** English labels run longer than French ones: every route once more, at the narrowest width. */
+test.describe('responsive audit in English', () => {
+  const phone = WIDTHS[2];
+
+  for (const { id, route } of auditedRoutes('layout')) {
+    test(`${id}@${phone.width} en`, async ({ browser }) => {
+      const path = route(fixtures);
+      await withViewport(browser, phone, async (page) => {
+        await readInLanguage(page, 'en');
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await settled(page);
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+        expect(await auditLayout(page, true)).toEqual([]);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+      });
+    });
+  }
+});
+
 /**
  * The accounts overview now carries the investment rows and the net worth pie: with a portfolio
  * account in the demo ledger, the pie card is present and the page never scrolls sideways.
@@ -201,7 +222,7 @@ test.describe('portfolio operation type filter', () => {
   ];
   for (const { language, filters, types, to, longest, all } of languages) {
     test(`reads on one line and fills the row in ${language}`, async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem('cadran.language', value), language);
+      await readInLanguage(page, language);
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(`${fixtures.portfolio}?tab=operations`);
       await settled(page);

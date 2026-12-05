@@ -27,6 +27,7 @@ final readonly class InterfacePreferences
         public bool $showEmergencyFund,
         public Theme $theme,
         public Accent $accent,
+        public Language $language,
         public int $version,
         public ?\DateTimeImmutable $updatedAt = null,
     ) {
@@ -37,7 +38,7 @@ final readonly class InterfacePreferences
 
     public static function unsaved(WorkspaceScope $workspace): self
     {
-        return new self($workspace, true, DashboardPins::defaults(), false, false, PerformanceColumns::none(), true, Theme::Dark, Accent::Platine, self::UNSAVED_VERSION);
+        return new self($workspace, true, DashboardPins::defaults(), false, false, PerformanceColumns::none(), true, Theme::Dark, Accent::Platine, Language::French, self::UNSAVED_VERSION);
     }
 
     public function saved(
@@ -49,8 +50,9 @@ final readonly class InterfacePreferences
         bool $showEmergencyFund,
         Theme $theme,
         Accent $accent,
+        Language $language,
         \DateTimeImmutable $at,
     ): self {
-        return new self($this->workspace, $includeUpcoming, $dashboardPins, $amountsHidden, $showEmptyTransferAccounts, $performanceColumns, $showEmergencyFund, $theme, $accent, $this->version + 1, $at);
+        return new self($this->workspace, $includeUpcoming, $dashboardPins, $amountsHidden, $showEmptyTransferAccounts, $performanceColumns, $showEmergencyFund, $theme, $accent, $language, $this->version + 1, $at);
     }
 }

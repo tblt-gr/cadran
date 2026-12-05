@@ -167,6 +167,11 @@ export async function invalidatePortfolioReads(
   ]);
 }
 
+/** The language changed: these reads carry labels the server wrote in the former one. */
+export function invalidateServerTextReads(client: QueryClient): Promise<void> {
+  return invalidateFamilies(client, ['monthly-flow', 'period-flow']);
+}
+
 /** The "include upcoming" preference changed. */
 export function invalidateUpcomingReads(client: QueryClient): Promise<void> {
   return invalidateFamilies(client, UPCOMING_FAMILIES);

@@ -34,6 +34,7 @@ const defaults: InterfacePreferences = {
   showEmergencyFund: true,
   theme: 'dark',
   accent: 'platine',
+  language: 'fr',
   performanceColumns: {},
   version: 0,
 };
@@ -84,15 +85,7 @@ function isChecked() {
   ).checked;
 }
 
-const SECTIONS = [
-  'Général',
-  'Synthèse',
-  'Rapports',
-  'Budget mensuel',
-  'Portefeuille',
-  'Langue',
-  'À propos',
-];
+const SECTIONS = ['Général', 'Synthèse', 'Rapports', 'Budget mensuel', 'Portefeuille', 'À propos'];
 const headings = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
 
 beforeEach(() => {
@@ -222,7 +215,7 @@ describe('InterfaceSettingsPage', () => {
     await waitFor(() => expect(isChecked()).toBe(true));
   });
 
-  it('renders the four sections in order, before the language and about cards', async () => {
+  it('renders the four sections in order, before the about card', async () => {
     api.readInterfacePreferences.mockReturnValue(ok(defaults));
     renderPage();
     await loadedCheckbox();
@@ -287,6 +280,7 @@ describe('InterfaceSettingsPage', () => {
       'Politique d’indicateurs',
       'Profil',
     ]);
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Langue' }).disabled).toBe(true);
     expect(api.readInterfacePreferences).not.toHaveBeenCalled();
   });
   it('hides the emergency fund from the dashboard through the shared write', async () => {

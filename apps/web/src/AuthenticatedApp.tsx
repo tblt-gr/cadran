@@ -22,6 +22,7 @@ import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import { useStoredAmountPrivacy } from '@/features/settings/interface/amount-privacy/useAmountsHidden';
 import { useStoredAppearance } from '@/features/settings/interface/appearance/useStoredAppearance';
+import { useStoredLanguage } from '@/features/settings/interface/language/useStoredLanguage';
 import { useImportLocalChoices } from '@/features/local-choices-import/useImportLocalChoices';
 import { getRouteTitleKey } from '@/lib/navigation';
 import { normalizePath } from '@/lib/routeTable';
@@ -42,6 +43,7 @@ export function AuthenticatedApp() {
   useAmountPrivacy();
   useStoredAmountPrivacy();
   useStoredAppearance();
+  useStoredLanguage();
   useImportLocalChoices();
   const [path, setPath] = useState(() => normalizePath(window.location.pathname));
   const [isNavigating, startTransition] = useTransition();

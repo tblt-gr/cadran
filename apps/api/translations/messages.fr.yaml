@@ -26,7 +26,7 @@ api:
       detail: 'Le registre dépasse les limites de lecture autorisées.'
     invalid_interface_preferences:
       title: 'Préférences d’interface invalides'
-      detail: 'Transmettez exactement « includeUpcoming » (booléen), « dashboardPins » (au plus neuf cartes uniques : indicateur de flux ou identifiant d’objectif) et « version » (entier positif ou nul).'
+      detail: 'Transmettez exactement « includeUpcoming » (booléen), « dashboardPins » (au plus neuf cartes uniques : indicateur de flux ou identifiant d’objectif), « language » (« fr » ou « en ») et « version » (entier positif ou nul).'
     interface_preferences_conflict:
       title: 'Conflit de préférences d’interface'
       detail: 'Les préférences ont changé depuis leur lecture. Rechargez-les avant de réenregistrer.'

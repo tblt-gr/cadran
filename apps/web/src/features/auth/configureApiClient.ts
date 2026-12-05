@@ -1,4 +1,5 @@
 import type { client as apiClient } from '@cadran/api-client/client';
+import i18n from '@/i18n';
 
 const CSRF_COOKIE = 'csrf_token';
 
@@ -28,6 +29,8 @@ export function configureApiClient(client: typeof apiClient): () => void {
 
   const intercept = (request: Request): Request => {
     request.headers.set('X-CSRF-TOKEN', csrfToken());
+    // The server only uses it to pick the text of a problem or of a label it builds.
+    request.headers.set('Accept-Language', i18n.language);
 
     return request;
   };
