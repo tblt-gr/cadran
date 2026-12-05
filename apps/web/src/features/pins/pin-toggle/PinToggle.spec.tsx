@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { goalPin, indicatorPin, PINNABLE_INDICATORS } from '@/features/pins/dashboardPins';
-import { PinToggle } from './PinToggle';
+import { PinToggle, PinTogglePlaceholder } from './PinToggle';
 
 const api = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -50,6 +50,18 @@ describe('PinToggle', () => {
     expect(pinned.getAttribute('aria-pressed')).toBe('true');
     const free = screen.getByRole('button', { name: 'Épingler sur la Synthèse : Objectif' });
     expect(free.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('is drawn as a ghost toggle, loaded or still loading', async () => {
+    setup(defaults);
+    render(<PinTogglePlaceholder />);
+
+    const loaded = await screen.findByRole('button', { name: /Retirer de la Synthèse/ });
+    const placeholder = screen.getByRole('button', { name: 'Épingler sur la Synthèse' });
+    for (const button of [loaded, placeholder]) {
+      expect(button.classList.contains('icon-ghost')).toBe(true);
+      expect(button.classList.contains('icon-button')).toBe(false);
+    }
   });
 
   it('saves at once with the stored version, appending a new card last', async () => {

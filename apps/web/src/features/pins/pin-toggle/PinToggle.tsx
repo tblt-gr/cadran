@@ -30,7 +30,7 @@ export function PinToggle({ label, pin }: { label: string; pin: DashboardPin }) 
         aria-describedby={full ? reasonId : undefined}
         aria-label={name}
         aria-pressed={pinned}
-        className={`icon-button ${styles.toggle}`}
+        className={`icon-ghost ${styles.toggle}`}
         disabled={busy || full}
         onClick={() => write(pinned ? withoutPin(pins, pin) : [...pins, pin])}
         title={full ? t('dashboard.pins.full') : name}
@@ -54,7 +54,7 @@ export function PinTogglePlaceholder() {
     <button
       aria-label={t('dashboard.pins.pinPlain')}
       aria-pressed={false}
-      className={`icon-button ${styles.toggle}`}
+      className={`icon-ghost ${styles.toggle}`}
       disabled
       type="button"
     >

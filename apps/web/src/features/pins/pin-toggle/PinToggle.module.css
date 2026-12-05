@@ -1,10 +1,9 @@
-/* Small glyph that adds no height to its row; the coarse-pointer minimum of .icon-button stays. */
+/* Small glyph that adds no height to its row; the coarse-pointer minimum of .icon-ghost stays. */
 button.toggle {
   flex: none;
   width: var(--icon-size);
   min-height: var(--icon-size);
   height: var(--icon-size);
-  border-color: var(--color-transparent);
   vertical-align: middle;
 }
 
