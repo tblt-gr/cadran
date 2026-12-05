@@ -1,0 +1,91 @@
+type: object
+additionalProperties: false
+required:
+  - month
+  - periodStart
+  - periodEnd
+  - axis
+  - state
+  - quality
+  - pendingCount
+  - includesUpcoming
+  - upcomingCount
+  - total
+  - nodes
+  - links
+  - mergedCategories
+properties:
+  month:
+    type: string
+    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+  periodStart:
+    type: string
+    format: date
+  periodEnd:
+    type: string
+    format: date
+  axis:
+    type:
+      - string
+      - 'null'
+    enum:
+      - DISCRETIONARY
+      - ESSENTIAL
+      - FIXED
+      - PERSONAL
+      - PROFESSIONAL
+      - VARIABLE
+      - null
+  state:
+    type: string
+    enum:
+      - COMPLETE
+      - EMPTY
+      - PENDING
+  quality:
+    type: string
+    enum:
+      - CURRENT
+      - MISSING
+  pendingCount:
+    type: integer
+    minimum: 0
+    maximum: 500
+  includesUpcoming:
+    type: boolean
+  upcomingCount:
+    type: integer
+    minimum: 0
+  total:
+    type: object
+    additionalProperties: false
+    description: >-
+      The figures of the flow. They equal the ledger totals of the same request.
+      The balance is income minus expenses, negative for a draw on savings.
+    required:
+      - income
+      - expenses
+      - balance
+    properties:
+      income:
+        $ref: ./MonthlyLedgerMetric.yaml
+      expenses:
+        $ref: ./MonthlyLedgerMetric.yaml
+      balance:
+        $ref: ./MonthlyLedgerMetric.yaml
+  nodes:
+    type: array
+    maxItems: 500
+    items:
+      $ref: ./MonthlyFlowNode.yaml
+  links:
+    type: array
+    maxItems: 500
+    items:
+      $ref: ./MonthlyFlowLink.yaml
+  mergedCategories:
+    type: array
+    maxItems: 500
+    description: The categories folded into an "Autres" node, listed by the table alternative.
+    items:
+      $ref: ./MonthlyFlowMergedCategory.yaml

@@ -1,0 +1,166 @@
+import type { MonthlyFlow } from '@cadran/api-client';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import i18n from 'i18next';
+import { useState } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
+import '@/i18n';
+import { AMOUNT_MASK, setAmountsHidden } from '@/lib/amountPrivacy';
+import { sankeyGeometry } from './flowDrawing';
+import { buildFlowModel } from './flowModel';
+import { describeLink, drawNodes, type FlowContext } from './flowPresentation';
+import { FlowSankeyChart } from './FlowSankeyChart';
+
+const ID_HOME = '11111111-1111-4111-8111-111111111111';
+const metric = (value: string) => ({ value, assetCode: 'EUR', reason: null });
+const node = (
+  id: string,
+  columnIndex: number,
+  kind: MonthlyFlow['nodes'][number]['kind'],
+  label: string,
+  categoryId: string | null = null,
+  color: string | null = null,
+) => ({ id, columnIndex, kind, label, categoryId, color });
+
+const flow = {
+  total: { income: metric('1000.00'), expenses: metric('400.00'), balance: metric('600.00') },
+  nodes: [
+    node('i:salary', 0, 'INCOME', 'Salaire'),
+    node('total', 1, 'TOTAL', 'Revenus'),
+    node('e:home', 2, 'EXPENSE', 'Logement', ID_HOME, '#aa5500'),
+    node('e:rent', 3, 'EXPENSE', 'Loyer'),
+    node('savings', 2, 'SAVINGS', 'Épargne'),
+  ],
+  links: [
+    { source: 'i:salary', target: 'total', amount: '1000.00' },
+    { source: 'total', target: 'e:home', amount: '400.00' },
+    { source: 'e:home', target: 'e:rent', amount: '400.00' },
+    { source: 'total', target: 'savings', amount: '600.00' },
+  ],
+} as unknown as MonthlyFlow;
+
+const context = (): FlowContext => ({
+  assetCode: 'EUR',
+  axis: null,
+  language: 'fr',
+  period: { from: '2026-10-01', to: '2026-10-31' },
+  t: i18n.t,
+});
+
+function geometry(toggled: ReadonlySet<string>) {
+  const model = buildFlowModel(flow, toggled);
+
+  return sankeyGeometry(
+    model,
+    drawNodes(model, context()),
+    '1000.00',
+    describeLink(flow, context()),
+  );
+}
+
+/** The chart wired to its expansion state, as the card wires it. */
+function Harness() {
+  // The application renders again on a masking toggle; the harness subscribes in its place.
+  useAmountPrivacy();
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
+  const drawing = geometry(toggled);
+
+  return (
+    <FlowSankeyChart
+      columns={4}
+      height={320}
+      links={drawing.links}
+      nodes={drawing.nodes}
+      onToggle={(id) => setToggled((current) => new Set(current.has(id) ? [] : [id]))}
+      showTransactions={(label) => `Transactions ${label}`}
+      target={24}
+      title="Flux"
+      width={900}
+    />
+  );
+}
+
+const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ');
+
+afterEach(() => {
+  cleanup();
+  setAmountsHidden(false);
+});
+
+describe('sankey input', () => {
+  it('indexes the links on the nodes, scales widths and describes each with its share', () => {
+    const drawing = geometry(new Set());
+    const index = (id: string) => drawing.nodes.findIndex((entry) => entry.id === id);
+
+    expect(drawing.links).toHaveLength(flow.links.length);
+    const home = drawing.links.find((link) => link.target === index('e:home'))!;
+    expect(home.source).toBe(index('total'));
+    expect(home.value).toBeCloseTo(0.4);
+    expect(plain(home.description)).toBe('Revenus vers Logement : 400,00 €, 40,00 % des revenus');
+    expect(drawing.nodes[index('savings')]!.color).toBe('var(--positive)');
+    expect(drawing.nodes[index('e:home')]!.color).toBe('#AA5500');
+    expect(drawing.nodes[index('e:home')]!.href).toContain('includeDescendants');
+  });
+});
+
+describe('FlowSankeyChart', () => {
+  it('shows the exact amount and share of a focused node or link, then hides them', async () => {
+    render(<Harness />);
+    const button = await screen.findByRole('button', { name: /^Logement/ });
+
+    fireEvent.focus(button);
+    expect(plain(screen.getByRole('tooltip', { hidden: true }).textContent)).toBe(
+      'Logement : 400,00 €, 40,00 % des revenus',
+    );
+    fireEvent.blur(button);
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+
+    const link = screen.getByRole('img', { name: /^Revenus vers Épargne/ });
+    expect(link.getAttribute('tabindex')).toBe('0');
+    fireEvent.focus(link);
+    expect(plain(screen.getByRole('tooltip', { hidden: true }).textContent)).toContain('60,00 %');
+  });
+
+  it('masks an open tooltip and the node names as soon as amounts are hidden', async () => {
+    render(<Harness />);
+    const button = await screen.findByRole('button', { name: /^Logement/ });
+    fireEvent.focus(button);
+
+    act(() => setAmountsHidden(true));
+
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+    expect(tooltip.textContent).toContain(AMOUNT_MASK);
+    expect(tooltip.textContent).not.toContain('400');
+    expect(screen.getByRole('button', { name: /^Logement/ }).getAttribute('aria-label')).toContain(
+      AMOUNT_MASK,
+    );
+  });
+
+  it('links a category to its transactions and names every node that is not a control', async () => {
+    render(<Harness />);
+
+    const anchor = await screen.findByRole('link', { name: 'Transactions Logement' });
+    expect(anchor.getAttribute('href')).toContain(ID_HOME);
+    expect(screen.getByRole('img', { name: /^Épargne/ }).getAttribute('tabindex')).toBe('0');
+  });
+
+  it('collapses and expands with Enter and keeps focus on the pressed node', async () => {
+    render(<Harness />);
+    const button = await screen.findByRole('button', { name: /^Logement/ });
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Loyer')).toBeTruthy();
+
+    button.focus();
+    fireEvent.keyDown(button, { key: 'Enter' });
+
+    await waitFor(() => expect(screen.queryByText('Loyer')).toBeNull());
+    await waitFor(() => {
+      const pressed = screen.getByRole('button', { name: /^Logement/ });
+      expect(pressed.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(pressed);
+    });
+
+    fireEvent.keyDown(document.activeElement!, { key: ' ' });
+    expect(await screen.findByText('Loyer')).toBeTruthy();
+  });
+});

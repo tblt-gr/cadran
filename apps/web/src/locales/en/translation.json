@@ -5131,6 +5131,27 @@
         "expense": "Total spending",
         "account": "Net total of transfers"
       },
+      "flow": {
+        "title": "Monthly flow",
+        "description": "Where the month’s income went, category by category, down to savings.",
+        "chart": "Flow of the month’s income to expenses and savings",
+        "list": "Monthly flow by category",
+        "loading": "Loading the monthly flow…",
+        "error": "The monthly flow could not be loaded.",
+        "mixedAssets": "Some amounts use different assets: no flow is calculated.",
+        "expand": "Expand {{label}}",
+        "collapse": "Collapse {{label}}",
+        "nodeDescription": "{{label}}: {{amount}}, {{share}} of income",
+        "nodeDescriptionNoShare": "{{label}}: {{amount}}",
+        "linkDescription": "{{source}} to {{target}}: {{amount}}, {{share}} of income",
+        "linkDescriptionNoShare": "{{source}} to {{target}}: {{amount}}",
+        "tableTitle": "Flows",
+        "tableCaption": "Every flow of the month, from its source to its target",
+        "source": "Source",
+        "target": "Target",
+        "amount": "Amount",
+        "share": "Share of income"
+      },
       "expenseDonut": {
         "title": "Spending breakdown",
         "description": "Spending for the month by budget category, net of refunds.",

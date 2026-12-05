@@ -1,0 +1,4 @@
+.plot {
+  min-width: 0;
+  min-height: var(--chart-plot-height);
+}

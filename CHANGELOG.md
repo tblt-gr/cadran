@@ -9,6 +9,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 ### Added
 
 - Choose which monthly flow indicators and goals appear as cards on the dashboard summary, pin them from the flows summary or the goals panel, and reorder them in the interface settings.
+- The monthly budget shows a Sankey diagram of the month's money flow, from income through the category tree to savings, with a table and a phone list.
 - Chart the value of each investment account or instrument over time on the Investments page, with a
   legend of current values and gains and a table alternative, replacing the two position tables.
 

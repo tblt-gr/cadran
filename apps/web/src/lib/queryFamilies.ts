@@ -43,6 +43,7 @@ export const QUERY_FAMILIES = [
   'monthly-bounds',
   'monthly-budget-movement',
   'monthly-budget-movement-account',
+  'monthly-flow',
   'monthly-kpi-explanation',
   'monthly-ledger',
   'monthly-ledger-movements',
@@ -95,6 +96,7 @@ export type QueryFamily = (typeof QUERY_FAMILIES)[number];
 /** Every read family whose key carries `includeUpcoming`, or whose figures follow that setting. */
 export const UPCOMING_FAMILIES = [
   'goal-evaluations',
+  'monthly-flow',
   'monthly-kpi-explanation',
   'monthly-ledger',
   'monthly-ledger-movements',
@@ -115,6 +117,7 @@ export const ACCOUNT_FAMILIES = [
 ] as const satisfies readonly QueryFamily[];
 
 export const MONTHLY_REPORT_FAMILIES = [
+  'monthly-flow',
   'monthly-kpi-explanation',
   'monthly-ledger',
   'monthly-ledger-movements',

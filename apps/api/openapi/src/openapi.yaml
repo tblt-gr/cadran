@@ -171,6 +171,8 @@ paths:
     $ref: paths/api_v1_reports_monthly.yaml
   /api/v1/reports/monthly/bounds:
     $ref: paths/api_v1_reports_monthly_bounds.yaml
+  /api/v1/reports/monthly/flows:
+    $ref: paths/api_v1_reports_monthly_flows.yaml
   /api/v1/reports/monthly/ledger:
     $ref: paths/api_v1_reports_monthly_ledger.yaml
   /api/v1/reports/monthly/ledger/{kind}/{id}/movements:
@@ -902,6 +904,14 @@ components:
       $ref: components/schemas/MonthlyKpiSourceTransaction.yaml
     MonthlyAccountValue:
       $ref: components/schemas/MonthlyAccountValue.yaml
+    MonthlyFlow:
+      $ref: components/schemas/MonthlyFlow.yaml
+    MonthlyFlowNode:
+      $ref: components/schemas/MonthlyFlowNode.yaml
+    MonthlyFlowLink:
+      $ref: components/schemas/MonthlyFlowLink.yaml
+    MonthlyFlowMergedCategory:
+      $ref: components/schemas/MonthlyFlowMergedCategory.yaml
     MonthlyLedgerMetric:
       $ref: components/schemas/MonthlyLedgerMetric.yaml
     MonthlyLedgerCategoryRow:

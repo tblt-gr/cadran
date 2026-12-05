@@ -1,0 +1,102 @@
+.list {
+  display: grid;
+  min-width: 0;
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding-block: var(--spacing-2);
+  border-bottom: var(--border-width-thin) solid var(--border-subtle);
+  column-gap: var(--spacing-3);
+  row-gap: var(--spacing-1);
+}
+
+.row > :last-child {
+  grid-column: 1 / -1;
+}
+
+.row[data-level='1'] {
+  padding-inline-start: var(--spacing-4);
+}
+
+.row[data-level='2'] {
+  padding-inline-start: var(--spacing-8);
+}
+
+.row[data-level='3'],
+.row[data-level='4'],
+.row[data-level='5'],
+.row[data-level='6'],
+.row[data-level='7'] {
+  padding-inline-start: var(--spacing-12);
+}
+
+.name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.label {
+  display: inline-flex;
+  min-width: var(--control-height-compact);
+  min-height: var(--control-height-compact);
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.label:hover,
+a.label:focus-visible {
+  text-decoration: underline;
+}
+
+.toggle {
+  min-width: var(--control-height-compact);
+  min-height: var(--control-height-compact);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface-1);
+  color: var(--text-secondary);
+  font-family: var(--font-family-mono);
+}
+
+.share,
+.amount {
+  color: var(--text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-meta);
+  white-space: nowrap;
+}
+
+.amount {
+  color: var(--text-primary);
+}
+
+.labelSkeleton {
+  display: inline-block;
+  width: calc(var(--spacing-12) * 2);
+  height: var(--font-size-body);
+}
+
+.shareSkeleton {
+  display: inline-block;
+  width: var(--spacing-12);
+  height: var(--font-size-meta);
+}
+
+.amountSkeleton {
+  display: inline-block;
+  width: calc(var(--spacing-12) * 1.5);
+  height: var(--font-size-meta);
+}

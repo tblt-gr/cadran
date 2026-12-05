@@ -5131,6 +5131,27 @@
         "expense": "Total des dépenses",
         "account": "Total net des virements"
       },
+      "flow": {
+        "title": "Flux du mois",
+        "description": "Où sont passés les revenus du mois, catégorie par catégorie, jusqu’à l’épargne.",
+        "chart": "Flux des revenus vers les dépenses et l’épargne du mois",
+        "list": "Flux du mois par catégorie",
+        "loading": "Chargement du flux du mois…",
+        "error": "Le flux du mois n’a pas pu être chargé.",
+        "mixedAssets": "Des montants utilisent des actifs différents : aucun flux n’est calculé.",
+        "expand": "Développer {{label}}",
+        "collapse": "Réduire {{label}}",
+        "nodeDescription": "{{label}} : {{amount}}, {{share}} des revenus",
+        "nodeDescriptionNoShare": "{{label}} : {{amount}}",
+        "linkDescription": "{{source}} vers {{target}} : {{amount}}, {{share}} des revenus",
+        "linkDescriptionNoShare": "{{source}} vers {{target}} : {{amount}}",
+        "tableTitle": "Flux",
+        "tableCaption": "Chaque flux du mois, de sa source à sa cible",
+        "source": "Source",
+        "target": "Cible",
+        "amount": "Montant",
+        "share": "Part des revenus"
+      },
       "expenseDonut": {
         "title": "Répartition des dépenses",
         "description": "Dépenses du mois par catégorie du budget, remboursements déduits.",

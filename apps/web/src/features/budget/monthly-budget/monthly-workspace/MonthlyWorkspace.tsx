@@ -7,6 +7,7 @@ import { LedgerPanels } from '@/features/budget/monthly-budget/ledger-panels/Led
 import { LedgerPanelsPlaceholder } from '@/features/budget/monthly-budget/ledger-panel/LedgerPanelsPlaceholder';
 import { MonthlyRecap } from '@/features/budget/monthly-budget/monthly-recap/MonthlyRecap';
 import { ExpenseDonut } from '@/features/budget/monthly-budget/expense-donut/ExpenseDonut';
+import { MonthlyFlowCard } from '@/features/budget/monthly-budget/money-flow/MonthlyFlowCard';
 import { UpcomingNotice } from '@/features/settings/interface/UpcomingNotice';
 import styles from './MonthlyWorkspace.module.css';
 
@@ -72,6 +73,7 @@ export function MonthlyWorkspace({
             />
           }
         />
+        <MonthlyFlowCard axis={axis} enabled={ledger !== null} month={month} />
       </section>
     </div>
   );

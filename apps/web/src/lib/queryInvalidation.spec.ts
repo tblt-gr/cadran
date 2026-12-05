@@ -27,6 +27,7 @@ function invalidated(client: QueryClient, accountId = ACCOUNT): QueryFamily[] {
 }
 
 const MONTHLY = [
+  'monthly-flow',
   'monthly-kpi-explanation',
   'monthly-ledger',
   'monthly-ledger-movements',
