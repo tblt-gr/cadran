@@ -200,6 +200,8 @@ function renderDashboard(
     includeUpcoming: true,
     dashboardPins: defaultPins,
     showEmergencyFund: true,
+    theme: 'dark',
+    accent: 'platine',
     version: 0,
   },
 ) {

@@ -85,7 +85,7 @@ final class GoalControllerTest extends WebTestCase
         $this->requestJson('POST', '/api/v1/goals', ['label' => 'Income', 'periodicity' => 'MONTHLY', 'metric' => 'TOTAL_INCOME', 'scope' => ['type' => 'WORKSPACE', 'ref' => null], 'startPeriod' => '2026-09', 'valueType' => 'AMOUNT', 'targetAmount' => ['value' => '2000.00', 'assetCode' => 'EUR']]);
         self::assertResponseStatusCodeSame(201);
         foreach ([[true, 0, '1500.00'], [false, 1, '1000.00'], [true, 2, '1500.00']] as [$include, $version, $expected]) {
-            $this->requestJson('PUT', '/api/v1/interface-preferences', ['includeUpcoming' => $include, 'dashboardPins' => [], 'amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => new \stdClass(), 'showEmergencyFund' => true, 'version' => $version]);
+            $this->requestJson('PUT', '/api/v1/interface-preferences', ['includeUpcoming' => $include, 'dashboardPins' => [], 'amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => new \stdClass(), 'showEmergencyFund' => true, 'theme' => 'dark', 'accent' => 'platine', 'version' => $version]);
             self::assertResponseIsSuccessful();
             $this->client->request('GET', '/api/v1/goals/evaluations?from=2026-09&to=2026-09&granularity=MONTH');
             self::assertResponseIsSuccessful();

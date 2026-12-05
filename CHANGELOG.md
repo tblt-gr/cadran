@@ -8,6 +8,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Added
 
+- Choose a light, dark or system theme and a main color in the interface settings.
 - A new Emergency fund tab in Accounts shows the fund, its policy form chooses the accounts that back it, and an interface setting hides it from the dashboard.
 - The annual and multi-year reports draw the money flow of the period, as a total or as a monthly average.
 - Edit the report columns, the goal marks and the monthly flows summary display from the interface settings, now organized in sections that load and fail on their own.

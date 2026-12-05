@@ -21,6 +21,7 @@ import { useMaterializeRecurrences } from '@/features/recurrences/useMaterialize
 import { useWorkspaceTimeZone } from '@/features/auth/useWorkspaceTimeZone';
 import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import { useStoredAmountPrivacy } from '@/features/settings/interface/amount-privacy/useAmountsHidden';
+import { useStoredAppearance } from '@/features/settings/interface/appearance/useStoredAppearance';
 import { useImportLocalChoices } from '@/features/local-choices-import/useImportLocalChoices';
 import { getRouteTitleKey } from '@/lib/navigation';
 import { normalizePath } from '@/lib/routeTable';
@@ -40,6 +41,7 @@ export function AuthenticatedApp() {
   // The value is unused: rendering again is what makes every formatter below read the new choice.
   useAmountPrivacy();
   useStoredAmountPrivacy();
+  useStoredAppearance();
   useImportLocalChoices();
   const [path, setPath] = useState(() => normalizePath(window.location.pathname));
   const [isNavigating, startTransition] = useTransition();

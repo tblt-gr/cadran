@@ -31,6 +31,8 @@ const preferences: InterfacePreferences = {
   amountsHidden: false,
   showEmptyTransferAccounts: false,
   showEmergencyFund: true,
+  theme: 'dark',
+  accent: 'platine',
   performanceColumns: { a: ['gain', 'taxes'] },
   version: 1,
 };

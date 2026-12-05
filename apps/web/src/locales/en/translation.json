@@ -3711,7 +3711,7 @@
       "sections": {
         "general": {
           "title": "General",
-          "description": "What the figures of the current month count."
+          "description": "The appearance and what the figures of the current month count."
         },
         "summary": {
           "title": "Summary"
@@ -3757,6 +3757,29 @@
       "emergencyFund": {
         "label": "Show the emergency fund on the dashboard",
         "help": "The Emergency fund tab of Accounts stays available."
+      },
+      "appearance": {
+        "theme": "Theme",
+        "themes": {
+          "dark": "Dark",
+          "light": "Light",
+          "system": "System"
+        },
+        "accent": "Main color",
+        "accents": {
+          "platine": "platinum",
+          "azur": "azure",
+          "indigo": "indigo",
+          "violet": "violet",
+          "orchidee": "orchid",
+          "cyan": "cyan"
+        },
+        "preview": "Color preview",
+        "sample": {
+          "button": "Button",
+          "tab": "Tab",
+          "focus": "Focus"
+        }
       }
     },
     "version": {

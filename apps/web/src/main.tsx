@@ -11,6 +11,7 @@ import { initI18n } from './i18n';
 import { preloadRoute } from './AuthenticatedApp.routes';
 import { configureApiClient } from './features/auth/configureApiClient';
 import { registerSessionExpiry } from './features/auth/sessionExpiry';
+import { initAppearance } from './lib/appearance';
 import { createQueryClient } from './lib/queryClient';
 import { registerServiceWorker } from './sw/register';
 import { clearStaleChunkFlag, recoverFromStaleChunk } from './lib/staleChunkRecovery';
@@ -18,6 +19,9 @@ import { clearStaleChunkFlag, recoverFromStaleChunk } from './lib/staleChunkReco
 // The dictionary is its own chunk, requested in parallel with the entry and awaited
 // before the first render so no label shows untranslated.
 const i18nReady = initI18n();
+
+// The head script painted the mirrored theme; this keeps following the system preference.
+initAppearance();
 
 // Request the chunk of the URL now, in parallel with the session probe, rather than
 // when the authenticated tree first renders it.

@@ -14,7 +14,7 @@ const manifest = JSON.parse(await readFile(path.join(distRoot, '.vite', 'manifes
 const paths = precachePaths({
   manifest,
   assetFiles: await listFiles('assets', 'assets/'),
-  staticFiles: [...(await listFiles('icons', 'icons/')), 'offline.html', 'offline.css'],
+  staticFiles: [...(await listFiles('icons', 'icons/')), 'offline.html', 'offline.css', 'theme.js'],
 });
 
 const contents = await Promise.all(

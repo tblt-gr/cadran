@@ -6,17 +6,17 @@ const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const stylesRoot = path.join(webRoot, 'src');
 const variablesPath = path.join(stylesRoot, 'styles', 'variables.css');
 
-async function collectCssFiles(directory) {
+async function collectFiles(directory, pattern) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = await Promise.all(
     entries.map(async (entry) => {
       const entryPath = path.join(directory, entry.name);
 
       if (entry.isDirectory()) {
-        return collectCssFiles(entryPath);
+        return collectFiles(entryPath, pattern);
       }
 
-      return entry.isFile() && entry.name.endsWith('.css') ? [entryPath] : [];
+      return entry.isFile() && pattern.test(entry.name) ? [entryPath] : [];
     }),
   );
 
@@ -42,7 +42,7 @@ const definedTokens = new Set(
 );
 const errors = [];
 
-for (const filePath of await collectCssFiles(stylesRoot)) {
+for (const filePath of await collectFiles(stylesRoot, /\.css$/)) {
   const source = await readFile(filePath, 'utf8');
   const relativePath = path.relative(webRoot, filePath);
 
@@ -98,6 +98,23 @@ if (!/:where\(\s*input:not\([^)]*\)[\s\S]*?textarea\s*\)\s*\{[^}]*border:/.test(
   errors.push(
     'src/styles/primitives.css: the zero-specificity base style for input, select and textarea is missing',
   );
+}
+
+// Colours written in scripts and markup. The exceptions are data or paint without a stylesheet: the
+// default colour of a user's group or category, and the theme-color of the installed-app bar.
+const colorLiteralAllowed = new Set([
+  'src/features/account-groups/group-color.ts',
+  'src/features/categories/category-color-picker/CategoryColorPicker.tsx',
+  'src/lib/appearance.ts',
+]);
+for (const filePath of await collectFiles(stylesRoot, /\.tsx?$/)) {
+  const relativePath = path.relative(webRoot, filePath).split(path.sep).join('/');
+  if (/\.spec\.|fixture/i.test(relativePath) || colorLiteralAllowed.has(relativePath)) continue;
+  const source = (await readFile(filePath, 'utf8')).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+
+  if (/['"`](?:#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})['"`]|(?:rgb|hsl)a?\()/i.test(source)) {
+    errors.push(`${relativePath}: literal colors must be declared in src/styles/variables.css`);
+  }
 }
 
 if (errors.length > 0) {

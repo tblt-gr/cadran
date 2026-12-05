@@ -32,6 +32,8 @@ const defaults: InterfacePreferences = {
   amountsHidden: false,
   showEmptyTransferAccounts: false,
   showEmergencyFund: true,
+  theme: 'dark',
+  accent: 'platine',
   performanceColumns: {},
   version: 0,
 };
@@ -306,5 +308,24 @@ describe('InterfaceSettingsPage', () => {
       ...defaults,
       showEmergencyFund: false,
     });
+  });
+  it('saves a theme and keeps the previous one when the save fails', async () => {
+    api.readInterfacePreferences.mockReturnValue(ok(defaults));
+    api.saveInterfacePreferences.mockReturnValue(failure(500));
+    renderPage();
+    await loadedCheckbox();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clair' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('La valeur précédente');
+    expect(api.saveInterfacePreferences.mock.calls[0]?.[0].body).toEqual({
+      ...defaults,
+      theme: 'light',
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Sombre' }).getAttribute('aria-pressed')).toBe(
+        'true',
+      ),
+    );
   });
 });

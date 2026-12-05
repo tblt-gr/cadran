@@ -33,7 +33,7 @@
   --bg-selected: #1c1c20;
   --bg-primary: #e4e6ea;
   --bg-primary-hover: #f4f5f7;
-  /* Platinum, the one accent: the primary action, the wealth curve, selection and focus. */
+  /* Platinum, the default accent: the primary action, the wealth curve, selection and focus. */
   --accent: #d7dbe1;
   --accent-strong: #eef0f4;
   --accent-soft: rgba(215, 219, 225, 0.1);
@@ -58,7 +58,7 @@
   --chart-allocation-3: #5a626f;
   --chart-allocation-4: #363c46;
   /* One hue per instrument line of the holdings history, cycled after eight. Muted, each at least
-     3:1 on the #0a0a0b field (checked by chartSeriesContrast.spec.ts). */
+     3:1 on the field and the plate (checked by themeContrast.spec.ts). */
   --chart-series-1: #6fa8dc;
   --chart-series-2: #e0a458;
   --chart-series-3: #7bc8a4;
@@ -74,6 +74,13 @@
   --chart-slice-fill-opacity: 0.5;
   --chart-slice-fill-opacity-active: 0.7;
   --focus: #d7dbe1;
+  /* The six main colours as the picker shows them, whichever one is applied. */
+  --swatch-platine: #d7dbe1;
+  --swatch-azur: #7fb0ff;
+  --swatch-indigo: #9aa5ff;
+  --swatch-violet: #b79cf5;
+  --swatch-orchidee: #dd9be6;
+  --swatch-cyan: #4fc1e0;
   --overlay-sheet: rgba(5, 5, 6, 0.72);
   /* One chevron for every native select, in the muted ink (#8b8b94). */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8b94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -228,6 +235,178 @@
   --duration-chart-draw: 560ms;
   --duration-skeleton-shimmer: 900ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The other main colours (SET-005, ADR 0046): each sets the same tokens, per theme. */
+:root[data-accent='azur'] {
+  --accent: #7fb0ff;
+  --accent-strong: #a9c8ff;
+  --accent-soft: rgba(127, 176, 255, 0.1);
+  --bg-primary: #7fb0ff;
+  --bg-primary-hover: #a9c8ff;
+  --text-on-primary: #0c0d10;
+  --focus: #7fb0ff;
+  --chart-allocation-1: #7fb0ff;
+}
+
+:root[data-accent='indigo'] {
+  --accent: #9aa5ff;
+  --accent-strong: #bcc4ff;
+  --accent-soft: rgba(154, 165, 255, 0.1);
+  --bg-primary: #9aa5ff;
+  --bg-primary-hover: #bcc4ff;
+  --text-on-primary: #0c0d10;
+  --focus: #9aa5ff;
+  --chart-allocation-1: #9aa5ff;
+}
+
+:root[data-accent='violet'] {
+  --accent: #b79cf5;
+  --accent-strong: #d0bcfa;
+  --accent-soft: rgba(183, 156, 245, 0.1);
+  --bg-primary: #b79cf5;
+  --bg-primary-hover: #d0bcfa;
+  --text-on-primary: #0c0d10;
+  --focus: #b79cf5;
+  --chart-allocation-1: #b79cf5;
+}
+
+:root[data-accent='orchidee'] {
+  --accent: #dd9be6;
+  --accent-strong: #eab9f0;
+  --accent-soft: rgba(221, 155, 230, 0.1);
+  --bg-primary: #dd9be6;
+  --bg-primary-hover: #eab9f0;
+  --text-on-primary: #0c0d10;
+  --focus: #dd9be6;
+  --chart-allocation-1: #dd9be6;
+}
+
+:root[data-accent='cyan'] {
+  --accent: #4fc1e0;
+  --accent-strong: #7fd6ec;
+  --accent-soft: rgba(79, 193, 224, 0.1);
+  --bg-primary: #4fc1e0;
+  --bg-primary-hover: #7fd6ec;
+  --text-on-primary: #0c0d10;
+  --focus: #4fc1e0;
+  --chart-allocation-1: #4fc1e0;
+}
+
+/* Light theme (SET-005): colours only. Platine is its default accent, like the dark :root. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-page: #f4f4f6;
+  /* Flat field: the warm light of the night register has no place on paper. */
+  --bg-ambient: none;
+  --bg-glass: rgba(0, 0, 0, 0.05);
+  --bg-surface-1: #ffffff;
+  --bg-surface-2: #f0f0f3;
+  --bg-surface-hover: #e9e9ed;
+  --bg-mobile-navigation: #ffffff;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --chart-grid: rgba(0, 0, 0, 0.09);
+  --chart-axis-text: #66666f;
+  --bg-selected: #e6e6ea;
+  --accent: #4b5563;
+  --accent-strong: #374151;
+  --accent-soft: rgba(75, 85, 99, 0.1);
+  --bg-primary: #4b5563;
+  --bg-primary-hover: #374151;
+  --text-on-primary: #ffffff;
+  --focus: #4b5563;
+  --chart-allocation-1: #4b5563;
+  --text-primary: #17171a;
+  --text-secondary: #52525b;
+  --text-muted: #63636c;
+  --text-pending: #5e5e67;
+  --positive: #0d7447;
+  --positive-soft: rgba(13, 116, 71, 0.1);
+  --negative: #b42323;
+  --negative-soft: rgba(180, 35, 35, 0.1);
+  --warning: #8a5200;
+  --warning-soft: rgba(138, 82, 0, 0.1);
+  --info: #2f4f8f;
+  --info-soft: rgba(47, 79, 143, 0.1);
+  --chart-allocation-2: #5b6270;
+  --chart-allocation-3: #747c8a;
+  --chart-allocation-4: #8c94a1;
+  --chart-series-1: #2f75b5;
+  --chart-series-2: #a5660f;
+  --chart-series-3: #24835c;
+  --chart-series-4: #8a4fbf;
+  --chart-series-5: #bd3f47;
+  --chart-series-6: #17808a;
+  --chart-series-7: #667515;
+  --chart-series-8: #96603c;
+  --swatch-platine: #4b5563;
+  --swatch-azur: #1d5fd1;
+  --swatch-indigo: #3f4bc4;
+  --swatch-violet: #6a40c9;
+  --swatch-orchidee: #a0309f;
+  --swatch-cyan: #0a6f8c;
+  --overlay-sheet: rgba(23, 23, 26, 0.4);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2363636c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --shadow-primary: 0 1px 1px rgba(0, 0, 0, 0.2);
+  --shadow-popover: 0 0.75rem 2rem rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-sheet: 0 1.5rem 4rem rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme='light'][data-accent='azur'] {
+  --accent: #1d5fd1;
+  --accent-strong: #1749a3;
+  --accent-soft: rgba(29, 95, 209, 0.1);
+  --bg-primary: #1d5fd1;
+  --bg-primary-hover: #1749a3;
+  --text-on-primary: #ffffff;
+  --focus: #1d5fd1;
+  --chart-allocation-1: #1d5fd1;
+}
+
+:root[data-theme='light'][data-accent='indigo'] {
+  --accent: #3f4bc4;
+  --accent-strong: #2f3a9c;
+  --accent-soft: rgba(63, 75, 196, 0.1);
+  --bg-primary: #3f4bc4;
+  --bg-primary-hover: #2f3a9c;
+  --text-on-primary: #ffffff;
+  --focus: #3f4bc4;
+  --chart-allocation-1: #3f4bc4;
+}
+
+:root[data-theme='light'][data-accent='violet'] {
+  --accent: #6a40c9;
+  --accent-strong: #52309e;
+  --accent-soft: rgba(106, 64, 201, 0.1);
+  --bg-primary: #6a40c9;
+  --bg-primary-hover: #52309e;
+  --text-on-primary: #ffffff;
+  --focus: #6a40c9;
+  --chart-allocation-1: #6a40c9;
+}
+
+:root[data-theme='light'][data-accent='orchidee'] {
+  --accent: #a0309f;
+  --accent-strong: #7d2580;
+  --accent-soft: rgba(160, 48, 159, 0.1);
+  --bg-primary: #a0309f;
+  --bg-primary-hover: #7d2580;
+  --text-on-primary: #ffffff;
+  --focus: #a0309f;
+  --chart-allocation-1: #a0309f;
+}
+
+:root[data-theme='light'][data-accent='cyan'] {
+  --accent: #0a6f8c;
+  --accent-strong: #07566d;
+  --accent-soft: rgba(10, 111, 140, 0.1);
+  --bg-primary: #0a6f8c;
+  --bg-primary-hover: #07566d;
+  --text-on-primary: #ffffff;
+  --focus: #0a6f8c;
+  --chart-allocation-1: #0a6f8c;
 }
 
 /* A coarse pointer needs 44 px targets (WCAG 2.5.5): the control density tokens grow, a mouse keeps

@@ -145,7 +145,7 @@ paths:
     get:
       operationId: readInterfacePreferences
       summary: Read the interface preferences of the calling workspace
-      description: 'With no stored row the response carries the defaults (`includeUpcoming` true, amounts shown, empty transfer accounts left out, every performance column) at version 0. The server never reads this setting itself: the web client reads it and passes `includeUpcoming` on the monthly reads, so those reads stay deterministic and cacheable by their parameters.'
+      description: 'With no stored row the response carries the defaults (`includeUpcoming` true, dark theme, platine accent, amounts shown, empty transfer accounts left out, every performance column) at version 0. The server never reads this setting itself: the web client reads it and passes `includeUpcoming` on the monthly reads, so those reads stay deterministic and cacheable by their parameters.'
       tags:
         - Profile
       security:
@@ -208,7 +208,7 @@ paths:
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
-          description: The body is not exactly the booleans `includeUpcoming`, `amountsHidden`, `showEmptyTransferAccounts` and `showEmergencyFund`, a `dashboardPins` list (at most eight entries, no duplicate, only the listed indicators and goal UUIDs), a `performanceColumns` object (at most 200 account UUIDs, each with at most 20 distinct column ids) and an integer `version`.
+          description: The body is not exactly the booleans `includeUpcoming`, `amountsHidden`, `showEmptyTransferAccounts` and `showEmergencyFund`, a `dashboardPins` list (at most eight entries, no duplicate, only the listed indicators and goal UUIDs), a `performanceColumns` object (at most 200 account UUIDs, each with at most 20 distinct column ids), a `theme` and an `accent` of their closed sets and an integer `version`.
           content:
             application/problem+json:
               schema:
@@ -18667,6 +18667,8 @@ components:
         - showEmptyTransferAccounts
         - performanceColumns
         - showEmergencyFund
+        - theme
+        - accent
         - version
       properties:
         includeUpcoming:
@@ -18685,6 +18687,23 @@ components:
         showEmergencyFund:
           description: Whether the dashboard shows the emergency fund card.
           type: boolean
+        theme:
+          description: Colour theme; `system` follows the device preference.
+          type: string
+          enum:
+            - dark
+            - light
+            - system
+        accent:
+          description: Main colour, from a closed palette.
+          type: string
+          enum:
+            - platine
+            - azur
+            - indigo
+            - violet
+            - orchidee
+            - cyan
         version:
           description: 0 when the workspace never saved a preference.
           type: integer
@@ -18699,6 +18718,8 @@ components:
         - showEmptyTransferAccounts
         - performanceColumns
         - showEmergencyFund
+        - theme
+        - accent
         - version
       properties:
         includeUpcoming:
@@ -18716,6 +18737,23 @@ components:
         showEmergencyFund:
           description: Whether the dashboard shows the emergency fund card.
           type: boolean
+        theme:
+          description: Colour theme; `system` follows the device preference.
+          type: string
+          enum:
+            - dark
+            - light
+            - system
+        accent:
+          description: Main colour, from a closed palette.
+          type: string
+          enum:
+            - platine
+            - azur
+            - indigo
+            - violet
+            - orchidee
+            - cyan
         version:
           description: The version the caller last read. A stale one is refused with 409.
           type: integer
