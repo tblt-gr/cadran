@@ -6,6 +6,7 @@ namespace App\Module\Identity\Application;
 
 use App\Module\Identity\Domain\Accent;
 use App\Module\Identity\Domain\DashboardPins;
+use App\Module\Identity\Domain\Language;
 use App\Module\Identity\Domain\PerformanceColumns;
 use App\Module\Identity\Domain\Theme;
 
@@ -20,6 +21,7 @@ final readonly class SaveInterfacePreferencesInput
         public bool $showEmergencyFund,
         public Theme $theme,
         public Accent $accent,
+        public Language $language,
         public int $version,
     ) {
     }

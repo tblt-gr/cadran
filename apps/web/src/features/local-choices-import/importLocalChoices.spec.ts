@@ -24,6 +24,7 @@ const interfaceDefaults = {
   showEmergencyFund: true,
   theme: 'dark',
   accent: 'platine',
+  language: 'fr',
   performanceColumns: {},
   version: 2,
 };

@@ -9,6 +9,7 @@ use App\Module\Identity\Domain\Accent;
 use App\Module\Identity\Domain\DashboardPins;
 use App\Module\Identity\Domain\InterfacePreferences;
 use App\Module\Identity\Domain\InterfacePreferencesRepository;
+use App\Module\Identity\Domain\Language;
 use App\Module\Identity\Domain\PerformanceColumns;
 use App\Module\Identity\Domain\Theme;
 use Doctrine\DBAL\Connection;
@@ -26,7 +27,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
     public function find(WorkspaceScope $workspace): InterfacePreferences
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT include_upcoming, dashboard_pins, amounts_hidden, show_empty_transfer_accounts, performance_columns, show_emergency_fund, theme, accent, version, updated_at
+            'SELECT include_upcoming, dashboard_pins, amounts_hidden, show_empty_transfer_accounts, performance_columns, show_emergency_fund, theme, accent, language, version, updated_at
              FROM identity_interface_preferences WHERE workspace_id = :workspace_id',
             ['workspace_id' => $workspace->id],
         );
@@ -49,6 +50,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             (bool) $row['show_emergency_fund'],
             Theme::from(is_string($row['theme'] ?? null) ? $row['theme'] : ''),
             Accent::from(is_string($row['accent'] ?? null) ? $row['accent'] : ''),
+            Language::from(is_string($row['language'] ?? null) ? $row['language'] : ''),
             (int) $version,
             new \DateTimeImmutable($updatedAt),
         );
@@ -66,6 +68,7 @@ final readonly class DbalInterfacePreferencesRepository implements InterfacePref
             'show_emergency_fund' => $preferences->showEmergencyFund,
             'theme' => $preferences->theme->value,
             'accent' => $preferences->accent->value,
+            'language' => $preferences->language->value,
             'version' => $preferences->version,
             'updated_at' => ($preferences->updatedAt ?? new \DateTimeImmutable())->format('Y-m-d H:i:s.uP'),
         ];

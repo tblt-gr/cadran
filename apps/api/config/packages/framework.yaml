@@ -2,6 +2,9 @@
 framework:
   secret: '%env(APP_SECRET)%'
   default_locale: fr
+  # The header only picks the text of a problem; anything else is answered in French.
+  enabled_locales: [fr, en]
+  set_locale_from_accept_language: true
   translator:
     default_path: '%kernel.project_dir%/translations'
     fallbacks:

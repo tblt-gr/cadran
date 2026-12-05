@@ -1,0 +1,1003 @@
+api:
+  problem:
+    invalid_monthly_projection_query:
+      title: 'Invalid projection month'
+      detail: 'The month must be a valid period in the YYYY-MM format.'
+    monthly_projection_scope_too_large:
+      title: 'Monthly projection too large'
+      detail: 'The projection exceeds the allowed read limits.'
+    monthly_projection_forbidden:
+      title: 'Monthly projection unavailable'
+      detail: 'You cannot view this monthly projection.'
+    invalid_monthly_ledger_query:
+      title: 'Invalid monthly ledger request'
+      detail: 'Check the month, axis, row and cursor requested.'
+    invalid_period_flow_query:
+      title: 'Invalid period flow request'
+      detail: 'Check the months, mode, incomplete months and axis requested.'
+    period_flow_scope_too_large:
+      title: 'Period flow too large'
+      detail: 'The period exceeds the allowed read limits.'
+    monthly_ledger_row_not_found:
+      title: 'Ledger row not found'
+      detail: 'This category or account does not exist in this workspace.'
+    monthly_ledger_scope_too_large:
+      title: 'Monthly ledger too large'
+      detail: 'The ledger exceeds the allowed read limits.'
+    invalid_interface_preferences:
+      title: 'Invalid interface preferences'
+      detail: 'Send exactly “includeUpcoming” (boolean), “dashboardPins” (at most nine unique cards: flow indicator or goal identifier), “language” (“fr” or “en”) and “version” (zero or a positive integer).'
+    interface_preferences_conflict:
+      title: 'Interface preferences conflict'
+      detail: 'The preferences changed since they were read. Reload them before saving again.'
+    interface_preferences_forbidden:
+      title: 'Access denied'
+      detail: 'Only the workspace owner can change interface preferences.'
+    invalid_recap_preferences:
+      title: 'Invalid summary preferences'
+      detail: 'Check the categories, axes and version sent; each list is limited to 100 unique items of this workspace.'
+    recap_preferences_conflict:
+      title: 'Summary preferences conflict'
+      detail: 'The preferences changed since they were read. Reload them before saving again.'
+    invalid_report_year:
+      title: 'Invalid report year'
+      detail: 'The year must be between 1900 and the current year of the workspace.'
+    invalid_annual_report_query:
+      title: 'Invalid annual report request'
+      detail: 'The incomplete months setting must be exclude or include.'
+    annual_column_not_found:
+      title: 'Column not found'
+      detail: 'This column does not exist in the annual report of this workspace.'
+    invalid_multi_year_report_query:
+      title: 'Invalid multi-year report request'
+      detail: 'The start and end years must be integers, and the incomplete months setting exclude or include.'
+    invalid_year_range:
+      title: 'Invalid year range'
+      detail: 'The range goes from 1900 to the current year of the workspace, start year first.'
+    range_too_large:
+      title: 'Year range too large'
+      detail: 'The range covers at most 15 years.'
+    invalid_annual_preferences:
+      title: 'Invalid annual report preferences'
+      detail: 'Check the columns, the incomplete months setting and the version sent; at most 40 distinct columns of this workspace.'
+    annual_preferences_conflict:
+      title: 'Annual report preferences conflict'
+      detail: 'The preferences changed since they were read. Reload them before saving again.'
+    not_found:
+      title: 'Resource not found'
+      detail: 'The requested API resource was not found.'
+    method_not_allowed:
+      title: 'Method not allowed'
+      detail: 'The HTTP method is not allowed for this API resource.'
+    internal_error:
+      title: 'Internal server error'
+      detail: 'The API could not process the request.'
+    forbidden:
+      title: 'Access denied'
+      detail: 'You are not allowed to perform this action.'
+    not_acceptable:
+      title: 'Format not available'
+      detail: 'This resource can only answer as “application/json”.'
+    conflict:
+      title: 'Conflict'
+      detail: 'The request conflicts with the current state of the resource.'
+    payload_too_large:
+      title: 'Request too large'
+      detail: 'The request body exceeds the allowed size.'
+    unprocessable:
+      title: 'Unprocessable request'
+      detail: 'The content of the request cannot be processed.'
+    too_many_requests:
+      title: 'Too many requests'
+      detail: 'Try again in a moment.'
+    client_error:
+      title: 'Request refused'
+      detail: 'The request could not be accepted.'
+    invalid_request:
+      title: 'Invalid request'
+      detail: 'The request body is missing or malformed.'
+    unsupported_media_type:
+      title: 'Unsupported media type'
+      detail: 'This resource expects an “application/json” body.'
+    unauthorized:
+      title: 'Authentication required'
+      detail: 'This resource requires an authenticated session.'
+    invalid_credentials:
+      title: 'Invalid credentials'
+      detail: 'The email address or the password is incorrect.'
+    too_many_attempts:
+      title: 'Too many attempts'
+      detail: 'Too many sign-in attempts. Try again in a few minutes.'
+    csrf:
+      title: 'Missing or invalid anti-CSRF token'
+      detail: 'The request must carry a valid anti-CSRF token in the “X-CSRF-TOKEN” header.'
+    account_disabled:
+      title: 'Account disabled'
+      detail: 'This account is disabled. Contact the server administrator.'
+    weak_password:
+      title: 'Password too short'
+      detail: 'The password must be between 12 and 128 characters long.'
+    common_password:
+      title: 'Password too common'
+      detail: 'This password is among the most used ones. Choose another, for example a phrase of several words.'
+    password_already_set:
+      title: 'Password already set'
+      detail: 'The account password has already been set.'
+    owner_not_provisioned:
+      title: 'Owner account missing'
+      detail: 'No owner account has been set up on this server.'
+    invalid_current_password:
+      title: 'Incorrect current password'
+      detail: 'The current password entered does not match the account.'
+    reused_password:
+      title: 'Identical new password'
+      detail: 'The new password must differ from the current password.'
+    password_change_throttled:
+      title: 'Too many attempts'
+      detail: 'Too many password change attempts. Try again in a few minutes.'
+    invalid_display_name:
+      title: 'Invalid display name'
+      detail: 'The display name must be between 1 and 100 characters long.'
+    profile_payload_too_large:
+      title: 'Profile body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    profile_forbidden:
+      title: 'Profile unavailable'
+      detail: 'This session is not attached to any workspace.'
+    invalid_audit_query:
+      title: 'Invalid audit request'
+      detail: 'The page size must be between 1 and 100 and the cursor must come from the previous page.'
+    audit_trail_forbidden:
+      title: 'Audit trail unavailable'
+      detail: 'This session is not attached to any workspace.'
+    audit_event_not_found:
+      title: 'Audit event not found'
+      detail: 'No audit event has this identifier in this workspace.'
+    invalid_asset_query:
+      title: 'Invalid asset reference request'
+      detail: 'The page number must be between 1 and 1000 and the page size between 1 and 100.'
+    asset_not_found:
+      title: 'Asset not found'
+      detail: 'No reference asset has this code.'
+    invalid_product_query:
+      title: 'Invalid catalog request'
+      detail: 'The page number must be between 1 and 1000, the page size between 1 and 100 and the business date must be an ISO 8601 calendar day between 1900-01-01 and 2100-12-31.'
+    product_not_found:
+      title: 'Product not found'
+      detail: 'No catalog product has this code.'
+    invalid_category_query:
+      title: 'Invalid category request'
+      detail: 'The page number must be between 1 and 1000 and the page size between 1 and 100.'
+    invalid_category:
+      title: 'Invalid category'
+      detail: 'Check the type, label, parent, axes and metadata of the category.'
+    category_payload_too_large:
+      title: 'Category body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    category_conflict:
+      title: 'Category conflict'
+      detail: 'An active sibling category already has this label, or the category was changed meanwhile.'
+    category_not_found:
+      title: 'Category not found'
+      detail: 'No category has this identifier in this workspace.'
+    category_forbidden:
+      title: 'Categories unavailable'
+      detail: 'This session is not attached to any workspace.'
+    category_concurrent_operation:
+      title: 'Concurrent category operations'
+      detail: 'Another operation was running on the same branch at the same time. Try again.'
+    category_operation_refused:
+      title: 'Category operation refused'
+      detail: 'The impact preview refuses this operation. The “blockers” field gives all the reasons.'
+    invalid_instrument_query:
+      title: 'Invalid instrument request'
+      detail: 'The search, status or pagination is outside the allowed limits.'
+    invalid_instrument_payload:
+      title: 'Invalid instrument body'
+      detail: 'The JSON body does not hold exactly the expected fields and types.'
+    invalid_instrument_name:
+      title: 'Invalid instrument name'
+      detail: 'The name must be 1 to 120 characters of plain text.'
+    invalid_instrument_isin:
+      title: 'Invalid ISIN'
+      detail: 'The ISIN must follow its format and check digit.'
+    invalid_instrument_ticker:
+      title: 'Invalid ticker'
+      detail: 'The ticker must be 1 to 12 letters, digits, dots or hyphens.'
+    invalid_instrument_venue:
+      title: 'Invalid trading venue'
+      detail: 'The trading venue must be a four-character MIC.'
+    instrument_identifier_required:
+      title: 'Instrument identifier required'
+      detail: 'Enter an ISIN or a ticker.'
+    invalid_instrument_type:
+      title: 'Invalid instrument type'
+      detail: 'The instrument type is not recognized.'
+    invalid_instrument_classification:
+      title: 'Invalid instrument classification'
+      detail: 'The asset class or the region is not recognized.'
+    unsupported_instrument_currency:
+      title: 'Unsupported instrument currency'
+      detail: 'The currency must be a reference FIAT currency.'
+    invalid_instrument_precision:
+      title: 'Invalid instrument precision'
+      detail: 'Each precision must be between 0 and 12.'
+    instrument_identity_locked:
+      title: 'Instrument identity locked'
+      detail: 'The ISIN, currency, precisions and euro fund type are locked after first use.'
+    instrument_isin_exists:
+      title: 'ISIN already used'
+      detail: 'An instrument of this workspace already has this ISIN.'
+    instrument_duplicate_candidates:
+      title: 'Similar instruments'
+      detail: 'Some instruments already have this ticker or normalized name.'
+    instrument_limit_reached:
+      title: 'Instrument limit reached'
+      detail: 'A workspace can hold at most 500 instruments.'
+    stale_instrument_version:
+      title: 'Instrument changed meanwhile'
+      detail: 'Reload the instrument, then reapply the change.'
+    instrument_already_inactive:
+      title: 'Instrument already inactive'
+      detail: 'This instrument is already inactive.'
+    instrument_already_active:
+      title: 'Instrument already active'
+      detail: 'This instrument is already active.'
+    instrument_not_found:
+      title: 'Instrument not found'
+      detail: 'No instrument has this identifier in this workspace.'
+    instrument_forbidden:
+      title: 'Instruments unavailable'
+      detail: 'This session is not attached to any workspace.'
+    instrument_payload_too_large:
+      title: 'Instrument body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    account_not_portfolio:
+      title: 'Account not tracked as a portfolio'
+      detail: 'This account is not a securities account valued as a portfolio.'
+    portfolio_account_inactive:
+      title: 'Inactive account'
+      detail: 'The account is closed or archived: no operation can be written to it.'
+    invalid_operation_type:
+      title: 'Invalid operation type'
+      detail: 'The operation type is not recognized.'
+    unsupported_operation_type:
+      title: 'Unsupported operation type'
+      detail: 'Other corporate actions are not supported in this version.'
+    operation_field_required:
+      title: 'Required field'
+      detail: 'A field required for this operation type is missing.'
+    operation_field_not_allowed:
+      title: 'Field not allowed'
+      detail: 'This field does not apply to this operation type.'
+    invalid_operation_amount:
+      title: 'Invalid amount'
+      detail: 'Each amount must be a canonical decimal string, positive (zero accepted for fees and taxes), within the currency precision.'
+    invalid_operation_quantity:
+      title: 'Invalid quantity'
+      detail: 'A quantity is a strictly positive canonical decimal string.'
+    quantity_precision_exceeded:
+      title: 'Quantity precision exceeded'
+      detail: 'The quantity has more decimals than the instrument allows.'
+    price_precision_exceeded:
+      title: 'Price precision exceeded'
+      detail: 'The unit price has more decimals than the instrument allows.'
+    operation_asset_mismatch:
+      title: 'Currency differs from the account'
+      detail: 'Every amount of an operation is expressed in the account currency.'
+    instrument_inactive:
+      title: 'Inactive instrument'
+      detail: 'Reactivate the instrument before recording an operation.'
+    instrument_currency_mismatch:
+      title: 'Different instrument currency'
+      detail: 'The instrument is quoted in another currency than the account.'
+    unknown_instrument:
+      title: 'Instrument not found'
+      detail: 'No instrument has this identifier in this workspace.'
+    invalid_corporate_action:
+      title: 'Invalid corporate action'
+      detail: 'Check the ratio, the received instrument and the allocated cost share.'
+    invalid_operation_date:
+      title: 'Invalid operation date'
+      detail: 'The operation date must be a real day, between the account opening and today.'
+    invalid_settlement_date:
+      title: 'Invalid settlement date'
+      detail: 'The settlement date follows the operation date by at most 31 days.'
+    surrender_exceeds_available:
+      title: 'Surrender above the available amount'
+      detail: 'The gross surrender amount exceeds the available cash and the sold supports.'
+    premium_allocation_exceeds_net:
+      title: 'Allocation above the net premium'
+      detail: 'The amount allocated to the supports exceeds the premium after fees.'
+    leg_amount_mismatch:
+      title: 'Inconsistent support amount'
+      detail: 'The line amount must match the units multiplied by the price, within half a cent.'
+    unknown_leg_instrument:
+      title: 'Support not found'
+      detail: 'The support of this line was not found in your workspace.'
+    duplicate_leg_instrument:
+      title: 'Repeated support'
+      detail: 'A support cannot appear twice in the same direction.'
+    invalid_leg_direction:
+      title: 'Invalid support direction'
+      detail: 'A premium receives supports and a surrender gives up supports.'
+    switch_not_balanced:
+      title: 'Unbalanced switch'
+      detail: 'The bought amount must exactly equal the sold amount after fees.'
+    switch_same_support:
+      title: 'Support on both sides'
+      detail: 'A support cannot be sold and bought in the same switch.'
+    too_many_operation_legs:
+      title: 'Too many support lines'
+      detail: 'An operation can hold at most twenty support lines.'
+    invalid_surrender_amounts:
+      title: 'Inconsistent surrender amounts'
+      detail: 'Fees and observed withholdings cannot exceed the gross surrender amount.'
+    full_surrender_positions_remaining:
+      title: 'Supports remain in the contract'
+      detail: 'A full surrender must give up all units of all supports.'
+    full_surrender_not_balanced:
+      title: 'Full surrender not balanced'
+      detail: 'The gross amount of the full surrender must exactly clear the contract cash.'
+    operations_after_full_surrender:
+      title: 'Operations after the full surrender'
+      detail: 'An active operation follows this full surrender. Correct or cancel it before closing the contract.'
+    operation_amount_mismatch:
+      title: 'Inconsistent gross amount'
+      detail: 'The gross amount differs from quantity × unit price by more than half a display unit of the currency.'
+    linked_transfer_mismatch:
+      title: 'Incompatible linked transfer'
+      detail: 'The transfer must be booked on this account, with the same direction, amount and date.'
+    invalid_operation_text:
+      title: 'Invalid text'
+      detail: 'The reference (64 characters), note and reason (200 characters) are non-empty plain text.'
+    invalid_operation_payload:
+      title: 'Invalid operation body'
+      detail: 'The JSON body does not hold exactly the expected fields and types.'
+    invalid_operation_query:
+      title: 'Invalid operation request'
+      detail: 'The filters, period (10 years at most) or pagination are outside the allowed limits.'
+    invalid_summary_date:
+      title: 'Invalid summary date'
+      detail: 'The date must be valid, not in the future and cover at most 60 calendar years.'
+    invalid_as_of:
+      title: 'Invalid portfolio date'
+      detail: 'Choose a real date no later than today.'
+    invalid_allocation_by:
+      title: 'Invalid allocation'
+      detail: 'Choose an available grouping.'
+    invalid_position_query:
+      title: 'Invalid position request'
+      detail: 'The date must be a real day that is not in the future.'
+    invalid_operation_version:
+      title: 'Inconsistent operation'
+      detail: 'The version or cancellation marks of the operation are inconsistent.'
+    invalid_cash_query:
+      title: 'Invalid cash period'
+      detail: 'The dates are real days, the end does not precede the start and cannot be in the future.'
+    cash_range_too_large:
+      title: 'Cash period too long'
+      detail: 'The period cannot exceed 366 days: shorten it.'
+    invalid_performance_scope:
+      title: 'Invalid performance scope'
+      detail: 'Choose the MONTH, YEAR or INCEPTION scope.'
+    invalid_performance_period:
+      title: 'Invalid performance period'
+      detail: 'Choose a past or current month (YYYY-MM) or year (YYYY), after the account opening.'
+    performance_range_too_dense:
+      title: 'Too many operations to compute performance'
+      detail: 'The account has more than 5,000 active operations: performance is not computed.'
+    invalid_holdings_query:
+      title: 'Invalid position request'
+      detail: 'Choose a sort among VALUE_DESC, GAIN_DESC, PERFORMANCE_DESC or NAME_ASC.'
+    invalid_holdings_history_query:
+      title: 'Invalid position history request'
+      detail: 'Choose by=ACCOUNT or by=INSTRUMENT and a period of real dates, not ending in the future.'
+    holdings_too_large:
+      title: 'Too many assets to group'
+      detail: 'The accounts hold more than 1,000 distinct assets: positions are not grouped.'
+    cash_range_too_dense:
+      title: 'Too many cash movements'
+      detail: 'The period has more than 2,000 movements: shorten it.'
+    cash_amount_too_large:
+      title: 'Amounts too large'
+      detail: 'The cash amounts are too large to be added exactly.'
+    portfolio_account_not_found:
+      title: 'Account not found'
+      detail: 'No account has this identifier in this workspace.'
+    portfolio_operation_not_found:
+      title: 'Operation not found'
+      detail: 'No operation has this identifier in this workspace.'
+    portfolio_instrument_not_found:
+      title: 'Instrument not found'
+      detail: 'No instrument has this identifier in this workspace.'
+    stale_operation_version:
+      title: 'Operation changed meanwhile'
+      detail: 'Reload the operation, then start again.'
+    stale_operation_order:
+      title: 'Outdated operation order'
+      detail: 'The list of operations of this day changed. Reload it, then start again.'
+    position_would_go_negative:
+      title: 'Negative position'
+      detail: 'This operation would make a position negative. Check the quantity or the order of the day.'
+    split_fraction_unsupported:
+      title: 'Unsupported share fraction'
+      detail: 'Record the sale of the fraction before applying this ratio.'
+    corporate_action_without_position:
+      title: 'Missing position'
+      detail: 'This corporate action requires an open position on the instrument.'
+    operation_voided:
+      title: 'Operation already cancelled or replaced'
+      detail: 'A cancelled or replaced operation can no longer be changed or cancelled.'
+    linked_transfer_taken:
+      title: 'Transfer already linked'
+      detail: 'This transfer is already linked to another active operation.'
+    operation_limit_reached:
+      title: 'Operation limit reached'
+      detail: 'An account can hold at most 10,000 active operations.'
+    portfolio_operation_conflict:
+      title: 'Portfolio conflict'
+      detail: 'The account or an instrument changed during the write. Start again.'
+    portfolio_forbidden:
+      title: 'Portfolio unavailable'
+      detail: 'This session is not attached to any workspace.'
+    portfolio_payload_too_large:
+      title: 'Operation body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    invalid_budget_query:
+      title: 'Invalid budget request'
+      detail: 'The page number must be between 1 and 1000 and the page size between 1 and 100.'
+    invalid_budget_plan:
+      title: 'Invalid budget plan'
+      detail: 'Check the period, currency, version and status of the budget plan.'
+    invalid_budget_target:
+      title: 'Invalid budget target'
+      detail: 'Check the scope, exact value and reference of this target.'
+    budget_payload_too_large:
+      title: 'Budget body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    budget_plan_not_found:
+      title: 'Budget plan not found'
+      detail: 'No budget plan has this identifier in this workspace.'
+    budget_target_not_found:
+      title: 'Budget target not found'
+      detail: 'No budget target has this identifier in this workspace.'
+    budget_conflict:
+      title: 'Budget conflict'
+      detail: 'The plan or target was changed, or a plan is already active for this period.'
+    budget_scope_too_large:
+      title: 'Budget scope too large'
+      detail: 'Computing the period income exceeds the allowed read limits.'
+    budget_comparison_unavailable:
+      title: 'Budget comparison unavailable'
+      detail: 'Comparisons with actual results are available for monthly plans.'
+    budget_forbidden:
+      title: 'Budgets unavailable'
+      detail: 'This session is not attached to any workspace.'
+    invalid_account_query:
+      title: 'Invalid account request'
+      detail: 'The page number must be between 1 and 1000 and the page size between 1 and 100.'
+    invalid_account_rules_query:
+      title: 'Invalid reading date'
+      detail: 'The application date must be an ISO 8601 calendar day, between 1900-01-01 and 2100-12-31.'
+    invalid_account:
+      title: 'Invalid account'
+      detail: 'Check the label, currency, kind, valuation mode and opening and closing dates of the account.'
+    account_payload_too_large:
+      title: 'Account body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    account_label_taken:
+      title: 'Account label already used'
+      detail: 'An active account of this workspace already has this label. Choose another label.'
+    account_stale_version:
+      title: 'Account changed meanwhile'
+      detail: 'The account was changed by another request. Reload the account, then reapply the change.'
+    account_archived:
+      title: 'Archived account'
+      detail: 'An archived account is read-only and accepts no more changes.'
+    account_not_found:
+      title: 'Account not found'
+      detail: 'No account has this identifier in this workspace.'
+    account_forbidden:
+      title: 'Accounts unavailable'
+      detail: 'This session is not attached to any workspace.'
+    invalid_account_overview_query:
+      title: 'Invalid account overview request'
+      detail: 'The date must be an ISO 8601 day, the filters are true or false, the page size is between 1 and 50 and the cursor must come from this group.'
+    invalid_account_move:
+      title: 'Invalid account move'
+      detail: 'The account, its group and the anchor account must belong to the same group of this workspace, and the order version must be a positive integer.'
+    account_stale_order:
+      title: 'Order changed meanwhile'
+      detail: 'The order of the accounts of this group was changed by another request. Reload the saved order, then reapply the move.'
+    invalid_account_group_query:
+      title: 'Invalid group request'
+      detail: 'The page number must be between 1 and 1000 and the page size between 1 and 100.'
+    invalid_account_group:
+      title: 'Invalid account group'
+      detail: 'Check the label, parent and order of the group. A group tree cannot hold a cycle or a parent from another workspace.'
+    invalid_account_group_move:
+      title: 'Invalid group move'
+      detail: 'The move expects an optional anchor group and the displayed order of the sibling groups: 1 to 100 unique identifiers.'
+    account_group_invalid_anchor:
+      title: 'Invalid anchor group'
+      detail: 'The anchor group must be another active sibling of the moved group.'
+    account_group_stale_order:
+      title: 'Group order changed meanwhile'
+      detail: 'The group order changed since it was displayed. Reload the groups, then reapply the move.'
+    account_group_payload_too_large:
+      title: 'Group body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    account_group_label_taken:
+      title: 'Group label already used'
+      detail: 'An active sibling group already has this label. Choose another label.'
+    account_group_limit_reached:
+      title: 'Group limit reached'
+      detail: 'A workspace holds at most 500 groups, archived ones included.'
+    account_group_stale_version:
+      title: 'Group changed meanwhile'
+      detail: 'The group was changed by another request. Reload the group, then reapply the change.'
+    account_group_archived:
+      title: 'Archived group'
+      detail: 'An archived group is read-only and accepts no more changes.'
+    account_group_not_found:
+      title: 'Group not found'
+      detail: 'No group has this identifier in this workspace.'
+    account_group_forbidden:
+      title: 'Groups unavailable'
+      detail: 'This session is not attached to any workspace.'
+    invalid_account_rule_override:
+      title: 'Invalid rule override'
+      detail: 'Check the targeted rule, its value, effective dates and reason. An override can only state what the product or model followed by the account could state itself, and an amount is in the account currency.'
+    account_rule_override_conflict:
+      title: 'Override already in place'
+      detail: 'An override in force already covers these dates for this rule, or has just been withdrawn by another request. Reload the account overrides, then reapply the change.'
+    account_rule_override_not_found:
+      title: 'Override not found'
+      detail: 'No override has this identifier on this account.'
+    invalid_account_valuation_history_query:
+      title: 'Invalid period'
+      detail: 'Give two ordered ISO calendar dates, not in the future, at most 366 days apart.'
+    invalid_account_valuation_query:
+      title: 'Invalid valuation date'
+      detail: 'The reading date must be an ISO 8601 calendar day, between 1900-01-01 and 2100-12-31.'
+    invalid_account_balance_query:
+      title: 'Invalid balance request'
+      detail: 'The page number must be between 1 and 1000 and the page size between 1 and 100.'
+    invalid_account_balance:
+      title: 'Invalid balance'
+      detail: 'Check the date, amount and unit. A balance is in the account currency, cannot precede the opening or follow the closing, and keeps exactly the decimals submitted.'
+    invalid_amount:
+      title: 'Invalid amount'
+      detail: 'The amount must hold a canonical decimal value and a known asset code, within the allowed precision.'
+    account_balance_conflict:
+      title: 'Balance already recorded'
+      detail: 'An active balance already exists for this account, date and source. Reload the balance, then reapply the change.'
+    account_balance_stale_version:
+      title: 'Balance changed meanwhile'
+      detail: 'The balance was changed by another request. Reload the balance, then reapply the change.'
+    account_balance_not_found:
+      title: 'Statement not found'
+      detail: 'No statement has this identifier on this account.'
+    invalid_net_worth_query:
+      title: 'Invalid net worth request'
+      detail: 'The dates must be ISO 8601 calendar days, the compared date must precede the requested one and the history covers 1 to 60 months.'
+    net_worth_scope_too_large:
+      title: 'Net worth scope too large'
+      detail: 'This workspace holds more accounts or groups than a net worth aggregation reads at once. Archive those no longer used.'
+    composition_too_large:
+      title: 'Breakdown too large'
+      detail: 'This group holds more than 1000 accounts in its tree, more than a breakdown reads at once.'
+    overview_composition_too_large:
+      title: 'Breakdown too large'
+      detail: 'This workspace holds more than 1000 eligible accounts, more than a breakdown reads at once.'
+    net_worth_forbidden:
+      title: 'Net worth unavailable'
+      detail: 'This session is not attached to any workspace.'
+    invalid_product_model_query:
+      title: 'Invalid model request'
+      detail: 'The page number must be between 1 and 1000 and the page size between 1 and 100.'
+    invalid_product_model:
+      title: 'Invalid product model'
+      detail: 'Check the name, family, wrapper, yield, capabilities and dated periods of the model. A tiered scale starts at zero, its tiers follow each other without gap or overlap and the last one stays uncapped.'
+    product_model_payload_too_large:
+      title: 'Model body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    product_model_name_taken:
+      title: 'Model name already used'
+      detail: 'An active model of this workspace already has this name. Choose another name.'
+    product_model_stale_version:
+      title: 'Model changed meanwhile'
+      detail: 'The model was changed by another request. Reload the model, then reapply the change.'
+    product_model_archived:
+      title: 'Archived model'
+      detail: 'An archived model is read-only: it accepts no more periods and can no longer serve as a starting point.'
+    product_model_not_found:
+      title: 'Model not found'
+      detail: 'No product model has this identifier in this workspace.'
+    product_model_forbidden:
+      title: 'Models unavailable'
+      detail: 'This session is not attached to any workspace.'
+    invalid_transaction_query:
+      title: 'Invalid transaction request'
+      detail: 'Check the period, repeated filters, amount, page size and cursor: each must respect its form and bounds.'
+    transaction_facets_throttled:
+      title: 'Too many count requests'
+      detail: 'Filter counts are requested too often. Try again in a few seconds.'
+    transaction_suggestions_throttled:
+      title: 'Too many suggestion requests'
+      detail: 'Label suggestions are requested too often. Try again in a few seconds.'
+    invalid_suggestion_query:
+      title: 'Invalid suggestion request'
+      detail: 'The text must be 2 to 100 characters, the type TRANSACTION or TRANSFER and the limit between 1 and 10.'
+    transaction_facets_scope_too_large:
+      title: 'Too many categories for subcategories'
+      detail: 'Counting with subcategories reads at most 500 categories. Untick subcategories to count by direct category.'
+    bulk_scope_too_large:
+      title: 'Selection too large'
+      detail: 'A bulk operation covers at most 500 transactions. Narrow the filters or the selection.'
+    bulk_scope_changed:
+      title: 'Selection changed meanwhile'
+      detail: 'The number of transactions matching the filters changed since it was counted. Reload it, then confirm again.'
+    bulk_preview_required:
+      title: 'Preview required'
+      detail: 'A change of account or date is confirmed with the token of a preview. Preview again, then confirm.'
+    bulk_preview_stale:
+      title: 'Outdated preview'
+      detail: 'Some transactions changed since the preview, or it expired. Check the new preview, then confirm.'
+    bulk_target_account_not_found:
+      title: 'Target account not found'
+      detail: 'The target account does not exist in this workspace or is archived.'
+    transaction_cursor_stale:
+      title: 'Outdated transaction page'
+      detail: 'Transactions changed since this page was loaded. Reload the list from the start.'
+    list_revision_stale:
+      title: 'List changed meanwhile'
+      detail: 'The data or filters changed. Reload the list from the start.'
+    list_revision_invalid:
+      title: 'Invalid list revision'
+      detail: 'Start a list at the first page with a valid revision.'
+    list_revision_forbidden:
+      title: 'List unavailable'
+      detail: 'Your session cannot view this workspace.'
+    invalid_transaction:
+      title: 'Invalid transaction'
+      detail: 'Check the account, amount, nature, dates (no later than today, or the end of the current month for a pending transaction), original label and category.'
+    invalid_recurrence_query:
+      title: 'Invalid recurring transaction request'
+      detail: 'Check the pagination and the requested period.'
+    invalid_recurrence:
+      title: 'Invalid recurring transaction'
+      detail: 'Check the account, label, exact amounts, frequency and expected day.'
+    recurrence_not_found:
+      title: 'Recurring transaction not found'
+      detail: 'No recurring transaction or hidden suggestion has this identifier in this workspace.'
+    recurrence_forbidden:
+      title: 'Recurring transactions unavailable'
+      detail: 'This session is not attached to any workspace.'
+    recurrence_archived:
+      title: 'Archived recurring transaction'
+      detail: 'An archived recurring transaction is read-only.'
+    recurrence_duplicate:
+      title: 'Recurring transaction already confirmed'
+      detail: 'An identical active recurring transaction already exists for this account.'
+    recurrence_stale_version:
+      title: 'Recurring transaction changed meanwhile'
+      detail: 'Reload the recurring transaction, then reapply the change.'
+    idempotency_invalid:
+      title: 'Invalid idempotency key'
+      detail: 'The key must be 16 to 255 alphanumeric characters, dots, underscores, colons or hyphens.'
+    idempotency_required:
+      title: 'Idempotency key required'
+      detail: 'This operation needs an idempotency key.'
+    idempotency_key_reused:
+      title: 'Idempotency key reused'
+      detail: 'This key was already used for a different request.'
+    idempotency_in_flight:
+      title: 'Request already running'
+      detail: 'The request carrying this key is still being processed. Try again in a moment.'
+    invalid_splits_too_many:
+      title: 'Too many splits'
+      detail: 'A transaction accepts at most 20 splits.'
+    invalid_splits_duplicate_category:
+      title: 'Duplicate category'
+      detail: 'A category can appear only once in the split of a transaction.'
+    invalid_splits_sum_missing:
+      title: 'Incomplete split'
+      detail: 'The split is %amount% short of the exact transaction amount.'
+    invalid_splits_sum_exceeds:
+      title: 'Split above the amount'
+      detail: 'The split exceeds the transaction amount by %amount%.'
+    invalid_splits_required:
+      title: 'Split required'
+      detail: 'This transaction is already categorized: give the split to keep or change, an empty list is not enough.'
+    transaction_payload_too_large:
+      title: 'Transaction body too large'
+      detail: 'The JSON body exceeds the maximum allowed size.'
+    transaction_stale_version:
+      title: 'Transaction changed meanwhile'
+      detail: 'The transaction was changed by another request. Reload it, then reapply the change.'
+    transaction_conflict:
+      title: 'Transaction conflict'
+      detail: 'This transaction no longer accepts the requested operation, or a linked resource changed meanwhile.'
+    transaction_not_found:
+      title: 'Transaction not found'
+      detail: 'No transaction has this identifier in this workspace.'
+    transaction_forbidden:
+      title: 'Transactions unavailable'
+      detail: 'This session is not attached to any workspace.'
+    account_reconciliation_invalid:
+      title: 'Reconciliation impossible'
+      detail: 'The requested reconciliation is invalid or its difference cannot be computed: check the period, opening balance and chosen resolution.'
+    account_reconciliation_not_found:
+      title: 'Balance not found'
+      detail: 'No account or balance statement has these identifiers in this workspace.'
+    account_reconciliation_stale:
+      title: 'Balance changed meanwhile'
+      detail: 'The balance statement was changed by another request. Reload the reconciliation before confirming it.'
+    account_reconciliation_conflict:
+      title: 'Reconciliation already done'
+      detail: 'This balance statement is already reconciled or its account accepts no more changes.'
+    account_reconciliation_adjustment_refused:
+      title: 'Correcting entry refused'
+      detail: 'The account rules refuse the correcting entry. Accept the difference as it is if you still want to reconcile this balance.'
+    account_reconciliation_forbidden:
+      title: 'Reconciliation unavailable'
+      detail: 'This session is not attached to any workspace.'
+    transaction_belongs_to_transfer:
+      title: 'Entry linked to a transfer'
+      detail: 'This transaction belongs to a transfer: change or cancel the transfer rather than one of its legs.'
+    transaction_belongs_to_refund:
+      title: 'Linked refund'
+      detail: 'This refund is linked to its original expense: cancel it, then create a new one to correct it.'
+    transaction_has_refunds:
+      title: 'Refunded transaction'
+      detail: 'An expense with active refunds cannot be cancelled.'
+    invalid_refund_original_not_refundable:
+      title: 'Expense not refundable'
+      detail: 'A cancelled or rejected expense cannot receive a refund.'
+    invalid_refund_original_nature:
+      title: 'Nature not refundable'
+      detail: 'Only an expense or fees can receive a refund.'
+    invalid_refund_asset_mismatch:
+      title: 'Different asset'
+      detail: 'The refund account must use the same asset as the original expense.'
+    invalid_refund_date_before_original:
+      title: 'Invalid refund date'
+      detail: 'The refund cannot precede the original expense.'
+    refund_exceeds_refundable:
+      title: 'Refund too high'
+      detail: 'The amount exceeds the remaining refundable balance (%remaining%).'
+    refund_already_settled:
+      title: 'Expense already fully refunded'
+      detail: 'No refundable amount remains on this expense.'
+    portfolio_account_requires_operations:
+      title: 'Account tracked as a portfolio'
+      detail: 'This account is valued by its portfolio: record a portfolio operation rather than an income, expense, refund or fees.'
+    invalid_transfer:
+      title: 'Invalid transfer'
+      detail: 'Check the accounts, amounts, date, status, label and fees of the transfer.'
+    invalid_transfer_transfer_same_account:
+      title: 'Transfer to the same account'
+      detail: 'A transfer links two different accounts.'
+    invalid_transfer_transfer_amount_mismatch:
+      title: 'Inconsistent transfer amounts'
+      detail: 'A transfer in a single currency must have strictly opposite amounts.'
+    transfer_stale_version:
+      title: 'Transfer changed meanwhile'
+      detail: 'The transfer was changed by another request. Reload it, then reapply the change.'
+    transfer_conflict:
+      title: 'Transfer conflict'
+      detail: 'This transfer no longer accepts the requested operation, or a linked resource changed meanwhile.'
+    transfer_portfolio_sync_refused:
+      title: 'Portfolio operation refused'
+      detail: 'The investment account refuses the operation this transfer implies. The transfer was not recorded.'
+    transfer_not_found:
+      title: 'Transfer not found'
+      detail: 'No transfer has this identifier in this workspace.'
+    transfer_forbidden:
+      title: 'Transfers unavailable'
+      detail: 'This session is not attached to any workspace.'
+    account_balance_insufficient:
+      title: 'Insufficient balance'
+      detail: 'This operation would make the account negative on %date%. Nothing was recorded.'
+    period_closed:
+      title: 'Closed period'
+      detail: 'This operation touches a closed period. Reopen the period before changing its entries.'
+    period_closing_blocked:
+      title: 'Closing blocked'
+      detail: 'At least one condition prevents the closing. Explicitly confirm each one with a reason to lift it.'
+    period_closure_conflict:
+      title: 'Closing impossible'
+      detail: 'This period is already closed or the requested state is not compatible with its current state.'
+    period_closure_stale_version:
+      title: 'Closing changed meanwhile'
+      detail: 'The closing was changed by another request. Reload the period, then start again.'
+    period_closure_not_found:
+      title: 'Period not closed'
+      detail: 'No active closing matches this period in this workspace.'
+    period_closure_forbidden:
+      title: 'Owner only'
+      detail: 'Only the workspace owner can lift a closing condition or reopen a period.'
+    period_closure_no_workspace:
+      title: 'Periods unavailable'
+      detail: 'This session is not attached to any workspace.'
+    period_closure_payload_too_large:
+      title: 'Request too large'
+      detail: 'The request body exceeds the size allowed for a closing.'
+    invalid_period_closure:
+      title: 'Invalid closing'
+      detail: 'Check the period (a period is closed once it has ended), the reason (required, 200 characters at most) and the confirmed conditions, which must actually be blocking.'
+    invalid_period_closure_query:
+      title: 'Invalid closing request'
+      detail: 'The year must have four digits.'
+    invalid_metric_policy:
+      title: 'Invalid indicator policy'
+      detail: 'Check the label (1 to 80 characters) and the excluded account types (at most 8, no duplicate).'
+    metric_policy_definition_exists:
+      title: 'Definition already exists'
+      detail: 'A version with the same excluded account types already exists.'
+    metric_policy_version_limit:
+      title: 'Version limit reached'
+      detail: 'A workspace cannot hold more than 100 versions of the indicator policy.'
+    stale_active_policy:
+      title: 'Active policy changed'
+      detail: 'The active policy changed since it was read. Reload it before activating a version.'
+    policy_already_active:
+      title: 'Version already active'
+      detail: 'This version of the policy is already active.'
+    unknown_policy_version:
+      title: 'Unknown version'
+      detail: 'This version of the indicator policy does not exist.'
+    metric_policy_forbidden:
+      title: 'Owner only'
+      detail: 'Only the workspace owner can create or activate a version of the indicator policy.'
+    metric_policy_activation_limit:
+      title: 'Activation history full'
+      detail: 'The activation history of the indicator policy reached its limit.'
+    goal_error:
+      title: 'Goal unavailable'
+      detail: 'The goal request cannot be processed.'
+    invalid_valuation_detail:
+      title: 'Invalid valuation type'
+      detail: 'A valuation is entered as a total (TOTAL) or line by line (POSITIONS).'
+    valuation_field_not_allowed:
+      title: 'Field not allowed'
+      detail: 'This field is not accepted for this valuation type.'
+    invalid_valuation_total:
+      title: 'Invalid valuation amount'
+      detail: 'A valuation amount is a positive or zero decimal, within the account currency precision.'
+    invalid_valuation_date:
+      title: 'Invalid valuation date'
+      detail: 'The date must be a real day, from the account opening and no later than today.'
+    valuation_price_entry_missing:
+      title: 'Missing price'
+      detail: 'Each security held on this date must carry exactly one price line.'
+    unknown_valuation_instrument:
+      title: 'Security not held'
+      detail: 'This security is not held by the account on the valuation date.'
+    invalid_valuation_price:
+      title: 'Invalid price'
+      detail: 'A price is empty or strictly positive, written as a canonical decimal.'
+    invalid_price_date:
+      title: 'Invalid price date'
+      detail: 'The price date is required with a price, and no later than the valuation date.'
+    portfolio_account_valued_by_portfolio:
+      title: 'Account valued by its portfolio'
+      detail: 'This account is valued by its portfolio valuations: a manual balance or a reconciliation is not possible.'
+    valuation_exists:
+      title: 'Valuation already recorded'
+      detail: 'A valuation already exists on this date: give its version to replace it.'
+    stale_valuation_version:
+      title: 'Valuation changed meanwhile'
+      detail: 'Reload the valuation, then start again.'
+    valuation_limit_reached:
+      title: 'Valuation limit reached'
+      detail: 'This account already holds the maximum number of active valuations.'
+    portfolio_valuation_conflict:
+      title: 'Conflicting valuation'
+      detail: 'Another request changed this data: reload, then start again.'
+    invalid_valuation_query:
+      title: 'Invalid valuation request'
+      detail: 'The date and pagination filters must be valid.'
+    invalid_history_range:
+      title: 'Invalid history period'
+      detail: 'The period must use valid dates, end no later than today and not end before it starts.'
+    invalid_valuation_payload:
+      title: 'Invalid valuation body'
+      detail: 'The body only carries declared fields of the right type.'
+    portfolio_takeover_exists:
+      title: 'Takeover already recorded'
+      detail: 'This account has already taken over its positions.'
+    portfolio_takeover_not_empty:
+      title: 'Account already has data'
+      detail: 'A takeover only applies to an account without valuation or securities operation, and without cash movement up to the takeover date.'
+    portfolio_takeover_not_supported:
+      title: 'Takeover not available for this account'
+      detail: 'A takeover concerns an active securities account tracked as a portfolio.'
+    invalid_portfolio_takeover:
+      title: 'Invalid takeover'
+      detail: 'At least one line or the takeover date breaks the rules; each error is detailed.'
+    portfolio_valuation_not_found:
+      title: 'Valuation not found'
+      detail: 'No valuation has this identifier in this workspace.'
+    account_not_life_insurance:
+      title: 'Not a life insurance account'
+      detail: 'This account is not a life insurance contract.'
+    invalid_contract_field:
+      title: 'Invalid contract field'
+      detail: 'A contract field is empty, too long, holds a forbidden character or an unrecognized value.'
+    invalid_contract_date:
+      title: 'Invalid contract date'
+      detail: 'The contract dates must be real days, no later than today.'
+    invalid_fee_rate:
+      title: 'Invalid fees'
+      detail: 'A fee rate is a percentage between 0 and 100 with at most 4 decimals, and a fixed fee is a positive amount in the account currency.'
+    invalid_fee_terms_date:
+      title: 'Invalid fee schedule date'
+      detail: 'A fee schedule cannot start before the subscription date of the contract.'
+    invalid_euro_fund_rate:
+      title: 'Invalid euro fund rate'
+      detail: 'The served rate, bonus, year or rate basis is out of bounds.'
+    invalid_year:
+      title: 'Invalid year'
+      detail: 'Choose a year between the contract subscription and the current year.'
+    invalid_interest_basis:
+      title: 'Invalid rate basis'
+      detail: 'Choose a recognized rate basis.'
+    instrument_not_euro_fund:
+      title: 'Support not eligible'
+      detail: 'The support must be a euro fund of this workspace.'
+    life_insurance_contract_exists:
+      title: 'Contract already entered'
+      detail: 'This account already has a contract: change it rather than creating a second one.'
+    stale_contract_version:
+      title: 'Contract changed meanwhile'
+      detail: 'Reload the contract, then start again.'
+    fee_terms_exist:
+      title: 'Fee schedule already entered'
+      detail: 'A fee schedule already exists on this date.'
+    fee_terms_limit_reached:
+      title: 'Fee schedule limit reached'
+      detail: 'This contract already holds the maximum number of fee schedules.'
+    euro_fund_rate_exists:
+      title: 'Rate already entered'
+      detail: 'A rate already exists for this support and year.'
+    euro_fund_rate_limit_reached:
+      title: 'Rate limit reached'
+      detail: 'This contract already holds the maximum number of announced rates.'
+    invalid_life_insurance_payload:
+      title: 'Invalid contract body'
+      detail: 'The body only carries declared fields of the right type.'
+    life_insurance_contract_not_found:
+      title: 'Contract not found'
+      detail: 'No contract is entered for this account.'
+    life_insurance_fee_terms_not_found:
+      title: 'Fee schedule not found'
+      detail: 'No fee schedule has this identifier in this workspace.'
+    euro_fund_rate_not_found:
+      title: 'Rate not found'
+      detail: 'No rate has this identifier in this workspace.'
+    life_insurance_contract_required:
+      title: 'Contract to be entered'
+      detail: 'Enter the life insurance contract before recording an operation on it.'
+    life_insurance_contract_closed:
+      title: 'Closed contract'
+      detail: 'The contract is closed on this date: no operation can follow it.'
+    operation_type_not_allowed_for_account:
+      title: 'Operation not allowed on this account'
+      detail: 'This operation type does not exist on a life insurance contract.'
+    euro_fund_price_fixed:
+      title: 'Fixed euro fund price'
+      detail: 'A euro fund is always worth 1 per unit.'
+    instrument_field_not_allowed:
+      title: 'Field forbidden for this support'
+      detail: 'A euro fund has no ISIN, ticker or trading venue.'
+  report:
+    flow:
+      total: 'Income'
+      savings: 'Savings'
+      deficit: 'Drawn from savings'
+      others: 'Others'
+      direct: '%label% (direct)'
+      refund: '%label% (refund)'

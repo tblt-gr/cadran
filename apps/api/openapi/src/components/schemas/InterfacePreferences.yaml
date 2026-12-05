@@ -9,6 +9,7 @@ required:
   - showEmergencyFund
   - theme
   - accent
+  - language
   - version
 properties:
   includeUpcoming:
@@ -39,6 +40,10 @@ properties:
     description: Main colour, from a closed palette.
     type: string
     enum: [platine, azur, indigo, violet, orchidee, cyan]
+  language:
+    description: Interface language of the web client, identical on every device.
+    type: string
+    enum: [fr, en]
   version:
     description: 0 when the workspace never saved a preference.
     type: integer

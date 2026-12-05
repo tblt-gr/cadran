@@ -3683,8 +3683,11 @@
   "settings": {
     "loading": "Loading profile…",
     "language": {
-      "title": "Language",
-      "label": "Language"
+      "label": "Language",
+      "names": {
+        "fr": "Français",
+        "en": "English"
+      }
     },
     "about": {
       "title": "About",
@@ -5420,7 +5423,7 @@
           "emptyHint": "An empty selection hides the optional details and keeps the essential totals.",
           "save": "Save",
           "saving": "Saving…",
-          "stale": "The preferences changed in another tab. Reload the page before editing them.",
+          "stale": "The preferences changed in another tab. Use “Reload preferences” before editing them.",
           "reload": "Reload preferences",
           "error": "Display preferences are unavailable."
         }

@@ -31,6 +31,7 @@ const preferences = {
   showEmergencyFund: true,
   theme: 'dark',
   accent: 'platine',
+  language: 'fr',
   performanceColumns: {},
   version: 1,
 };

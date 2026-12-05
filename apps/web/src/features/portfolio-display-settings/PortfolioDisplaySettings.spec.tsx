@@ -33,6 +33,7 @@ const preferences: InterfacePreferences = {
   showEmergencyFund: true,
   theme: 'dark',
   accent: 'platine',
+  language: 'fr',
   performanceColumns: { a: ['gain', 'taxes'] },
   version: 1,
 };

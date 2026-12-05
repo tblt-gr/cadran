@@ -28,6 +28,7 @@ function preferences(pins: InterfacePreferences['dashboardPins']): InterfacePref
     showEmergencyFund: true,
     theme: 'dark',
     accent: 'platine',
+    language: 'fr',
     performanceColumns: {},
     version: 1,
   };

@@ -9,6 +9,7 @@ required:
   - showEmergencyFund
   - theme
   - accent
+  - language
   - version
 properties:
   includeUpcoming:
@@ -36,6 +37,10 @@ properties:
     description: Main colour, from a closed palette.
     type: string
     enum: [platine, azur, indigo, violet, orchidee, cyan]
+  language:
+    description: Interface language of the web client, identical on every device.
+    type: string
+    enum: [fr, en]
   version:
     description: The version the caller last read. A stale one is refused with 409.
     type: integer

@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import type { Resource } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-const LANGUAGES = ['fr', 'en'] as const;
+export const LANGUAGES = ['fr', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = 'fr';
 

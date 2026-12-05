@@ -17,7 +17,7 @@ final class InterfacePreferencesControllerTest extends WebTestCase
     private const string URI = '/api/v1/interface-preferences';
     private const string GOAL = '00000000-0000-7000-8000-0000000000c1';
     private const string ACCOUNT = '00000000-0000-7000-8000-0000000000a1';
-    private const array DEFAULT_CHOICES = ['amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => [], 'showEmergencyFund' => true, 'theme' => 'dark', 'accent' => 'platine'];
+    private const array DEFAULT_CHOICES = ['amountsHidden' => false, 'showEmptyTransferAccounts' => false, 'performanceColumns' => [], 'showEmergencyFund' => true, 'theme' => 'dark', 'accent' => 'platine', 'language' => 'fr'];
     private const array DEFAULT_PINS = [
         ['kind' => 'KPI', 'key' => 'cashIncome'],
         ['kind' => 'KPI', 'key' => 'budgetExpenses'],
@@ -224,18 +224,63 @@ final class InterfacePreferencesControllerTest extends WebTestCase
             'null columns' => ['performanceColumns' => null],
             'text flag' => ['amountsHidden' => 'true'],
             'numeric flag' => ['showEmptyTransferAccounts' => 1],
+            'unknown language' => ['language' => 'de'],
+            'regional language' => ['language' => 'en-GB'],
             'unknown field' => ['columns' => []],
         ] as $label => $choices) {
             $this->put(true, 0, choices: $choices);
             self::assertResponseStatusCodeSame(422, $label);
         }
-        foreach (['amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'showEmergencyFund'] as $field) {
+        foreach (['amountsHidden', 'showEmptyTransferAccounts', 'performanceColumns', 'showEmergencyFund', 'language'] as $field) {
             $body = ['includeUpcoming' => true, 'dashboardPins' => [], ...self::DEFAULT_CHOICES, 'version' => 0];
             unset($body[$field]);
             $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($body, JSON_THROW_ON_ERROR));
             self::assertResponseStatusCodeSame(422, $field.' missing');
         }
         self::assertSame(0, $this->rows());
+    }
+
+    public function testTheLanguageIsStoredReadBackAndAudited(): void
+    {
+        $this->signIn();
+        self::assertSame('fr', $this->read()['language']);
+
+        $this->save(true, 0, choices: ['language' => 'en']);
+
+        self::assertSame('en', $this->read()['language']);
+        $after = $this->connection->fetchOne('SELECT after_json::text FROM audit_events WHERE event_type = ?', ['workspace.interface_preferences_updated']);
+        self::assertIsString($after);
+        self::assertStringContainsString('"language": "en"', $after);
+    }
+
+    public function testTheProblemTextFollowsAcceptLanguageAndFallsBackToFrench(): void
+    {
+        $this->signIn();
+        $body = json_encode(['version' => 0], JSON_THROW_ON_ERROR);
+        $problem = function (string $header) use ($body): array {
+            $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => $header], content: $body);
+            self::assertResponseStatusCodeSame(422, $header);
+            $decoded = json_decode((string) $this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertIsArray($decoded);
+
+            return $decoded;
+        };
+
+        self::assertSame('Invalid interface preferences', $problem('en')['title']);
+        self::assertSame('Invalid interface preferences', $problem('en-GB,fr;q=0.5')['title']);
+        foreach (['fr', 'de', '*', '../../en', str_repeat('x', 500)] as $header) {
+            self::assertSame('Préférences d’interface invalides', $problem($header)['title'], $header);
+        }
+    }
+
+    public function testARefusedCsrfTokenIsExplainedInTheRequestedLanguage(): void
+    {
+        $this->signIn();
+
+        $this->client->request('PUT', self::URI, server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => 'en', 'HTTP_X_CSRF_TOKEN' => 'wrong'], content: '{}');
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertStringContainsString('"title":"Missing or invalid anti-CSRF token"', (string) $this->client->getResponse()->getContent());
     }
 
     public function testAnOversizedBodyIsRefusedWith413(): void

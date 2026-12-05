@@ -25,7 +25,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * The cookie is planted by {@see CsrfCookieListener} on a safe /api/ response,
  * which the SPA always fetches first.
  */
-#[AsEventListener(event: KernelEvents::REQUEST, priority: 20)]
+#[AsEventListener(event: KernelEvents::REQUEST, priority: 12)]
 final readonly class CsrfProtectionListener
 {
     public function __construct(

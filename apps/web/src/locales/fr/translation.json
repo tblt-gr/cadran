@@ -3683,8 +3683,11 @@
   "settings": {
     "loading": "Chargement du profil…",
     "language": {
-      "title": "Langue",
-      "label": "Langue"
+      "label": "Langue",
+      "names": {
+        "fr": "Français",
+        "en": "English"
+      }
     },
     "about": {
       "title": "À propos",
@@ -5420,7 +5423,7 @@
           "emptyHint": "Une sélection vide masque les détails facultatifs et conserve les totaux essentiels.",
           "save": "Enregistrer",
           "saving": "Enregistrement…",
-          "stale": "Les préférences ont changé dans un autre onglet. Rechargez la page avant de les modifier.",
+          "stale": "Les préférences ont changé dans un autre onglet. Utilisez « Recharger les préférences » avant de les modifier.",
           "reload": "Recharger les préférences",
           "error": "Les préférences d’affichage sont indisponibles."
         }

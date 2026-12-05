@@ -17,7 +17,7 @@ import { CheckboxSetting } from './CheckboxSetting';
 import { EmergencyFundSetting } from './EmergencyFundSetting';
 import { InterfaceSection } from './interface-section/InterfaceSection';
 import { interfaceSaveFailureKey } from './interfacePreferencesError';
-import { LanguageCard } from './LanguageCard';
+import { LanguageSetting } from './language/LanguageSetting';
 import { UpcomingSetting } from './UpcomingSetting';
 import {
   useInterfacePreferences,
@@ -93,6 +93,7 @@ export function InterfaceSettingsPage() {
               onChange={(next) => track(changeAmountsHidden(next))}
             />
             <AppearanceSetting onChange={change} preferences={shown ?? null} />
+            <LanguageSetting onChange={change} preferences={shown ?? null} />
           </>
         )}
       </InterfaceSection>
@@ -150,7 +151,6 @@ export function InterfaceSettingsPage() {
           />
         )}
       </InterfaceSection>
-      <LanguageCard />
       <AboutCard />
     </div>
   );
