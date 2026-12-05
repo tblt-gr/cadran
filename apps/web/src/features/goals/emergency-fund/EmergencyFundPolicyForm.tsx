@@ -15,10 +15,13 @@ import {
   type PolicyDraft,
 } from './emergencyFundPolicyFields';
 import { EssentialCategories } from './essential-categories/EssentialCategories';
+import { FundAccountsFieldset } from './fund-accounts/FundAccountsFieldset';
+import type { FundAccounts } from './fund-accounts/useFundAccounts';
 import styles from './EmergencyFund.module.css';
 
 interface Props {
   policy: EmergencyFundPolicy | null;
+  fundAccounts: FundAccounts | null;
   onSubmit: (body: UpdateEmergencyFundPolicyRequest) => void;
   pending: boolean;
   submitError: GoalErrorKind | null;
@@ -26,12 +29,22 @@ interface Props {
 
 function policyErrorKey(
   kind: GoalErrorKind,
-): 'conflict' | 'invalid' | 'invalid_emergency_fund_category' {
-  return kind === 'conflict' || kind === 'invalid_emergency_fund_category' ? kind : 'invalid';
+): 'conflict' | 'invalid' | 'invalid_emergency_fund_category' | 'invalid_emergency_fund_account' {
+  return kind === 'conflict' ||
+    kind === 'invalid_emergency_fund_category' ||
+    kind === 'invalid_emergency_fund_account'
+    ? kind
+    : 'invalid';
 }
 
 /** The policy fields; the modal around it owns the title, the loading state and the save. */
-export function EmergencyFundPolicyForm({ policy, onSubmit, pending, submitError }: Props) {
+export function EmergencyFundPolicyForm({
+  policy,
+  fundAccounts,
+  onSubmit,
+  pending,
+  submitError,
+}: Props) {
   const { t } = useTranslation();
   const baseCurrency = useWorkspaceBaseCurrency();
   const [draft, setDraft] = useState<PolicyDraft>(() =>
@@ -49,6 +62,10 @@ export function EmergencyFundPolicyForm({ policy, onSubmit, pending, submitError
         },
   );
   const [showErrors, setShowErrors] = useState(false);
+  // `null` until a box is touched: an untouched list is never sent, so it cannot undo a change
+  // made meanwhile from an account form.
+  const [selection, setSelection] = useState<string[] | null>(null);
+  const selected = selection ?? policy?.accountIds ?? [];
   const validity = policyValidity(draft);
   const flag = (valid: boolean) => (showErrors && !valid ? true : undefined);
   const patch = (changes: Partial<PolicyDraft>) =>
@@ -67,7 +84,16 @@ export function EmergencyFundPolicyForm({ policy, onSubmit, pending, submitError
       setShowErrors(true);
       return;
     }
-    onSubmit(policyRequest(draft, policy.version, policy.targetAmount?.assetCode ?? baseCurrency));
+    const body = policyRequest(
+      draft,
+      policy.version,
+      policy.targetAmount?.assetCode ?? baseCurrency,
+    );
+    const changed =
+      selection !== null &&
+      (selection.length !== policy.accountIds.length ||
+        selection.some((id) => !policy.accountIds.includes(id)));
+    onSubmit(changed ? { ...body, accountIds: selection } : body);
   };
 
   return (
@@ -207,6 +233,11 @@ export function EmergencyFundPolicyForm({ policy, onSubmit, pending, submitError
             </label>
           ) : null}
         </FormGrid>
+        <FundAccountsFieldset
+          data={policy === null ? null : fundAccounts}
+          onChange={setSelection}
+          selected={selected}
+        />
       </fieldset>
       <ModalActions>
         <button className="primary-action" disabled={policy === null || pending} type="submit">

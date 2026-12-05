@@ -413,7 +413,8 @@
     "settings": "Settings",
     "transactions": "Transactions",
     "catalog": "Product catalog",
-    "productModels": "Product models"
+    "productModels": "Product models",
+    "accountEmergencyFund": "Emergency fund"
   },
   "routes": {
     "transactions": "Transactions",
@@ -734,7 +735,8 @@
     "tabs": {
       "label": "Accounts and groups",
       "accounts": "Accounts",
-      "groups": "Groups"
+      "groups": "Groups",
+      "emergencyFund": "Emergency fund"
     },
     "overviewComposition": {
       "title": "Breakdown by account",
@@ -3751,6 +3753,10 @@
         "error": "The investment accounts could not be loaded.",
         "loading": "Loading investment accounts…",
         "save": "Save"
+      },
+      "emergencyFund": {
+        "label": "Show the emergency fund on the dashboard",
+        "help": "The Emergency fund tab of Accounts stays available."
       }
     },
     "version": {
@@ -4875,7 +4881,8 @@
       "goal_limit_reached": "The limit of 100 active goals has been reached.",
       "goal_version_limit": "This goal has reached its version limit.",
       "goal_covers_closed_period": "This goal covers a closed month: stop it instead.",
-      "invalid_goal_tolerance": "Enter a tolerance that is zero or positive and at most the target: at most 8 decimals for an amount or 6 for points."
+      "invalid_goal_tolerance": "Enter a tolerance that is zero or positive and at most the target: at most 8 decimals for an amount or 6 for points.",
+      "invalid_emergency_fund_account": "A chosen account cannot back the emergency fund. Reload and choose again."
     },
     "history": {
       "title": "Version history",
@@ -4939,7 +4946,6 @@
       "explain": "See the calculation",
       "editPolicy": "Edit the policy",
       "empty": "No account is included in the emergency fund. Check this option on an account to count it.",
-      "manageAccounts": "Manage accounts",
       "months": "{{value}} months",
       "monthsOfTarget": "{{value}} / {{target}} months",
       "meterLabel": "{{value}} months covered out of {{target}}",
@@ -5011,7 +5017,8 @@
         "conflict": "The policy was modified elsewhere. Your input is kept: save again to apply it to the current version.",
         "invalid": "The policy was rejected: check the categories and the values entered.",
         "invalid_emergency_fund_category": "A chosen category is not eligible: only active spending categories included in the budget can be selected.",
-        "emergency_fund_scope_too_large": "The workspace has too many accounts or categories to calculate the emergency fund."
+        "emergency_fund_scope_too_large": "The workspace has too many accounts or categories to calculate the emergency fund.",
+        "invalid_emergency_fund_account": "A chosen account cannot back the emergency fund. Reload and choose again."
       },
       "coverageOf": "for {{target}} target months",
       "positionLabel": "Amount set aside, then amount required",
@@ -5027,7 +5034,10 @@
       "coverageOnly": "of essential spending covered",
       "targetTitle": "Target amount",
       "targetFixed": "Amount fixed at {{amount}}, regardless of spending.",
-      "targetIncome": "{{ratio}} of annual income, i.e. 12 times the average monthly income ({{income}}) over the last 12 full months."
+      "targetIncome": "{{ratio}} of annual income, i.e. 12 times the average monthly income ({{income}}) over the last 12 full months.",
+      "accounts": "Emergency fund accounts",
+      "chooseAccounts": "Choose accounts",
+      "noAccount": "No account to offer."
     },
     "periodicity": "Frequency",
     "periodicities": {

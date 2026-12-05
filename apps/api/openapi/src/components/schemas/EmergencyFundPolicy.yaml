@@ -10,7 +10,14 @@ required:
   - targetMode
   - targetAmount
   - targetRatio
+  - accountIds
 properties:
+  accountIds:
+    description: The non-archived accounts currently flagged for the emergency fund.
+    type: array
+    items:
+      type: string
+      format: uuid
   essentialMode:
     $ref: ./EmergencyFundEssentialMode.yaml
   essentialCategories:

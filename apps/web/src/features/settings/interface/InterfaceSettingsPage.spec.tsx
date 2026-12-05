@@ -31,6 +31,7 @@ const defaults: InterfacePreferences = {
   ],
   amountsHidden: false,
   showEmptyTransferAccounts: false,
+  showEmergencyFund: true,
   performanceColumns: {},
   version: 0,
 };
@@ -285,5 +286,25 @@ describe('InterfaceSettingsPage', () => {
       'Profil',
     ]);
     expect(api.readInterfacePreferences).not.toHaveBeenCalled();
+  });
+  it('hides the emergency fund from the dashboard through the shared write', async () => {
+    api.readInterfacePreferences.mockReturnValue(ok(defaults));
+    api.saveInterfacePreferences.mockReturnValue(
+      ok({ ...defaults, showEmergencyFund: false, version: 1 }),
+    );
+    renderPage();
+    await loadedCheckbox();
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Afficher le fonds d’urgence sur la Synthèse',
+    }) as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+
+    fireEvent.click(checkbox);
+
+    await waitFor(() => expect(checkbox.checked).toBe(false));
+    expect(api.saveInterfacePreferences.mock.calls[0]?.[0].body).toEqual({
+      ...defaults,
+      showEmergencyFund: false,
+    });
   });
 });

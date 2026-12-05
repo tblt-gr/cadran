@@ -26,6 +26,7 @@ export const routeEntries: CatalogEntry[] = [
   fixed('/'),
   fixed('/accounts'),
   fixed('/accounts/groups'),
+  fixed('/accounts/emergency-fund'),
   detail('account'),
   detail('account', 'balance', ['layout']),
   detail('account', 'operations'),

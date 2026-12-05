@@ -11,6 +11,8 @@ const api = vi.hoisted(() => ({
   updateEmergencyFundPolicy: vi.fn(),
   listCategories: vi.fn(),
   getSession: vi.fn(),
+  listAccounts: vi.fn(),
+  listAccountGroups: vi.fn(),
 }));
 vi.mock('@cadran/api-client', async (original) => ({
   ...(await original<typeof import('@cadran/api-client')>()),
@@ -22,6 +24,14 @@ const respond = <T,>(data: T, status = 200) =>
     error: status < 400 ? undefined : data,
     response: new Response(JSON.stringify(data), { status }),
   });
+
+const account = (id: string, label: string, includeInNetWorth = true) => ({
+  id,
+  label,
+  includeInNetWorth,
+  liquidityLevel: 'IMMEDIATE',
+  primaryGroupId: 'g1',
+});
 
 function renderModal(close = vi.fn()) {
   render(
@@ -36,6 +46,10 @@ function renderModal(close = vi.fn()) {
 
 describe('EmergencyFundPolicyModal', () => {
   beforeEach(() => {
+    api.listAccounts.mockImplementation(() =>
+      respond({ items: [account('a1', 'Livret A'), account('a2', 'Compte pro', false)], total: 2 }),
+    );
+    api.listAccountGroups.mockImplementation(() => respond({ items: [], total: 0 }));
     api.readEmergencyFundPolicy.mockImplementation(() => respond(defaultPolicy));
     api.readEmergencyFundCoverage.mockImplementation(() => respond(coverageShortfall));
     api.getSession.mockImplementation(() => respond({ workspace: { baseCurrency: 'EUR' } }));
@@ -262,5 +276,33 @@ describe('EmergencyFundPolicyModal', () => {
     );
     renderModal();
     expect(await screen.findByText(/trop de comptes ou de catégories/)).toBeTruthy();
+  });
+  it('sends the chosen accounts only once the selection differs', async () => {
+    const close = renderModal();
+    const box = (await screen.findByRole('checkbox', { name: /Livret A/ })) as HTMLInputElement;
+    const excluded = screen.getByRole('checkbox', { name: /Compte pro/ }) as HTMLInputElement;
+    expect(excluded.disabled).toBe(true);
+    expect(screen.getByText(/exclu du patrimoine net/)).toBeTruthy();
+    fireEvent.click(box);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(close).toHaveBeenCalled());
+    expect(api.updateEmergencyFundPolicy.mock.calls[0][0].body.accountIds).toEqual(['a1']);
+  });
+
+  it('groups the accounts and leaves an untouched or restored selection out of the save', async () => {
+    api.listAccountGroups.mockImplementation(() =>
+      respond({
+        items: [{ id: 'g1', label: 'Épargne', parentId: null, sortOrder: 0 }],
+        total: 1,
+      }),
+    );
+    const close = renderModal();
+    const group = await screen.findByRole('group', { name: 'Épargne' });
+    const box = within(group).getByRole('checkbox', { name: /Livret A/ });
+    fireEvent.click(box);
+    fireEvent.click(box);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(close).toHaveBeenCalled());
+    expect(api.updateEmergencyFundPolicy.mock.calls[0][0].body).not.toHaveProperty('accountIds');
   });
 });

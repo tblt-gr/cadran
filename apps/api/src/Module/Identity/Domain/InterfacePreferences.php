@@ -24,6 +24,7 @@ final readonly class InterfacePreferences
         public bool $amountsHidden,
         public bool $showEmptyTransferAccounts,
         public PerformanceColumns $performanceColumns,
+        public bool $showEmergencyFund,
         public int $version,
         public ?\DateTimeImmutable $updatedAt = null,
     ) {
@@ -34,7 +35,7 @@ final readonly class InterfacePreferences
 
     public static function unsaved(WorkspaceScope $workspace): self
     {
-        return new self($workspace, true, DashboardPins::defaults(), false, false, PerformanceColumns::none(), self::UNSAVED_VERSION);
+        return new self($workspace, true, DashboardPins::defaults(), false, false, PerformanceColumns::none(), true, self::UNSAVED_VERSION);
     }
 
     public function saved(
@@ -43,8 +44,9 @@ final readonly class InterfacePreferences
         bool $amountsHidden,
         bool $showEmptyTransferAccounts,
         PerformanceColumns $performanceColumns,
+        bool $showEmergencyFund,
         \DateTimeImmutable $at,
     ): self {
-        return new self($this->workspace, $includeUpcoming, $dashboardPins, $amountsHidden, $showEmptyTransferAccounts, $performanceColumns, $this->version + 1, $at);
+        return new self($this->workspace, $includeUpcoming, $dashboardPins, $amountsHidden, $showEmptyTransferAccounts, $performanceColumns, $showEmergencyFund, $this->version + 1, $at);
     }
 }

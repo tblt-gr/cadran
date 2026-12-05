@@ -21,6 +21,7 @@ const interfaceDefaults = {
   dashboardPins: [],
   amountsHidden: false,
   showEmptyTransferAccounts: false,
+  showEmergencyFund: true,
   performanceColumns: {},
   version: 2,
 };

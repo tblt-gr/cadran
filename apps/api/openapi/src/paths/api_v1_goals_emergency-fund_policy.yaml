@@ -1,5 +1,6 @@
 get:
   operationId: readEmergencyFundPolicy
+  x-cadran-bounded: The flagged accounts are a subset of the accounts of the workspace, which the net-worth read caps at 500.
   summary: Read the emergency-fund policy of the calling workspace
   description: Without a stored policy, the default one is returned at version 0.
   tags:
@@ -26,7 +27,8 @@ put:
     Saving at version 0 creates the policy. A listed category is an active
     expense category counted in the budget; an unknown, foreign, income,
     unbudgeted or archived category is refused with one and the same answer. A
-    category archived after being listed may stay listed.
+    category archived after being listed may stay listed. With `accountIds`,
+    the account flags are written in the same transaction as the policy.
   tags:
     - Goals
   security:
@@ -62,7 +64,9 @@ put:
       description: >-
         invalid_emergency_fund_policy, invalid_emergency_fund_category,
         too_many_emergency_fund_categories, invalid_trailing_months or
-        invalid_target_months.
+        invalid_target_months, or invalid_emergency_fund_account (an unknown,
+        foreign, archived, net-worth-excluded or duplicate account, or more than
+        200).
       content:
         application/problem+json:
           schema:

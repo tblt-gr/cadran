@@ -76,8 +76,8 @@ put:
       $ref: ../components/responses/UnsupportedMediaType.yaml
     '422':
       description: >-
-        The body is not exactly the booleans `includeUpcoming`, `amountsHidden`
-        and `showEmptyTransferAccounts`, a `dashboardPins` list (at most eight
+        The body is not exactly the booleans `includeUpcoming`, `amountsHidden`,
+        `showEmptyTransferAccounts` and `showEmergencyFund`, a `dashboardPins` list (at most eight
         entries, no duplicate, only the listed indicators and goal UUIDs), a
         `performanceColumns` object (at most 200 account UUIDs, each with at most
         20 distinct column ids) and an integer `version`.

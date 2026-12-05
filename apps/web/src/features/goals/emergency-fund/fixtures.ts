@@ -69,4 +69,5 @@ export const defaultPolicy: EmergencyFundPolicy = {
   targetMode: 'MONTHS',
   targetAmount: null,
   targetRatio: null,
+  accountIds: [],
 };

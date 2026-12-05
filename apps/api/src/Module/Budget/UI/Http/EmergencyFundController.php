@@ -25,6 +25,8 @@ final readonly class EmergencyFundController
     private const array POLICY_FIELDS = ['essentialMode', 'essentialCategoryIds', 'referenceMode', 'trailingMonths', 'targetMonths', 'version'];
     /** A months target needs none of these: a body that omits them keeps the months mode. */
     private const array TARGET_FIELDS = ['targetMode', 'targetAmount', 'targetRatio'];
+    /** Omitted keeps the membership of the fund. */
+    private const string ACCOUNTS_FIELD = 'accountIds';
 
     public function __construct(private JsonRequestEnvelope $envelope, private GoalProblems $problems)
     {
@@ -80,7 +82,7 @@ final readonly class EmergencyFundController
     {
         $malformed = new EmergencyFundInputError('invalid_emergency_fund_policy', 'The policy body is malformed.');
         foreach (array_keys($body) as $key) {
-            if (!in_array($key, [...self::POLICY_FIELDS, ...self::TARGET_FIELDS], true)) {
+            if (!in_array($key, [...self::POLICY_FIELDS, ...self::TARGET_FIELDS, self::ACCOUNTS_FIELD], true)) {
                 throw $malformed;
             }
         }
@@ -97,6 +99,17 @@ final readonly class EmergencyFundController
         foreach ($ids as $id) {
             $categoryIds[] = is_string($id) ? $id : throw $malformed;
         }
+        $accountIds = null;
+        if (array_key_exists(self::ACCOUNTS_FIELD, $body)) {
+            $listed = $body[self::ACCOUNTS_FIELD];
+            if (!is_array($listed) || !array_is_list($listed)) {
+                throw $malformed;
+            }
+            $accountIds = [];
+            foreach ($listed as $id) {
+                $accountIds[] = is_string($id) ? $id : throw $malformed;
+            }
+        }
         $trailing = $body['trailingMonths'];
         if (!is_string($body['essentialMode']) || !is_string($body['referenceMode']) || !is_string($body['targetMonths']) || !is_int($body['version']) || (null !== $trailing && !is_int($trailing))) {
             throw $malformed;
@@ -109,7 +122,7 @@ final readonly class EmergencyFundController
             throw $malformed;
         }
 
-        return new EmergencyFundPolicyInput($body['essentialMode'], $categoryIds, $body['referenceMode'], $trailing, $body['targetMonths'], $body['version'], $mode, null === $amount ? null : $amount['value'], null === $amount ? null : $amount['assetCode'], $ratio);
+        return new EmergencyFundPolicyInput($body['essentialMode'], $categoryIds, $body['referenceMode'], $trailing, $body['targetMonths'], $body['version'], $mode, null === $amount ? null : $amount['value'], null === $amount ? null : $amount['assetCode'], $ratio, $accountIds);
     }
 
     /** @return array<string, mixed> */
@@ -125,6 +138,7 @@ final readonly class EmergencyFundController
             'targetMode' => $view->targetMode,
             'targetAmount' => null === $view->targetAmount ? null : ['value' => $view->targetAmount, 'assetCode' => $view->targetAssetCode],
             'targetRatio' => $view->targetRatio,
+            'accountIds' => $view->accountIds,
         ];
     }
 

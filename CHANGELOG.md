@@ -8,6 +8,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Added
 
+- A new Emergency fund tab in Accounts shows the fund, its policy form chooses the accounts that back it, and an interface setting hides it from the dashboard.
 - The annual and multi-year reports draw the money flow of the period, as a total or as a monthly average.
 - Edit the report columns, the goal marks and the monthly flows summary display from the interface settings, now organized in sections that load and fail on their own.
 - Choose which monthly flow indicators and goals appear as cards on the dashboard summary, pin them from the flows summary or the goals panel, and reorder them in the interface settings.

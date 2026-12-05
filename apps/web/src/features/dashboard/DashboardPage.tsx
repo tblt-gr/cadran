@@ -1,6 +1,10 @@
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmergencyFundCardSkeleton } from '@/features/goals/emergency-fund/EmergencyFundCardSkeleton';
+import {
+  useInterfacePreferences,
+  useShownInterfacePreferences,
+} from '@/features/settings/interface/useInterfacePreferences';
 import { lazyComponent } from '@/lib/lazyComponent';
 import { AllocationPanel } from './allocation-panel/AllocationPanel';
 import { DashboardState } from './dashboard-state/DashboardState';
@@ -29,6 +33,10 @@ const MissingValuationsModal = lazyComponent(
 export function DashboardPage({ apiVersion }: { apiVersion?: string }) {
   const { t } = useTranslation();
   const netWorth = useNetWorth();
+  const preferences = useShownInterfacePreferences();
+  const preferencesPending = useInterfacePreferences().isPending;
+  // Shown by default: only a stored `false` removes it, and the card is not loaded before that is known.
+  const showEmergencyFund = preferences?.showEmergencyFund ?? true;
   const { period, changePeriod } = useNetWorthPeriod();
   const history = useNetWorthHistory(period);
   const missingValuationsOpen = useMissingValuationsOpen();
@@ -63,13 +71,19 @@ export function DashboardPage({ apiVersion }: { apiVersion?: string }) {
           </>
         )}
         <DashboardMetrics />
-        <div className={styles.emergencyFund}>
-          <Suspense
-            fallback={<EmergencyFundCardSkeleton status={t('goals.emergencyFund.loading')} />}
-          >
-            <EmergencyFundCard />
-          </Suspense>
-        </div>
+        {showEmergencyFund ? (
+          <div className={styles.emergencyFund}>
+            {preferencesPending ? (
+              <EmergencyFundCardSkeleton status={t('goals.emergencyFund.loading')} />
+            ) : (
+              <Suspense
+                fallback={<EmergencyFundCardSkeleton status={t('goals.emergencyFund.loading')} />}
+              >
+                <EmergencyFundCard />
+              </Suspense>
+            )}
+          </div>
+        ) : null}
       </div>
 
       {missingValuationsOpen && netWorth.data ? (

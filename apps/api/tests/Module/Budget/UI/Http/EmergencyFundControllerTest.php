@@ -81,7 +81,7 @@ final class EmergencyFundControllerTest extends WebTestCase
         $this->client->request('GET', self::POLICY);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['essentialMode' => 'AXIS', 'essentialCategories' => [], 'referenceMode' => 'PREVIOUS_YEAR', 'trailingMonths' => null, 'targetMonths' => '6', 'version' => 0, 'targetMode' => 'MONTHS', 'targetAmount' => null, 'targetRatio' => null], $this->decode());
+        self::assertSame(['essentialMode' => 'AXIS', 'essentialCategories' => [], 'referenceMode' => 'PREVIOUS_YEAR', 'trailingMonths' => null, 'targetMonths' => '6', 'version' => 0, 'targetMode' => 'MONTHS', 'targetAmount' => null, 'targetRatio' => null, 'accountIds' => []], $this->decode());
     }
 
     public function testAPolicyIsInsertedAtVersionZeroThenRevisedAndAuditedByFieldNameOnly(): void
@@ -336,6 +336,95 @@ final class EmergencyFundControllerTest extends WebTestCase
         $this->client->request('GET', self::COVERAGE.'?asOf=2026-9-1');
         self::assertResponseStatusCodeSame(400);
         self::assertSame('invalid_emergency_fund_as_of', $this->decode()['code']);
+    }
+
+    public function testTheListedAccountsBecomeTheWholeMembershipWithOneAuditEventPerChange(): void
+    {
+        [$kept, $removed, $added] = [self::accountId(1), self::accountId(2), self::accountId(3)];
+        $this->insertAccount($kept, WorkspaceFixture::OWN_WORKSPACE, true);
+        $this->insertAccount($removed, WorkspaceFixture::OWN_WORKSPACE, true);
+        $this->insertAccount($added, WorkspaceFixture::OWN_WORKSPACE, false);
+        $this->insertAccount(self::accountId(9), WorkspaceFixture::OTHER_WORKSPACE, true);
+        foreach ([$kept => '1000.00', $removed => '2000.00', $added => '4000.00'] as $id => $amount) {
+            $this->snapshot($id, WorkspaceFixture::OWN_WORKSPACE, '2026-09-29', $amount);
+        }
+
+        $this->requestJson('PUT', self::POLICY, [...$this->axisPolicy('6', 0), 'accountIds' => [$added, $kept]]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([$kept, $added], $this->decode()['accountIds']);
+        self::assertSame(1, $this->decode()['version']);
+        self::assertSame([$kept, $added], $this->flagged(WorkspaceFixture::OWN_WORKSPACE));
+        self::assertSame([self::accountId(9)], $this->flagged(WorkspaceFixture::OTHER_WORKSPACE));
+        self::assertSame([$removed, $added], $this->auditedAccounts());
+        self::assertSame(1, (int) self::scalar($this->connection->fetchOne('SELECT version FROM account_financial_accounts WHERE id = ?', [$kept])));
+        self::assertSame(2, (int) self::scalar($this->connection->fetchOne('SELECT version FROM account_financial_accounts WHERE id = ?', [$added])));
+        $this->client->request('GET', self::COVERAGE);
+        self::assertSame('5000.00', self::arr($this->decode()['liquidAssets'])['value']);
+
+        // Omitted, or unchanged: nothing moves.
+        $this->requestJson('PUT', self::POLICY, $this->axisPolicy('8', 1));
+        self::assertResponseIsSuccessful();
+        $this->requestJson('PUT', self::POLICY, [...$this->axisPolicy('8', 2), 'accountIds' => [$kept, $added]]);
+        self::assertSame(2, $this->decode()['version']);
+        self::assertSame([$kept, $added], $this->flagged(WorkspaceFixture::OWN_WORKSPACE));
+        self::assertCount(2, $this->auditedAccounts());
+
+        // A membership change alone moves the policy version, so a second editor conflicts.
+        $this->requestJson('PUT', self::POLICY, [...$this->axisPolicy('8', 2), 'accountIds' => []]);
+        self::assertSame(3, $this->decode()['version']);
+        $this->requestJson('PUT', self::POLICY, [...$this->axisPolicy('8', 2), 'accountIds' => [$kept]]);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame([], $this->flagged(WorkspaceFixture::OWN_WORKSPACE));
+    }
+
+    public function testARefusedMembershipLeavesThePolicyTheFlagsAndTheTrailUnchanged(): void
+    {
+        [$flagged, $free, $foreign, $archived, $excluded] = array_map(self::accountId(...), [1, 2, 3, 4, 5]);
+        $this->insertAccount($flagged, WorkspaceFixture::OWN_WORKSPACE, true);
+        $this->insertAccount($free, WorkspaceFixture::OWN_WORKSPACE, false);
+        $this->insertAccount($foreign, WorkspaceFixture::OTHER_WORKSPACE, false);
+        $this->insertAccount($archived, WorkspaceFixture::OWN_WORKSPACE, false);
+        $this->connection->update('account_financial_accounts', ['archived_at' => '2026-09-20 12:00:00+00'], ['id' => $archived]);
+        $this->insertAccount($excluded, WorkspaceFixture::OWN_WORKSPACE, false);
+        $this->connection->update('account_financial_accounts', ['include_in_net_worth' => false], ['id' => $excluded], ['include_in_net_worth' => ParameterType::BOOLEAN]);
+
+        $answers = [];
+        foreach ([[$free, $foreign], [$free, self::accountId(99)], [$free, $archived], [$free, $excluded], [$free, $free], [$free, 'not-a-uuid'], array_map(self::accountId(...), range(1000, 1200))] as $ids) {
+            $this->requestJson('PUT', self::POLICY, [...$this->axisPolicy('9', 0), 'accountIds' => $ids]);
+            self::assertResponseStatusCodeSame(422);
+            self::assertSame('invalid_emergency_fund_account', $this->decode()['code']);
+            $answers[] = (string) $this->client->getResponse()->getContent();
+        }
+
+        self::assertSame($answers[0], $answers[1]);
+        self::assertSame(0, $this->storedPolicies());
+        self::assertSame([$flagged], $this->flagged(WorkspaceFixture::OWN_WORKSPACE));
+        self::assertSame([], $this->auditedAccounts());
+    }
+
+    private static function accountId(int $index): string
+    {
+        return sprintf('00000000-0000-7000-8000-%012d', 800000 + $index);
+    }
+
+    private static function scalar(mixed $value): string
+    {
+        self::assertIsScalar($value);
+
+        return (string) $value;
+    }
+
+    /** @return list<mixed> */
+    private function flagged(string $workspace): array
+    {
+        return $this->connection->fetchFirstColumn('SELECT id FROM account_financial_accounts WHERE workspace_id = ? AND include_in_emergency_fund ORDER BY id', [$workspace]);
+    }
+
+    /** @return list<mixed> */
+    private function auditedAccounts(): array
+    {
+        return $this->connection->fetchFirstColumn("SELECT entity_id FROM audit_events WHERE event_type = 'account.updated' ORDER BY entity_id");
     }
 
     /** @return array<string, mixed> */

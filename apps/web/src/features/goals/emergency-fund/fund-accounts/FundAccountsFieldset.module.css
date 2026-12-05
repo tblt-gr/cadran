@@ -1,0 +1,41 @@
+.accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  border: var(--border-none);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+}
+.accounts legend {
+  margin-bottom: var(--spacing-2);
+  font-weight: var(--font-weight-medium);
+}
+.accounts ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  list-style: none;
+}
+.accounts label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.accounts input {
+  accent-color: var(--accent);
+}
+.accounts p,
+.accounts small {
+  margin: var(--spacing-none);
+  color: var(--text-secondary);
+}
+.accounts p {
+  margin-bottom: var(--spacing-2);
+}

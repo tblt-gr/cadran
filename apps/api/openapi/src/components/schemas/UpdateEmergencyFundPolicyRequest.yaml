@@ -45,3 +45,13 @@ properties:
     oneOf:
       - $ref: ./EmergencyFundTargetRatio.yaml
       - type: 'null'
+  accountIds:
+    description: >-
+      Omitted keeps the membership; present, exactly these non-archived accounts
+      back the fund. Each must be counted in net worth.
+    type: array
+    maxItems: 200
+    uniqueItems: true
+    items:
+      type: string
+      format: uuid

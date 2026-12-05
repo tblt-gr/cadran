@@ -9,7 +9,10 @@ use App\Module\Categories\Application\BudgetCategoryFact;
 
 final readonly class EmergencyFundPolicyView
 {
-    /** @param list<array{id: string, label: string, archived: bool}> $essentialCategories */
+    /**
+     * @param list<array{id: string, label: string, archived: bool}> $essentialCategories
+     * @param list<string>                                           $accountIds
+     */
     public function __construct(
         public string $essentialMode,
         public array $essentialCategories,
@@ -21,6 +24,7 @@ final readonly class EmergencyFundPolicyView
         public ?string $targetAmount = null,
         public ?string $targetAssetCode = null,
         public ?string $targetRatio = null,
+        public array $accountIds = [],
     ) {
     }
 
@@ -28,8 +32,9 @@ final readonly class EmergencyFundPolicyView
      * A listed category that has since been deleted names nothing and is left out.
      *
      * @param list<BudgetCategoryFact> $categories
+     * @param list<string>             $accountIds
      */
-    public static function of(EmergencyFundPolicy $policy, array $categories): self
+    public static function of(EmergencyFundPolicy $policy, array $categories, array $accountIds): self
     {
         $byId = [];
         foreach ($categories as $category) {
@@ -42,6 +47,6 @@ final readonly class EmergencyFundPolicyView
             }
         }
 
-        return new self($policy->essentialMode->value, $listed, $policy->referenceMode->value, $policy->trailingMonths, $policy->targetMonths->toString(), $policy->version, $policy->targetMode->value, $policy->targetAmount?->toString(), $policy->targetAssetCode?->toString(), $policy->targetRatio?->toString());
+        return new self($policy->essentialMode->value, $listed, $policy->referenceMode->value, $policy->trailingMonths, $policy->targetMonths->toString(), $policy->version, $policy->targetMode->value, $policy->targetAmount?->toString(), $policy->targetAssetCode?->toString(), $policy->targetRatio?->toString(), $accountIds);
     }
 }

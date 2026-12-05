@@ -117,6 +117,8 @@ const events: [string, (client: QueryClient) => Promise<void>, QueryFamily[]][] 
       ...GROUP,
       'account',
       'goal-evaluations',
+      'emergency-fund',
+      'emergency-fund-policy',
       'holdings',
       'net-worth-history',
       'transaction-suggestions',
