@@ -100,6 +100,14 @@ test('a node expands and collapses by keyboard and keeps focus', async ({ page }
   await expect(home).toHaveAttribute('aria-expanded', 'true');
   await card.screenshot({ path: testInfo.outputPath('flow-deep.png') });
 
+  // One income block, first from the left, and the savings in the column of the level 1 categories.
+  await expect(chart.getByText('Salaire et primes')).toHaveCount(0);
+  await expect(chart.getByText('Revenus', { exact: true })).toHaveCount(1);
+  const left = async (name: string) =>
+    Number(await chart.getByText(name, { exact: true }).getAttribute('x'));
+  expect(await left('Revenus')).toBeLessThan(await left('Épargne'));
+  expect(await left('Épargne')).toBeLessThan(await left('Loyer'));
+
   await home.focus();
   await expect(card.getByRole('tooltip', { includeHidden: true })).toContainText('37,50');
   await card.screenshot({ path: testInfo.outputPath('flow-tooltip.png') });
@@ -125,6 +133,7 @@ for (const width of [360, 768]) {
           ? card.getByRole('list', { name: LIST })
           : card.getByRole('group', { name: CHART });
       await expect(drawing.getByRole('button').first()).toBeVisible();
+      await expect(drawing.getByText('Salaire et primes')).toHaveCount(0);
       await card.screenshot({ path: testInfo.outputPath(`flow-${width}.png`) });
       expect(await auditLayout(page, true, '[aria-labelledby="monthly-flow-title"]')).toEqual([]);
       await auditAccessibility(page);

@@ -31,6 +31,14 @@ export interface FlowNodeModel {
   open: boolean;
 }
 
+/**
+ * The diagram and the list start at the total: the income categories and their parents are left to the
+ * table. A refund is an income source of the server too, and stays as it balances the diagram.
+ */
+function isIncomeCategory(node: MonthlyFlowNode): boolean {
+  return node.kind === 'INCOME' && !node.id.endsWith(':refund');
+}
+
 /** Exact share of the income, truncated; null without an amount or a positive income. */
 export function shareOfIncome(amount: string | null, income: string | null): string | null {
   if (amount === null || income === null || compareDecimals(income, '0') <= 0) return null;
@@ -108,7 +116,7 @@ export function buildFlowModel(flow: FlowData, toggled: ReadonlySet<string>): Fl
 
   const ordered: FlowNodeModel[] = [];
   for (const model of byId.values()) {
-    if (model.node.kind === 'INCOME') ordered.push(model);
+    if (model.node.kind === 'INCOME' && !isIncomeCategory(model.node)) ordered.push(model);
   }
   for (const kind of ['DEFICIT', 'TOTAL', 'SAVINGS'] as const) {
     const model = [...byId.values()].find((candidate) => candidate.node.kind === kind);

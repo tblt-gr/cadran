@@ -37,17 +37,62 @@ const flow = {
 describe('buildFlowModel', () => {
   it('stops at three expense levels by default and carries exact shares', () => {
     const model = buildFlowModel(flow, new Set());
-    expect(model.nodes.map((entry) => entry.node.id)).toEqual([
-      'i',
-      'total',
-      'savings',
-      'a',
-      'b',
-      'c',
-    ]);
+    expect(model.nodes.map((entry) => entry.node.id)).toEqual(['total', 'savings', 'a', 'b', 'c']);
     expect(model.links.some((link) => link.target === 'd')).toBe(false);
     expect(model.nodes.find((entry) => entry.node.id === 'a')?.share).toBe('0.40000000');
     expect(model.nodes.find((entry) => entry.node.id === 'c')?.hasChildren).toBe(true);
+  });
+
+  it('starts at the total block: income categories and their parents are not drawn', () => {
+    const parents = {
+      ...flow,
+      nodes: [node('i:parent:direct', 0, 'INCOME'), node('i:parent', 1, 'INCOME'), ...flow.nodes],
+      links: [
+        { source: 'i:parent:direct', target: 'i:parent', amount: '1000' },
+        { source: 'i:parent', target: 'total', amount: '1000' },
+        ...flow.links,
+      ],
+    } as MonthlyFlow;
+    const model = buildFlowModel(parents, new Set());
+
+    expect(model.nodes.filter((entry) => entry.node.kind === 'INCOME')).toEqual([]);
+    expect(model.links.filter((link) => link.target === 'total')).toEqual([]);
+    expect(model.nodes[0]?.node.id).toBe('total');
+  });
+
+  it('keeps the refund and draw on savings sources feeding the total block', () => {
+    const sources = {
+      ...flow,
+      nodes: [...flow.nodes, node('e:x:refund', 0, 'INCOME'), node('deficit', 0, 'DEFICIT')],
+      links: [
+        ...flow.links,
+        { source: 'e:x:refund', target: 'total', amount: '10' },
+        { source: 'deficit', target: 'total', amount: '20' },
+      ],
+    } as MonthlyFlow;
+    const model = buildFlowModel(sources, new Set());
+
+    expect(model.nodes.slice(0, 3).map((entry) => entry.node.id)).toEqual([
+      'e:x:refund',
+      'deficit',
+      'total',
+    ]);
+    expect(model.links.filter((link) => link.target === 'total')).toHaveLength(2);
+  });
+
+  it('draws only the total and the savings for an income without expenses', () => {
+    const incomeOnly = {
+      ...flow,
+      nodes: [node('i', 0, 'INCOME'), node('total', 1, 'TOTAL'), node('savings', 2, 'SAVINGS')],
+      links: [
+        { source: 'i', target: 'total', amount: '1000' },
+        { source: 'total', target: 'savings', amount: '1000' },
+      ],
+    } as MonthlyFlow;
+    const model = buildFlowModel(incomeOnly, new Set());
+
+    expect(model.nodes.map((entry) => entry.node.id)).toEqual(['total', 'savings']);
+    expect(model.links).toHaveLength(1);
   });
 
   it('expands a node on demand and collapses an open one', () => {
