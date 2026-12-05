@@ -1294,6 +1294,7 @@ paths:
   /api/v1/goals/emergency-fund/policy:
     get:
       operationId: readEmergencyFundPolicy
+      x-cadran-bounded: The flagged accounts are a subset of the accounts of the workspace, which the net-worth read caps at 500.
       summary: Read the emergency-fund policy of the calling workspace
       description: Without a stored policy, the default one is returned at version 0.
       tags:
