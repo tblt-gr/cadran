@@ -7,7 +7,8 @@ import { Modal } from '@/components/ui/modal/Modal';
 import { Tabs } from '@/components/ui/tabs/Tabs';
 import { CatalogueColumnOptions, type CatalogueData } from './CatalogueColumnOptions';
 import { ColumnOptions } from './ColumnOptions';
-import { SelectedColumns, type SelectedColumn } from './SelectedColumns';
+import { SelectedColumns } from './SelectedColumns';
+import { selectedColumnOf } from './selectedColumnOf';
 import { AXIS_IDS, INDICATOR_COLUMN_IDS, MAX_ANNUAL_COLUMNS } from './annualColumns';
 import { AnnualRequestError, useSaveAnnualReportPreferences } from './useAnnualReport';
 import { useColumnCatalogue, type CatalogueEntry } from './useColumnCatalogue';
@@ -42,29 +43,6 @@ export function ColumnPickerModal({ close, onConflict, preferences }: ColumnPick
       next.splice(target, 0, id!);
       return next;
     });
-  }
-  /** The column behind a selected id; null while the workspace entries load. */
-  function columnOf(id: string): SelectedColumn | null {
-    const [type = '', reference = ''] = id.split(':', 2);
-    if (!id.includes(':') || type === 'axis') return { id, label: reference || id };
-    if (!catalogue.data) {
-      return catalogue.isError ? { id, label: t('reports.annual.picker.unknown') } : null;
-    }
-    const entries =
-      type === 'category'
-        ? catalogue.data.categories
-        : type === 'account'
-          ? catalogue.data.accounts
-          : catalogue.data.groups;
-    const entry = entries.find((candidate) => candidate.id === reference);
-    return entry
-      ? {
-          id,
-          institution: entry.institution,
-          label: entry.label,
-          parentLabel: entry.parentLabel,
-        }
-      : { id, label: t('reports.annual.picker.unknown') };
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -167,7 +145,7 @@ export function ColumnPickerModal({ close, onConflict, preferences }: ColumnPick
             </label>
           </div>
           <SelectedColumns
-            columnOf={columnOf}
+            columnOf={(id) => selectedColumnOf(id, catalogue, t('reports.annual.picker.unknown'))}
             onMove={move}
             onRemove={toggle}
             selected={selected}

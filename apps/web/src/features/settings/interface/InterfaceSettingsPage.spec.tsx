@@ -1,14 +1,17 @@
-import { createQueryClient } from '@/lib/queryClient';
+import { FrozenQueries } from '@/components/layout/frozen-queries/FrozenQueries';
 import type { InterfacePreferences } from '@cadran/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { InterfaceSettingsPage } from './InterfaceSettingsPage';
-import { InterfaceSettingsPageSkeleton } from './InterfaceSettingsPageSkeleton';
 
 const api = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  listGoals: vi.fn(),
+  readAnnualReportPreferences: vi.fn(),
   readInterfacePreferences: vi.fn(),
+  readMonthlyRecapPreferences: vi.fn(),
   saveInterfacePreferences: vi.fn(),
 }));
 
@@ -72,6 +75,20 @@ function isChecked() {
     screen.getByRole('checkbox', { name: /Inclure les transactions à venir/ }) as HTMLInputElement
   ).checked;
 }
+
+const SECTIONS = ['Général', 'Synthèse', 'Rapports', 'Budget mensuel', 'Langue', 'À propos'];
+const headings = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+
+beforeEach(() => {
+  api.getSession.mockReturnValue(ok({ workspace: { role: 'OWNER' } }));
+  api.listGoals.mockReturnValue(ok({ items: [], total: 0, page: 1, pageSize: 100 }));
+  api.readAnnualReportPreferences.mockReturnValue(
+    ok({ columns: ['cashIncome'], incompleteMonths: 'include', goalMarks: false, version: 1 }),
+  );
+  api.readMonthlyRecapPreferences.mockReturnValue(
+    ok({ visibleAxes: ['FIXED'], visibleCategoryIds: [], version: 1 }),
+  );
+});
 
 afterEach(() => {
   cleanup();
@@ -137,50 +154,71 @@ describe('InterfaceSettingsPage', () => {
     await waitFor(() => expect(isChecked()).toBe(true));
   });
 
-  it('offers a retry when the preferences cannot be read', async () => {
+  it('renders the four sections in order, before the language and about cards', async () => {
+    api.readInterfacePreferences.mockReturnValue(ok(defaults));
+    renderPage();
+    await loadedCheckbox();
+
+    expect(headings()).toEqual(SECTIONS);
+    expect(await screen.findByText('1 colonne affichée : Revenus')).toBeTruthy();
+    expect(await screen.findByText('1 axe, 0 catégorie affichés')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Général' }).textContent).toContain(
+      'Inclure les transactions à venir',
+    );
+  });
+
+  it('offers a retry in its own sections without hiding the others', async () => {
     api.readInterfacePreferences.mockReturnValue(failure(500));
     renderPage();
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Préférences indisponibles');
-    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy();
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts).toHaveLength(2);
+    expect(alerts[0]!.textContent).toContain('n’ont pas pu être chargées');
+    expect(screen.getAllByRole('button', { name: 'Réessayer' })).toHaveLength(2);
+    expect(headings()).toEqual(SECTIONS);
+    expect(await screen.findByText('1 colonne affichée : Revenus')).toBeTruthy();
+    expect(await screen.findByText('1 axe, 0 catégorie affichés')).toBeTruthy();
   });
 
-  it('renders the real tabs in order and a disabled checkbox while loading', () => {
-    api.readInterfacePreferences.mockReturnValue(new Promise(() => undefined));
+  it('keeps the other sections usable when the report preferences cannot be read', async () => {
+    api.readInterfacePreferences.mockReturnValue(ok(defaults));
+    api.readAnnualReportPreferences.mockReturnValue(failure(500));
     renderPage();
 
-    const skeleton = screen.getByTestId('interface-settings-skeleton');
-    expect(skeleton.getAttribute('aria-busy')).toBe('true');
-    expect(
-      (
-        screen.getByRole('checkbox', {
-          name: /Inclure les transactions à venir/,
-        }) as HTMLInputElement
-      ).disabled,
-    ).toBe(true);
-    const tabs = screen.getAllByRole('link').map((link) => link.textContent);
-    expect(tabs).toEqual([
+    await loadedCheckbox();
+    expect((await screen.findByRole('alert')).textContent).toContain('préférences du rapport');
+    expect(await screen.findByText('1 axe, 0 catégorie affichés')).toBeTruthy();
+  });
+
+  it('draws the final page while loading: real chrome, disabled controls, one announcement', () => {
+    render(
+      <FrozenQueries>
+        <InterfaceSettingsPage />
+      </FrozenQueries>,
+    );
+
+    expect(headings()).toEqual(SECTIONS);
+    expect(screen.getAllByRole('status').map((status) => status.textContent)).toEqual([
+      'Chargement des préférences d’interface…',
+    ]);
+    expect(document.querySelector('[aria-busy="true"]')).toBeTruthy();
+    for (const name of [
+      'Rétablir les cartes par défaut',
+      'Modifier les colonnes',
+      'Modifier l’affichage',
+    ]) {
+      expect(screen.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true);
+    }
+    for (const box of screen.getAllByRole<HTMLInputElement>('checkbox')) {
+      expect(box.disabled).toBe(true);
+    }
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Interface',
       'Catalogue',
       'Modèles',
       'Politique d’indicateurs',
       'Profil',
     ]);
-  });
-
-  it('mirrors the loaded page: same card headings and checkbox', async () => {
-    api.readInterfacePreferences.mockReturnValue(ok(defaults));
-    const { unmount } = render(
-      <QueryClientProvider client={createQueryClient()}>
-        <InterfaceSettingsPageSkeleton />
-      </QueryClientProvider>,
-    );
-    const skeletonHeading = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    unmount();
-    renderPage();
-    await loadedCheckbox();
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(
-      skeletonHeading,
-    );
+    expect(api.readInterfacePreferences).not.toHaveBeenCalled();
   });
 });

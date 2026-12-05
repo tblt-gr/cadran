@@ -3659,7 +3659,6 @@
       "version": "Version"
     },
     "interface": {
-      "title": "Figures display",
       "loading": "Loading interface preferences…",
       "includeUpcoming": {
         "label": "Include upcoming transactions in current month figures",
@@ -3674,8 +3673,37 @@
       "stale": "This setting was changed elsewhere. The current value is shown, try again.",
       "saveError": "Saving failed. The previous value is kept.",
       "error": {
-        "title": "Preferences unavailable",
         "description": "The interface preferences could not be loaded."
+      },
+      "sections": {
+        "general": {
+          "title": "General",
+          "description": "What the figures of the current month count."
+        },
+        "summary": {
+          "title": "Summary"
+        },
+        "reports": {
+          "title": "Reports",
+          "description": "The columns and goal marks of the annual and multi-year reports."
+        },
+        "monthly": {
+          "title": "Monthly budget",
+          "description": "The axes and categories detailed in the monthly flows summary."
+        }
+      },
+      "reports": {
+        "columns_one": "{{count}} column shown: {{labels}}",
+        "columns_other": "{{count}} columns shown: {{labels}}",
+        "editColumns": "Edit columns"
+      },
+      "monthly": {
+        "summary": "{{axes}}, {{categories}} shown",
+        "axes_one": "{{count}} axis",
+        "axes_other": "{{count}} axes",
+        "categories_one": "{{count}} category",
+        "categories_other": "{{count}} categories",
+        "edit": "Edit display"
       }
     },
     "version": {

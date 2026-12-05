@@ -1,0 +1,12 @@
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  color: var(--negative);
+  font-size: var(--font-size-body);
+}
+
+.error p {
+  margin: var(--spacing-none);
+}

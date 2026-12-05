@@ -25,7 +25,8 @@ interface RecapPreferencesModalProps {
   close: () => void;
   onReload: () => void;
   preferences: MonthlyRecapPreferences;
-  representedCategoryIds: string[];
+  /** The categories of the month on screen; `null` outside a month lists every active one. */
+  representedCategoryIds: string[] | null;
 }
 
 export function RecapPreferencesModal({
@@ -43,7 +44,11 @@ export function RecapPreferencesModal({
         async (page) =>
           unwrap(
             await listCategories({
-              query: { includeArchived: true, page, pageSize: CATEGORY_PAGE_SIZE },
+              query: {
+                includeArchived: representedCategoryIds !== null,
+                page,
+                pageSize: CATEGORY_PAGE_SIZE,
+              },
               signal,
             }),
             problemError,
@@ -51,7 +56,9 @@ export function RecapPreferencesModal({
         { maxPages: 10 },
       );
 
-      return items.filter((category) => representedCategoryIds.includes(category.id));
+      return representedCategoryIds === null
+        ? items
+        : items.filter((category) => representedCategoryIds.includes(category.id));
     },
   });
   const [categoryIds, setCategoryIds] = useState<string[]>(preferences.visibleCategoryIds);

@@ -1,0 +1,22 @@
+.setting {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+}
+
+.summary {
+  max-width: 100%;
+  margin: var(--spacing-none);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.block {
+  display: block;
+  width: calc(var(--spacing-12) * 5);
+  max-width: 100%;
+  height: var(--font-size-body);
+}

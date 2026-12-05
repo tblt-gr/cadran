@@ -26,7 +26,7 @@ const DEFAULT_PINS: readonly DashboardPin[] = [
 const LOADING_ROWS = [0, 1, 2];
 
 interface DashboardPinsCardProps {
-  /** `null` while the preferences load: the title, help and controls stay real, disabled. */
+  /** `null` while the preferences load: the controls stay real, disabled. */
   preferences: InterfacePreferences | null;
   pending?: boolean;
   onChange?: (pins: DashboardPin[]) => void;
@@ -48,13 +48,7 @@ export function DashboardPinsCard({
   const write = (next: DashboardPin[]) => onChange?.(next);
 
   return (
-    <section aria-labelledby="settings-dashboard-pins-title" className={`card ${styles.section}`}>
-      <header>
-        <h3 id="settings-dashboard-pins-title">{t('dashboard.pins.settings.title')}</h3>
-      </header>
-      <p className={styles.help}>
-        {t('dashboard.pins.settings.help', { max: MAX_DASHBOARD_PINS })}
-      </p>
+    <>
       {loaded && pins.length === 0 ? (
         <p className={styles.help}>{t('dashboard.pins.settings.empty')}</p>
       ) : (
@@ -117,6 +111,6 @@ export function DashboardPinsCard({
           pins={pins}
         />
       ) : null}
-    </section>
+    </>
   );
 }
