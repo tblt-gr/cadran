@@ -92,7 +92,9 @@ describe('sankey input', () => {
     const drawing = geometry(new Set());
     const index = (id: string) => drawing.nodes.findIndex((entry) => entry.id === id);
 
-    expect(drawing.links).toHaveLength(flow.links.length);
+    // The income source link stays in the table only.
+    expect(drawing.links).toHaveLength(flow.links.length - 1);
+    expect(index('i:salary')).toBe(-1);
     const home = drawing.links.find((link) => link.target === index('e:home'))!;
     expect(home.source).toBe(index('total'));
     expect(home.value).toBeCloseTo(0.4);
@@ -142,6 +144,24 @@ describe('FlowSankeyChart', () => {
     const anchor = await screen.findByRole('link', { name: 'Transactions Logement' });
     expect(anchor.getAttribute('href')).toContain(ID_HOME);
     expect(screen.getByRole('img', { name: /^Épargne/ }).getAttribute('tabindex')).toBe('0');
+  });
+
+  it('puts the total first and the savings in the column of the level 1 categories', async () => {
+    const { container } = render(<Harness />);
+    await screen.findByRole('button', { name: /^Logement/ });
+    const x = (name: string) =>
+      Number(
+        [...container.querySelectorAll('text')]
+          .find((text) => text.textContent === name)
+          ?.getAttribute('x'),
+      );
+
+    expect(screen.queryByText('Salaire')).toBeNull();
+    expect(x('Revenus')).toBeLessThan(x('Épargne'));
+    // An expandable node's label sits further from its box than a plain one.
+    const box = (id: string) => x(id) - (id === 'Logement' ? 24 / 2 + 2 + 5 : 10 + 6);
+    expect(box('Épargne')).toBeCloseTo(box('Logement'));
+    expect(x('Loyer')).toBeGreaterThan(x('Épargne'));
   });
 
   it('collapses and expands with Enter and keeps focus on the pressed node', async () => {

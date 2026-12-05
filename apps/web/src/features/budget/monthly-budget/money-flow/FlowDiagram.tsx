@@ -86,9 +86,12 @@ export function FlowDiagram({
     perColumn.set(entry.node.columnIndex, (perColumn.get(entry.node.columnIndex) ?? 0) + 1);
   }
 
+  // The server's columns still count the income levels, which are not drawn.
+  const columns = Math.max(...perColumn.keys()) - Math.min(...perColumn.keys()) + 1;
+
   return (
     <FlowSankey
-      columns={Math.max(...perColumn.keys()) + 1}
+      columns={columns}
       links={geometry.links}
       nodes={geometry.nodes}
       onToggle={onToggle}

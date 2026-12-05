@@ -126,6 +126,12 @@ describe('MonthlyFlowCard', () => {
     renderCard();
     const list = await loadedList();
     expect(within(list).getByText('Loyer')).toBeTruthy();
+    // One income block: the sources are read in the table, the savings are a first level row.
+    expect(within(list).queryByText('Salaire')).toBeNull();
+    expect(within(list).getAllByText('Revenus')).toHaveLength(1);
+    expect(within(list).getByText('Épargne').closest('li')?.getAttribute('data-level')).toBe(
+      within(list).getByText('Logement').closest('li')?.getAttribute('data-level'),
+    );
     const collapse = within(list).getByRole('button', { name: 'Réduire Logement' });
     expect(collapse.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(collapse);
@@ -156,6 +162,7 @@ describe('MonthlyFlowCard', () => {
     const table = await screen.findByRole('table', { name: /Chaque flux du mois/ });
     expect(within(table).getAllByRole('row')).toHaveLength(flow.links.length + 1);
     expect(within(table).getAllByText(/600,00/).length).toBeGreaterThan(0);
+    expect(within(table).getByText('Salaire')).toBeTruthy();
   });
 
   it('lists the merged categories in the table', async () => {

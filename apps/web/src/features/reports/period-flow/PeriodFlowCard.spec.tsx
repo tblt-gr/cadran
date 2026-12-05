@@ -136,7 +136,7 @@ describe('PeriodFlowCard', () => {
     expect(window.location.search).toBe('?flow=average');
     expect(await screen.findByText(/Moyenne sur 8 mois\./)).toBeTruthy();
     expect(screen.getByText(/septembre 2026 \(mois en cours\)/)).toBeTruthy();
-    expect(within(list()).getAllByText(/^1\s000,00\s€$/)).toHaveLength(2);
+    expect(within(list()).getAllByText(/^1\s000,00\s€$/)).toHaveLength(1);
     fireEvent.click(screen.getByText('Flux', { selector: 'summary *' }));
     const table = await screen.findByRole('table', {
       name: 'Chaque flux de la période, de sa source à sa cible',
