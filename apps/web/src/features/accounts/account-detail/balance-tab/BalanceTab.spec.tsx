@@ -187,6 +187,7 @@ describe('BalanceTab', () => {
     toggle().focus();
     expect(document.activeElement).toBe(toggle());
     expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(toggle().classList.contains('icon-ghost')).toBe(true);
     expect(toggle().title).toBe('Afficher les soldes retirés');
     const hiddenIcon = toggle().innerHTML;
 

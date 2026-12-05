@@ -48,6 +48,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- Draw the pin buttons and the withdrawn balances toggle like the other pressed toggles, without a
+  strong border.
 - Keep report column and monthly flows summary choices from being overwritten or dropped when they
   were changed elsewhere in the meantime.
 - Translate the closed summaries of the portfolio operation type filter in English.

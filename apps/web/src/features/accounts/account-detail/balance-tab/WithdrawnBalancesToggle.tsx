@@ -33,7 +33,7 @@ export function WithdrawnBalancesButton({
     <button
       aria-label={label}
       aria-pressed={pressed}
-      className="icon-button"
+      className="icon-ghost"
       disabled={disabled}
       onClick={onToggle}
       title={label}
