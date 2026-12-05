@@ -23,7 +23,7 @@ test.describe('dashboard summary cards', () => {
     try {
       await page.goto('/parameters/interface');
       await settled(page);
-      const card = page.getByRole('region', { name: 'Cartes de la Synthèse' });
+      const card = page.getByRole('region', { name: 'Synthèse', exact: true });
       await card.getByRole('button', { name: 'Descendre la carte : Revenus' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'enregistrée' })).toBeVisible();
       await card.getByRole('button', { name: 'Retirer la carte : Taux d’épargne' }).click();

@@ -3659,7 +3659,6 @@
       "version": "Version"
     },
     "interface": {
-      "title": "Affichage des chiffres",
       "loading": "Chargement des préférences d’interface…",
       "includeUpcoming": {
         "label": "Inclure les transactions à venir dans les chiffres du mois en cours",
@@ -3674,8 +3673,37 @@
       "stale": "Ce réglage a été modifié ailleurs. La valeur actuelle est affichée, réessayez.",
       "saveError": "L’enregistrement a échoué. La valeur précédente est conservée.",
       "error": {
-        "title": "Préférences indisponibles",
         "description": "Les préférences d’interface n’ont pas pu être chargées."
+      },
+      "sections": {
+        "general": {
+          "title": "Général",
+          "description": "Ce que comptent les chiffres du mois en cours."
+        },
+        "summary": {
+          "title": "Synthèse"
+        },
+        "reports": {
+          "title": "Rapports",
+          "description": "Les colonnes et les repères d’objectifs des rapports annuel et pluriannuel."
+        },
+        "monthly": {
+          "title": "Budget mensuel",
+          "description": "Les axes et les catégories détaillés dans la synthèse des flux du mois."
+        }
+      },
+      "reports": {
+        "columns_one": "{{count}} colonne affichée : {{labels}}",
+        "columns_other": "{{count}} colonnes affichées : {{labels}}",
+        "editColumns": "Modifier les colonnes"
+      },
+      "monthly": {
+        "summary": "{{axes}}, {{categories}} affichés",
+        "axes_one": "{{count}} axe",
+        "axes_other": "{{count}} axes",
+        "categories_one": "{{count}} catégorie",
+        "categories_other": "{{count}} catégories",
+        "edit": "Modifier l’affichage"
       }
     },
     "version": {

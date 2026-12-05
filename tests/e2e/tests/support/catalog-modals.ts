@@ -94,6 +94,18 @@ const insurance = (tab: string) => (fixtures: Fixtures) => `${fixtures.insurance
 const a11y: Extra = { audits: ['a11y'] };
 
 export const modalEntries: CatalogEntry[] = [
+  modal(
+    'settings report columns',
+    '/parameters/interface',
+    (page) => click(page, 'Modifier les colonnes'),
+    { confirm: 'Enregistrer' },
+  ),
+  modal(
+    'settings monthly display',
+    '/parameters/interface',
+    (page) => click(page, 'Modifier l’affichage'),
+    { confirm: 'Enregistrer' },
+  ),
   modal('catalog settings', '/parameters/catalog', (page) => click(page, 'Filtres du catalogue'), {
     confirm: 'Fermer',
   }),

@@ -129,7 +129,7 @@ describe('DashboardPinsCard', () => {
     expect(await screen.findByText(/Aucune carte épinglée/)).toBeTruthy();
   });
 
-  it('keeps its title and disabled controls while the preferences load', () => {
+  it('keeps its disabled controls while the preferences load', () => {
     const client = new QueryClient();
     render(
       <QueryClientProvider client={client}>
@@ -137,7 +137,7 @@ describe('DashboardPinsCard', () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByRole('heading', { name: 'Cartes de la Synthèse' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Cartes de la Synthèse' })).toBeTruthy();
     expect(
       (screen.getByRole('button', { name: 'Rétablir les cartes par défaut' }) as HTMLButtonElement)
         .disabled,
