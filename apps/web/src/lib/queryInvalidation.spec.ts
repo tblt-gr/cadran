@@ -68,6 +68,7 @@ const LEDGER: QueryFamily[] = [
   'transaction-inspection',
   'transaction-reconciliation',
   'transaction-refundable',
+  'transaction-suggestions',
   'transactions',
   'transactions-count',
   'transfer-workflow',
@@ -107,7 +108,14 @@ const events: [string, (client: QueryClient) => Promise<void>, QueryFamily[]][] 
   [
     'account',
     invalidateAccountReads,
-    [...GROUP, 'account', 'goal-evaluations', 'holdings', 'net-worth-history'],
+    [
+      ...GROUP,
+      'account',
+      'goal-evaluations',
+      'holdings',
+      'net-worth-history',
+      'transaction-suggestions',
+    ],
   ],
   ['group', invalidateGroupReads, GROUP],
   [
@@ -120,6 +128,7 @@ const events: [string, (client: QueryClient) => Promise<void>, QueryFamily[]][] 
       'category-default-axes',
       'category-impact',
       'goal-evaluations',
+      'transaction-suggestions',
       'transactions',
       'transactions-count',
       ...MONTHLY,

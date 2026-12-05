@@ -29,6 +29,7 @@ const LEDGER_FAMILIES: readonly QueryFamily[] = [
   'transaction-accounts',
   'transaction-reconciliation',
   'transaction-inspection',
+  'transaction-suggestions',
   'transfer-workflow',
   ...ACCOUNT_FAMILIES,
   'net-worth',
@@ -89,6 +90,7 @@ export function invalidateAccountReads(client: QueryClient): Promise<void> {
     'annual-report-catalogue',
     'goal-evaluations',
     'holdings',
+    'transaction-suggestions',
   ]);
 }
 
@@ -115,6 +117,7 @@ export function invalidateClassificationReads(client: QueryClient): Promise<void
     'categorization-rules',
     'transactions',
     'transactions-count',
+    'transaction-suggestions',
     ...MONTHLY_REPORT_FAMILIES,
     ...YEARLY_REPORT_FAMILIES,
     'goal-evaluations',

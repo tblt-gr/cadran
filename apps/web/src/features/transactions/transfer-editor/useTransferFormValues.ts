@@ -24,5 +24,12 @@ export function useTransferFormValues(
     setStored((current) => ({ ...current, [field]: value }));
   }
 
-  return { values, set };
+  /** Rewrites several fields at once, from what the form currently shows. */
+  function replace(next: (current: TransferFormValues) => TransferFormValues) {
+    const replaced = next(values);
+    if (replaced.targetAccountId !== values.targetAccountId) setDestinationEdited(true);
+    setStored(replaced);
+  }
+
+  return { values, set, replace };
 }

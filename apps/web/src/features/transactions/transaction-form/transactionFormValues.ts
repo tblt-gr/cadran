@@ -420,7 +420,7 @@ function optional(value: string): string | null {
   return value === '' ? null : value;
 }
 
-function standaloneNature(
+export function standaloneNature(
   nature: Transaction['nature'] | undefined,
 ): CreateTransactionRequest['nature'] {
   if (nature === 'TRANSFER' || nature === 'REFUND') {

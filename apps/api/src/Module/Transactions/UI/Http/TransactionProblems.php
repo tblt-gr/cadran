@@ -16,6 +16,7 @@ use App\Module\Transactions\Application\BulkScopeTooLarge;
 use App\Module\Transactions\Application\BulkTargetAccountNotFound;
 use App\Module\Transactions\Application\IdempotencyConflict;
 use App\Module\Transactions\Application\InvalidIdempotencyKey;
+use App\Module\Transactions\Application\InvalidSuggestionQuery;
 use App\Module\Transactions\Application\InvalidTransactionInput;
 use App\Module\Transactions\Application\Reconciliation\AccountReconciliationConflict;
 use App\Module\Transactions\Application\Reconciliation\AccountReconciliationNotFound;
@@ -237,6 +238,15 @@ final class TransactionProblems
             ...TransactionProblemRows::invalidQuery(),
             TransactionFilterAccountNotFound::class => new ProblemRule(Response::HTTP_NOT_FOUND, 'api.problem.account_not_found'),
             TransactionFacetScopeTooLarge::class => new ProblemRule(Response::HTTP_UNPROCESSABLE_ENTITY, 'api.problem.transaction_facets_scope_too_large'),
+            ...TransactionProblemRows::forbidden(),
+        ];
+    }
+
+    /** @return array<class-string<\Throwable>, ProblemRule|\Closure> */
+    public static function suggestions(): array
+    {
+        return [
+            InvalidSuggestionQuery::class => new ProblemRule(Response::HTTP_UNPROCESSABLE_ENTITY, 'api.problem.invalid_suggestion_query', '/problems/transactions.invalid-suggestion-query', ['code' => 'invalid_suggestion_query']),
             ...TransactionProblemRows::forbidden(),
         ];
     }

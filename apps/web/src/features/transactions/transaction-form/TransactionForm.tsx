@@ -54,6 +54,8 @@ export function TransactionForm({
   const {
     advancedOpen,
     amountAssetCode,
+    appliedSuggestion,
+    applySuggestion,
     balanceAfter,
     categoryDefaultAxes,
     direction,
@@ -99,6 +101,7 @@ export function TransactionForm({
         <TransactionMainFields
           accounts={accounts}
           amountAssetCode={amountAssetCode}
+          appliedSuggestion={appliedSuggestion}
           balanceAfter={balanceAfter}
           direction={direction}
           editing={editing}
@@ -106,6 +109,7 @@ export function TransactionForm({
           loadingRow={transaction === null}
           insufficient={insufficient}
           onAccountChosen={markAccountChosen}
+          onApplySuggestion={applySuggestion}
           onChange={set}
           rawLabelLocked={rawLabelLocked}
           resolvedAccountId={resolved.accountId}

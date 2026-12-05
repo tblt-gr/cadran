@@ -2,11 +2,13 @@ import { ModalForm } from '@/components/ui/form-layout/ModalForm';
 import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
 import type { Account, CreateTransferRequest } from '@cadran/api-client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { TransferAdditionalFields } from './TransferAdditionalFields';
 import { TransferAccountField } from './TransferAccountField';
 import { balancesAfterTransfer, transferOverdraws } from './balancesAfterTransfer';
-import { InsufficientBalanceMessage } from '@/features/transactions/insufficient-balance/InsufficientBalanceMessage';
+import { useAppliedTransferSuggestion } from '@/features/transactions/label-suggestions/useAppliedTransferSuggestion';
+import { TransferAmountField } from './TransferAmountField';
+import { TransferLabelField } from './TransferLabelField';
 import { useTranslation } from 'react-i18next';
 import type { TransactionErrorKind } from '@/features/transactions/transactionError';
 import {
@@ -49,7 +51,8 @@ export function TransferForm({
   const errorId = useId();
   const today = useWorkspaceToday();
   const lockedSourceAccountId = defaults?.lockedSourceAccountId;
-  const { values, set } = useTransferFormValues(accounts, today, defaults);
+  const { values, set, replace } = useTransferFormValues(accounts, today, defaults);
+  const suggestion = useAppliedTransferSuggestion(replace, lockedSourceAccountId);
   const destinationAccounts = lockedSourceAccountId
     ? accounts.filter(
         (account) => account.status === 'ACTIVE' && account.id !== lockedSourceAccountId,
@@ -71,10 +74,6 @@ export function TransferForm({
   const refused = submitError === 'insufficientBalance';
   const insufficientDay = refused ? (submitErrorDay ?? null) : shortfall ? values.bookedOn : null;
   const insufficient = refused || shortfall;
-  const sourceAmountInput = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (refused) sourceAmountInput.current?.focus();
-  }, [refused]);
   const sourceAsset = accounts.find((account) => account.id === values.sourceAccountId)?.assetCode;
   const targetAsset = accounts.find((account) => account.id === values.targetAccountId)?.assetCode;
 
@@ -126,77 +125,46 @@ export function TransferForm({
           value={values.targetAccountId}
         />
 
-        <label>
-          <span>{t('transactions.transfer.fields.label')}</span>
-          <input
-            disabled={pending}
-            aria-describedby={showErrors && errors.label ? `${errorId}-label` : undefined}
-            aria-invalid={showErrors && errors.label ? true : undefined}
-            onChange={(event) => set('label', event.target.value)}
-            value={values.label}
-          />
-          {showErrors && errors.label ? (
-            <small id={`${errorId}-label`}>{t('transactions.transfer.validation.label')}</small>
-          ) : null}
-        </label>
+        <TransferLabelField
+          accounts={accounts}
+          appliedOn={suggestion.applied?.lastBookedOn ?? null}
+          disabled={pending}
+          errorId={`${errorId}-label`}
+          invalid={showErrors && Boolean(errors.label)}
+          onApply={suggestion.apply}
+          onChange={(label) => {
+            suggestion.forget();
+            set('label', label);
+          }}
+          value={values.label}
+        />
 
-        <label>
-          <span>{withAssetCode(t('transactions.transfer.fields.sourceAmount'), sourceAsset)}</span>
-          <input
-            disabled={pending}
-            aria-describedby={
-              [
-                showErrors && errors.sourceAmountValue ? `${errorId}-sourceAmountValue` : null,
-                insufficient ? `${errorId}-insufficient` : null,
-              ]
-                .filter(Boolean)
-                .join(' ') || undefined
-            }
-            aria-invalid={
-              (showErrors && errors.sourceAmountValue) || insufficient ? true : undefined
-            }
-            autoComplete="off"
-            inputMode="decimal"
-            onChange={(event) => set('sourceAmountValue', event.target.value)}
-            ref={sourceAmountInput}
-            spellCheck={false}
-            value={values.sourceAmountValue}
-          />
-          {showErrors && errors.sourceAmountValue ? (
-            <small id={`${errorId}-sourceAmountValue`}>
-              {t('transactions.transfer.validation.sourceAmount')}
-            </small>
-          ) : null}
-          {insufficient ? (
-            <small id={`${errorId}-insufficient`}>
-              <InsufficientBalanceMessage date={insufficientDay} />
-            </small>
-          ) : null}
-        </label>
+        <TransferAmountField
+          disabled={pending}
+          error={
+            showErrors && errors.sourceAmountValue
+              ? t('transactions.transfer.validation.sourceAmount')
+              : null
+          }
+          insufficient={insufficient ? { day: insufficientDay, refused } : null}
+          label={withAssetCode(t('transactions.transfer.fields.sourceAmount'), sourceAsset)}
+          onChange={(value) => set('sourceAmountValue', value)}
+          value={values.sourceAmountValue}
+          variation={suggestion.applied?.amountVariation ?? null}
+        />
 
         {crossAsset ? (
-          <label>
-            <span>
-              {withAssetCode(t('transactions.transfer.fields.targetAmount'), targetAsset)}
-            </span>
-            <input
-              disabled={pending}
-              aria-describedby={
-                showErrors && errors.targetAmountValue ? `${errorId}-targetAmountValue` : undefined
-              }
-              aria-invalid={showErrors && errors.targetAmountValue ? true : undefined}
-              autoComplete="off"
-              inputMode="decimal"
-              onChange={(event) => set('targetAmountValue', event.target.value)}
-              spellCheck={false}
-              value={values.targetAmountValue}
-            />
-            {showErrors && errors.targetAmountValue ? (
-              <small id={`${errorId}-targetAmountValue`}>
-                {t('transactions.transfer.validation.targetAmount')}
-              </small>
-            ) : null}
-          </label>
+          <TransferAmountField
+            disabled={pending}
+            error={
+              showErrors && errors.targetAmountValue
+                ? t('transactions.transfer.validation.targetAmount')
+                : null
+            }
+            label={withAssetCode(t('transactions.transfer.fields.targetAmount'), targetAsset)}
+            onChange={(value) => set('targetAmountValue', value)}
+            value={values.targetAmountValue}
+          />
         ) : null}
 
         <label>

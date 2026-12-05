@@ -1,0 +1,122 @@
+/* Reads like the other labelled fields of the form grid, with the list anchored to the input. */
+.field {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-secondary);
+  font-size: var(--font-size-label);
+  gap: var(--spacing-2);
+}
+
+.anchor {
+  position: relative;
+}
+
+.anchor input {
+  width: 100%;
+}
+
+.list {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: 16rem;
+  margin: var(--spacing-1) var(--spacing-none) var(--spacing-none);
+  padding: var(--spacing-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--border-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface-2);
+  box-shadow: var(--shadow-popover);
+  list-style: none;
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.option {
+  display: flex;
+  min-height: var(--control-height);
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-small);
+  color: var(--text-primary);
+  gap: var(--spacing-0-5);
+  cursor: pointer;
+}
+
+.option:hover,
+.option[aria-selected='true'] {
+  background: var(--bg-selected);
+}
+
+.option[aria-selected='true'] {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset-inset);
+}
+
+.main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--text-secondary);
+  gap: var(--spacing-1) var(--spacing-3);
+}
+
+.detail {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  overflow-wrap: anywhere;
+}
+
+.date {
+  flex: 1 0 auto;
+  text-align: right;
+  color: var(--text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-meta);
+}
+
+.block {
+  display: inline-block;
+  width: calc(var(--spacing-12) * 2);
+  height: var(--font-size-label);
+}
+
+.field .hint {
+  color: var(--text-secondary);
+  line-height: var(--line-height-body);
+}
+
+/* Also set under an amount field of the form grid, whose `small` reads as an error. */
+.variation {
+  display: block;
+}
+
+small.variation {
+  color: var(--text-secondary);
+  line-height: var(--line-height-body);
+}

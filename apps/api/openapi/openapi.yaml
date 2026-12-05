@@ -7284,6 +7284,71 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /api/v1/transactions/suggestions:
+    get:
+      operationId: suggestTransactionLabels
+      summary: Suggest previous entries while a label is typed
+      description: 'Previous entries of the calling workspace whose display or raw label has a word starting with `q`, case-insensitively, one per label (the latest occurrence represents it), ranked by occurrences over the last 365 days, then latest date, then label. Only booked or pending rows of the last 730 days are read, at most the 2000 most recent; voided and rejected rows, refunds, adjustments and transfer legs are never suggested as transactions. With `kind=TRANSFER` the suggestions are the previous transfers. The category is resolved at read time (merges and replacements in force are followed) and a split representative offers no category. Read only: nothing is written, audited or logged. The fee of a transfer is never suggested. Throttled to 120 requests per minute for each session, separately from every other limit.'
+      tags:
+        - Transactions
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: The typed text, 2 to 100 characters after trimming.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - TRANSACTION
+              - TRANSFER
+            default: TRANSACTION
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 5
+      responses:
+        '200':
+          description: The suggestions, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionLabelSuggestions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/WorkspaceForbidden'
+        '422':
+          description: '`q`, `kind` or `limit` is missing, unknown or out of bounds (`invalid_suggestion_query`).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: More than 120 requests in a minute for this session. This budget is separate from sign-in throttling and from every other limit.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
   /api/v1/transactions/bulk-edit:
     post:
       operationId: bulkEditTransactions
@@ -21454,6 +21519,150 @@ components:
           additionalProperties:
             type: integer
             minimum: 1
+    TransactionLabelSuggestion:
+      description: A previous expense, income or fee to repeat, represented by its latest occurrence. A null `accountId` or `categoryId` means that value is not offered (account not active, category archived, merged away to nothing usable, of the wrong type, or split) and the form keeps its own.
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - label
+        - nature
+        - accountId
+        - categoryId
+        - categoryLabel
+        - categoryColor
+        - categoryIcon
+        - counterparty
+        - amount
+        - amountVariation
+        - occurrences
+        - lastBookedOn
+      properties:
+        kind:
+          type: string
+          const: TRANSACTION
+        label:
+          type: string
+          description: Display label of the latest occurrence.
+        nature:
+          $ref: '#/components/schemas/StandaloneTransactionNature'
+        accountId:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        categoryId:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        categoryLabel:
+          oneOf:
+            - type: string
+            - type: 'null'
+        categoryColor:
+          oneOf:
+            - type: string
+              pattern: ^#[0-9A-F]{6}$
+            - type: 'null'
+        categoryIcon:
+          oneOf:
+            - type: string
+              pattern: ^[a-z][a-z0-9-]{0,31}$
+            - type: 'null'
+        counterparty:
+          oneOf:
+            - type: string
+            - type: 'null'
+        amount:
+          description: The amount of the latest occurrence, signed.
+          $ref: '#/components/schemas/DecimalAmount'
+        amountVariation:
+          oneOf:
+            - $ref: '#/components/schemas/AmountVariation'
+            - type: 'null'
+        occurrences:
+          type: integer
+          minimum: 1
+        lastBookedOn:
+          type: string
+          format: date
+    TransferLabelSuggestion:
+      description: A previous internal transfer to repeat, represented by its latest occurrence. Amounts are absolute values. A null account means it is not active and the form keeps its own. `targetAmount` is null unless the two accounts hold different assets.
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - label
+        - sourceAccountId
+        - targetAccountId
+        - sourceAmount
+        - targetAmount
+        - amountVariation
+        - occurrences
+        - lastBookedOn
+      properties:
+        kind:
+          type: string
+          const: TRANSFER
+        label:
+          type: string
+        sourceAccountId:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        targetAccountId:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        sourceAmount:
+          $ref: '#/components/schemas/DecimalAmount'
+        targetAmount:
+          oneOf:
+            - $ref: '#/components/schemas/DecimalAmount'
+            - type: 'null'
+        amountVariation:
+          oneOf:
+            - $ref: '#/components/schemas/AmountVariation'
+            - type: 'null'
+        occurrences:
+          type: integer
+          minimum: 1
+        lastBookedOn:
+          type: string
+          format: date
+    TransactionLabelSuggestions:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/TransactionLabelSuggestion'
+              - $ref: '#/components/schemas/TransferLabelSuggestion'
+            discriminator:
+              propertyName: kind
+              mapping:
+                TRANSACTION: '#/components/schemas/TransactionLabelSuggestion'
+                TRANSFER: '#/components/schemas/TransferLabelSuggestion'
+    AmountVariation:
+      description: The spread of the amounts of the last three occurrences of a label, in absolute value and in one asset. Present only when at least two of them have different amounts.
+      type: object
+      additionalProperties: false
+      required:
+        - min
+        - max
+      properties:
+        min:
+          $ref: '#/components/schemas/DecimalAmount'
+        max:
+          $ref: '#/components/schemas/DecimalAmount'
     BulkTransactionFilters:
       type: object
       additionalProperties: false
@@ -23828,6 +24037,8 @@ components:
           description: A bulk edit selects more transactions than one operation may change.
         - const: /problems/transactions.cursor_stale
           description: The pagination cursor no longer matches the data, so the list must be reloaded from its first page.
+        - const: /problems/transactions.invalid-suggestion-query
+          description: The text, kind or limit of a label suggestion query is missing, unknown or out of bounds.
         - const: /problems/transfer.amount_mismatch
           description: The two legs of a transfer do not carry matching amounts.
         - const: /problems/transfer.same_account

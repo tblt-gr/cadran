@@ -1,0 +1,49 @@
+description: >-
+  A previous internal transfer to repeat, represented by its latest occurrence.
+  Amounts are absolute values. A null account means it is not active and the
+  form keeps its own. `targetAmount` is null unless the two accounts hold
+  different assets.
+type: object
+additionalProperties: false
+required:
+  - kind
+  - label
+  - sourceAccountId
+  - targetAccountId
+  - sourceAmount
+  - targetAmount
+  - amountVariation
+  - occurrences
+  - lastBookedOn
+properties:
+  kind:
+    type: string
+    const: TRANSFER
+  label:
+    type: string
+  sourceAccountId:
+    oneOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+  targetAccountId:
+    oneOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+  sourceAmount:
+    $ref: ./DecimalAmount.yaml
+  targetAmount:
+    oneOf:
+      - $ref: ./DecimalAmount.yaml
+      - type: 'null'
+  amountVariation:
+    oneOf:
+      - $ref: ./AmountVariation.yaml
+      - type: 'null'
+  occurrences:
+    type: integer
+    minimum: 1
+  lastBookedOn:
+    type: string
+    format: date

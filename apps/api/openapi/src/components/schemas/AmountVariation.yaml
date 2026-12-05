@@ -1,0 +1,14 @@
+description: >-
+  The spread of the amounts of the last three occurrences of a label, in
+  absolute value and in one asset. Present only when at least two of them have
+  different amounts.
+type: object
+additionalProperties: false
+required:
+  - min
+  - max
+properties:
+  min:
+    $ref: ./DecimalAmount.yaml
+  max:
+    $ref: ./DecimalAmount.yaml

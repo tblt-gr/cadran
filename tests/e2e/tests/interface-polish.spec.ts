@@ -74,7 +74,7 @@ for (const width of [360, 768, 1440]) {
       const dialog = page.getByRole('dialog');
       const save = dialog.getByRole('button', { name: 'Enregistrer', exact: true });
       await expect(save).toBeInViewport({ ratio: 1 });
-      await dialog.getByRole('textbox', { name: 'Libellé', exact: true }).focus();
+      await dialog.getByRole('combobox', { name: 'Libellé', exact: true }).focus();
       await expect(save).toBeInViewport({ ratio: 1 });
       await dialog.getByRole('combobox', { name: 'Catégorie', exact: true }).focus();
       await expect(save).toBeInViewport({ ratio: 1 });

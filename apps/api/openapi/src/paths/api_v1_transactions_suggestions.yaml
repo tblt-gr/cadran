@@ -1,0 +1,78 @@
+get:
+  operationId: suggestTransactionLabels
+  summary: Suggest previous entries while a label is typed
+  description: >-
+    Previous entries of the calling workspace whose display or raw label has a
+    word starting with `q`, case-insensitively, one per label (the latest
+    occurrence represents it), ranked by occurrences over the last 365 days,
+    then latest date, then label. Only booked or pending rows of the last 730
+    days are read, at most the 2000 most recent; voided and rejected rows,
+    refunds, adjustments and transfer legs are never suggested as transactions.
+    With `kind=TRANSFER` the suggestions are the previous transfers. The
+    category is resolved at read time (merges and replacements in force are
+    followed) and a split representative offers no category. Read only: nothing
+    is written, audited or logged. The fee of a transfer is never suggested.
+    Throttled to 120 requests per minute for each session, separately from every
+    other limit.
+  tags:
+    - Transactions
+  security:
+    - sessionCookie: []
+  parameters:
+    - name: q
+      in: query
+      required: true
+      description: The typed text, 2 to 100 characters after trimming.
+      schema:
+        type: string
+        minLength: 2
+        maxLength: 100
+    - name: kind
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+          - TRANSACTION
+          - TRANSFER
+        default: TRANSACTION
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 10
+        default: 5
+  responses:
+    '200':
+      description: The suggestions, possibly none.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/TransactionLabelSuggestions.yaml
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '403':
+      $ref: ../components/responses/WorkspaceForbidden.yaml
+    '422':
+      description: '`q`, `kind` or `limit` is missing, unknown or out of bounds (`invalid_suggestion_query`).'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yaml
+    '429':
+      description: >-
+        More than 120 requests in a minute for this session. This budget is
+        separate from sign-in throttling and from every other limit.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yaml
+    '500':
+      $ref: ../components/responses/InternalServerError.yaml

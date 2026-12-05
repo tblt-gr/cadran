@@ -739,6 +739,9 @@ oneOf:
   - const: /problems/transactions.cursor_stale
     description: >-
       The pagination cursor no longer matches the data, so the list must be reloaded from its first page.
+  - const: /problems/transactions.invalid-suggestion-query
+    description: >-
+      The text, kind or limit of a label suggestion query is missing, unknown or out of bounds.
   - const: /problems/transfer.amount_mismatch
     description: >-
       The two legs of a transfer do not carry matching amounts.

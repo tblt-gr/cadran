@@ -1,4 +1,6 @@
+import type { Account, TransactionLabelSuggestion } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
+import { LabelSuggestionField } from '@/features/transactions/label-suggestions/LabelSuggestionField';
 import type {
   TransactionFormErrors,
   TransactionFormValues,
@@ -12,6 +14,12 @@ interface TransactionLabelFieldsProps {
   /** The bank label is kept as imported: only the display label is editable. */
   locked: boolean;
   showErrors: boolean;
+  /** Offered on creation only: `null` edits a saved transaction. */
+  suggestions?: {
+    accounts: Account[];
+    appliedOn: string | null;
+    onApply: (suggestion: TransactionLabelSuggestion) => void;
+  } | null;
   values: TransactionFormValues;
   onChange: <K extends keyof TransactionFormValues>(
     field: K,
@@ -24,10 +32,40 @@ export function TransactionLabelFields({
   errors,
   locked,
   showErrors,
+  suggestions = null,
   values,
   onChange,
 }: TransactionLabelFieldsProps) {
   const { t } = useTranslation();
+
+  if (!locked && suggestions) {
+    const invalid = showErrors && errors.rawLabel;
+
+    return (
+      <LabelSuggestionField
+        {...suggestions}
+        error={
+          invalid ? (
+            <small id={`${errorId}-rawLabel`}>{t('transactions.validation.rawLabel')}</small>
+          ) : null
+        }
+        kind="TRANSACTION"
+        label={t('transactions.fields.label')}
+        onType={(value) => onChange('rawLabel', value)}
+        value={values.rawLabel}
+      >
+        {(combobox) => (
+          <input
+            {...combobox}
+            aria-describedby={invalid ? `${errorId}-rawLabel` : undefined}
+            aria-invalid={invalid ? true : undefined}
+            aria-label={t('transactions.fields.label')}
+            data-autofocus
+          />
+        )}
+      </LabelSuggestionField>
+    );
+  }
 
   if (!locked) {
     return (

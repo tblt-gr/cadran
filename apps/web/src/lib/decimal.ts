@@ -211,6 +211,20 @@ export function formatCalendarDayMonth(value: string, locale: string): string {
   }).format(new Date(`${value}T12:00:00Z`));
 }
 
+/** Day and abbreviated month of an ISO 8601 calendar day (`5 nov.`), with the year when asked. */
+export function formatCalendarAbbreviatedDay(
+  value: string,
+  locale: string,
+  { year = false }: { year?: boolean } = {},
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+    year: year ? 'numeric' : undefined,
+  }).format(new Date(`${value}T12:00:00Z`));
+}
+
 /** Day and month of an ISO 8601 calendar day in the locale's short numeric form (`20/11` in French). */
 export function formatCalendarShortDay(value: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {

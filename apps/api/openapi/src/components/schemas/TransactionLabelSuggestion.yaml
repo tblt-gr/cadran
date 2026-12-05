@@ -1,0 +1,71 @@
+description: >-
+  A previous expense, income or fee to repeat, represented by its latest
+  occurrence. A null `accountId` or `categoryId` means that value is not offered
+  (account not active, category archived, merged away to nothing usable, of the
+  wrong type, or split) and the form keeps its own.
+type: object
+additionalProperties: false
+required:
+  - kind
+  - label
+  - nature
+  - accountId
+  - categoryId
+  - categoryLabel
+  - categoryColor
+  - categoryIcon
+  - counterparty
+  - amount
+  - amountVariation
+  - occurrences
+  - lastBookedOn
+properties:
+  kind:
+    type: string
+    const: TRANSACTION
+  label:
+    type: string
+    description: Display label of the latest occurrence.
+  nature:
+    $ref: ./StandaloneTransactionNature.yaml
+  accountId:
+    oneOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+  categoryId:
+    oneOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+  categoryLabel:
+    oneOf:
+      - type: string
+      - type: 'null'
+  categoryColor:
+    oneOf:
+      - type: string
+        pattern: ^#[0-9A-F]{6}$
+      - type: 'null'
+  categoryIcon:
+    oneOf:
+      - type: string
+        pattern: ^[a-z][a-z0-9-]{0,31}$
+      - type: 'null'
+  counterparty:
+    oneOf:
+      - type: string
+      - type: 'null'
+  amount:
+    description: The amount of the latest occurrence, signed.
+    $ref: ./DecimalAmount.yaml
+  amountVariation:
+    oneOf:
+      - $ref: ./AmountVariation.yaml
+      - type: 'null'
+  occurrences:
+    type: integer
+    minimum: 1
+  lastBookedOn:
+    type: string
+    format: date
