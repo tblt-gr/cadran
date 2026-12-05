@@ -3,6 +3,8 @@ import { Icon } from '@/components/ui/icon/Icon';
 import { CurveChartSkeleton } from '@/components/ui/charts/curve-chart/CurveChartSkeleton';
 import { SkeletonChartArea, SkeletonStatus, SkeletonText } from '@/components/ui/skeleton/Skeleton';
 import { ChartFrame } from '@/features/reports/annual/ChartFrame';
+import { PeriodFlowCard } from '@/features/reports/period-flow/PeriodFlowCard';
+import { yearPeriod } from '@/features/reports/period-flow/usePeriodFlow';
 import { DetailedReportSkeleton } from './DetailedReportSkeleton';
 import { MultiYearOverview } from './MultiYearOverview';
 import { MAX_SPAN_YEARS } from './YearRangeSelector';
@@ -36,6 +38,11 @@ export function MultiYearSkeleton({ range }: MultiYearSkeletonProps) {
       />
       <MultiYearChartsSkeleton />
       <MultiYearOverview from={range?.from ?? null} reports={null} to={range?.to ?? null} />
+      <PeriodFlowCard
+        enabled={false}
+        period={range ? yearPeriod(range.from, range.to) : null}
+        title={t('reports.flow.periodTitle')}
+      />
     </div>
   );
 }

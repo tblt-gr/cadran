@@ -55,6 +55,7 @@ export const QUERY_FAMILIES = [
   'net-worth-history',
   'operation-filter-instrument',
   'owner-profile',
+  'period-flow',
   'period-status',
   'portfolio-allocation',
   'portfolio-operation',
@@ -130,6 +131,7 @@ export const YEARLY_REPORT_FAMILIES = [
   'annual-report',
   'annual-report-explanation',
   'multi-year-report',
+  'period-flow',
 ] as const satisfies readonly QueryFamily[];
 
 /** Portfolio reads whose second key segment is the account id. */

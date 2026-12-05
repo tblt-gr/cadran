@@ -9,9 +9,11 @@ import {
 import { multiYearReport } from '@/features/reports/multi-year/multiYearFixtures';
 import { annualPreferences, annualReport } from './annualFixtures';
 import { BudgetYearPage } from '@/features/budget/year/BudgetYearPage';
+import { emptyPeriodFlow } from '@/features/reports/period-flow/periodFlowFixtures';
 
 const api = vi.hoisted(() => ({
   readAnnualReport: vi.fn(),
+  readReportFlows: vi.fn(),
   readMultiYearReport: vi.fn(),
   readMonthlyBounds: vi.fn(),
   readAnnualReportPreferences: vi.fn(),
@@ -57,6 +59,10 @@ beforeEach(() => {
   api.readMonthlyBounds.mockResolvedValue(
     ok({ firstDataMonth: '2024-01', currentMonth: '2026-09', timezone: 'Europe/Paris' }),
   );
+  api.readReportFlows.mockResolvedValue({
+    data: emptyPeriodFlow,
+    response: { ok: true, status: 200 },
+  });
   api.readAnnualReport.mockResolvedValue(ok(annualReport));
   api.readMultiYearReport.mockResolvedValue(ok({ availableFrom: 2024, from: 2024, to: 2026 }));
   api.readAnnualReportPreferences.mockResolvedValue(ok(annualPreferences));
@@ -538,5 +544,18 @@ describe('AnnualReportPage', () => {
     await within(dialog).findByLabelText('Cat 40');
     expect(within(dialog).getByText('40 / 40')).toBeTruthy();
     expect((within(dialog).getByLabelText('Cat 40') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('shows the money flow card of the whole year after the charts', async () => {
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Flux de l’année' })).toBeTruthy();
+    await waitFor(() =>
+      expect(api.readReportFlows).toHaveBeenCalledWith(
+        expect.objectContaining({
+          query: expect.objectContaining({ from: '2026-01', to: '2026-12' }),
+        }),
+      ),
+    );
   });
 });

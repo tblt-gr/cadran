@@ -1,0 +1,81 @@
+get:
+  operationId: readReportFlows
+  summary: Read the money flow of a period through the category tree
+  description: >-
+    The monthly flow over a range of months, with the same booked scope, tree
+    roll-up and merge rule. `TOTAL` sums the complete months and the running
+    month. `MONTHLY_AVERAGE` divides the sum of the counted months by their
+    number (scale 24, half up), leaving the running month out when
+    `incompleteMonths` is `exclude`; each node stays the exact sum of its flows
+    and the savings or the draw on savings is the difference of the averaged
+    income and expenses. Future months and months before the first data never
+    count. A period spans at most 240 months.
+  tags:
+    - Reporting
+  security:
+    - sessionCookie: []
+  parameters:
+    - name: from
+      in: query
+      required: true
+      schema:
+        type: string
+        pattern: ^\d{4}-(0[1-9]|1[0-2])$
+    - name: to
+      in: query
+      required: true
+      description: Last month of the period, not before `from`.
+      schema:
+        type: string
+        pattern: ^\d{4}-(0[1-9]|1[0-2])$
+    - name: mode
+      in: query
+      required: true
+      schema:
+        type: string
+        enum:
+          - TOTAL
+          - MONTHLY_AVERAGE
+    - name: incompleteMonths
+      in: query
+      required: false
+      description: Defaults to the annual report preference of the workspace.
+      schema:
+        type: string
+        enum:
+          - exclude
+          - include
+    - name: axis
+      in: query
+      required: false
+      description: Filters expense splits by their booked analytic axis.
+      schema:
+        type: string
+        enum:
+          - DISCRETIONARY
+          - ESSENTIAL
+          - FIXED
+          - PERSONAL
+          - PROFESSIONAL
+          - VARIABLE
+  responses:
+    '200':
+      description: The exact flow of the period.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/PeriodFlow.yaml
+    '400':
+      $ref: ../components/responses/BadRequest.yaml
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '403':
+      $ref: ../components/responses/WorkspaceForbidden.yaml
+    '422':
+      description: The period exceeds its month, node, depth or reading bound.
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yaml
+    '500':
+      $ref: ../components/responses/InternalServerError.yaml

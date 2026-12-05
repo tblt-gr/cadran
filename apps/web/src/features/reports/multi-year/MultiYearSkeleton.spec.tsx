@@ -1,7 +1,12 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, render as renderBare, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import '@/i18n';
 import { MultiYearSkeleton } from './MultiYearSkeleton';
+
+const render = (element: ReactElement) =>
+  renderBare(<QueryClientProvider client={new QueryClient()}>{element}</QueryClientProvider>);
 
 const text = (selector: string) =>
   [...document.querySelectorAll(selector)].map((node) => node.textContent);
@@ -18,12 +23,13 @@ describe('MultiYearSkeleton', () => {
     expect(text('h2')).toEqual(['Rapport détaillé 2024-2026', 'Vue d’ensemble 2024-2026']);
     // The detailed cards, then the charts, then the overview.
     const headings = text('h2, h3');
-    expect(headings.slice(-5)).toEqual([
+    expect(headings.slice(-6)).toEqual([
       'Flux annuels',
       'Patrimoine net',
       'Vue d’ensemble 2024-2026',
       'Principales catégories de dépenses',
       'Répartition en fin de période',
+      'Flux de la période',
     ]);
     expect(text('tbody th')).toEqual(['2024', '2025', '2026']);
     expect(document.querySelectorAll('thead th')).toHaveLength(5);

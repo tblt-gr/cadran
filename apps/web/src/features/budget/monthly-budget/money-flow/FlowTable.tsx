@@ -1,15 +1,25 @@
 import { useState } from 'react';
-import type { MonthlyFlow } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure/Disclosure';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
-import { shareOfIncome } from './flowModel';
+import { shareOfIncome, type FlowData } from './flowModel';
 import { formatFlowAmount, type FlowContext } from './flowPresentation';
 import styles from './FlowTable.module.css';
 
 /** The table alternative: every link and every merged category, so no figure depends on the drawing. */
-export function FlowTable({ context, flow }: { context: FlowContext; flow: MonthlyFlow | null }) {
+export function FlowTable({
+  averaged = false,
+  caption,
+  context,
+  flow,
+}: {
+  /** A monthly average: the amounts are averages and the sums behind them get their own column. */
+  averaged?: boolean;
+  caption: string;
+  context: FlowContext;
+  flow: FlowData | null;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const share = (amount: string) => {
@@ -22,6 +32,20 @@ export function FlowTable({ context, flow }: { context: FlowContext; flow: Month
   };
   const labels = new Map((flow?.nodes ?? []).map((node) => [node.id, node.label]));
   const othersLabel = (nodeId: string) => labels.get(nodeId) ?? nodeId;
+  const amountLabel = t(averaged ? 'budget.monthly.flow.average' : 'budget.monthly.flow.amount');
+  const periodLabel = t('budget.monthly.flow.periodAmount');
+  const amounts = (amount: string, periodAmount: string | null | undefined) => (
+    <>
+      <td className="money" data-label={amountLabel} data-visual-mask>
+        {formatFlowAmount(amount, context)}
+      </td>
+      {averaged ? (
+        <td className="money" data-label={periodLabel} data-visual-mask>
+          {formatFlowAmount(periodAmount ?? null, context)}
+        </td>
+      ) : null}
+    </>
+  );
 
   return (
     <Disclosure
@@ -32,12 +56,13 @@ export function FlowTable({ context, flow }: { context: FlowContext; flow: Month
     >
       {flow === null ? null : (
         <table className={styles.table}>
-          <caption className="sr-only">{t('budget.monthly.flow.tableCaption')}</caption>
+          <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
               <th scope="col">{t('budget.monthly.flow.source')}</th>
               <th scope="col">{t('budget.monthly.flow.target')}</th>
-              <th scope="col">{t('budget.monthly.flow.amount')}</th>
+              <th scope="col">{amountLabel}</th>
+              {averaged ? <th scope="col">{periodLabel}</th> : null}
               <th scope="col">{t('budget.monthly.flow.share')}</th>
             </tr>
           </thead>
@@ -46,9 +71,7 @@ export function FlowTable({ context, flow }: { context: FlowContext; flow: Month
               <tr key={`${link.source}>${link.target}`}>
                 <td data-label={t('budget.monthly.flow.source')}>{labels.get(link.source)}</td>
                 <td data-label={t('budget.monthly.flow.target')}>{labels.get(link.target)}</td>
-                <td className="money" data-label={t('budget.monthly.flow.amount')} data-visual-mask>
-                  {formatFlowAmount(link.amount, context)}
-                </td>
+                {amounts(link.amount, link.periodAmount)}
                 <td data-label={t('budget.monthly.flow.share')}>{share(link.amount)}</td>
               </tr>
             ))}
@@ -56,9 +79,7 @@ export function FlowTable({ context, flow }: { context: FlowContext; flow: Month
               <tr key={`${merged.nodeId}>${merged.categoryId}`}>
                 <td data-label={t('budget.monthly.flow.source')}>{othersLabel(merged.nodeId)}</td>
                 <td data-label={t('budget.monthly.flow.target')}>{merged.label}</td>
-                <td className="money" data-label={t('budget.monthly.flow.amount')} data-visual-mask>
-                  {formatFlowAmount(merged.amount, context)}
-                </td>
+                {amounts(merged.amount, merged.periodAmount)}
                 <td data-label={t('budget.monthly.flow.share')}>{share(merged.amount)}</td>
               </tr>
             ))}

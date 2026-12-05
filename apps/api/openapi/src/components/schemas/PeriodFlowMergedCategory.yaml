@@ -1,0 +1,29 @@
+type: object
+additionalProperties: false
+required:
+  - nodeId
+  - categoryId
+  - label
+  - amount
+  - periodAmount
+properties:
+  nodeId:
+    type: string
+    minLength: 1
+    maxLength: 80
+  categoryId:
+    type: string
+    format: uuid
+  label:
+    type: string
+    minLength: 1
+    maxLength: 80
+  amount:
+    type: string
+    pattern: ^(?!-0(?:\.0+)?$)-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$
+  periodAmount:
+    type:
+      - string
+      - 'null'
+    pattern: ^(?!-0(?:\.0+)?$)-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$
+x-cadran-asset-scope: The asset is the `assetCode` of the `total` figures of the enclosing flow.

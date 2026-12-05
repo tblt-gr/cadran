@@ -1,0 +1,27 @@
+type: object
+additionalProperties: false
+required:
+  - source
+  - target
+  - amount
+  - periodAmount
+properties:
+  source:
+    type: string
+    minLength: 1
+    maxLength: 80
+  target:
+    type: string
+    minLength: 1
+    maxLength: 80
+  amount:
+    type: string
+    pattern: ^(?!-0(?:\.0+)?$)-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$
+    description: The sum over the counted months, or their monthly average.
+  periodAmount:
+    type:
+      - string
+      - 'null'
+    pattern: ^(?!-0(?:\.0+)?$)-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$
+    description: The sum behind a monthly average; null in total mode.
+x-cadran-asset-scope: The asset is the `assetCode` of the `total` figures of the enclosing flow.

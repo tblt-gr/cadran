@@ -3,6 +3,8 @@ import { Suspense, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lazyComponent } from '@/lib/lazyComponent';
 import { useHeaderTitle } from '@/components/layout/header/HeaderTitleContext';
+import { PeriodFlowCard } from '@/features/reports/period-flow/PeriodFlowCard';
+import { yearPeriod } from '@/features/reports/period-flow/usePeriodFlow';
 import { DetailedAnnualReports } from './DetailedAnnualReports';
 import { MultiYearOverview } from './MultiYearOverview';
 import { MultiYearChartsSkeleton, MultiYearSkeleton } from './MultiYearSkeleton';
@@ -100,6 +102,10 @@ export function MultiYearReportPage({
             />
           </>
         ) : null}
+        <PeriodFlowCard
+          period={yearPeriod(report.data.from, report.data.to)}
+          title={t('reports.flow.periodTitle')}
+        />
       </>
     );
   }

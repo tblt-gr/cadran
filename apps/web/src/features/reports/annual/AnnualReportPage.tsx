@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHeaderTitle } from '@/components/layout/header/HeaderTitleContext';
+import { PeriodFlowCard } from '@/features/reports/period-flow/PeriodFlowCard';
+import { yearPeriod } from '@/features/reports/period-flow/usePeriodFlow';
 import { AggregateExplainModal } from './AggregateExplainModal';
 import { AnnualCharts } from './AnnualCharts';
 import { AnnualMonthCards } from './AnnualMonthCards';
@@ -62,6 +64,7 @@ export function AnnualReportPage({ year }: AnnualReportPageProps) {
           <MixedPolicyBanner policy={report.data.metricPolicy} />
         ) : null}
         <AnnualCharts report={report.data} />
+        <PeriodFlowCard period={yearPeriod(year, year)} title={t('reports.flow.yearTitle')} />
         {explainedColumn ? (
           <AggregateExplainModal
             close={() => setExplained(null)}

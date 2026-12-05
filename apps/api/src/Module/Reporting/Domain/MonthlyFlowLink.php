@@ -12,6 +12,8 @@ final readonly class MonthlyFlowLink
         public string $source,
         public string $target,
         public DecimalValue $amount,
+        /** The sum over the period when `$amount` is its monthly average, null otherwise. */
+        public ?DecimalValue $periodTotal = null,
     ) {
     }
 }

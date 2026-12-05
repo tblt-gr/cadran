@@ -214,7 +214,11 @@ describe('AnnualReportTable goals', () => {
   it('draws the same first column texts in its skeleton as once loaded', () => {
     const firstColumn = (root: HTMLElement) =>
       [...root.querySelectorAll('tr > th:first-child')].map((cell) => cell.textContent);
-    const skeleton = render(<AnnualReportPageSkeleton status="Chargement" year={2026} />);
+    const skeleton = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AnnualReportPageSkeleton status="Chargement" year={2026} />
+      </QueryClientProvider>,
+    );
     const pending = firstColumn(skeleton.container);
     cleanup();
 

@@ -24,5 +24,6 @@ final class ReportingProblemsTest extends TestCase
     {
         yield 'annual' => [ReportingProblems::annual()];
         yield 'multi-year' => [ReportingProblems::multiYear()];
+        yield 'period flow' => [ReportingProblems::periodFlow()];
     }
 }

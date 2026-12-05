@@ -189,6 +189,8 @@ paths:
     $ref: paths/api_v1_reports_annual_{year}.yaml
   /api/v1/reports/annual/{year}/columns/{columnId}/explain:
     $ref: paths/api_v1_reports_annual_{year}_columns_{columnId}_explain.yaml
+  /api/v1/reports/flows:
+    $ref: paths/api_v1_reports_flows.yaml
   /api/v1/reports/multi-year:
     $ref: paths/api_v1_reports_multi-year.yaml
   /api/v1/reports/metric-policies:
@@ -914,6 +916,16 @@ components:
       $ref: components/schemas/MonthlyFlowLink.yaml
     MonthlyFlowMergedCategory:
       $ref: components/schemas/MonthlyFlowMergedCategory.yaml
+    PeriodFlow:
+      $ref: components/schemas/PeriodFlow.yaml
+    PeriodFlowFigures:
+      $ref: components/schemas/PeriodFlowFigures.yaml
+    PeriodFlowMetric:
+      $ref: components/schemas/PeriodFlowMetric.yaml
+    PeriodFlowLink:
+      $ref: components/schemas/PeriodFlowLink.yaml
+    PeriodFlowMergedCategory:
+      $ref: components/schemas/PeriodFlowMergedCategory.yaml
     MonthlyLedgerMetric:
       $ref: components/schemas/MonthlyLedgerMetric.yaml
     MonthlyLedgerCategoryRow:

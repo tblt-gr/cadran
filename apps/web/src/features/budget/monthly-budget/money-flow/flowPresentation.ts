@@ -1,12 +1,12 @@
 import type { TFunction } from 'i18next';
-import type { MonthlyFlow, MonthlyFlowNode } from '@cadran/api-client';
+import type { MonthlyFlowNode } from '@cadran/api-client';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { formatAmount } from '@/lib/decimal';
 import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
 import { expenseTransactionsHref } from '@/features/budget/monthly-budget/expense-donut/expenseTransactionsHref';
 import type { FlowDrawNode } from './flowDrawing';
-import { shareOfIncome, type FlowModel, type FlowNodeModel } from './flowModel';
+import { shareOfIncome, type FlowData, type FlowModel, type FlowNodeModel } from './flowModel';
 
 export interface FlowContext {
   assetCode: string | null;
@@ -30,8 +30,25 @@ export function accentOf(node: MonthlyFlowNode): string | null {
   return canonicalCategoryColor(node.color);
 }
 
+/** Adds the sum over the period after an average. */
+function withPeriodAmount(
+  description: string,
+  periodAmount: string | null | undefined,
+  context: FlowContext,
+): string {
+  const total = formatFlowAmount(periodAmount ?? null, context);
+
+  return total === null
+    ? description
+    : context.t('budget.monthly.flow.withPeriodAmount', { description, total });
+}
+
 /** "label, amount, share of the income": the text of the tooltip and of a node's name. */
 function describeNode(entry: FlowNodeModel, context: FlowContext): string {
+  return withPeriodAmount(describeNodeAmount(entry, context), entry.periodAmount, context);
+}
+
+function describeNodeAmount(entry: FlowNodeModel, context: FlowContext): string {
   const amount = formatFlowAmount(entry.amount, context);
   if (amount === null) return entry.node.label;
   if (entry.share === null) {
@@ -74,22 +91,24 @@ export function drawNodes(model: FlowModel, context: FlowContext): FlowDrawNode[
   }));
 }
 
-export function describeLink(flow: MonthlyFlow, context: FlowContext) {
+export function describeLink(flow: FlowData, context: FlowContext) {
   const labels = new Map(flow.nodes.map((node) => [node.id, node.label]));
 
-  return (source: string, target: string, amount: string): string => {
+  return ({ source, target, amount, periodAmount }: FlowData['links'][number]): string => {
     const values = {
       amount: formatFlowAmount(amount, context) ?? amount,
       source: labels.get(source) ?? source,
       target: labels.get(target) ?? target,
     };
     const share = shareOfIncome(amount, flow.total.income.value);
+    const description =
+      share === null
+        ? context.t('budget.monthly.flow.linkDescriptionNoShare', values)
+        : context.t('budget.monthly.flow.linkDescription', {
+            ...values,
+            share: formatRatioPercentage(share, context.language),
+          });
 
-    return share === null
-      ? context.t('budget.monthly.flow.linkDescriptionNoShare', values)
-      : context.t('budget.monthly.flow.linkDescription', {
-          ...values,
-          share: formatRatioPercentage(share, context.language),
-        });
+    return withPeriodAmount(description, periodAmount, context);
   };
 }

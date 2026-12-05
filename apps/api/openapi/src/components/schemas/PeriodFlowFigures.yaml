@@ -1,0 +1,14 @@
+type: object
+additionalProperties: false
+description: Income, expenses and balance (income minus expenses, negative for a draw on savings).
+required:
+  - income
+  - expenses
+  - balance
+properties:
+  income:
+    $ref: ./PeriodFlowMetric.yaml
+  expenses:
+    $ref: ./PeriodFlowMetric.yaml
+  balance:
+    $ref: ./PeriodFlowMetric.yaml

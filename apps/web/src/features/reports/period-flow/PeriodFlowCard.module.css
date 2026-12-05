@@ -1,0 +1,26 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.heading {
+  display: grid;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.subtitleSkeleton {
+  width: var(--spacing-12);
+  height: var(--font-size-label);
+}
+
+.body {
+  min-width: 0;
+}
+
+.body[aria-busy='true'] {
+  opacity: var(--busy-opacity);
+}

@@ -1,14 +1,28 @@
-import type { MonthlyFlow, MonthlyFlowNode } from '@cadran/api-client';
+import type { MonthlyFlow, MonthlyFlowNode, PeriodFlow } from '@cadran/api-client';
 import { compareDecimals, decimalRatio } from '@/lib/decimal';
 
 /** Expense levels drawn before the reader expands anything. */
 const DEFAULT_EXPENSE_LEVELS = 3;
 const SHARE_SCALE = 8;
 
+/**
+ * What the diagram, the table and the list read of a flow, of a month or of a period. A period in
+ * monthly average also carries the sums behind its averages.
+ */
+export interface FlowData {
+  total: MonthlyFlow['total'] | PeriodFlow['total'];
+  periodTotal?: PeriodFlow['periodTotal'];
+  nodes: MonthlyFlow['nodes'];
+  links: (MonthlyFlow['links'][number] & { periodAmount?: string | null })[];
+  mergedCategories: (MonthlyFlow['mergedCategories'][number] & { periodAmount?: string | null })[];
+}
+
 export interface FlowNodeModel {
   node: MonthlyFlowNode;
   /** The exact figure of the node, as the server wrote it; null when it cannot be read. */
   amount: string | null;
+  /** The sum behind a monthly average, null when `amount` is not one. */
+  periodAmount: string | null;
   /** Exact share of the month's income, null without a positive income. */
   share: string | null;
   /** Depth under the central total (1 for a parent category), on both sides; 0 for the others. */
@@ -26,7 +40,7 @@ export function shareOfIncome(amount: string | null, income: string | null): str
 
 export interface FlowModel {
   nodes: FlowNodeModel[];
-  links: MonthlyFlow['links'];
+  links: FlowData['links'];
 }
 
 function expenseOrder(
@@ -47,11 +61,11 @@ function expenseOrder(
  * is a server string, and a share is an exact truncated ratio of two of them.
  * `toggled` holds the nodes whose default state (open above the third level) was flipped.
  */
-export function buildFlowModel(flow: MonthlyFlow, toggled: ReadonlySet<string>): FlowModel {
+export function buildFlowModel(flow: FlowData, toggled: ReadonlySet<string>): FlowModel {
   const income = flow.total.income.value;
   const total = flow.nodes.find((node) => node.kind === 'TOTAL');
-  const outgoing = new Map<string, MonthlyFlow['links']>();
-  const incoming = new Map<string, MonthlyFlow['links']>();
+  const outgoing = new Map<string, FlowData['links']>();
+  const incoming = new Map<string, FlowData['links']>();
   for (const link of flow.links) {
     outgoing.set(link.source, [...(outgoing.get(link.source) ?? []), link]);
     incoming.set(link.target, [...(incoming.get(link.target) ?? []), link]);
@@ -61,18 +75,17 @@ export function buildFlowModel(flow: MonthlyFlow, toggled: ReadonlySet<string>):
     childIds.set(link.source, [...(childIds.get(link.source) ?? []), link.target]);
   }
 
-  const amountOf = (node: MonthlyFlowNode): string | null => {
-    switch (node.kind) {
-      // The central node is labelled "Revenus": it states the income, whatever feeds its width.
-      case 'TOTAL':
-        return income;
-      case 'INCOME':
-      case 'DEFICIT':
-        return outgoing.get(node.id)?.[0]?.amount ?? null;
-      default:
-        return incoming.get(node.id)?.[0]?.amount ?? null;
-    }
-  };
+  const linkOf = (node: MonthlyFlowNode) =>
+    node.kind === 'INCOME' || node.kind === 'DEFICIT'
+      ? outgoing.get(node.id)?.[0]
+      : incoming.get(node.id)?.[0];
+  // The central node is labelled "Revenus": it states the income, whatever feeds its width.
+  const amountOf = (node: MonthlyFlowNode): string | null =>
+    node.kind === 'TOTAL' ? income : (linkOf(node)?.amount ?? null);
+  const periodAmountOf = (node: MonthlyFlowNode): string | null =>
+    node.kind === 'TOTAL'
+      ? (flow.periodTotal?.income.value ?? null)
+      : (linkOf(node)?.periodAmount ?? null);
 
   const byId = new Map<string, FlowNodeModel>();
   for (const node of flow.nodes) {
@@ -85,6 +98,7 @@ export function buildFlowModel(flow: MonthlyFlow, toggled: ReadonlySet<string>):
     byId.set(node.id, {
       node,
       amount,
+      periodAmount: periodAmountOf(node),
       share: shareOfIncome(amount, income),
       level,
       hasChildren,

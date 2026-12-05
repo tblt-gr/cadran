@@ -11,6 +11,8 @@ import styles from './FlowList.module.css';
 
 interface FlowListProps {
   context: FlowContext;
+  /** Accessible name of the list. */
+  label: string;
   /** Null while the month loads: the same list is drawn with blocks in place of its values. */
   nodes: readonly FlowNodeModel[] | null;
   onToggle: (id: string) => void;
@@ -19,12 +21,12 @@ interface FlowListProps {
 const SKELETON_ROWS = 4;
 
 /** The phone presentation: one row per node, children indented under their parent, no horizontal scroll. */
-export function FlowList({ context, nodes, onToggle }: FlowListProps) {
+export function FlowList({ context, label: listLabel, nodes, onToggle }: FlowListProps) {
   const { t } = useTranslation();
 
   if (nodes === null) {
     return (
-      <ul aria-label={t('budget.monthly.flow.list')} className={styles.list}>
+      <ul aria-label={listLabel} className={styles.list}>
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
           <li className={styles.row} key={index}>
             <span className={styles.name}>
@@ -46,7 +48,7 @@ export function FlowList({ context, nodes, onToggle }: FlowListProps) {
   }
 
   return (
-    <ul aria-label={t('budget.monthly.flow.list')} className={styles.list}>
+    <ul aria-label={listLabel} className={styles.list}>
       {nodes.map((entry) => {
         const href = nodeHref(entry, context);
         const amount = formatFlowAmount(entry.amount, context);

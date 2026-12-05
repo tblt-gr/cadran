@@ -8,6 +8,8 @@ import {
   SkeletonText,
 } from '@/components/ui/skeleton/Skeleton';
 import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
+import { PeriodFlowCard } from '@/features/reports/period-flow/PeriodFlowCard';
+import { yearPeriod } from '@/features/reports/period-flow/usePeriodFlow';
 import { ChartFrame } from './ChartFrame';
 import { SUMMARY_ROW_IDS } from './annualColumns';
 import styles from './AnnualReportPage.module.css';
@@ -155,6 +157,11 @@ export function AnnualReportPageSkeleton({ status, year }: { status: string; yea
           <SkeletonChartArea />
         </ChartFrame>
       </div>
+      <PeriodFlowCard
+        enabled={false}
+        period={yearPeriod(year, year)}
+        title={t('reports.flow.yearTitle')}
+      />
     </div>
   );
 }
