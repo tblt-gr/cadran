@@ -136,6 +136,10 @@ for (const width of [1280, 360]) {
       // A press hides the line, a second one shows it again.
       const lines = chart.locator('[data-series]');
       await expect(lines).toHaveCount(2);
+      // Straight or smoothed segments like the net worth curve, never stairs.
+      for (const path of await lines.locator('path').all()) {
+        await expect(path).toHaveAttribute('d', /^M[^HV]*$/);
+      }
       await rows.first().click();
       await expect(rows.first()).toHaveAttribute('aria-pressed', 'false');
       await expect(lines).toHaveCount(1);

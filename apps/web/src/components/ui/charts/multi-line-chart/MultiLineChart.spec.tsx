@@ -49,6 +49,25 @@ describe('MultiLineChart', () => {
     expect(cto.querySelectorAll('path')).toHaveLength(2);
   });
 
+  it('draws the smoothed shape of the net worth curve, with no stairs', () => {
+    renderChart();
+
+    const path = document.querySelector('[data-series="a"] path')!.getAttribute('d')!;
+    expect(path).toMatch(/^M[^HVL]+C[^HVL]+$/);
+  });
+
+  it('draws nothing from a value into a gap, and keeps a lone point as a dot', () => {
+    renderChart([{ ...series[1], values: ['50', '80', null] }]);
+    const run = document.querySelector('[data-series="b"] path')!.getAttribute('d')!;
+    // The line ends on the last valued date, not on the missing one.
+    expect(run).toMatch(/L[\d.]+,[\d.]+$/);
+    expect(run).not.toContain('H');
+    cleanup();
+
+    renderChart([{ ...series[1], values: ['50', null, null] }]);
+    expect(document.querySelectorAll('[data-series="b"] circle')).toHaveLength(1);
+  });
+
   it('puts every series on one scale: the lowest value of the smaller series sits under the larger one', () => {
     renderChart();
 
