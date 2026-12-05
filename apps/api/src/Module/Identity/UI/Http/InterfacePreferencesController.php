@@ -15,6 +15,8 @@ use App\Module\Identity\Application\ReadInterfacePreferences;
 use App\Module\Identity\Application\SaveInterfacePreferences;
 use App\Module\Identity\Application\SaveInterfacePreferencesInput;
 use App\Module\Identity\Application\StaleInterfacePreferencesVersion;
+use App\Module\Identity\Domain\DashboardPins;
+use App\Module\Identity\Domain\InvalidDashboardPins;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,7 +31,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final readonly class InterfacePreferencesController
 {
-    private const array FIELDS = ['includeUpcoming', 'version'];
+    private const array FIELDS = ['includeUpcoming', 'dashboardPins', 'version'];
 
     public function __construct(private JsonRequestEnvelope $envelope)
     {
@@ -57,7 +59,7 @@ final readonly class InterfacePreferencesController
 
         try {
             $preferences = $save(self::input($body));
-        } catch (InvalidInterfacePreferencesInput|MalformedPayload) {
+        } catch (InvalidInterfacePreferencesInput|InvalidDashboardPins|MalformedPayload) {
             return $this->envelope->problem(Response::HTTP_UNPROCESSABLE_ENTITY, 'api.problem.invalid_interface_preferences');
         } catch (StaleInterfacePreferencesVersion) {
             return $this->envelope->problem(Response::HTTP_CONFLICT, 'api.problem.interface_preferences_conflict');
@@ -73,11 +75,20 @@ final readonly class InterfacePreferencesController
     {
         $payload = JsonPayload::of($body, self::FIELDS);
 
-        return new SaveInterfacePreferencesInput($payload->boolean('includeUpcoming'), $payload->integer('version'));
+        return new SaveInterfacePreferencesInput($payload->boolean('includeUpcoming'), self::pins($payload->raw('dashboardPins')), $payload->integer('version'));
+    }
+
+    private static function pins(mixed $document): DashboardPins
+    {
+        if (!is_array($document) || count($document) > DashboardPins::MAX) {
+            throw new MalformedPayload('dashboardPins is a list of at most eight pins.');
+        }
+
+        return DashboardPins::fromDocument($document);
     }
 
     private function answer(InterfacePreferencesView $view): JsonResponse
     {
-        return $this->envelope->json(['includeUpcoming' => $view->includeUpcoming, 'version' => $view->version]);
+        return $this->envelope->json(['includeUpcoming' => $view->includeUpcoming, 'dashboardPins' => $view->dashboardPins->toDocument(), 'version' => $view->version]);
     }
 }

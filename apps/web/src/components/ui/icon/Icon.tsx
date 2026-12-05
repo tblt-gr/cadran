@@ -41,6 +41,7 @@ type IconName =
   | 'more'
   | 'move'
   | 'pie'
+  | 'pin'
   | 'reorder'
   | 'repeat'
   | 'replace'
@@ -105,6 +106,8 @@ function IconPath({ name }: { name: IconName }) {
           <circle cx="19" cy="12" r="2" />
         </>
       );
+    case 'pin':
+      return <path d="M9 4h6l-.8 5.2L17 12H7l2.8-2.8ZM12 12v8" />;
     case 'search':
       return <path d="m20 20-4.4-4.4m2.4-4.6a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />;
     case 'close':

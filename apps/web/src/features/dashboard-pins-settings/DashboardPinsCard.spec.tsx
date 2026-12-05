@@ -1,0 +1,147 @@
+import type { InterfacePreferences } from '@cadran/api-client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '@/i18n';
+import { goalPin, indicatorPin, PINNABLE_INDICATORS } from '@/features/pins/dashboardPins';
+import { DashboardPinsCard } from './DashboardPinsCard';
+
+const api = vi.hoisted(() => ({ listGoals: vi.fn() }));
+vi.mock('@cadran/api-client', async (original) => ({
+  ...(await original<typeof import('@cadran/api-client')>()),
+  ...api,
+}));
+
+const GOAL = '00000000-0000-7000-8000-0000000000c1';
+const OTHER_GOAL = '00000000-0000-7000-8000-0000000000c2';
+
+function goal(id: string, label: string, endPeriod: string | null = null) {
+  return { id, label, periodicity: 'MONTHLY', endPeriod };
+}
+
+function preferences(pins: InterfacePreferences['dashboardPins']): InterfacePreferences {
+  return { includeUpcoming: true, dashboardPins: pins, version: 1 };
+}
+
+function renderCard(pins: InterfacePreferences['dashboardPins'], onChange = vi.fn()) {
+  api.listGoals.mockResolvedValue({
+    data: {
+      items: [
+        goal(GOAL, 'Essentiel'),
+        goal(OTHER_GOAL, 'Vacances'),
+        goal('old', 'Ancien', '2020-01'),
+      ],
+      total: 3,
+      page: 1,
+      pageSize: 100,
+    },
+    response: new Response('{}', { status: 200 }),
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <DashboardPinsCard onChange={onChange} preferences={preferences(pins)} />
+    </QueryClientProvider>,
+  );
+  return onChange;
+}
+
+describe('DashboardPinsCard', () => {
+  beforeEach(() => vi.resetAllMocks());
+  afterEach(cleanup);
+
+  it('lists the pinned cards in order with the goal name from the goal list', async () => {
+    renderCard([goalPin(GOAL), indicatorPin('cashIncome')]);
+
+    const items = await screen.findAllByRole('listitem');
+    await waitFor(() => expect(items[0]?.textContent).toContain('Essentiel'));
+    expect(items[1]?.textContent).toContain('Revenus');
+  });
+
+  it('moves a card with the keyboard-operable buttons, saving the new order', async () => {
+    const onChange = renderCard([indicatorPin('cashIncome'), indicatorPin('budgetExpenses')]);
+
+    const down = await screen.findByRole('button', { name: 'Descendre la carte : Revenus' });
+    fireEvent.click(down);
+
+    expect(onChange).toHaveBeenCalledWith([
+      indicatorPin('budgetExpenses'),
+      indicatorPin('cashIncome'),
+    ]);
+    expect(
+      (screen.getByRole('button', { name: 'Monter la carte : Revenus' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+
+  it('removes a card', async () => {
+    const onChange = renderCard([indicatorPin('cashIncome'), indicatorPin('budgetExpenses')]);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Retirer la carte : Dépenses' }));
+
+    expect(onChange).toHaveBeenCalledWith([indicatorPin('cashIncome')]);
+  });
+
+  it('restores the three default cards', async () => {
+    const onChange = renderCard([goalPin(GOAL)]);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Rétablir les cartes par défaut' }));
+
+    expect(onChange).toHaveBeenCalledWith([
+      indicatorPin('cashIncome'),
+      indicatorPin('budgetExpenses'),
+      indicatorPin('cashSavingsRate'),
+    ]);
+  });
+
+  it('adds the chosen indicators and goals not yet pinned, in a modal capped to the free slots', async () => {
+    const onChange = renderCard(PINNABLE_INDICATORS.slice(0, 6).map(indicatorPin));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ajouter' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByRole('checkbox', { name: 'Revenus' })).toBeNull();
+    expect(within(dialog).queryByRole('checkbox', { name: 'Ancien' })).toBeNull();
+    expect(within(dialog).getByText('Encore 2 emplacements disponibles.')).toBeTruthy();
+
+    fireEvent.click(await within(dialog).findByRole('checkbox', { name: 'Essentiel' }));
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Virements vers l’épargne' }));
+    expect(
+      (within(dialog).getByRole('checkbox', { name: 'Vacances' }) as HTMLInputElement).disabled,
+    ).toBe(true);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }));
+
+    expect(onChange).toHaveBeenCalledWith([
+      ...PINNABLE_INDICATORS.slice(0, 6).map(indicatorPin),
+      goalPin(GOAL),
+      indicatorPin('savingsTransfers'),
+    ]);
+  });
+
+  it('disables adding once eight cards are pinned and says nothing is pinned when empty', async () => {
+    cleanup();
+    renderCard(PINNABLE_INDICATORS.slice(0, 8).map(indicatorPin));
+    expect(
+      ((await screen.findByRole('button', { name: 'Ajouter' })) as HTMLButtonElement).disabled,
+    ).toBe(true);
+
+    cleanup();
+    renderCard([]);
+    expect(await screen.findByText(/Aucune carte épinglée/)).toBeTruthy();
+  });
+
+  it('keeps its title and disabled controls while the preferences load', () => {
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <DashboardPinsCard preferences={null} />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Cartes de la Synthèse' })).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: 'Rétablir les cartes par défaut' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+});

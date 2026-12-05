@@ -135,6 +135,9 @@ oneOf:
   - const: /problems/goal_not_found
     description: >-
       The referenced goal does not exist in the workspace.
+  - const: /problems/goal_not_in_period
+    description: >-
+      The goal does not cover the requested month or year.
   - const: /problems/goal_precondition_required
     description: >-
       The request is refused because of a business rule: goal precondition required.

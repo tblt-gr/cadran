@@ -17,7 +17,15 @@ vi.mock('@cadran/api-client', async (importOriginal) => ({
   ...api,
 }));
 
-const defaults: InterfacePreferences = { includeUpcoming: true, version: 0 };
+const defaults: InterfacePreferences = {
+  includeUpcoming: true,
+  dashboardPins: [
+    { kind: 'KPI', key: 'cashIncome' },
+    { kind: 'KPI', key: 'budgetExpenses' },
+    { kind: 'KPI', key: 'cashSavingsRate' },
+  ],
+  version: 0,
+};
 
 function ok<T>(data: T) {
   return Promise.resolve({ data, response: new Response(JSON.stringify(data), { status: 200 }) });
@@ -83,14 +91,18 @@ describe('InterfaceSettingsPage', () => {
 
   it('saves immediately with the stored version, confirms and refreshes monthly figures', async () => {
     api.readInterfacePreferences.mockReturnValue(ok(defaults));
-    api.saveInterfacePreferences.mockReturnValue(ok({ includeUpcoming: false, version: 1 }));
+    api.saveInterfacePreferences.mockReturnValue(
+      ok({ ...defaults, includeUpcoming: false, version: 1 }),
+    );
     const { invalidate } = renderPage();
 
     fireEvent.click(await loadedCheckbox());
 
     await waitFor(() =>
       expect(api.saveInterfacePreferences).toHaveBeenCalledWith(
-        expect.objectContaining({ body: { includeUpcoming: false, version: 0 } }),
+        expect.objectContaining({
+          body: { includeUpcoming: false, dashboardPins: defaults.dashboardPins, version: 0 },
+        }),
       ),
     );
     expect((await screen.findByRole('status')).textContent).toBe(
@@ -102,7 +114,7 @@ describe('InterfaceSettingsPage', () => {
   });
 
   it('refetches and explains a stale version', async () => {
-    api.readInterfacePreferences.mockReturnValue(ok({ includeUpcoming: true, version: 3 }));
+    api.readInterfacePreferences.mockReturnValue(ok({ ...defaults, version: 3 }));
     api.saveInterfacePreferences.mockReturnValue(failure(409));
     renderPage();
 

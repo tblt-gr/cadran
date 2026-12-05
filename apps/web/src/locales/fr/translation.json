@@ -3556,9 +3556,6 @@
       "valueColumn": "Patrimoine net",
       "xAxis": "Date"
     },
-    "income": {
-      "title": "Revenus"
-    },
     "netWorth": {
       "belowStep": "Inférieur au pas d’affichage",
       "decreaseAccessible": "Baisse de {{amount}}",
@@ -3593,12 +3590,6 @@
         "title": "Patrimoine inaccessible"
       }
     },
-    "savingRate": {
-      "title": "Taux d’épargne"
-    },
-    "spending": {
-      "title": "Dépenses"
-    },
     "missingValuations": {
       "open": "Voir les comptes sans valorisation",
       "title_one": "1 compte sans valorisation",
@@ -3615,6 +3606,43 @@
       "loading": "Chargement du compte",
       "loadError": "Le compte n’a pas pu être chargé.",
       "notRecordable": "Ce compte ne se valorise pas par un solde saisi : ouvrez-le pour compléter sa valorisation."
+    },
+    "pins": {
+      "pin": "Épingler sur la Synthèse : {{label}}",
+      "unpin": "Retirer de la Synthèse : {{label}}",
+      "pinPlain": "Épingler sur la Synthèse",
+      "full": "Huit cartes sont déjà épinglées sur la Synthèse : retirez-en une pour en ajouter.",
+      "loading": "Chargement des cartes de la Synthèse…",
+      "goalTitle": "Objectif",
+      "goalUnavailable": "Objectif indisponible",
+      "goalFigures": "{{achieved}} / {{target}}",
+      "currentYear": "Année en cours : {{year}}",
+      "remove": "Retirer",
+      "empty": "Aucune carte n’est épinglée sur la Synthèse.",
+      "emptyLink": "Choisir les cartes",
+      "error": {
+        "title": "Cartes indisponibles",
+        "description": "Les cartes de la Synthèse n’ont pas pu être chargées."
+      },
+      "moveUp": "Monter la carte : {{label}}",
+      "moveDown": "Descendre la carte : {{label}}",
+      "removeCard": "Retirer la carte : {{label}}",
+      "settings": {
+        "title": "Cartes de la Synthèse",
+        "help": "Les cartes affichées en haut de la Synthèse, dans cet ordre : un indicateur de flux du mois ou un objectif, jusqu’à {{max}}.",
+        "empty": "Aucune carte épinglée : la Synthèse n’affiche aucune carte de chiffres.",
+        "add": "Ajouter",
+        "reset": "Rétablir les cartes par défaut"
+      },
+      "add": {
+        "title": "Ajouter des cartes",
+        "remaining_one": "Encore {{count}} emplacement disponible.",
+        "remaining_other": "Encore {{count}} emplacements disponibles.",
+        "indicators": "Indicateurs du mois",
+        "goals": "Objectifs",
+        "noGoal": "Aucun objectif à épingler.",
+        "submit": "Ajouter"
+      }
     }
   },
   "settings": {

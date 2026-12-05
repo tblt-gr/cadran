@@ -1,0 +1,12 @@
+type: object
+additionalProperties: false
+required:
+  - kind
+  - goalId
+properties:
+  kind:
+    type: string
+    const: GOAL
+  goalId:
+    type: string
+    format: uuid

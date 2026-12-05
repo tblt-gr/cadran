@@ -93,6 +93,19 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(var(--goal-column-width), auto);
   column-gap: var(--spacing-3);
 }
+.row > div.withPin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--spacing-3);
+}
+.row > div.withGoals.withPin {
+  grid-template-columns: minmax(0, 1fr) auto minmax(var(--goal-column-width), auto) auto;
+}
+/* Keeps the `Objectif` head above its column while each row ends with a pin toggle. */
+.headPinSpace {
+  padding-inline-end: calc(var(--icon-size) + var(--spacing-3));
+}
 .goal {
   display: flex;
   align-items: center;

@@ -1,0 +1,18 @@
+/* Small glyph that adds no height to its row; the coarse-pointer minimum of .icon-button stays. */
+button.toggle {
+  flex: none;
+  width: var(--icon-size);
+  min-height: var(--icon-size);
+  height: var(--icon-size);
+  border-color: var(--color-transparent);
+  vertical-align: middle;
+}
+
+@media (pointer: coarse) {
+  button.toggle {
+    width: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    height: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+  }
+}

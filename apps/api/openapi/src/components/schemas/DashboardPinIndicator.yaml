@@ -1,0 +1,25 @@
+type: object
+additionalProperties: false
+required:
+  - kind
+  - key
+properties:
+  kind:
+    type: string
+    const: KPI
+  key:
+    description: A flow indicator of the monthly flows summary.
+    type: string
+    enum:
+      - cashIncome
+      - nonCashBenefits
+      - benefitSpending
+      - budgetExpenses
+      - uncategorizedExpenses
+      - budgetSurplus
+      - savingsTransfers
+      - cashSavingsRate
+      - savingsInflows
+      - savingsWithdrawals
+      - netSavingsTransfers
+      - netSavingsRate

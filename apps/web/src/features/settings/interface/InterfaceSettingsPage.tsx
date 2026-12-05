@@ -2,9 +2,11 @@ import { QueryState } from '@/components/ui/query-state/QueryState';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsTabs } from '@/components/layout/settings-tabs/SettingsTabs';
+import type { DashboardPins } from '@cadran/api-client';
 import { Toast } from '@/components/ui/toast/Toast';
 import { InterfacePreferencesError } from './interfacePreferencesError';
 import { InterfaceSettingsCard } from './InterfaceSettingsCard';
+import { DashboardPinsCard } from '@/features/dashboard-pins-settings/DashboardPinsCard';
 import { AboutCard } from './AboutCard';
 import { LanguageCard } from './LanguageCard';
 import { InterfaceSettingsPageSkeleton } from './InterfaceSettingsPageSkeleton';
@@ -34,10 +36,14 @@ export function InterfaceSettingsPage() {
     );
   }
 
-  const change = (includeUpcoming: boolean) => {
+  const change = (patch: { includeUpcoming?: boolean; dashboardPins?: DashboardPins }) => {
     setSaved(false);
     save.mutate(
-      { includeUpcoming, version: preferences.data.version },
+      {
+        includeUpcoming: patch.includeUpcoming ?? preferences.data.includeUpcoming,
+        dashboardPins: patch.dashboardPins ?? preferences.data.dashboardPins,
+        version: preferences.data.version,
+      },
       { onSuccess: () => setSaved(true) },
     );
   };
@@ -59,7 +65,12 @@ export function InterfaceSettingsPage() {
         </p>
       ) : null}
       <InterfaceSettingsCard
-        onChange={change}
+        onChange={(includeUpcoming) => change({ includeUpcoming })}
+        pending={save.isPending}
+        preferences={preferences.data}
+      />
+      <DashboardPinsCard
+        onChange={(dashboardPins) => change({ dashboardPins })}
         pending={save.isPending}
         preferences={preferences.data}
       />

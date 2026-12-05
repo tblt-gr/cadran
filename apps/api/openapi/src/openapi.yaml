@@ -69,6 +69,8 @@ paths:
     $ref: paths/api_v1_goals_{id}_correction-preview.yaml
   /api/v1/goals/{id}/versions:
     $ref: paths/api_v1_goals_{id}_versions.yaml
+  /api/v1/goals/{id}/evaluation:
+    $ref: paths/api_v1_goals_{id}_evaluation.yaml
   /api/v1/goals/{id}/status:
     $ref: paths/api_v1_goals_{id}_status.yaml
   /api/v1/account-groups:

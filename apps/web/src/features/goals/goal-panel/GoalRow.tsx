@@ -8,6 +8,8 @@ import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { formatEvaluationFigure } from '@/features/goals/goalFormat';
 import { GoalEvaluationBadge } from './GoalEvaluationBadge';
+import { goalPin } from '@/features/pins/dashboardPins';
+import { PinToggle, PinTogglePlaceholder } from '@/features/pins/pin-toggle/PinToggle';
 import { goalTone, type GoalRowModel } from './goalPanelModel';
 import { GoalProgressBar } from './GoalProgressBar';
 import { goalRecurrence } from './goalRecurrence';
@@ -82,6 +84,11 @@ export function GoalRow({ row, handlers }: Props) {
             label={t('goals.panel.explain', { label: evaluation?.label ?? '' })}
             onClick={() => setDetailsOpen(true)}
           />
+          {evaluation ? (
+            <PinToggle label={evaluation.label} pin={goalPin(evaluation.goalId)} />
+          ) : (
+            <PinTogglePlaceholder />
+          )}
           {summary ? <GoalRowActions goal={summary} handlers={handlers} /> : null}
         </div>
       </div>

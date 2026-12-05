@@ -121,7 +121,7 @@ export function useGoalEvaluations(scope: GoalPanelScope, enabled = true) {
 }
 
 /** The goals with their scope, recurrence and version: needed by the panel's rows only. */
-function useGoalSummaries(enabled = true) {
+export function useGoalSummaries(enabled = true) {
   const goals = useQuery({
     enabled,
     queryKey: ['goals', 'panel'],

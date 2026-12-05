@@ -14,6 +14,8 @@ const api = vi.hoisted(() => ({
   explainMonthlyKpi: vi.fn(),
   readAnnualReportPreferences: vi.fn(),
   readMonthlyProjection: vi.fn(),
+  getSession: vi.fn(),
+  readInterfacePreferences: vi.fn(),
 }));
 vi.mock('@cadran/api-client', async (original) => ({
   ...(await original<typeof import('@cadran/api-client')>()),
@@ -374,5 +376,26 @@ describe('MetricExplanationModal', () => {
       'DT',
       'DD',
     ]);
+  });
+});
+
+describe('TotalsCard pins', () => {
+  it('ends each of the twelve flow rows with a pin toggle, none on the axes and categories', async () => {
+    api.getSession.mockResolvedValue(ok({ workspace: { role: 'OWNER' } }));
+    api.readInterfacePreferences.mockResolvedValue(
+      ok({
+        includeUpcoming: true,
+        dashboardPins: [{ kind: 'KPI', key: 'cashIncome' }],
+        version: 1,
+      }),
+    );
+    renderCard();
+
+    expect(await screen.findAllByRole('button', { name: /la Synthèse/ })).toHaveLength(12);
+    const income = within(rowOf('Revenus')).getByRole('button', {
+      name: 'Retirer de la Synthèse : Revenus',
+    });
+    expect(income.getAttribute('aria-pressed')).toBe('true');
+    expect(within(rowOf('Courses')).queryByRole('button', { name: /Synthèse/ })).toBeNull();
   });
 });

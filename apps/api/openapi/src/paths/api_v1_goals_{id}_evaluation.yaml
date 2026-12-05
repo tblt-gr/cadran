@@ -1,0 +1,60 @@
+parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+get:
+  operationId: readGoalEvaluation
+  summary: Evaluate one goal for one month or one year
+  description: >-
+    Returns the entry `GET /goals/evaluations` would list for this goal and
+    period, without loading the other goals. A monthly goal takes `month`
+    (default: the workspace current month) and refuses `year`; a yearly goal
+    takes `year` (default: the current year) and refuses `month`; a mismatch is
+    `400 invalid_goal_query`. Whether planned transactions count follows the
+    workspace interface preferences. A goal of another workspace answers like an
+    unknown identifier.
+  tags:
+    - Goals
+  security:
+    - sessionCookie: []
+  parameters:
+    - name: month
+      in: query
+      required: false
+      schema:
+        type: string
+        pattern: ^\d{4}-(0[1-9]|1[0-2])$
+    - name: year
+      in: query
+      required: false
+      schema:
+        type: string
+        pattern: ^\d{4}$
+  responses:
+    '200':
+      description: The evaluation of the goal for the period.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/GoalEvaluation.yaml
+    '400':
+      $ref: ../components/responses/BadRequest.yaml
+    '401':
+      $ref: ../components/responses/Unauthorized.yaml
+    '403':
+      $ref: ../components/responses/WorkspaceForbidden.yaml
+    '404':
+      $ref: ../components/responses/NotFound.yaml
+    '422':
+      description: >-
+        The period is in the future (`future_goal_month`) or the goal does not
+        cover it (`goal_not_in_period`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/GoalProblem.yaml
+    '500':
+      $ref: ../components/responses/InternalServerError.yaml

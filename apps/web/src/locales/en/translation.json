@@ -3556,9 +3556,6 @@
       "valueColumn": "Net worth",
       "xAxis": "Date"
     },
-    "income": {
-      "title": "Income"
-    },
     "netWorth": {
       "belowStep": "Below the display step",
       "decreaseAccessible": "Decrease of {{amount}}",
@@ -3593,12 +3590,6 @@
         "title": "Net worth inaccessible"
       }
     },
-    "savingRate": {
-      "title": "Savings rate"
-    },
-    "spending": {
-      "title": "Spending"
-    },
     "missingValuations": {
       "open": "View accounts without valuation",
       "title_one": "1 account without valuation",
@@ -3615,6 +3606,43 @@
       "loading": "Loading account",
       "loadError": "The account could not be loaded.",
       "notRecordable": "This account is not valued by an entered balance: open it to complete its valuation."
+    },
+    "pins": {
+      "pin": "Pin to the summary: {{label}}",
+      "unpin": "Remove from the summary: {{label}}",
+      "pinPlain": "Pin to the summary",
+      "full": "Eight cards are already pinned to the summary: remove one to add another.",
+      "loading": "Loading the summary cards…",
+      "goalTitle": "Goal",
+      "goalUnavailable": "Goal unavailable",
+      "goalFigures": "{{achieved}} / {{target}}",
+      "currentYear": "Current year: {{year}}",
+      "remove": "Remove",
+      "empty": "No card is pinned to the summary.",
+      "emptyLink": "Choose the cards",
+      "error": {
+        "title": "Cards unavailable",
+        "description": "The summary cards could not be loaded."
+      },
+      "moveUp": "Move the card up: {{label}}",
+      "moveDown": "Move the card down: {{label}}",
+      "removeCard": "Remove the card: {{label}}",
+      "settings": {
+        "title": "Summary cards",
+        "help": "The cards shown at the top of the summary, in this order: a flow indicator of the month or a goal, up to {{max}}.",
+        "empty": "No card pinned: the summary shows no figure card.",
+        "add": "Add",
+        "reset": "Restore the default cards"
+      },
+      "add": {
+        "title": "Add cards",
+        "remaining_one": "{{count}} slot left.",
+        "remaining_other": "{{count}} slots left.",
+        "indicators": "Indicators of the month",
+        "goals": "Goals",
+        "noGoal": "No goal to pin.",
+        "submit": "Add"
+      }
     }
   },
   "settings": {

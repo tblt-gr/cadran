@@ -10,12 +10,14 @@ use App\Module\Budget\Application\Goals\GoalNotFound;
 use App\Module\Budget\Application\Goals\ListGoalEvaluations;
 use App\Module\Budget\Application\Goals\ListGoals;
 use App\Module\Budget\Application\Goals\ReadGoal;
+use App\Module\Budget\Application\Goals\ReadGoalEvaluation;
 use App\Module\Budget\Application\Goals\ReadGoalStatus;
 use App\Module\Foundation\Application\WorkspaceAccessDenied;
 use App\Module\Foundation\UI\Http\Identifier;
 use App\Module\Foundation\UI\Http\JsonRequestEnvelope;
 use App\Module\Foundation\UI\Http\ProblemMapper;
 use App\Module\Foundation\UI\Http\QueryParameters;
+use App\Module\Identity\Application\ReadInterfacePreferences;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -56,7 +58,7 @@ final readonly class GoalController
     }
 
     #[Route('/api/v1/goals/evaluations', name: 'api_v1_goals_evaluations', methods: ['GET'])]
-    public function evaluations(Request $request, ListGoalEvaluations $evaluate, \App\Module\Identity\Application\ReadInterfacePreferences $preferences): Response
+    public function evaluations(Request $request, ListGoalEvaluations $evaluate, ReadInterfacePreferences $preferences): Response
     {
         try {
             $from = $request->query->get('from');
@@ -89,6 +91,26 @@ final readonly class GoalController
         }
 
         return (int) $raw;
+    }
+
+    #[Route('/api/v1/goals/{id}/evaluation', name: 'api_v1_goals_evaluation', methods: ['GET'])]
+    public function evaluation(string $id, Request $request, ReadGoalEvaluation $read, ReadInterfacePreferences $preferences): Response
+    {
+        if (!Identifier::isValid($id)) {
+            return $this->problems->notFound();
+        }
+        try {
+            $month = $request->query->get('month');
+            $year = $request->query->get('year');
+
+            return $this->envelope->json(GoalRepresentation::evaluation($read($id, $month, $year, $preferences()->includeUpcoming)));
+        } catch (GoalInputError $error) {
+            return $this->problems->problem(in_array($error->errorCode, ['future_goal_month', 'goal_not_in_period'], true) ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_BAD_REQUEST, $error->errorCode);
+        } catch (GoalNotFound) {
+            return $this->problems->notFound();
+        } catch (WorkspaceAccessDenied) {
+            return $this->problems->forbidden();
+        }
     }
 
     #[Route('/api/v1/goals/{id}/status', name: 'api_v1_goals_status', methods: ['GET'])]

@@ -40,7 +40,7 @@ final class GoalRepresentation
     }
 
     /** @return array<string, mixed> */
-    private static function evaluation(GoalEvaluationView $item): array
+    public static function evaluation(GoalEvaluationView $item): array
     {
         $figure = static fn (?GoalEvaluationFigure $figure): ?array => null === $figure ? null : ($figure->isRate()
             ? ['ratio' => $figure->ratio, 'percentDisplay' => $figure->percentDisplay]

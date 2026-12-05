@@ -6,6 +6,10 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ## [Unreleased]
 
+### Added
+
+- Choose which monthly flow indicators and goals appear as cards on the dashboard summary, pin them from the flows summary or the goals panel, and reorder them in the interface settings.
+
 ### Changed
 
 - Record scheduled job results in var/log/cron.log, refuse concurrent backup operations and take
