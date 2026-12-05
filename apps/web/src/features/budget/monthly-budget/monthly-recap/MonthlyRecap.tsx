@@ -1,3 +1,4 @@
+import type { MonthlyRecapPreferences } from '@cadran/api-client';
 import { formatCalendarMonth } from '@/lib/decimal';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +28,8 @@ export function MonthlyRecap({
   const recap = useMonthlyRecap(month, undefined, enabled);
   const preferences = useRecapPreferences();
   const session = useSession();
-  const [editingPreferences, setEditingPreferences] = useState(false);
+  // The draft of the modal keeps the version it was opened on: only its reload button replaces it.
+  const [editing, setEditing] = useState<MonthlyRecapPreferences | null>(null);
   const owner = session.data?.workspace?.role === 'OWNER';
   if (recap.isPending && recap.data === undefined)
     return (
@@ -71,6 +73,11 @@ export function MonthlyRecap({
       </div>
     );
   const data = recap.data;
+  async function reloadPreferences() {
+    const { data: current } = await preferences.refetch();
+    // A modal closed while reading stays closed.
+    setEditing((opened) => (opened && current ? current : opened));
+  }
   return (
     <aside aria-label={t('budget.monthly.recap.label')} className={styles.recap}>
       {data.state === 'EMPTY' ? (
@@ -108,7 +115,7 @@ export function MonthlyRecap({
             <TotalsCard
               info={<PendingMark pending={data.state === 'PENDING'} />}
               month={month}
-              onConfigure={() => setEditingPreferences(true)}
+              onConfigure={() => setEditing(preferences.data)}
               owner={owner}
               totals={data.totals}
               visibleAxes={preferences.data.visibleAxes}
@@ -128,12 +135,12 @@ export function MonthlyRecap({
         </div>
         {leading ? <div className={styles.leading}>{leading}</div> : null}
       </div>
-      {editingPreferences && preferences.data ? (
+      {editing ? (
         <RecapPreferencesModal
-          close={() => setEditingPreferences(false)}
-          key={preferences.data.version}
-          onReload={() => void preferences.refetch()}
-          preferences={preferences.data}
+          close={() => setEditing(null)}
+          key={editing.version}
+          onReload={() => void reloadPreferences()}
+          preferences={editing}
           representedCategoryIds={data.totals.categories.map((category) => category.id)}
         />
       ) : null}

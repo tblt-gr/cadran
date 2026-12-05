@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { annualPreferences } from '@/features/reports/annual/annualFixtures';
@@ -150,6 +150,35 @@ describe('report goal mark preference', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('saves the columns draft with the version it was opened on after a refetch', async () => {
+    const { client } = renderControls();
+    const columns = screen.getByRole('button', { name: 'Colonnes' });
+    await waitFor(() => expect(columns.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(columns);
+    const toggle = screen.getByRole('button', { name: 'Repères d’objectifs' });
+    const newer = {
+      ...annualPreferences,
+      columns: ['cashIncome'],
+      goalMarks: !annualPreferences.goalMarks,
+      version: 12,
+    };
+    api.readAnnualReportPreferences.mockResolvedValue(ok(newer));
+    api.saveAnnualReportPreferences.mockResolvedValue({ response: { ok: false, status: 409 } });
+    await act(() => client.refetchQueries());
+    await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe(String(newer.goalMarks)));
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(
+      await screen.findByText('Les préférences ont changé ailleurs : elles ont été rechargées.'),
+    ).toBeTruthy();
+    expect(api.saveAnnualReportPreferences).toHaveBeenCalledTimes(1);
+    expect(api.saveAnnualReportPreferences.mock.calls[0]![0].body).toEqual(
+      expect.objectContaining({
+        columns: annualPreferences.columns,
+        version: annualPreferences.version,
+      }),
+    );
   });
 
   it('does not invalidate financial reports or evaluations for a display-only toggle', async () => {
