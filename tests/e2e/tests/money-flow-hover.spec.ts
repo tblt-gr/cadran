@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { withViewport } from './support/context';
 import { parisMonthsAgo, parisToday } from './support/dates';
 import { settled } from './support/page';
@@ -12,9 +12,9 @@ const cards = [
 ] as const;
 
 /** What a hover effect could change: the opacity of the bands and the stroke of the nodes. */
-const look = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('svg path, svg rect, svg text')].map((element) => {
+const look = (card: Locator) =>
+  card.evaluate((root) =>
+    [...root.querySelectorAll('svg path, svg rect, svg text')].map((element) => {
       const style = getComputedStyle(element);
 
       return `${style.strokeOpacity}|${style.stroke}|${style.fillOpacity}|${style.textDecorationLine}`;
@@ -22,12 +22,14 @@ const look = (page: Page) =>
   );
 
 /** The diagram draws its links a moment after the data arrives: read it once it holds still. */
-async function stableLook(page: Page): Promise<string[]> {
-  let previous = await look(page);
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    await page.waitForTimeout(250);
-    const current = await look(page);
-    if (JSON.stringify(current) === JSON.stringify(previous)) return current;
+async function stableLook(card: Locator): Promise<string[]> {
+  let previous = await look(card);
+  let still = 0;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    await card.page().waitForTimeout(250);
+    const current = await look(card);
+    still = JSON.stringify(current) === JSON.stringify(previous) ? still + 1 : 0;
+    if (still >= 3) return current;
     previous = current;
   }
 
@@ -43,14 +45,15 @@ for (const [name, route, title] of cards) {
     const link = card.locator('svg g[role="img"] path').first();
     const node = card.locator('[data-flow-node]').first();
     const label = card.locator('svg a').first();
-    const before = await stableLook(page);
-
     await expect(link).toBeVisible();
+    await expect(node.or(label).first()).toBeVisible();
+    const before = await stableLook(card);
+
     for (const target of [link, node, label]) {
       if ((await target.count()) === 0) continue;
       await target.hover({ force: true });
       await expect(page.getByRole('tooltip')).toHaveCount(0);
-      expect(await look(page)).toEqual(before);
+      expect(await look(card)).toEqual(before);
     }
   });
 }
