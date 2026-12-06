@@ -7,14 +7,16 @@
   /* Graphite at night: one near-black field for page, shell and sidebar, plates one step up, and
      every edge a white hairline. Depth comes from these steps, never from a coloured shadow. */
   --bg-page: #0a0a0b;
-  /* One warm light in the top-left corner of the field, eased over several stops so it has no edge. */
+  /* One light in the top-left corner of the field, eased over several stops so it has no edge. Its
+     colour is the channel triplet of the chosen accent: warm white for platinum. */
+  --ambient-rgb: 236, 224, 209;
   --bg-ambient: radial-gradient(
     90vmax 59.4vmax at 0 0,
-    rgba(236, 224, 209, 0.065) 0%,
-    rgba(236, 224, 209, 0.047) 18%,
-    rgba(236, 224, 209, 0.026) 38%,
-    rgba(236, 224, 209, 0.01) 60%,
-    rgba(236, 224, 209, 0) 82%
+    rgba(var(--ambient-rgb), 0.065) 0%,
+    rgba(var(--ambient-rgb), 0.047) 18%,
+    rgba(var(--ambient-rgb), 0.026) 38%,
+    rgba(var(--ambient-rgb), 0.01) 60%,
+    rgba(var(--ambient-rgb), 0) 82%
   );
   /* Menu hover: a translucent wash with a blur behind it, no border. */
   --bg-glass: rgba(255, 255, 255, 0.07);
@@ -244,6 +246,7 @@
 
 /* The other main colours (SET-005, ADR 0046): each sets the same tokens, per theme. */
 [data-accent='azur'] {
+  --ambient-rgb: 127, 176, 255;
   --accent: #7fb0ff;
   --accent-strong: #a9c8ff;
   --accent-soft: rgba(127, 176, 255, 0.1);
@@ -256,6 +259,7 @@
 }
 
 [data-accent='indigo'] {
+  --ambient-rgb: 154, 165, 255;
   --accent: #9aa5ff;
   --accent-strong: #bcc4ff;
   --accent-soft: rgba(154, 165, 255, 0.1);
@@ -268,6 +272,7 @@
 }
 
 [data-accent='violet'] {
+  --ambient-rgb: 183, 156, 245;
   --accent: #b79cf5;
   --accent-strong: #d0bcfa;
   --accent-soft: rgba(183, 156, 245, 0.1);
@@ -279,6 +284,7 @@
 }
 
 [data-accent='orchidee'] {
+  --ambient-rgb: 221, 155, 230;
   --accent: #dd9be6;
   --accent-strong: #eab9f0;
   --accent-soft: rgba(221, 155, 230, 0.1);
@@ -290,6 +296,7 @@
 }
 
 [data-accent='cyan'] {
+  --ambient-rgb: 79, 193, 224;
   --accent: #4fc1e0;
   --accent-strong: #7fd6ec;
   --accent-soft: rgba(79, 193, 224, 0.1);

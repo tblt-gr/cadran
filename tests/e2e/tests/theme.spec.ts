@@ -41,6 +41,29 @@ for (const [theme, accent] of [
   });
 }
 
+for (const [accent, channels] of [
+  ['platine', '236, 224, 209'],
+  ['violet', '183, 156, 245'],
+] as const) {
+  test(`the dark light follows the ${accent} accent`, async ({ page }) => {
+    await page.route('**/api/v1/interface-preferences', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        json: { ...(await response.json()), theme: 'dark', accent },
+      });
+    });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await settled(page);
+
+    const light = await page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundImage,
+    );
+    expect(light).toContain(`rgba(${channels}, 0.0`);
+  });
+}
+
 test('the mirrored theme is painted before the application starts', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('cadran.theme', 'light');

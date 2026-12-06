@@ -26,6 +26,10 @@ function parse(value: string, under?: Rgb): Rgb {
   return [r, g, b].map((channel, i) => channel * a + under![i]! * (1 - a)) as Rgb;
 }
 
+function parseChannels(hex: string): string {
+  return parse(hex).join(', ');
+}
+
 function luminance(color: Rgb): number {
   const [r, g, b] = color.map((raw) => {
     const channel = raw / 255;
@@ -77,6 +81,27 @@ const TEXT = [
  * (WCAG 1.4.11). The last two steps of the night allocation ramp predate this gate and are always
  * named by their legend; the dark theme stays as it was.
  */
+describe('ambient light', () => {
+  it('reaches every stop of --bg-ambient through the accent token, and every surface that paints it', () => {
+    const stops = block(":root,\n[data-theme='dark']")['--bg-ambient']!.match(
+      /rgba\(var\(--ambient-rgb\), [\d.]+\)/g,
+    );
+    expect(stops).toHaveLength(5);
+    for (const accent of ACCENTS) {
+      if (accent !== 'platine')
+        expect(block(`[data-accent='${accent}']`)['--ambient-rgb']).toBeDefined();
+    }
+    for (const file of [
+      'src/styles/global.css',
+      'src/components/layout/header/Header.module.css',
+      'src/components/ui/tabs-nav/TabsNav.module.css',
+      'src/features/settings/interface/appearance/ThemeMockup.module.css',
+    ]) {
+      expect(readFileSync(file, 'utf8'), file).toContain('var(--bg-ambient)');
+    }
+  });
+});
+
 describe.each(['dark', 'light'] as const)('%s theme contrast', (theme) => {
   describe.each(ACCENTS)('with the %s accent', (accent) => {
     const tokens = {
@@ -101,6 +126,20 @@ describe.each(['dark', 'light'] as const)('%s theme contrast', (theme) => {
       for (const fill of ['--bg-primary', '--bg-primary-hover']) {
         check('--text-on-primary', color(fill), fill, 4.5);
       }
+    });
+
+    it('keeps text at 4.5:1 on the brightest point of the light, which follows the accent', () => {
+      if (theme === 'light') {
+        expect(tokens['--bg-ambient']).toBe('none');
+        return;
+      }
+      const peak = Number(
+        /rgba\(var\(--ambient-rgb\), ([\d.]+)\) 0%/.exec(tokens['--bg-ambient']!)![1],
+      );
+      const light = parse(`rgba(${tokens['--ambient-rgb']}, ${peak})`, color('--bg-page'));
+      if (accent === 'platine') expect(tokens['--ambient-rgb']).toBe('236, 224, 209');
+      else expect(tokens['--ambient-rgb']).toBe(parseChannels(tokens['--accent']!));
+      for (const name of TEXT) check(name, light, 'the brightest point of the light', 4.5);
     });
 
     it('keeps focus, controls and chart marks at 3:1', () => {

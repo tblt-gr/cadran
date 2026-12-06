@@ -5,7 +5,7 @@
   aspect-ratio: 8 / 5;
   overflow: hidden;
   color: var(--text-primary);
-  background: var(--bg-page);
+  background: var(--bg-ambient), var(--bg-page);
 }
 
 .sidebar {
