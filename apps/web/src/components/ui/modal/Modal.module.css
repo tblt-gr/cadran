@@ -14,7 +14,7 @@
   display: flex;
   width: 100%;
   max-width: var(--modal-width);
-  max-height: min(85svh, 48rem);
+  max-height: var(--modal-height-max);
   flex-direction: column;
   border: var(--border-line-strong);
   border-radius: var(--radius-card);
@@ -74,6 +74,7 @@
 }
 
 .body {
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   padding: var(--spacing-6);
@@ -125,6 +126,7 @@
 .body > form[data-modal-form],
 .body > [data-modal-form-host] form[data-modal-form] {
   display: flex;
+  flex: 1 1 auto;
   min-height: 0;
   flex-direction: column;
   gap: var(--spacing-none);
@@ -132,6 +134,7 @@
 
 .body > form[data-modal-form] > [data-form-content],
 .body > [data-modal-form-host] form[data-modal-form] > [data-form-content] {
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   padding: var(--spacing-6) var(--spacing-6) var(--spacing-4);
@@ -159,12 +162,18 @@
   max-width: var(--modal-width-wide);
 }
 
+/* Tabs of different lengths must not resize the dialog: it always takes its full height. */
+.modal.tall {
+  height: var(--modal-height-max);
+}
+
 @media (max-width: 42rem) {
   .backdrop {
     padding: var(--spacing-none);
   }
 
-  .modal {
+  .modal,
+  .modal.tall {
     width: 100dvw;
     max-width: none;
     height: 100dvh;
@@ -214,21 +223,11 @@
     margin-top: var(--spacing-auto);
   }
 
-  .body > form[data-modal-form],
-  .body > [data-modal-form-host] form[data-modal-form] {
-    flex: 1 1 auto;
-  }
-
   /* A confirmation or a dialog wrapped in its own element: the wrapper fills the body so that the
      actions, pushed down by their auto margin, still end on the bottom edge. */
   .body > :not(form[data-modal-form], [data-modal-form-host]):has(> [data-modal-actions]) {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-  }
-
-  .body > form[data-modal-form] > [data-form-content],
-  .body > [data-modal-form-host] form[data-modal-form] > [data-form-content] {
-    flex: 1 1 auto;
   }
 }
