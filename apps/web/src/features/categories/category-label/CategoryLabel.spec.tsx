@@ -17,11 +17,13 @@ describe('CategoryLabel', () => {
     expect(container.textContent).toBe('Restaurants');
   });
 
-  it('falls back to the colour dot, and draws no mark without icon nor colour', () => {
+  it('falls back to the colour dot, and to the accent dot without icon nor colour', () => {
     const dot = render(<CategoryLabel color="#58B8C0">Courses</CategoryLabel>);
     expect(dot.container.querySelector('[data-color-dot]')).toBeTruthy();
     cleanup();
     const bare = render(<CategoryLabel>Divers</CategoryLabel>);
-    expect(bare.container.querySelector('[data-icon]')).toBeNull();
+    expect(bare.container.querySelector('[data-color-dot] circle')?.getAttribute('fill')).toBe(
+      'var(--accent)',
+    );
   });
 });

@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CategoryMark, hasCategoryMark } from './CategoryMark';
+import { CategoryMark } from './CategoryMark';
 
 const mark = (container: HTMLElement) => container.firstElementChild as HTMLElement | null;
 
@@ -29,11 +29,19 @@ describe('CategoryMark', () => {
     );
   });
 
-  it('draws nothing without an icon nor a colour', () => {
+  it('draws a dot in the accent of the interface without an icon nor a colour', () => {
     const { container } = render(<CategoryMark color={null} icon={null} />);
 
-    expect(container.innerHTML).toBe('');
-    expect(hasCategoryMark(null, null)).toBe(false);
+    expect(mark(container)?.getAttribute('data-color')).toBe('var(--accent)');
+    expect(container.querySelector('[data-color-dot] circle')?.getAttribute('fill')).toBe(
+      'var(--accent)',
+    );
+  });
+
+  it('strokes the icon in the accent when the category has no colour of its own', () => {
+    const { container } = render(<CategoryMark color={null} icon="utensils" />);
+
+    expect(container.querySelector('path')?.getAttribute('stroke')).toBe('var(--accent)');
   });
 
   it.each(['unknown-old-icon', '__proto__', '<svg onload=alert(1)>', 'https://evil/icon.svg'])(
@@ -41,17 +49,18 @@ describe('CategoryMark', () => {
     (icon) => {
       const { container } = render(<CategoryMark color="url(https://evil/color)" icon={icon} />);
 
-      expect(container.innerHTML).toBe('');
+      expect(container.innerHTML).not.toContain('evil');
+      expect(container.querySelector('svg path')).toBeNull();
     },
   );
 
   it.each(['#FFF', '#12345678', '#AABBCC\n', 'red', 'var(--accent)', '#000000;stroke:red'])(
-    'ignores the noncanonical colour %s',
+    'replaces the noncanonical colour %s by the accent',
     (color) => {
       const { container } = render(<CategoryMark color={color} icon="utensils" />);
 
-      expect(mark(container)?.hasAttribute('data-color')).toBe(false);
-      expect(container.querySelector('path')?.getAttribute('stroke')).toBeNull();
+      expect(mark(container)?.getAttribute('data-color')).toBe('var(--accent)');
+      expect(container.querySelector('path')?.getAttribute('stroke')).toBe('var(--accent)');
       expect(container.querySelector('[style]')).toBeNull();
     },
   );

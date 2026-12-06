@@ -1,6 +1,5 @@
 import type { AccountOverviewComposition, AccountOverviewGroup } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { groupColor } from '@/features/account-groups/group-color';
 import { NetWorthCompositionView } from './NetWorthCompositionView';
 import { useNetWorthComposition } from './useNetWorthComposition';
 
@@ -28,7 +27,7 @@ export function GroupsCompositionCard({
           label: group.label ?? t('accounts.overview.ungrouped'),
           institution: null,
           primaryGroupId: group.groupId ?? 'ungrouped',
-          color: groupColor(group.resolvedColor) ?? group.resolvedColor,
+          color: group.resolvedColor,
           value: group.total,
           share: group.share,
         })),

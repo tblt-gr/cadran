@@ -34,7 +34,12 @@ function make(
 
 const groups = [
   make('a', 'Épargne', null, 1, { hasChildren: true }),
-  make('b', 'Livrets', 'a', 2, { hasChildren: true, resolvedColor: '#7B96F4' }),
+  make('b', 'Livrets', 'a', 2, {
+    hasChildren: true,
+    colorMode: 'CUSTOM',
+    color: '#7B96F4',
+    resolvedColor: '#7B96F4',
+  }),
   make('c', 'Livret A', 'b', 3),
   make('d', 'Courant', null, 1),
 ];
@@ -96,12 +101,16 @@ describe('GroupTree', () => {
     expect(onEdit).toHaveBeenCalledWith(groups[0]);
   });
 
-  it('paints the marker with the effective color and has no table columns', () => {
+  it('paints a chosen color on the marker, the accent otherwise, and has no table columns', () => {
     renderTree();
     fireEvent.click(toggleOf('Épargne'));
 
     const marker = screen.getByText('Livrets').closest('[data-marker]');
     expect(marker?.querySelector('[data-color-dot] circle')?.getAttribute('fill')).toBe('#7B96F4');
+    const automatic = screen.getByText('Courant').closest('[data-marker]');
+    expect(automatic?.querySelector('[data-color-dot] circle')?.getAttribute('fill')).toBe(
+      'var(--accent)',
+    );
     expect(screen.queryByRole('columnheader')).toBeNull();
     expect(screen.queryByText('Actif')).toBeNull();
   });

@@ -1,6 +1,8 @@
 import type { NetWorthAllocationEntry, NetWorthAmount, NetWorthReason } from '@cadran/api-client';
 import type { GroupingMode } from '@/features/account-groups/grouping-mode/groupingMode';
+import { paintGroups } from '@/features/account-groups/group-color';
 import { allocationEntries } from '@/features/account-groups/grouping-mode/allocationEntries';
+import { useChosenGroupColours } from '@/features/accounts/useChosenGroupColours';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Treemap } from 'recharts';
@@ -49,7 +51,11 @@ export function AllocationCharts({
   const { i18n, t } = useTranslation();
   const [view, setView] = useState<ChartView>('treemap');
   const { ref, size } = useBoxSize();
-  const entries = allocationEntries(allocation, mode, (amount) => amount.value);
+  const chosen = useChosenGroupColours();
+  const entries = paintGroups(
+    allocationEntries(allocation, mode, (amount) => amount.value),
+    chosen,
+  );
   const slices = entries
     .map(sliceFromEntry)
     .filter((slice): slice is AllocationSlice => slice !== null);

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { Icon } from '@/components/ui/icon/Icon';
-import { groupColor } from '@/features/account-groups/group-color';
+import { groupDotColour } from '@/features/account-groups/group-color';
+import { useChosenGroupColours } from '@/features/accounts/useChosenGroupColours';
 import { ShareCell } from '@/features/account-groups/share-cell/ShareCell';
 import { formatAmount } from '@/lib/decimal';
 import styles from './AccountRecap.module.css';
@@ -49,7 +50,8 @@ export function RecapSectionRows({
 }) {
   const { t } = useTranslation();
   const membersId = useId();
-  const color = groupColor(section.color);
+  const chosen = useChosenGroupColours();
+  const color = groupDotColour(section.groupId, chosen);
   const toggle = onToggle;
 
   return (

@@ -96,13 +96,13 @@ describe('AnnualCharts category donut', () => {
     );
   });
 
-  it('colors legend bars with the category color, defaulting uncolored ones', () => {
+  it('colors legend bars with the category color, giving uncolored ones the accent', () => {
     renderCharts();
     const region = screen.getByRole('region', { name: 'Principales catégories de dépenses' });
     const rows = within(
       within(region).getByRole('list', { name: 'Principales catégories de dépenses' }),
     ).getAllByRole('listitem');
-    expect(rows.map(barFill)).toEqual(['#2E7D32', '#1565C0', undefined]);
+    expect(rows.map(barFill)).toEqual(['#2E7D32', '#1565C0', 'var(--accent)']);
   });
 });
 
@@ -124,7 +124,12 @@ describe('AnnualCharts allocation donut', () => {
     expect(rows[0]?.textContent).toContain('100,00');
     expect(rows[0]?.textContent).toContain('4,00');
     expect(rows[0]?.textContent).not.toContain('1 500');
-    expect(rows.map(barFill)).toEqual(['#486DF0', '#2E7D32', undefined, '#C62828']);
+    expect(rows.map(barFill)).toEqual([
+      'var(--accent)',
+      'var(--chart-series-1)',
+      'var(--chart-series-2)',
+      'var(--chart-series-3)',
+    ]);
   });
 
   it('shows one slice per root group in parent mode and remembers the choice', () => {

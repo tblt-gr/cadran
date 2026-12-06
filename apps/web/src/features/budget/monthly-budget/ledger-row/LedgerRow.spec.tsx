@@ -1,4 +1,5 @@
 import type { MonthlyLedgerAccountRow, MonthlyLedgerCategoryRow } from '@cadran/api-client';
+import { setChosenColours } from '@/features/account-groups/chosenColoursFixture';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,8 +48,10 @@ function account(overrides: Partial<MonthlyLedgerAccountRow> = {}): MonthlyLedge
 function renderRow(
   row: MonthlyLedgerCategoryRow | MonthlyLedgerAccountRow,
   kind: 'expense' | 'account' = 'expense',
+  chosenColours: Record<string, string> = {},
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  setChosenColours(client, chosenColours);
   render(
     <QueryClientProvider client={client}>
       <ul>
@@ -174,8 +177,8 @@ describe('LedgerRow pending movements', () => {
 });
 
 describe('LedgerRow color dot', () => {
-  it('draws the account icon in the effective group color on an account row', () => {
-    const item = renderRow(account({ primaryGroupColor: '#2F9E6E' }), 'account');
+  it('draws the account icon in the group color the owner chose', () => {
+    const item = renderRow(account({ primaryGroupColor: '#2F9E6E' }), 'account', { g: '#2F9E6E' });
     const icon = item.querySelector<HTMLElement>('[data-account-icon]');
 
     expect(icon?.style.color).toMatch(/#2F9E6E|rgb\(47, 158, 110\)/i);
@@ -189,10 +192,20 @@ describe('LedgerRow color dot', () => {
     expect(item.querySelector<HTMLElement>('[data-account-icon]')?.style.color).toBe('');
   });
 
-  it('ignores a malformed account color instead of falling back to a muted token', () => {
+  it('draws the account icon in the accent when the group color was not chosen', () => {
+    const item = renderRow(account({ primaryGroupColor: '#2F9E6E' }), 'account');
+
+    expect(item.querySelector<HTMLElement>('[data-account-icon]')?.style.color).toBe(
+      'var(--accent)',
+    );
+  });
+
+  it('never draws a malformed account color', () => {
     const item = renderRow(account({ primaryGroupColor: 'red' }), 'account');
 
-    expect(item.querySelector<HTMLElement>('[data-account-icon]')?.style.color).toBe('');
+    expect(item.querySelector<HTMLElement>('[data-account-icon]')?.style.color).toBe(
+      'var(--accent)',
+    );
   });
 
   it('keeps the category color on category rows', () => {
@@ -210,10 +223,11 @@ describe('LedgerRow color dot', () => {
     expect(item.querySelector('[data-color-dot]')).toBeNull();
   });
 
-  it('draws no mark for a category without icon nor colour', () => {
+  it('draws the accent dot for a category without icon nor colour', () => {
     const item = renderRow(category());
 
-    expect(item.querySelector('[data-icon]')).toBeNull();
-    expect(item.querySelector('[data-color-dot]')).toBeNull();
+    expect(item.querySelector('[data-color-dot] circle')?.getAttribute('fill')).toBe(
+      'var(--accent)',
+    );
   });
 });

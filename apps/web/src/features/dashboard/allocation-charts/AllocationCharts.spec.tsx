@@ -2,6 +2,7 @@ import type { NetWorthAllocationEntry } from '@cadran/api-client';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { withChosenColours } from '@/features/account-groups/chosenColoursFixture';
 import { AllocationCharts } from './AllocationCharts';
 import { AllocationLegend } from '@/features/dashboard/allocation-panel/AllocationLegend';
 
@@ -59,13 +60,15 @@ function entry(groupId: string, color: string): NetWorthAllocationEntry {
   };
 }
 
+const CHOSEN = { Noir: '#000000', Blanc: '#FFFFFF' };
+
 afterEach(cleanup);
 describe('account group allocation colors', () => {
   it('keeps the same color after reorder/filter and labels every tint in the text ramp', () => {
     const dark = entry('Noir', '#000000');
     const light = entry('Blanc', '#FFFFFF');
     const { container, rerender } = render(
-      <AllocationCharts allocation={[dark, light]} reason={null} />,
+      withChosenColours(<AllocationCharts allocation={[dark, light]} reason={null} />, CHOSEN),
     );
     expect(
       [...container.querySelectorAll('rect')].map((node) => node.getAttribute('fill')),
@@ -74,11 +77,13 @@ describe('account group allocation colors', () => {
     const fills = [...container.querySelectorAll('text')].map((node) => node.getAttribute('fill'));
     expect(fills.length).toBeGreaterThanOrEqual(2);
     expect(fills.every((fill) => fill === 'var(--text-primary)')).toBe(true);
-    rerender(<AllocationCharts allocation={[light, dark]} reason={null} />);
+    rerender(
+      withChosenColours(<AllocationCharts allocation={[light, dark]} reason={null} />, CHOSEN),
+    );
     expect(
       [...container.querySelectorAll('rect')].map((node) => node.getAttribute('fill')),
     ).toEqual(['#FFFFFF', '#000000']);
-    rerender(<AllocationCharts allocation={[light]} reason={null} />);
+    rerender(withChosenColours(<AllocationCharts allocation={[light]} reason={null} />, CHOSEN));
     expect(container.querySelector('rect')?.getAttribute('fill')).toBe('#FFFFFF');
     fireEvent.click(screen.getByRole('button', { name: 'Camembert' }));
     expect(screen.getByTestId('donut').querySelector('circle')?.getAttribute('fill')).toBe(
@@ -87,10 +92,13 @@ describe('account group allocation colors', () => {
   });
   it('renders matching legend markers/bars without coloring the label or amount', () => {
     const { container } = render(
-      <AllocationLegend
-        allocation={[entry('Noir', '#000000'), entry('Blanc', '#FFFFFF')]}
-        reason={null}
-      />,
+      withChosenColours(
+        <AllocationLegend
+          allocation={[entry('Noir', '#000000'), entry('Blanc', '#FFFFFF')]}
+          reason={null}
+        />,
+        CHOSEN,
+      ),
     );
     expect(
       [...container.querySelectorAll('[data-color-dot] circle')].map((node) =>
@@ -102,5 +110,25 @@ describe('account group allocation colors', () => {
     ).toEqual(['#000000', '#FFFFFF']);
     expect(screen.getByText('Noir').hasAttribute('style')).toBe(false);
     expect(screen.getByText('Blanc').hasAttribute('style')).toBe(false);
+  });
+  it('draws the accent then the series hues for groups without a colour of their own', () => {
+    const { container } = render(
+      withChosenColours(
+        <AllocationLegend
+          allocation={[
+            entry('Noir', '#000000'),
+            entry('Blanc', '#FFFFFF'),
+            entry('Gris', '#888888'),
+          ]}
+          reason={null}
+        />,
+        { Gris: '#888888' },
+      ),
+    );
+    expect(
+      [...container.querySelectorAll('[data-color-dot] circle')].map((node) =>
+        node.getAttribute('fill'),
+      ),
+    ).toEqual(['var(--accent)', 'var(--chart-series-1)', '#888888']);
   });
 });

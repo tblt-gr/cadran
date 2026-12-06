@@ -5,13 +5,15 @@ import { Icon } from '@/components/ui/icon/Icon';
 import { MoveButtons } from '@/components/ui/move-buttons/MoveButtons';
 import type { useMoveFocus } from '@/hooks/use-move-focus';
 import { ColorDot } from '@/components/ui/color-dot/ColorDot';
-import { canonicalGroupColor } from '@/features/account-groups/group-color';
+import { groupDotColour } from '@/features/account-groups/group-color';
 import type { TreeNode } from '@/lib/tree/buildTree';
 import { GroupTreeActions } from './GroupTreeActions';
 import tree from '@/components/ui/tree-list/TreeList.module.css';
 import styles from './GroupTree.module.css';
 
 interface GroupTreeNodeProps {
+  /** The groups whose colour the owner chose, by id: any other shows the default dot. */
+  chosen: ReadonlyMap<string, string>;
   node: TreeNode<AccountGroup>;
   buttonRef: ReturnType<typeof useMoveFocus>['buttonRef'];
   onArchive: (group: AccountGroup) => void;
@@ -29,6 +31,7 @@ interface GroupTreeNodeProps {
 }
 
 export function GroupTreeNode({
+  chosen,
   node,
   buttonRef,
   moveDisabled,
@@ -71,7 +74,7 @@ export function GroupTreeNode({
         )}
         <div className={tree.summary}>
           <p className={styles.identity}>
-            <ColorDot color={canonicalGroupColor(group.resolvedColor)} />
+            <ColorDot color={groupDotColour(group.id, chosen)} />
             <span>{group.label}</span>
           </p>
           <p className={tree.meta}>
@@ -103,6 +106,7 @@ export function GroupTreeNode({
             ? children.map((child) => (
                 <GroupTreeNode
                   buttonRef={buttonRef}
+                  chosen={chosen}
                   key={child.item.id}
                   moveDisabled={moveDisabled}
                   node={child}

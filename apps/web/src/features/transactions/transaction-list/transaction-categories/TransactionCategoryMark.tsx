@@ -2,6 +2,7 @@ import type { TransactionSplit } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { ColorDot } from '@/components/ui/color-dot/ColorDot';
 import { Icon } from '@/components/ui/icon/Icon';
+import { ACCENT_COLOUR } from '@/lib/default-colours';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { categoryIcon } from '@/features/categories/category-icons';
 import styles from './TransactionCategoryMark.module.css';
@@ -48,12 +49,12 @@ export function TransactionCategoryMark({ splits, transfer }: TransactionCategor
   }
 
   const artwork = categoryIcon(first.categoryIcon);
-  const color = canonicalCategoryColor(first.categoryColor);
+  const color = canonicalCategoryColor(first.categoryColor) ?? ACCENT_COLOUR;
   return (
     <span aria-label={first.categoryLabel} className={styles.mark} role="img">
       {artwork ? (
         <svg aria-hidden="true" className={styles.glyph} focusable="false" viewBox="0 0 24 24">
-          <path d={artwork.path} stroke={color ?? undefined} />
+          <path d={artwork.path} stroke={color} />
         </svg>
       ) : (
         <ColorDot color={color} />

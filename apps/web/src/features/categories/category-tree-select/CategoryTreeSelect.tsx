@@ -1,5 +1,5 @@
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
-import { CategoryMark, hasCategoryMark } from '@/features/categories/category-mark/CategoryMark';
+import { CategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { buildTree, type TreeNode } from '@/lib/tree/buildTree';
 import type { CategoryTreeOption } from './categoryTreeOptions';
 import styles from './CategoryTreeSelect.module.css';
@@ -91,11 +91,7 @@ export function CategoryTreeSelect({
               type="checkbox"
             />
             <span aria-hidden="true" className={styles.markSlot}>
-              {hasCategoryMark(item.icon, item.color) ? (
-                <CategoryMark color={item.color} icon={item.icon} />
-              ) : (
-                <span className={`${styles.mark} ${styles.neutral}`} />
-              )}
+              <CategoryMark color={item.color} icon={item.icon} />
             </span>
             <span className={styles.label}>{item.label}</span>
           </label>

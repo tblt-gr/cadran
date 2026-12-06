@@ -9,6 +9,8 @@ import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure'
 import { formatAmount } from '@/lib/decimal';
 import { lazyComponent } from '@/lib/lazyComponent';
 import { groupColor } from '@/features/account-groups/group-color';
+import { paintGroups } from '@/features/account-groups/group-color';
+import { useChosenGroupColours } from '@/features/accounts/useChosenGroupColours';
 import { shadeWithinGroups } from './sliceColors';
 import styles from './NetWorthCompositionCard.module.css';
 
@@ -34,14 +36,18 @@ export function NetWorthCompositionView({
 }: NetWorthCompositionViewProps) {
   const { i18n, t } = useTranslation();
   const headingId = useId();
+  const chosen = useChosenGroupColours();
   const colors =
     composition === null
       ? []
       : shadeWithinGroups(
-          composition.accounts.map((account) => ({
-            color: account.color,
-            groupId: account.primaryGroupId,
-          })),
+          paintGroups(
+            composition.accounts.map((account) => ({
+              color: account.color,
+              groupId: account.primaryGroupId,
+            })),
+            chosen,
+          ),
         );
   const entries =
     composition === null

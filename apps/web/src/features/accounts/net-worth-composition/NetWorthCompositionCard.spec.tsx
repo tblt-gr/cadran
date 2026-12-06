@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { setChosenColours } from '@/features/account-groups/chosenColoursFixture';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -28,8 +29,11 @@ function failure(status: number) {
   });
 }
 
-function renderCard() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function renderCard(custom: Record<string, string> = {}) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
+  setChosenColours(queryClient, custom);
   return render(
     <QueryClientProvider client={queryClient}>
       <NetWorthCompositionCard asOf="2026-10-25" />
@@ -60,7 +64,7 @@ describe('NetWorthCompositionCard', () => {
 
   it('lists one row per account in response order with the server shares and total', async () => {
     api.readAccountOverviewComposition.mockReturnValue(success(workedComposition()));
-    renderCard();
+    renderCard({ g1: '#7B96F4' });
 
     await screen.findByText('PEA Bourse');
     expect(api.readAccountOverviewComposition).toHaveBeenCalledWith(
@@ -103,7 +107,7 @@ describe('NetWorthCompositionCard', () => {
         }),
       ),
     );
-    renderCard();
+    renderCard({ g1: '#7B96F4' });
 
     await screen.findByText('PEA Bourse');
     const rows = within(screen.getByRole('table', { name: 'Répartition par compte' })).getAllByRole(

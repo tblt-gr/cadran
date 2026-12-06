@@ -1,5 +1,6 @@
 import { ColorDot } from '@/components/ui/color-dot/ColorDot';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
+import { ACCENT_COLOUR } from '@/lib/default-colours';
 import { categoryIcon } from '@/features/categories/category-icons';
 import styles from './CategoryMark.module.css';
 
@@ -12,36 +13,28 @@ interface CategoryMarkProps {
   decorative?: boolean;
 }
 
-/** Whether a category has anything to draw: a known icon or a canonical colour. */
-export function hasCategoryMark(
-  icon: string | null | undefined,
-  color: string | null | undefined,
-): boolean {
-  return Boolean(categoryIcon(icon) || canonicalCategoryColor(color));
-}
-
 /**
  * The mark of a category without its name: the traced icon stroked in the category colour, or a
- * dot when there is no icon. Neither of the two draws nothing at all.
+ * dot when there is no icon. A category without a colour of its own takes the accent of the
+ * interface, so the mark follows the chosen theme.
  */
 export function CategoryMark({ color, decorative = true, icon, label }: CategoryMarkProps) {
-  if (!hasCategoryMark(icon, color)) return null;
   const artwork = categoryIcon(icon);
-  const mark = canonicalCategoryColor(color);
+  const mark = canonicalCategoryColor(color) ?? ACCENT_COLOUR;
 
   return (
     <span
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : label}
       className={styles.glyph}
-      data-color={mark ?? undefined}
+      data-color={mark}
       data-icon={artwork?.key ?? 'none'}
       role={decorative ? undefined : 'img'}
       title={decorative ? undefined : label}
     >
       {artwork ? (
         <svg aria-hidden="true" className={styles.art} focusable="false" viewBox="0 0 24 24">
-          <path d={artwork.path} stroke={mark ?? undefined} />
+          <path d={artwork.path} stroke={mark} />
         </svg>
       ) : (
         <ColorDot color={mark} />

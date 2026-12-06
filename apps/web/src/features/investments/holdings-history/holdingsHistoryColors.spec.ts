@@ -1,13 +1,9 @@
 import { readFileSync } from 'node:fs';
 import type { HoldingsHistorySeries } from '@cadran/api-client';
 import { describe, expect, it } from 'vitest';
+import { chosenGroupColors } from '@/features/account-groups/group-color';
 import { contrastRatio } from '@/lib/shadeSeries';
-import {
-  accentShade,
-  chosenGroupColors,
-  paletteColor,
-  seriesColors,
-} from './holdingsHistoryColors';
+import { accentShade, seriesColors } from './holdingsHistoryColors';
 
 function account(key: string, groupId: string | null): HoldingsHistorySeries {
   return { key, kind: 'ACCOUNT', label: key, accountId: key, primaryGroupId: groupId, values: [] };
@@ -138,17 +134,17 @@ describe('seriesColors', () => {
     expect([...chosen.keys()].sort()).toEqual(['child', 'custom', 'shaded']);
   });
 
-  it('cycles the eight series tokens after the eighth instrument and keeps the unsplit line neutral', () => {
+  it('starts with the accent then cycles the eight series tokens and keeps the unsplit line neutral', () => {
     const lines = Array.from({ length: 10 }, (_, index) => instrument(`i${index}`));
     const colors = seriesColors(
       [...lines, { ...instrument('UNSPLIT'), kind: 'UNSPLIT' as const }],
       groups,
     );
 
-    expect(colors.get('i0')).toBe('var(--chart-series-1)');
-    expect(colors.get('i7')).toBe('var(--chart-series-8)');
-    expect(colors.get('i8')).toBe(colors.get('i0'));
-    expect(colors.get('i9')).toBe(paletteColor(1));
+    expect(colors.get('i0')).toBe('var(--accent)');
+    expect(colors.get('i1')).toBe('var(--chart-series-1)');
+    expect(colors.get('i8')).toBe('var(--chart-series-8)');
+    expect(colors.get('i9')).toBe('var(--chart-series-1)');
     expect(colors.get('UNSPLIT')).toBe('var(--chart-allocation-2)');
   });
 });

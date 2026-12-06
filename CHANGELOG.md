@@ -26,6 +26,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 ### Changed
 
 - The emergency fund policy modal splits its settings and its accounts into two tabs, with the number of selected accounts and an error mark on the tab that holds a refused field.
+- Categories, account groups and chart series without a colour of their own now follow the main colour chosen in the interface settings, and the other chart hues keep away from it; a colour you chose is never changed.
 - The money flow draws spending without a category as its own "Sans catégorie" node linked to those transactions, so savings match the recap, in the monthly, annual and multi-year flows.
 - The money flow diagrams start at a single income block, with savings ranked beside the expense categories; income sources stay listed in the table.
 - Pin up to nine dashboard cards, and read a pinned goal as met or missed from the green or red colour

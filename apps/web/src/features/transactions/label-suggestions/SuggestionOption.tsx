@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ColorDot } from '@/components/ui/color-dot/ColorDot';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
+import { ACCENT_COLOUR } from '@/lib/default-colours';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { AMOUNT_MASK } from '@/lib/amountPrivacy';
 import { formatAmount, formatCalendarAbbreviatedDay } from '@/lib/decimal';
@@ -120,7 +121,9 @@ export function SuggestionOption({
               <>
                 {suggestion.categoryLabel === null ? null : (
                   <span className={styles.detail} title={suggestion.categoryLabel}>
-                    <ColorDot color={canonicalCategoryColor(suggestion.categoryColor)} />
+                    <ColorDot
+                      color={canonicalCategoryColor(suggestion.categoryColor) ?? ACCENT_COLOUR}
+                    />
                     <span className={styles.ellipsis}>{suggestion.categoryLabel}</span>
                   </span>
                 )}

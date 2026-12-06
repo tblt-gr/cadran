@@ -1,4 +1,6 @@
 import type { MonthlyRecapAccount, MonthlyRecapGroup } from '@cadran/api-client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@/i18n';
@@ -38,20 +40,29 @@ const group: MonthlyRecapGroup = {
   hasChildren: false,
 };
 
+function withQuery(node: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return <QueryClientProvider client={client}>{node}</QueryClientProvider>;
+}
+
 function renderRecap(accounts: MonthlyRecapAccount[], groups: MonthlyRecapGroup[] = [group]) {
   return render(
-    <AccountRecap
-      accounts={accounts}
-      currentAsOf="2026-03-15"
-      groups={groups}
-      previousAsOf="2026-02-28"
-    />,
+    withQuery(
+      <AccountRecap
+        accounts={accounts}
+        currentAsOf="2026-03-15"
+        groups={groups}
+        previousAsOf="2026-02-28"
+      />,
+    ),
   );
 }
 
 function renderPending() {
   return render(
-    <AccountRecap accounts={null} currentAsOf={null} groups={null} previousAsOf={null} />,
+    withQuery(
+      <AccountRecap accounts={null} currentAsOf={null} groups={null} previousAsOf={null} />,
+    ),
   );
 }
 

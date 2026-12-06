@@ -10,7 +10,7 @@ import {
   expenseTransactionsHref,
   monthBounds,
 } from '@/features/budget/monthly-budget/expense-donut/expenseTransactionsHref';
-import { CategoryMark, hasCategoryMark } from '@/features/categories/category-mark/CategoryMark';
+import { CategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { GoalMarkedValue, GoalTarget } from '@/features/goals/goal-mark/GoalMark';
@@ -151,7 +151,7 @@ export function CategoryRow({
       goalColumn={goalColumn}
       href={expenseTransactionsHref([category.id], monthBounds(month), null, parent)}
       lead={
-        identity && hasCategoryMark(identity.effectiveIcon, identity.effectiveColor) ? (
+        identity ? (
           <CategoryMark
             color={identity.effectiveColor}
             icon={identity.effectiveIcon}

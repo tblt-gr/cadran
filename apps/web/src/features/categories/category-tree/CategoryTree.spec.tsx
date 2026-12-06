@@ -113,7 +113,7 @@ describe('CategoryTree', () => {
         ?.getAttribute('data-color') ?? null;
     expect(mark('Alimentation')).toBe('#112233');
     expect(mark('Restaurants')).toBe('#AABBCC');
-    expect(mark('Transports')).toBeNull();
+    expect(mark('Transports')).toBe('var(--accent)');
   });
 
   it('draws the glyph inherited from an ancestor', () => {

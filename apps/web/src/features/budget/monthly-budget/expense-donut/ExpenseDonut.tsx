@@ -5,13 +5,13 @@ import type { DonutSlice } from '@/components/ui/charts/donut-chart/DonutChart';
 import { DonutPlot } from '@/components/ui/charts/donut-chart/DonutPlot';
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { SkeletonBlock, SkeletonChartArea } from '@/components/ui/skeleton/Skeleton';
-import { canonicalCategoryColor } from '@/features/categories/category-color';
+import { fillSlots } from '@/lib/default-colours';
 import { CategoryLabel } from '@/features/categories/category-label/CategoryLabel';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { decimalRatioForGeometry, formatAmount } from '@/lib/decimal';
 import { formatRatioPercentage, ratioToPercent } from '@/lib/formatRatioPercentage';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
-import { buildExpenseBreakdown, type ExpenseSlice } from './expenseBreakdown';
+import { buildExpenseBreakdown } from './expenseBreakdown';
 import { expenseTransactionsHref } from './expenseTransactionsHref';
 import styles from './ExpenseDonut.module.css';
 
@@ -111,11 +111,11 @@ export function ExpenseDonut({ axis, period, rows }: ExpenseDonutProps) {
     );
   }
 
-  const fill = (slice: ExpenseSlice) => canonicalCategoryColor(slice.color) ?? undefined;
-  const donutSlices: DonutSlice[] = breakdown.slices.map((slice) => ({
+  const fills = fillSlots(breakdown.slices.map((slice) => slice.color));
+  const donutSlices: DonutSlice[] = breakdown.slices.map((slice, index) => ({
     amountText: formatAmount(slice.amount, breakdown.assetCode, i18n.language),
     caption: `${slice.label} · ${formatRatioPercentage(slice.share, i18n.language)}`,
-    fill: fill(slice),
+    fill: fills[index],
     key: slice.key,
     size: decimalRatioForGeometry(slice.share, '1'),
   }));
@@ -137,14 +137,14 @@ export function ExpenseDonut({ axis, period, rows }: ExpenseDonutProps) {
             moreLabel: t('budget.monthly.expenseDonut.showMore'),
           }}
           items={[
-            ...breakdown.slices.map((slice) => ({
+            ...breakdown.slices.map((slice, index) => ({
               amount: formatAmount(slice.amount, breakdown.assetCode, i18n.language),
               barPercent: ratioToPercent(slice.share),
-              color: fill(slice),
+              color: fills[index],
               key: slice.key,
               label: (
                 <SliceLabel
-                  color={slice.color}
+                  color={fills[index]}
                   href={expenseTransactionsHref([slice.key], period, axis)}
                   icon={slice.icon}
                   text={slice.label}

@@ -2,6 +2,8 @@ import type { AccountOverviewGroup } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { GroupCompositionButton } from '@/features/accounts/group-composition/GroupCompositionButton';
+import { groupDotColour } from '@/features/account-groups/group-color';
+import { useChosenGroupColours } from '@/features/accounts/useChosenGroupColours';
 import { GroupMarker } from '@/features/account-groups/group-marker/GroupMarker';
 import { ShareCell } from '@/features/account-groups/share-cell/ShareCell';
 import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
@@ -27,6 +29,7 @@ export function AccountGroupHeading({
   sole = false,
 }: AccountGroupHeadingProps) {
   const { t } = useTranslation();
+  const chosen = useChosenGroupColours();
   const name =
     group === null
       ? null
@@ -42,7 +45,11 @@ export function AccountGroupHeading({
     <header className={styles.heading}>
       <div className={styles.identity}>
         <h2 className={styles.title} id={headingId}>
-          <GroupMarker color={group?.resolvedColor} pending={group === null} tile />
+          <GroupMarker
+            color={groupDotColour(group?.groupId, chosen)}
+            pending={group === null}
+            tile
+          />
           <span>{name ?? <SkeletonBlock className={styles.nameSkeleton} />}</span>
           {group?.parentLabel ? (
             <>

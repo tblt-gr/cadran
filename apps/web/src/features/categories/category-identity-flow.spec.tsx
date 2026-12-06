@@ -195,7 +195,7 @@ describe('category identity flow', () => {
     ).toBeTruthy();
   });
 
-  it('keeps the label and a neutral pill for a category carrying no metadata', async () => {
+  it('keeps the label and draws the accent dot for a category carrying no metadata', async () => {
     const plain: Transaction = {
       ...transaction,
       splits: [{ ...transaction.splits[0], categoryIcon: null, categoryColor: null }],
@@ -206,8 +206,10 @@ describe('category identity flow', () => {
     const row = screen.getByText(/Déjeuner/, { selector: 'button' }).closest('li') as HTMLElement;
     const pill = within(row).getByText('Restaurants').parentElement as HTMLElement;
 
-    expect(row.querySelector('[data-icon]')).toBeNull();
-    expect(pill.querySelector('svg')).toBeNull();
+    expect(row.querySelector('[data-icon="none"]')).toBeTruthy();
+    expect(pill.querySelector('[data-color-dot] circle')?.getAttribute('fill')).toBe(
+      'var(--accent)',
+    );
     expect(pill.getAttribute('style')).toBeNull();
   });
 

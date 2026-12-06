@@ -1,4 +1,5 @@
 import type { AccountOverviewRow } from '@cadran/api-client';
+import { setChosenColours } from '@/features/account-groups/chosenColoursFixture';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -70,11 +71,13 @@ function renderOverview(
     reordering?: boolean;
     grouping?: 'PARENT' | 'PRIMARY';
     view?: 'grouped' | 'all';
+    chosenColours?: Record<string, string>;
   } = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  setChosenColours(queryClient, props.chosenColours ?? {});
   api.readAccountOverviewComposition.mockImplementation(() =>
     success({
       asOf: '2026-09-05',
@@ -419,12 +422,27 @@ describe('AccountOverview', () => {
       success(buildOverview([buildHeading({ resolvedColor: '#AABBCC' })])),
     );
     api.readAccountOverviewRows.mockImplementation(() => rows([inGroup(A, 'Compte A')]));
-    renderOverview();
+    renderOverview({ chosenColours: { [GROUP_G]: '#AABBCC' } });
 
     const heading = await screen.findByRole('heading', { name: /Épargne/ });
     await waitFor(() =>
       expect((heading.querySelector('[data-group-marker]') as HTMLElement).style.color).toBe(
         'rgb(170, 187, 204)',
+      ),
+    );
+  });
+
+  it('marks a group heading with the accent when its color was not chosen', async () => {
+    api.readAccountOverview.mockImplementation(() =>
+      success(buildOverview([buildHeading({ resolvedColor: '#AABBCC' })])),
+    );
+    api.readAccountOverviewRows.mockImplementation(() => rows([inGroup(A, 'Compte A')]));
+    renderOverview();
+
+    const heading = await screen.findByRole('heading', { name: /Épargne/ });
+    await waitFor(() =>
+      expect((heading.querySelector('[data-group-marker]') as HTMLElement).style.color).toBe(
+        'var(--accent)',
       ),
     );
   });
