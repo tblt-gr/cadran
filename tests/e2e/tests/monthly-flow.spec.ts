@@ -106,7 +106,7 @@ test('a node expands and collapses by keyboard and keeps focus', async ({ page }
   await expect(home).toHaveAttribute('aria-expanded', 'true');
   await card.screenshot({ path: testInfo.outputPath('flow-deep.png') });
 
-  // The sources, then one income block, and the savings in the column of the level 1 categories.
+  // The sources, then an unnamed junction, and the savings in the column of the level 1 categories.
   await expect(chart.getByText(/Salaire et p/)).toHaveCount(1);
   const left = async (name: string) =>
     Number(
@@ -116,16 +116,15 @@ test('a node expands and collapses by keyboard and keeps focus', async ({ page }
         .first()
         .getAttribute('x'),
     );
-  expect(await left('Salaire et p')).toBeLessThan(await left('Revenus'));
-  expect(await left('Revenus')).toBeLessThan(await left('Épargne'));
+  await expect(chart.getByText('Revenus')).toHaveCount(0);
+  expect(await left('Salaire et p')).toBeLessThan(await left('Épargne'));
   expect(await left('Épargne')).toBeLessThan(await left('Loyer'));
   // The savings split by account sit after the savings, the amount leading each name.
   expect(await left('Épargne')).toBeLessThan(await left('Livret A'));
   await expect(chart.getByText(/900,00\s€\sLivret A/)).toBeVisible();
 
   await home.focus();
-  await expect(card.getByRole('tooltip', { includeHidden: true })).toContainText('37,50');
-  await card.screenshot({ path: testInfo.outputPath('flow-tooltip.png') });
+  await expect(card.getByRole('tooltip', { includeHidden: true })).toHaveCount(0);
   await page.keyboard.press('Enter');
   await expect(home).toHaveAttribute('aria-expanded', 'false');
   await expect(home).toBeFocused();

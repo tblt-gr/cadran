@@ -10,8 +10,6 @@ interface FlowNodeShapeProps {
   lastColumn: boolean;
   node: FlowDrawNode;
   onActivate: (event: KeyboardEvent) => void;
-  onHide: () => void;
-  onShow: () => void;
   onToggle: () => void;
   showTransactions: (label: string) => string;
   target: number;
@@ -41,8 +39,6 @@ export function FlowNodeShape({
   lastColumn,
   node,
   onActivate,
-  onHide,
-  onShow,
   onToggle,
   showTransactions,
   target,
@@ -55,6 +51,19 @@ export function FlowNodeShape({
   // The value leads the title and is kept whole: the name is cut first, and still reads in full as the accessible name.
   const lead = node.value === null ? '' : `${node.value} `;
   const text = `${lead}${shorten(node.label, room - dot - lead.length * CHARACTER_WIDTH)}`;
+  if (node.junction) {
+    return (
+      <g aria-hidden="true">
+        <rect
+          className={styles.junction}
+          height={Math.max(box.height, 1)}
+          width={box.width}
+          x={box.x}
+          y={box.y}
+        />
+      </g>
+    );
+  }
   const rect = (
     <rect
       className={styles.node}
@@ -77,7 +86,7 @@ export function FlowNodeShape({
   );
 
   return (
-    <g onBlur={onHide} onFocus={onShow} onMouseEnter={onShow} onMouseLeave={onHide}>
+    <g>
       {node.expandable ? (
         <g
           aria-expanded={node.open}

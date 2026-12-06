@@ -12,9 +12,11 @@ export interface FlowDrawNode {
   /** The figure written before the name, in the chosen unit; null when it cannot be read. */
   value: string | null;
   href: string | null;
+  /** The central total: drawn as a thin unnamed bar, without value, name or click. */
+  junction: boolean;
   expandable: boolean;
   open: boolean;
-  /** "label, amount, share" as read by the tooltip line and the accessible name. */
+  /** "label, amount, share" as read by the accessible name. */
   description: string;
 }
 
