@@ -16,6 +16,8 @@ interface ModalProps {
   title: string;
   /** A wider dialog, for content laid out in two columns. */
   wide?: boolean;
+  /** Keeps the full dialog height whatever the content, so switching tabs never resizes it. */
+  tall?: boolean;
 }
 
 export function Modal({
@@ -26,6 +28,7 @@ export function Modal({
   title,
   eyebrow,
   wide = false,
+  tall = false,
 }: ModalProps) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -35,7 +38,7 @@ export function Modal({
     <DialogSurface
       ariaLabelledBy={titleId}
       backdropClassName={styles.backdrop}
-      className={wide ? `${styles.modal} ${styles.wide}` : styles.modal}
+      className={[styles.modal, wide && styles.wide, tall && styles.tall].filter(Boolean).join(' ')}
       close={close}
       returnFocus={returnFocus}
     >

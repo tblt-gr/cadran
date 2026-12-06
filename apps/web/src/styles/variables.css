@@ -121,6 +121,7 @@
   --report-column-label-width: 11rem;
   --modal-width: 44rem;
   --modal-width-wide: 64rem;
+  --modal-height-max: min(85svh, 48rem);
   /* The modal body padding, negated: a sticky footer bleeds over it to the edges of the dialog. */
   --modal-bleed: calc(var(--spacing-6) * -1);
   --drawer-width: 32rem;
