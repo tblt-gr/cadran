@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
 
   /* Colors */
@@ -238,7 +239,7 @@
 }
 
 /* The other main colours (SET-005, ADR 0046): each sets the same tokens, per theme. */
-:root[data-accent='azur'] {
+[data-accent='azur'] {
   --accent: #7fb0ff;
   --accent-strong: #a9c8ff;
   --accent-soft: rgba(127, 176, 255, 0.1);
@@ -249,7 +250,7 @@
   --chart-allocation-1: #7fb0ff;
 }
 
-:root[data-accent='indigo'] {
+[data-accent='indigo'] {
   --accent: #9aa5ff;
   --accent-strong: #bcc4ff;
   --accent-soft: rgba(154, 165, 255, 0.1);
@@ -260,7 +261,7 @@
   --chart-allocation-1: #9aa5ff;
 }
 
-:root[data-accent='violet'] {
+[data-accent='violet'] {
   --accent: #b79cf5;
   --accent-strong: #d0bcfa;
   --accent-soft: rgba(183, 156, 245, 0.1);
@@ -271,7 +272,7 @@
   --chart-allocation-1: #b79cf5;
 }
 
-:root[data-accent='orchidee'] {
+[data-accent='orchidee'] {
   --accent: #dd9be6;
   --accent-strong: #eab9f0;
   --accent-soft: rgba(221, 155, 230, 0.1);
@@ -282,7 +283,7 @@
   --chart-allocation-1: #dd9be6;
 }
 
-:root[data-accent='cyan'] {
+[data-accent='cyan'] {
   --accent: #4fc1e0;
   --accent-strong: #7fd6ec;
   --accent-soft: rgba(79, 193, 224, 0.1);
@@ -293,8 +294,10 @@
   --chart-allocation-1: #4fc1e0;
 }
 
-/* Light theme (SET-005): colours only. Platine is its default accent, like the dark :root. */
-:root[data-theme='light'] {
+/* Light theme (SET-005): colours only. Platine is its default accent, like the dark :root. The
+   coloured accents tint the field and the plates (SET-007). Theme and accent are selected by their
+   attributes on any element, so a settings mock-up can show a theme other than the current one. */
+[data-theme='light'] {
   color-scheme: light;
 
   --bg-page: #f4f4f6;
@@ -332,7 +335,7 @@
   --info-soft: rgba(47, 79, 143, 0.1);
   --chart-allocation-2: #5b6270;
   --chart-allocation-3: #747c8a;
-  --chart-allocation-4: #8c94a1;
+  --chart-allocation-4: #868e9b;
   --chart-series-1: #2f75b5;
   --chart-series-2: #a5660f;
   --chart-series-3: #24835c;
@@ -354,7 +357,13 @@
   --shadow-sheet: 0 1.5rem 4rem rgba(0, 0, 0, 0.18);
 }
 
-:root[data-theme='light'][data-accent='azur'] {
+[data-theme='light'][data-accent='azur'] {
+  --bg-page: #edf1f8;
+  --bg-surface-1: #f9fbfd;
+  --bg-surface-2: #eff2f8;
+  --bg-surface-hover: #e6ebf3;
+  --bg-selected: #e0e6f2;
+  --bg-mobile-navigation: #f9fbfd;
   --accent: #1d5fd1;
   --accent-strong: #1749a3;
   --accent-soft: rgba(29, 95, 209, 0.1);
@@ -365,7 +374,13 @@
   --chart-allocation-1: #1d5fd1;
 }
 
-:root[data-theme='light'][data-accent='indigo'] {
+[data-theme='light'][data-accent='indigo'] {
+  --bg-page: #edeef8;
+  --bg-surface-1: #f9f9fd;
+  --bg-surface-2: #eff0f8;
+  --bg-surface-hover: #e6e7f3;
+  --bg-selected: #e2e3f3;
+  --bg-mobile-navigation: #f9f9fd;
   --accent: #3f4bc4;
   --accent-strong: #2f3a9c;
   --accent-soft: rgba(63, 75, 196, 0.1);
@@ -376,7 +391,13 @@
   --chart-allocation-1: #3f4bc4;
 }
 
-:root[data-theme='light'][data-accent='violet'] {
+[data-theme='light'][data-accent='violet'] {
+  --bg-page: #f1edf8;
+  --bg-surface-1: #faf9fd;
+  --bg-surface-2: #f2eff8;
+  --bg-surface-hover: #eae6f3;
+  --bg-selected: #e5e0f2;
+  --bg-mobile-navigation: #faf9fd;
   --accent: #6a40c9;
   --accent-strong: #52309e;
   --accent-soft: rgba(106, 64, 201, 0.1);
@@ -387,7 +408,13 @@
   --chart-allocation-1: #6a40c9;
 }
 
-:root[data-theme='light'][data-accent='orchidee'] {
+[data-theme='light'][data-accent='orchidee'] {
+  --bg-page: #f8edf8;
+  --bg-surface-1: #fdf9fd;
+  --bg-surface-2: #f8eff8;
+  --bg-surface-hover: #f3e6f3;
+  --bg-selected: #f2e0f1;
+  --bg-mobile-navigation: #fdf9fd;
   --accent: #a0309f;
   --accent-strong: #7d2580;
   --accent-soft: rgba(160, 48, 159, 0.1);
@@ -398,7 +425,13 @@
   --chart-allocation-1: #a0309f;
 }
 
-:root[data-theme='light'][data-accent='cyan'] {
+[data-theme='light'][data-accent='cyan'] {
+  --bg-page: #edf6f8;
+  --bg-surface-1: #f9fcfd;
+  --bg-surface-2: #eff6f8;
+  --bg-surface-hover: #e6f0f3;
+  --bg-selected: #e0eef2;
+  --bg-mobile-navigation: #f9fcfd;
   --accent: #0a6f8c;
   --accent-strong: #07566d;
   --accent-soft: rgba(10, 111, 140, 0.1);

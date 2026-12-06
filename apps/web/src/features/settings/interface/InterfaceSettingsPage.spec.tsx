@@ -309,7 +309,7 @@ describe('InterfaceSettingsPage', () => {
     renderPage();
     await loadedCheckbox();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clair' }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Clair/ }));
 
     expect((await screen.findByRole('alert')).textContent).toContain('La valeur précédente');
     expect(api.saveInterfacePreferences.mock.calls[0]?.[0].body).toEqual({
@@ -317,8 +317,8 @@ describe('InterfaceSettingsPage', () => {
       theme: 'light',
     });
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Sombre' }).getAttribute('aria-pressed')).toBe(
-        'true',
+      expect((screen.getByRole('radio', { name: /^Sombre/ }) as HTMLInputElement).checked).toBe(
+        true,
       ),
     );
   });

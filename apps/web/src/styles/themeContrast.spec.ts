@@ -65,10 +65,10 @@ const TEXT = [
 describe.each(['dark', 'light'] as const)('%s theme contrast', (theme) => {
   describe.each(ACCENTS)('with the %s accent', (accent) => {
     const tokens = {
-      ...block(':root'),
-      ...block(`:root[data-accent='${accent}']`),
-      ...(theme === 'light' ? block(":root[data-theme='light']") : {}),
-      ...(theme === 'light' ? block(`:root[data-theme='light'][data-accent='${accent}']`) : {}),
+      ...block(":root,\n[data-theme='dark']"),
+      ...block(`[data-accent='${accent}']`),
+      ...(theme === 'light' ? block("[data-theme='light']") : {}),
+      ...(theme === 'light' ? block(`[data-theme='light'][data-accent='${accent}']`) : {}),
     };
     const color = (name: string, under?: Rgb) => parse(tokens[name]!, under);
     const check = (name: string, background: Rgb, on: string, minimum: number) =>
@@ -103,6 +103,20 @@ describe.each(['dark', 'light'] as const)('%s theme contrast', (theme) => {
       for (const step of ramp) {
         check(`--chart-allocation-${step}`, color('--bg-surface-1'), '--bg-surface-1', 3);
       }
+    });
+
+    it('tints the light field with the accent, platine staying neutral', () => {
+      if (theme === 'dark') return;
+      const spread = (name: string) => {
+        const channels = color(name);
+        return Math.max(...channels) - Math.min(...channels);
+      };
+      for (const plate of PLATES) {
+        if (accent === 'platine') expect(spread(plate), plate).toBeLessThanOrEqual(8);
+        else expect(spread(plate), plate).toBeGreaterThanOrEqual(3);
+      }
+      if (accent === 'platine') expect(tokens['--bg-surface-1']).toBe('#ffffff');
+      else expect(tokens['--bg-mobile-navigation']).toBe(tokens['--bg-surface-1']);
     });
 
     it('draws the picker swatch in the colour it applies, with eight distinct series', () => {
