@@ -8,6 +8,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Added
 
+- The investment value chart draws a dot on every visible line at the hovered or selected month.
 - Choose French or English in the interface settings: the language is kept with the workspace, and error
   messages and money flow labels from the server follow it.
 - Choose a light, dark or system theme and a main color in the interface settings.

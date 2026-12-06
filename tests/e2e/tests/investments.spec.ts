@@ -148,6 +148,26 @@ for (const width of [1280, 360]) {
       await rows.first().click();
       await expect(lines).toHaveCount(2);
 
+      // Hovering a month draws one dot on each visible line, and none on a hidden one.
+      const dots = chart.locator('xpath=..').locator('[data-marker]');
+      await expect(dots).toHaveCount(0);
+      const box = (await chart.boundingBox())!;
+      const left = { x: box.x + 2, y: box.y + box.height / 2 };
+      const right = { x: box.x + box.width - 2, y: left.y };
+      await page.mouse.move(left.x, left.y);
+      await expect(dots).toHaveCount(2);
+      // The second date has no value for one of the lines: no dot for it.
+      await page.mouse.move(right.x, right.y);
+      await expect(dots).toHaveCount(1);
+      await page.mouse.move(left.x, left.y);
+      await rows.first().click();
+      await page.mouse.move(left.x + 1, left.y);
+      await expect(dots).toHaveCount(1);
+      await page.mouse.move(0, 0);
+      await expect(dots).toHaveCount(0);
+      await rows.first().click();
+      await expect(lines).toHaveCount(2);
+
       // The table alternative stays in the page for screen readers, with no visible disclosure.
       await expect(page.getByText('Voir en tableau')).toHaveCount(0);
       const table = page.getByRole('table', { name: /Valeur dans le temps/ });
