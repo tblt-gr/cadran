@@ -62,7 +62,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
-- The investment value lines by account follow the chosen accent (platinum by default) unless the group has a chosen color, stay readable in both themes, and no longer bulge between close dates.
+- The investment account lines now use the theme accent only, in lightness steps for several accounts, instead of a group colour, and draw with the same stroke and soft area as the net worth curve.
 - Start every tab of the report columns modal at the top and keep the dialog the same size when
   switching tabs, instead of spreading the selected columns down the modal.
 - Draw the pin buttons and the withdrawn balances toggle like the other pressed toggles, without a

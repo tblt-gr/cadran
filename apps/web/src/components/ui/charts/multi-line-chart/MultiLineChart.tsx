@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { compareDecimals } from '@/lib/decimal';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import curve from '@/components/ui/charts/curve-chart/CurveChart.module.css';
@@ -27,6 +27,8 @@ export interface LineSeries {
   values: (string | null)[];
   /** The exact figure of each date as shown, on the axis and in the tooltip. */
   figures: ReactNode[];
+  /** Drawn dashed: a line that has no colour of its own to be told apart by. */
+  dashed?: boolean;
 }
 
 interface MultiLineChartProps {
@@ -47,7 +49,8 @@ interface MultiLineChartProps {
 
 /**
  * Several lines on one shared scale, with one cursor over the dates. A sibling of CurveChart: same
- * plot frame, axes, guide, tooltip and smoothed line shape, one line per series and no area.
+ * plot frame, axes, guide, tooltip, stroke classes and smoothed line shape, one line per series;
+ * the soft area is drawn only when a single series is shown.
  */
 export function MultiLineChart({
   label,
@@ -59,6 +62,7 @@ export function MultiLineChart({
   series,
   highlightedKey = null,
 }: MultiLineChartProps) {
+  const gradientId = `multi-line-area-${useId().replaceAll(':', '')}`;
   const noHover = useMediaQuery('(hover: none)');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const known = series.flatMap((line) => line.values.filter((value) => value !== null));
@@ -131,9 +135,26 @@ export function MultiLineChart({
           role="img"
           viewBox={`0 0 ${AREA.width} ${AREA.height}`}
         >
+          <defs>
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+              <stop className={curve.areaTop} offset="0" />
+              <stop className={curve.areaBottom} offset="1" />
+            </linearGradient>
+          </defs>
           <g className={curve.grid}>
             <path d={axis.map((level) => `M0 ${level.y}H${AREA.width}`).join('')} />
           </g>
+          {/* One series is the same picture as the net worth curve, soft area included. */}
+          {drawn.length === 1
+            ? drawn[0].runs.map((run) => (
+                <path
+                  className={curve.area}
+                  d={`${smoothPath(run)} L${run[run.length - 1].x},${AREA.height} L${run[0].x},${AREA.height} Z`}
+                  fill={`url(#${gradientId})`}
+                  key={`area-${run[0].index}`}
+                />
+              ))
+            : null}
           {drawn.map(({ line, runs }) => (
             <g
               data-dim={highlightedKey !== null && highlightedKey !== line.key ? '' : undefined}
@@ -142,21 +163,21 @@ export function MultiLineChart({
             >
               {runs.map((run) => (
                 <path
-                  className={styles.line}
+                  className={curve.line}
                   d={smoothPath(run)}
                   key={`line-${run[0].index}`}
-                  stroke={line.color}
+                  style={{ stroke: line.color }}
+                  strokeDasharray={line.dashed ? '6 5' : undefined}
                 />
               ))}
               {runs
                 .filter((run) => run.length === 1)
                 .map((run) => (
                   <circle
-                    className={styles.point}
+                    className={curve.point}
                     cx={run[0].x}
                     cy={run[0].y}
-                    fill={line.color}
-                    stroke={line.color}
+                    style={{ fill: line.color, stroke: line.color }}
                     key={`point-${run[0].index}`}
                     r="4"
                   />

@@ -29,6 +29,7 @@ export function HoldingsHistoryChart({
   const shown = history.series.filter((series) => !hidden.has(series.key));
   const lines: LineSeries[] = shown.map((series) => ({
     color: colors.get(series.key) ?? 'var(--chart-allocation-1)',
+    dashed: series.kind === 'UNSPLIT',
     figures: series.values.map((value) => historyFigure(value, assetCode, i18n.language, gap)),
     key: series.key,
     label: series.kind === 'UNSPLIT' ? t('investments.history.unsplitLabel') : series.label,
