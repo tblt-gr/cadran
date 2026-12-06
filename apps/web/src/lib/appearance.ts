@@ -12,7 +12,7 @@ export type Accent = (typeof ACCENTS)[number];
 const THEME_MIRROR_KEY = 'cadran.theme';
 const ACCENT_MIRROR_KEY = 'cadran.accent';
 
-/** The installed-app bar follows the field of the resolved theme (`--bg-page`). */
+/** Fallback of the installed-app bar, which follows the field of the applied theme (`--bg-page`). */
 const THEME_COLORS = { dark: '#0a0a0b', light: '#f4f4f6' };
 
 function stored(key: string): string | null {
@@ -39,9 +39,11 @@ function paint(): void {
   const root = document.documentElement;
   root.dataset.theme = resolved;
   root.dataset.accent = accent;
+  // The light field is tinted by the accent: read it once the attributes apply.
+  const field = window.getComputedStyle(root).getPropertyValue('--bg-page').trim();
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', THEME_COLORS[resolved]);
+    ?.setAttribute('content', field || THEME_COLORS[resolved]);
 }
 
 export function applyAppearance(nextTheme: string, nextAccent: string): void {

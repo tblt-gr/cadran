@@ -1,0 +1,80 @@
+.mockup {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--bg-page);
+}
+
+.sidebar {
+  display: flex;
+  flex: 0 0 22%;
+  flex-direction: column;
+  padding: var(--spacing-2) var(--spacing-1-5);
+  border-right: var(--border-line-subtle);
+  background: var(--bg-surface-1);
+  gap: var(--spacing-1-5);
+}
+
+.entry {
+  height: var(--spacing-1);
+  border-radius: var(--radius-small);
+  background: var(--text-muted);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--spacing-2);
+  gap: var(--spacing-2);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.tab,
+.tabIdle {
+  width: var(--spacing-5);
+  height: var(--spacing-1-5);
+  border-bottom: var(--border-width-focus) solid var(--text-muted);
+}
+
+.tab {
+  border-bottom-color: var(--accent);
+  background: var(--bg-selected);
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-1-5);
+  border: var(--border-line-subtle);
+  border-radius: var(--radius-small);
+  background: var(--bg-surface-1);
+  gap: var(--spacing-1);
+}
+
+.line,
+.lineShort {
+  height: var(--spacing-1);
+  border-radius: var(--radius-small);
+  background: var(--text-secondary);
+}
+
+.lineShort {
+  width: 60%;
+  background: var(--text-muted);
+}
+
+.button {
+  width: var(--spacing-8);
+  height: var(--spacing-2);
+  border-radius: var(--radius-small);
+  background: var(--bg-primary);
+}

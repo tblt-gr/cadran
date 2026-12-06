@@ -1,0 +1,82 @@
+.picker {
+  min-width: 0;
+  margin: var(--spacing-none);
+  padding: var(--spacing-none);
+  border: var(--border-none);
+  font-size: var(--font-size-body);
+}
+
+.picker legend {
+  margin-bottom: var(--spacing-2);
+  padding: var(--spacing-none);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 30rem;
+  gap: var(--spacing-3);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-2);
+  border: var(--border-line-subtle);
+  border-radius: var(--radius-card);
+  gap: var(--spacing-2);
+  cursor: pointer;
+}
+
+.tile:has(input:checked) {
+  border: var(--border-line-strong);
+  background: var(--bg-selected);
+}
+
+.tile:has(input:focus-visible) {
+  outline: var(--outline-focus);
+  outline-offset: var(--outline-offset-focus);
+}
+
+.picker:disabled .tile {
+  cursor: default;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: var(--border-line-subtle);
+  border-radius: var(--radius-small);
+}
+
+/* The system tile: two full mock-ups stacked, each showing its own half. */
+.darkHalf,
+.lightHalf {
+  position: absolute;
+  inset: 0;
+}
+
+.darkHalf {
+  clip-path: inset(0 50% 0 0);
+}
+
+.lightHalf {
+  clip-path: inset(0 0 0 50%);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-1);
+}
+
+/* Hidden but still taking its room, so choosing never moves the other tiles. */
+.check {
+  visibility: hidden;
+}
+
+.tile:has(input:checked) .check {
+  visibility: visible;
+}

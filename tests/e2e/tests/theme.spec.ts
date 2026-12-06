@@ -17,6 +17,7 @@ const journeys = [
 for (const [theme, accent] of [
   ['light', 'platine'],
   ['light', 'cyan'],
+  ['light', 'azur'],
   ['dark', 'violet'],
 ] as const) {
   test(`journeys stay readable in ${theme} with ${accent}`, async ({ page }, testInfo) => {
@@ -53,4 +54,17 @@ test('the mirrored theme is painted before the application starts', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'azur');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f4f4f6');
+});
+
+test('the interface settings offer three theme tiles and six colours', async ({ page }) => {
+  await page.goto('/parameters/interface');
+  await page.waitForLoadState('networkidle');
+  await settled(page);
+
+  const themes = page.getByRole('group', { name: 'Thème' });
+  await expect(themes.getByRole('radio')).toHaveCount(3);
+  await expect(
+    page.getByRole('group', { name: 'Couleur principale' }).getByRole('radio'),
+  ).toHaveCount(6);
+  await expect(themes.getByRole('radio', { name: 'Sombre' })).toBeChecked();
 });

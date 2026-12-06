@@ -3775,12 +3775,6 @@
           "violet": "violet",
           "orchidee": "orchidée",
           "cyan": "cyan"
-        },
-        "preview": "Aperçu des couleurs",
-        "sample": {
-          "button": "Bouton",
-          "tab": "Onglet",
-          "focus": "Focus"
         }
       }
     },
