@@ -48,11 +48,12 @@
   display: inline-flex;
   min-width: var(--control-height-compact);
   min-height: var(--control-height-compact);
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-2);
   color: var(--text-primary);
   font-size: var(--font-size-body);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-decoration: none;
 }
 
@@ -99,4 +100,10 @@ a.label:focus-visible {
   display: inline-block;
   width: calc(var(--spacing-12) * 1.5);
   height: var(--font-size-meta);
+}
+
+.value {
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

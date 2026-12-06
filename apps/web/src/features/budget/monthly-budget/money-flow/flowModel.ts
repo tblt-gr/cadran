@@ -4,6 +4,8 @@ import { compareDecimals, decimalRatio } from '@/lib/decimal';
 /** Expense levels drawn before the reader expands anything. */
 const DEFAULT_EXPENSE_LEVELS = 3;
 const SHARE_SCALE = 8;
+/** The server id of the savings node, which its destination accounts hang from. */
+const SAVINGS_ID = 'savings';
 
 /**
  * What the diagram, the table and the list read of a flow, of a month or of a period. A period in
@@ -13,6 +15,8 @@ export interface FlowData {
   total: MonthlyFlow['total'] | PeriodFlow['total'];
   periodTotal?: PeriodFlow['periodTotal'];
   nodes: MonthlyFlow['nodes'];
+  /** The transfers exceed the savings: the savings node is not split by destination account. */
+  savingsTransfersExceed?: boolean;
   links: (MonthlyFlow['links'][number] & { periodAmount?: string | null })[];
   mergedCategories: (MonthlyFlow['mergedCategories'][number] & { periodAmount?: string | null })[];
 }
@@ -29,14 +33,6 @@ export interface FlowNodeModel {
   level: number;
   hasChildren: boolean;
   open: boolean;
-}
-
-/**
- * The diagram and the list start at the total: the income categories and their parents are left to the
- * table. A refund is an income source of the server too, and stays as it balances the diagram.
- */
-function isIncomeCategory(node: MonthlyFlowNode): boolean {
-  return node.kind === 'INCOME' && !node.id.endsWith(':refund');
 }
 
 /** Exact share of the income, truncated; null without an amount or a positive income. */
@@ -100,7 +96,10 @@ export function buildFlowModel(flow: FlowData, toggled: ReadonlySet<string>): Fl
     const level =
       total && (node.kind === 'EXPENSE' || node.kind === 'INCOME')
         ? Math.abs(node.columnIndex - total.columnIndex)
-        : 0;
+        : // A destination account sits one step under the savings.
+          node.kind === 'SAVINGS' && incoming.get(node.id)?.[0]?.source === SAVINGS_ID
+          ? 2
+          : 0;
     const hasChildren = node.kind === 'EXPENSE' && (childIds.get(node.id)?.length ?? 0) > 0;
     const amount = amountOf(node);
     byId.set(node.id, {
@@ -114,13 +113,12 @@ export function buildFlowModel(flow: FlowData, toggled: ReadonlySet<string>): Fl
     });
   }
 
+  // The sources come first, then the draw on savings, the total, and the savings with their accounts.
   const ordered: FlowNodeModel[] = [];
-  for (const model of byId.values()) {
-    if (model.node.kind === 'INCOME' && !isIncomeCategory(model.node)) ordered.push(model);
-  }
-  for (const kind of ['DEFICIT', 'TOTAL', 'SAVINGS'] as const) {
-    const model = [...byId.values()].find((candidate) => candidate.node.kind === kind);
-    if (model) ordered.push(model);
+  for (const kind of ['INCOME', 'DEFICIT', 'TOTAL', 'SAVINGS'] as const) {
+    for (const model of byId.values()) {
+      if (model.node.kind === kind) ordered.push(model);
+    }
   }
   if (total) {
     for (const child of childIds.get(total.id) ?? []) {

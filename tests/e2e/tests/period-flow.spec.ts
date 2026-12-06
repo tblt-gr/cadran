@@ -31,6 +31,28 @@ for (const [name, route, title] of [
     await expect(average).toHaveAttribute('aria-pressed', 'true');
     await auditAccessibility(page);
   });
+
+  test(`the ${name} flow keeps its unit apart from the total or average choice`, async ({
+    page,
+  }) => {
+    await page.goto(route());
+    await settled(page);
+    const card = page.getByRole('region', { name: title, exact: true });
+    await card.scrollIntoViewIfNeeded();
+    await card.getByRole('button', { name: 'Parts des revenus en pourcentage' }).click();
+    await expect(page).toHaveURL(/flowUnit=percent/);
+    await expect(page).not.toHaveURL(/flow=average/);
+    await card.getByRole('button', { name: 'Moyenne mensuelle' }).click();
+    await expect(page).toHaveURL(/flowUnit=percent/);
+    await expect(page).toHaveURL(/flow=average/);
+
+    await page.reload();
+    await settled(page);
+    await card.scrollIntoViewIfNeeded();
+    await expect(
+      card.getByRole('button', { name: 'Parts des revenus en pourcentage' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
 }
 
 test('the period flow card passes the touch audit at 360 px', async ({ browser }, testInfo) => {

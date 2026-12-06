@@ -31,6 +31,7 @@ final readonly class MonthlyFlowView
         public MonthlyMetricView $income,
         public MonthlyMetricView $expenses,
         public MonthlyMetricView $balance,
+        public bool $savingsTransfersExceed = false,
     ) {
     }
 }

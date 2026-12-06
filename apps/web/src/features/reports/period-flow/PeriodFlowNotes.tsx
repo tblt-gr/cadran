@@ -20,6 +20,9 @@ export function PeriodFlowNotes({ flow }: { flow: PeriodFlow }) {
           {t('budget.monthly.pending', { count: flow.pendingCount })}
         </p>
       ) : null}
+      {flow.savingsTransfersExceed ? (
+        <p className={cardStyles.description}>{t('reports.flow.savingsExceed')}</p>
+      ) : null}
     </>
   );
 }

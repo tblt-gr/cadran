@@ -52,7 +52,9 @@ export function FlowNodeShape({
   const labelX = node.expandable ? centerX + target / 2 + 2 : box.x + box.width + LABEL_GAP;
   const room = (lastColumn ? chartWidth : box.x + columnGap - target / 2) - labelX;
   const dot = node.color === null ? 0 : DOT_SPACE;
-  const text = shorten(node.label, room - dot);
+  // The value leads the title and is kept whole: the name is cut first, and still reads in full as the accessible name.
+  const lead = node.value === null ? '' : `${node.value} `;
+  const text = `${lead}${shorten(node.label, room - dot - lead.length * CHARACTER_WIDTH)}`;
   const rect = (
     <rect
       className={styles.node}

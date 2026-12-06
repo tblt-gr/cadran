@@ -10,6 +10,7 @@ use App\Module\Reporting\Domain\MonthlyFlowBuilder;
 use App\Module\Reporting\Domain\MonthlyFlowCategory;
 use App\Module\Reporting\Domain\MonthlyFlowGraph;
 use App\Module\Reporting\Domain\MonthlyFlowTooLarge;
+use App\Module\Reporting\Domain\MonthlyFlowTransfer;
 use PHPUnit\Framework\TestCase;
 
 final class MonthlyFlowBuilderTest extends TestCase
@@ -229,6 +230,108 @@ final class MonthlyFlowBuilderTest extends TestCase
         }
         $this->expectException(MonthlyFlowTooLarge::class);
         MonthlyFlowBuilder::build([self::cat('salary', null, '10')], $categories);
+    }
+
+    public function testIncomeSourcesAreTheLevelOneCategoriesWithTheirChildrenFoldedIn(): void
+    {
+        $graph = MonthlyFlowBuilder::build(
+            [self::cat('work', null, '0'), self::cat('salary', 'work', '2000'), self::cat('bonus', 'work', '500'), self::cat('benefit', null, '300')],
+            [self::cat('food', null, '100')],
+        );
+
+        self::assertSame('2500', self::linkAmount($graph, 'i:work', 'total'));
+        self::assertSame('300', self::linkAmount($graph, 'i:benefit', 'total'));
+        self::assertSame(['e:food' => 2, 'i:benefit' => 0, 'i:work' => 0, 'savings' => 2, 'total' => 1], self::sorted(self::columns($graph)));
+    }
+
+    public function testSavingsSplitByDestinationAccountAndWhatStaysOnTheCurrentAccount(): void
+    {
+        $graph = MonthlyFlowBuilder::build(
+            [self::cat('salary', null, '3000')],
+            [self::cat('food', null, '1000')],
+            null,
+            null,
+            [self::transfer('a1', 'Livret A', '400'), self::transfer('a2', 'PEA', '250.50')],
+        );
+
+        self::assertSame('2000', self::linkAmount($graph, 'total', 'savings'));
+        self::assertSame('400', self::linkAmount($graph, 'savings', 's:a1'));
+        self::assertSame('250.50', self::linkAmount($graph, 'savings', 's:a2'));
+        self::assertSame('1349.50', self::linkAmount($graph, 'savings', 's:remainder'));
+        self::assertSame('Livret A', self::node($graph, 's:a1')->label);
+        self::assertSame(3, self::columns($graph)['s:a1']);
+        self::assertFalse($graph->savingsTransfersExceed);
+    }
+
+    public function testASingleDestinationAccountSplitsTheSavingsAndNoTransferLeavesThemWhole(): void
+    {
+        $one = MonthlyFlowBuilder::build([self::cat('salary', null, '1000')], [], null, null, [self::transfer('a1', 'Livret A', '1000')]);
+
+        self::assertSame('1000', self::linkAmount($one, 'savings', 's:a1'));
+        self::assertArrayNotHasKey('s:remainder', self::columns($one));
+        $none = MonthlyFlowBuilder::build([self::cat('salary', null, '1000')], []);
+
+        self::assertArrayNotHasKey('s:remainder', self::columns($none));
+        self::assertFalse($none->savingsTransfersExceed);
+    }
+
+    public function testTransfersAboveTheSavingsDrawNoChildAndSaySo(): void
+    {
+        $graph = MonthlyFlowBuilder::build(
+            [self::cat('salary', null, '1000')],
+            [self::cat('food', null, '900')],
+            null,
+            null,
+            [self::transfer('a1', 'Livret A', '100.01')],
+        );
+
+        self::assertTrue($graph->savingsTransfersExceed);
+        self::assertSame(['e:food' => 2, 'i:salary' => 0, 'savings' => 2, 'total' => 1], self::sorted(self::columns($graph)));
+    }
+
+    public function testADeficitMonthSplitsNothing(): void
+    {
+        $graph = MonthlyFlowBuilder::build([self::cat('salary', null, '100')], [self::cat('food', null, '250')], null, null, [self::transfer('a1', 'Livret A', '50')]);
+
+        self::assertArrayNotHasKey('savings', self::columns($graph));
+        self::assertArrayNotHasKey('s:a1', self::columns($graph));
+        self::assertFalse($graph->savingsTransfersExceed);
+    }
+
+    public function testAveragedSavingsChildrenFollowTheAverageRuleAndTheRemainderCarriesTheResidue(): void
+    {
+        $graph = MonthlyFlowBuilder::build(
+            [self::cat('salary', null, '1000')],
+            [self::cat('food', null, '100')],
+            3,
+            null,
+            [self::transfer('a1', 'Livret A', '200')],
+        );
+
+        self::assertSame('300.000000000000000000000000', self::linkAmount($graph, 'total', 'savings'));
+        self::assertSame('66.666666666666666666666667', self::linkAmount($graph, 'savings', 's:a1'));
+        self::assertSame('200', self::linkTotal($graph, 'savings', 's:a1'));
+        self::assertSame('233.333333333333333333333333', self::linkAmount($graph, 'savings', 's:remainder'));
+        self::assertSame('700', self::linkTotal($graph, 'savings', 's:remainder'));
+        $children = ExactDecimal::add(self::amountOf($graph, 'savings', 's:a1'), self::amountOf($graph, 'savings', 's:remainder'));
+        self::assertSame(0, $children->compareTo(self::amountOf($graph, 'total', 'savings')));
+    }
+
+    /**
+     * @param array<string, int> $columns
+     *
+     * @return array<string, int>
+     */
+    private static function sorted(array $columns): array
+    {
+        ksort($columns);
+
+        return $columns;
+    }
+
+    private static function transfer(string $id, string $label, string $amount): MonthlyFlowTransfer
+    {
+        return new MonthlyFlowTransfer($id, $label, DecimalValue::fromString($amount));
     }
 
     private static function cat(string $id, ?string $parent, string $amount): MonthlyFlowCategory

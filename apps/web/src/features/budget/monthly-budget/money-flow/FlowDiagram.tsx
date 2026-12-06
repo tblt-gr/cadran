@@ -86,7 +86,7 @@ export function FlowDiagram({
     perColumn.set(entry.node.columnIndex, (perColumn.get(entry.node.columnIndex) ?? 0) + 1);
   }
 
-  // The server's columns still count the income levels, which are not drawn.
+  // The sources sit in the first column, the destination accounts of the savings in the last one.
   const columns = Math.max(...perColumn.keys()) - Math.min(...perColumn.keys()) + 1;
 
   return (

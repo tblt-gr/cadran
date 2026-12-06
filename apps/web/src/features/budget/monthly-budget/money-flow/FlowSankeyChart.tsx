@@ -101,11 +101,10 @@ export function FlowSankeyChart({
         role="img"
         tabIndex={0}
       >
-        <path className={styles.linkBase} d={path} strokeWidth={linkWidth} />
         <path
-          className={styles.linkTint}
+          className={styles.band}
           d={path}
-          stroke={nodes[link?.source ?? -1]?.color ?? 'var(--text-muted)'}
+          stroke={link?.color ?? 'var(--flow-link-neutral)'}
           strokeWidth={linkWidth}
         />
       </g>

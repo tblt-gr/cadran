@@ -41,6 +41,7 @@ final readonly class ReadMonthlyFlows
             $graph->links ?? [],
             $graph->merged ?? [],
             ...FlowFacts::figures($graph?->income, $graph?->expenses, $asset, null === $graph ? 'MIXED_ASSETS' : 'NO_MOVEMENTS'),
+            savingsTransfersExceed: $graph->savingsTransfersExceed ?? false,
         );
     }
 }

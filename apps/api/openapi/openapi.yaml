@@ -17189,6 +17189,7 @@ components:
         - includesUpcoming
         - upcomingCount
         - total
+        - savingsTransfersExceed
         - nodes
         - links
         - mergedCategories
@@ -17249,6 +17250,9 @@ components:
               $ref: '#/components/schemas/MonthlyLedgerMetric'
             balance:
               $ref: '#/components/schemas/MonthlyLedgerMetric'
+        savingsTransfersExceed:
+          type: boolean
+          description: 'The transfers to other accounts exceed the savings of the flow: the savings node is not split by destination account and no figure is invented.'
         nodes:
           type: array
           maxItems: 500
@@ -17365,6 +17369,7 @@ components:
         - pendingCount
         - total
         - periodTotal
+        - savingsTransfersExceed
         - nodes
         - links
         - mergedCategories
@@ -17450,6 +17455,9 @@ components:
           oneOf:
             - $ref: '#/components/schemas/PeriodFlowFigures'
             - type: 'null'
+        savingsTransfersExceed:
+          type: boolean
+          description: 'The transfers to other accounts exceed the savings of the flow: the savings node is not split by destination account and no figure is invented.'
         nodes:
           type: array
           maxItems: 500

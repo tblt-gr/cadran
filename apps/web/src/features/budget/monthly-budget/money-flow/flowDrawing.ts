@@ -5,8 +5,12 @@ import { decimalRatioForGeometry } from '@/lib/decimal';
 export interface FlowDrawNode {
   id: string;
   label: string;
-  /** Canonical category colour, null for a node without one. */
+  /** Colour of the node: its category colour, or the meaning token of savings and deficit. */
   color: string | null;
+  /** Canonical category colour, which the links toward the node take; null for a node without one. */
+  linkColor: string | null;
+  /** The figure written before the name, in the chosen unit; null when it cannot be read. */
+  value: string | null;
   href: string | null;
   expandable: boolean;
   open: boolean;
@@ -19,6 +23,8 @@ export interface FlowDrawLink {
   target: number;
   /** Width in the chart's own unit: a bounded ratio, for geometry only. */
   value: number;
+  /** The colour of the target node, null for the neutral token. */
+  color: string | null;
   description: string;
 }
 
@@ -41,6 +47,7 @@ export function sankeyGeometry(
       source,
       target,
       value: Math.max(decimalRatioForGeometry(link.amount, reference), MIN_GEOMETRY),
+      color: nodes[target]?.linkColor ?? null,
       description: describeLink(link),
     });
   }

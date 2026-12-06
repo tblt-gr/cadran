@@ -11,6 +11,7 @@ use App\Module\Reporting\Domain\MonthlyFlowBuilder;
 use App\Module\Reporting\Domain\MonthlyFlowCategory;
 use App\Module\Reporting\Domain\MonthlyFlowGraph;
 use App\Module\Reporting\Domain\MonthlyFlowTooLarge;
+use App\Module\Reporting\Domain\MonthlyFlowTransfer;
 
 /** What the flow of a month or of a period is built from. */
 final readonly class FlowFacts
@@ -31,13 +32,15 @@ final readonly class FlowFacts
         public int $upcomingCount,
         /** Net booked unsplit spending, spending positive; null when no unsplit movement was booked. */
         public ?DecimalValue $uncategorized = null,
+        /** @var list<MonthlyFlowTransfer> what each account of the savings side received from the perimeter; empty when unknown */
+        public array $transfers = [],
     ) {
     }
 
     public function graph(?int $averagedOver = null): MonthlyFlowGraph
     {
         try {
-            return MonthlyFlowBuilder::build($this->income, $this->expenses, $averagedOver, $this->uncategorized);
+            return MonthlyFlowBuilder::build($this->income, $this->expenses, $averagedOver, $this->uncategorized, $this->transfers);
         } catch (MonthlyFlowTooLarge $exception) {
             throw new MonthlyProjectionScopeTooLarge('The money flow exceeds its node or depth bound.', previous: $exception);
         }

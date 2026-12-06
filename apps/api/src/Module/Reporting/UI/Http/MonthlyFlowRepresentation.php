@@ -31,6 +31,7 @@ final class MonthlyFlowRepresentation
                 'expenses' => self::metric($view->expenses),
                 'balance' => self::metric($view->balance),
             ],
+            'savingsTransfersExceed' => $view->savingsTransfersExceed,
             'nodes' => array_map(static fn (MonthlyFlowNode $node): array => self::node($node, $translator), $view->nodes),
             'links' => array_map(static fn (MonthlyFlowLink $link): array => [
                 'source' => $link->source,
@@ -50,7 +51,7 @@ final class MonthlyFlowRepresentation
     public static function node(MonthlyFlowNode $node, TranslatorInterface $translator): array
     {
         $label = match ($node->role) {
-            MonthlyFlowNode::ROLE_CATEGORY => (string) $node->label,
+            MonthlyFlowNode::ROLE_CATEGORY, MonthlyFlowNode::ROLE_SAVINGS_ACCOUNT => (string) $node->label,
             MonthlyFlowNode::ROLE_DIRECT, MonthlyFlowNode::ROLE_REFUND => $translator->trans('api.report.flow.'.$node->role, ['%label%' => (string) $node->label]),
             default => $translator->trans('api.report.flow.'.$node->role),
         };

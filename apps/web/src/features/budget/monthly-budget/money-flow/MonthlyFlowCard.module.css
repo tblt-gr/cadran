@@ -37,3 +37,17 @@
 .plotSkeleton > * {
   height: 100%;
 }
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.heading {
+  display: grid;
+  gap: var(--spacing-1);
+  min-width: 0;
+}

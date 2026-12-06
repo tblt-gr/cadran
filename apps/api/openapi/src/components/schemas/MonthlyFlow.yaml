@@ -11,6 +11,7 @@ required:
   - includesUpcoming
   - upcomingCount
   - total
+  - savingsTransfersExceed
   - nodes
   - links
   - mergedCategories
@@ -73,6 +74,11 @@ properties:
         $ref: ./MonthlyLedgerMetric.yaml
       balance:
         $ref: ./MonthlyLedgerMetric.yaml
+  savingsTransfersExceed:
+    type: boolean
+    description: >-
+      The transfers to other accounts exceed the savings of the flow: the savings node is not split
+      by destination account and no figure is invented.
   nodes:
     type: array
     maxItems: 500

@@ -34,6 +34,7 @@ final readonly class PeriodFlowView
         public array $mergedCategories,
         public array $total,
         public ?array $periodTotal,
+        public bool $savingsTransfersExceed = false,
     ) {
     }
 }

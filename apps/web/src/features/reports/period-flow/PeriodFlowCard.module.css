@@ -24,3 +24,9 @@
 .body[aria-busy='true'] {
   opacity: var(--busy-opacity);
 }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}

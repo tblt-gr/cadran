@@ -74,6 +74,7 @@ final readonly class ReadPeriodFlows
             $graph->merged ?? [],
             FlowFacts::figures($graph?->income, $graph?->expenses, $asset, $figureReason),
             $average ? FlowFacts::figures($graph?->periodIncome, $graph?->periodExpenses, $asset, $figureReason) : null,
+            $graph->savingsTransfersExceed ?? false,
         );
     }
 

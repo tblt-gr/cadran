@@ -41,6 +41,7 @@ const base: Omit<MonthlyFlow, 'total' | 'nodes' | 'links'> = {
   includesUpcoming: false,
   upcomingCount: 0,
   mergedCategories: [],
+  savingsTransfersExceed: false,
 };
 
 const flow: MonthlyFlow = {
@@ -122,12 +123,34 @@ describe('MonthlyFlowCard', () => {
     );
   });
 
+  it('titles the nodes with their share when percent is chosen and keeps it in the URL', async () => {
+    window.history.replaceState({}, '', '/budget/monthly');
+    renderCard();
+    const list = await loadedList();
+    expect(within(list).getAllByText(/^400,00\s€$/).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Parts des revenus en pourcentage' }));
+
+    expect(window.location.search).toBe('?flowUnit=percent');
+    expect(within(list).getAllByText(/^40,00\s%$/).length).toBeGreaterThan(0);
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('says so when the transfers exceed the savings', async () => {
+    api.readMonthlyFlows.mockReturnValue(ok({ ...flow, savingsTransfersExceed: true }));
+    renderCard();
+
+    expect(
+      await screen.findByText('Les virements du mois dépassent l’épargne : détail non affiché'),
+    ).toBeTruthy();
+  });
+
   it('lists the nodes on a phone, stops at three levels and expands by keyboard-reachable buttons', async () => {
     renderCard();
     const list = await loadedList();
     expect(within(list).getByText('Loyer')).toBeTruthy();
-    // One income block: the sources are read in the table, the savings are a first level row.
-    expect(within(list).queryByText('Salaire')).toBeNull();
+    // The income sources lead the list, then one income block; the savings are a first level row.
+    expect(within(list).getByText('Salaire')).toBeTruthy();
     expect(within(list).getAllByText('Revenus')).toHaveLength(1);
     expect(within(list).getByText('Épargne').closest('li')?.getAttribute('data-level')).toBe(
       within(list).getByText('Logement').closest('li')?.getAttribute('data-level'),

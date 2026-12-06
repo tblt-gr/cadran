@@ -999,6 +999,7 @@ api:
       savings: 'Épargne'
       deficit: "Prélevé sur l'épargne"
       others: 'Autres'
+      savings_remainder: 'Reste sur le compte courant'
       uncategorized: 'Sans catégorie'
       uncategorized_refund: 'Sans catégorie (remboursement)'
       direct: '%label% (direct)'
