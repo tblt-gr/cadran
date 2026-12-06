@@ -31,7 +31,7 @@ function reportFor(year: number, emptyUntil = 0): AnnualReport {
 
 function flowTable() {
   const section = screen.getByRole('region', { name: 'Flux annuels' });
-  return section.querySelector('details table') as HTMLElement;
+  return section.querySelector('.sr-only table') as HTMLElement;
 }
 
 beforeEach(() => window.localStorage.clear());

@@ -388,10 +388,11 @@ describe('AnnualReportPage', () => {
     expect(await screen.findByRole('table', { name: /rapport 2026/i })).toBeTruthy();
   });
 
-  it('keeps the data disclosure for the flows and net worth charts only', async () => {
+  it('keeps the flows and net worth data in hidden tables, without a disclosure', async () => {
     renderPage();
     await screen.findByRole('table', { name: /rapport 2026/i });
-    expect(screen.getAllByText('Voir les données').length).toBe(2);
+    expect(screen.queryByText('Voir les données')).toBeNull();
+    expect(document.querySelectorAll('.sr-only table')).toHaveLength(2);
   });
 
   it('shows every chart whatever the selected columns', async () => {
@@ -400,7 +401,7 @@ describe('AnnualReportPage', () => {
     );
     renderPage();
     await screen.findByRole('table', { name: /rapport 2026/i });
-    expect(screen.getAllByText('Voir les données').length).toBe(2);
+    expect(document.querySelectorAll('.sr-only table')).toHaveLength(2);
     expect(screen.queryByText(/sélectionnez les colonnes/i)).toBeNull();
   });
 

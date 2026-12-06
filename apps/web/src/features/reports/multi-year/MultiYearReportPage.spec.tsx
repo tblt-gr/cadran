@@ -96,6 +96,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+function chartTables() {
+  return ['Flux annuels', 'Patrimoine net'].flatMap((name) => {
+    const table = screen.queryByRole('region', { name })?.querySelector('.sr-only table');
+    return table ? [table] : [];
+  });
+}
+
 describe('MultiYearReportPage', () => {
   it('replaces its one named cold-load skeleton and keeps the report during a refetch', async () => {
     let resolve!: (value: ReturnType<typeof ok<typeof multiYearReport>>) => void;
@@ -390,16 +397,14 @@ describe('MultiYearReportPage', () => {
     expect(rows[11]?.textContent).toMatch(/décembre 2024/i);
     expect(rows[12]?.textContent).toMatch(/janvier 2025/i);
     expect(rows[35]?.textContent).toMatch(/décembre 2026/i);
-    await waitFor(() =>
-      expect(screen.getAllByText(/voir les données/i).length).toBeGreaterThanOrEqual(1),
-    );
+    expect(screen.queryByText(/voir les données/i)).toBeNull();
     // One overview for the whole range, not a pair of charts per year.
     const overview = screen.getByRole('region', { name: 'Vue d’ensemble 2024-2026' });
     expect(within(overview).getAllByText(/principales catégories de dépenses/i)).toHaveLength(1);
     expect(screen.queryByRole('region', { name: /^Rapport 20/ })).toBeNull();
-    // The two chart tables; the money flow table is hidden, not in a disclosure.
-    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(2));
-    const alternatives = [...document.querySelectorAll('details table')];
+    // The two chart tables are visually hidden, not in a disclosure.
+    await waitFor(() => expect(chartTables()).toHaveLength(2));
+    const alternatives = chartTables();
     expect(alternatives.map((table) => table.querySelectorAll('tbody tr').length)).toEqual([
       36, 36,
     ]);
@@ -443,10 +448,9 @@ describe('MultiYearReportPage', () => {
     await screen.findByRole('table', { name: /rapport détaillé/i });
 
     await screen.findByRole('table', { name: /rapport détaillé 2024-2026/i });
-    // The two chart tables; the money flow table is hidden, not in a disclosure.
-    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(2));
+    await waitFor(() => expect(chartTables()).toHaveLength(2));
 
-    const netWorth = [...document.querySelectorAll('details table')][1]!;
+    const netWorth = chartTables()[1]!;
     const labels = [...netWorth.querySelectorAll('tbody th')].map((cell) => cell.textContent);
     expect(labels).toHaveLength(37);
     expect(labels[0]).toMatch(/déc.*2023/i);

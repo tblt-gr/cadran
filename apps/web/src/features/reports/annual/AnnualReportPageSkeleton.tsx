@@ -5,7 +5,6 @@ import {
   SkeletonBlock,
   SkeletonChartArea,
   SkeletonStatus,
-  SkeletonText,
 } from '@/components/ui/skeleton/Skeleton';
 import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
 import { PeriodFlowCard } from '@/features/reports/period-flow/PeriodFlowCard';
@@ -141,10 +140,10 @@ export function AnnualReportPageSkeleton({ status, year }: { status: string; yea
         ))}
       </ul>
       <div className={chartStyles.grid}>
-        <ChartFrame data={<SkeletonText lines={2} />} title={t('reports.annual.charts.flows')}>
+        <ChartFrame title={t('reports.annual.charts.flows')}>
           <SkeletonChartArea />
         </ChartFrame>
-        <ChartFrame data={<SkeletonText lines={2} />} title={t('reports.annual.charts.netWorth')}>
+        <ChartFrame title={t('reports.annual.charts.netWorth')}>
           <CurveChartSkeleton />
         </ChartFrame>
         <ChartFrame title={t('reports.annual.charts.topCategories')}>
