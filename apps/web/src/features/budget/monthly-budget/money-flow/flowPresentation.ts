@@ -1,18 +1,20 @@
 import type { TFunction } from 'i18next';
 import type { MonthlyFlowNode } from '@cadran/api-client';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
-import { formatAmount, formatPercentDecimal } from '@/lib/decimal';
+import { ACCENT_COLOUR } from '@/lib/default-colours';
+import { compareDecimals, decimalRatio, formatAmount, formatPercentDecimal } from '@/lib/decimal';
 import { formatRatioPercentage, ratioToPercent } from '@/lib/formatRatioPercentage';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
 import {
   expenseTransactionsHref,
   uncategorizedTransactionsHref,
 } from '@/features/budget/monthly-budget/expense-donut/expenseTransactionsHref';
-import type { FlowDrawNode } from './flowDrawing';
+import { NEUTRAL_COLOUR, type FlowDrawNode, type FlowTip } from './flowDrawing';
 import { shareOfIncome, type FlowData, type FlowModel, type FlowNodeModel } from './flowModel';
 
 /** The server id of the unsplit spending node; its refund source carries the `:refund` suffix. */
 const UNCATEGORIZED_NODE_ID = 'e:uncategorized';
+const SHARE_SCALE = 8;
 
 export interface FlowContext {
   assetCode: string | null;
@@ -103,19 +105,134 @@ export function nodeHref(entry: FlowNodeModel, context: FlowContext): string | n
   );
 }
 
+/** Nodes standing for no category: unsplit spending, the folded "Autres", the junction. */
+function isNeutral(node: MonthlyFlowNode): boolean {
+  return (
+    node.kind === 'TOTAL' ||
+    node.id.startsWith(UNCATEGORIZED_NODE_ID) ||
+    node.id.startsWith('e:others:') ||
+    (node.categoryId === null && node.kind !== 'SAVINGS' && node.kind !== 'DEFICIT')
+  );
+}
+
+/**
+ * The one solid fill of a node: the meaning token of savings and deficit, the neutral token of a node
+ * that is no category, else the category colour, or the shared default colour when it has none.
+ */
+function fillOf(node: MonthlyFlowNode): string {
+  if (node.kind === 'SAVINGS') return 'var(--positive)';
+  if (node.kind === 'DEFICIT') return 'var(--warning)';
+  if (isNeutral(node)) return NEUTRAL_COLOUR;
+
+  return canonicalCategoryColor(node.color) ?? ACCENT_COLOUR;
+}
+
+/** The node that a node is a share of: the income for a source, else the node it flows from. */
+function parentAmount(
+  entry: FlowNodeModel,
+  byId: ReadonlyMap<string, FlowNodeModel>,
+  links: FlowModel['links'],
+): string | null {
+  if (entry.node.kind === 'INCOME' || entry.node.kind === 'DEFICIT') {
+    return (
+      byId.get(links.find((link) => link.source === entry.node.id)?.target ?? '')?.amount ?? null
+    );
+  }
+  const incoming = links.find((link) => link.target === entry.node.id);
+
+  return byId.get(incoming?.source ?? '')?.amount ?? null;
+}
+
+function parentShareText(
+  amount: string | null,
+  parent: string | null,
+  parentLabel: string | null,
+  context: FlowContext,
+): string | null {
+  if (
+    amount === null ||
+    parent === null ||
+    parentLabel === null ||
+    compareDecimals(parent, '0') <= 0
+  )
+    return null;
+
+  return context.t('budget.monthly.flow.parentShare', {
+    label: parentLabel,
+    share: formatRatioPercentage(decimalRatio(amount, parent, SHARE_SCALE), context.language),
+  });
+}
+
 export function drawNodes(model: FlowModel, context: FlowContext): FlowDrawNode[] {
-  return model.nodes.map((entry) => ({
-    id: entry.node.id,
-    label: entry.node.label,
-    color: accentOf(entry.node),
-    linkColor: canonicalCategoryColor(entry.node.color),
-    value: nodeValue(entry, context),
-    href: nodeHref(entry, context),
-    junction: entry.node.kind === 'TOTAL',
-    expandable: entry.hasChildren,
-    open: entry.open,
-    description: describeNode(entry, context),
-  }));
+  const byId = new Map(model.nodes.map((entry) => [entry.node.id, entry]));
+
+  return model.nodes.map((entry) => {
+    const parentId =
+      entry.node.kind === 'INCOME' || entry.node.kind === 'DEFICIT'
+        ? model.links.find((link) => link.source === entry.node.id)?.target
+        : model.links.find((link) => link.target === entry.node.id)?.source;
+    const parent = byId.get(parentId ?? '');
+    // The junction has no name: a source is a share of the income it feeds.
+    const parentLabel =
+      parent?.node.kind === 'TOTAL'
+        ? context.t('budget.monthly.flow.income')
+        : (parent?.node.label ?? null);
+
+    return {
+      id: entry.node.id,
+      label: entry.node.label,
+      color: fillOf(entry.node),
+      source: entry.node.kind === 'INCOME' || entry.node.kind === 'DEFICIT',
+      tip: {
+        name: entry.node.label,
+        value: nodeValue(entry, context),
+        parentShare: parentShareText(
+          entry.amount,
+          parentAmount(entry, byId, model.links),
+          parentLabel,
+          context,
+        ),
+      },
+      href: nodeHref(entry, context),
+      junction: entry.node.kind === 'TOTAL',
+      expandable: entry.hasChildren,
+      open: entry.open,
+      description: describeNode(entry, context),
+    };
+  });
+}
+
+/** The tooltip of a link: "source vers cible", its figure in the chosen unit, its share of its parent. */
+export function tipLink(flow: FlowData, model: FlowModel, context: FlowContext) {
+  const byId = new Map(model.nodes.map((entry) => [entry.node.id, entry]));
+  const income = flow.total.income.value;
+
+  return ({ source, target, amount }: FlowData['links'][number]): FlowTip => {
+    const from = byId.get(source);
+    const to = byId.get(target);
+    const named = (entry: FlowNodeModel | undefined) =>
+      entry === undefined
+        ? ''
+        : entry.node.kind === 'TOTAL'
+          ? context.t('budget.monthly.flow.income')
+          : entry.node.label;
+    const fromSource = from?.node.kind === 'INCOME' || from?.node.kind === 'DEFICIT';
+    const parent = fromSource ? income : (from?.amount ?? null);
+    const parentLabel = fromSource ? context.t('budget.monthly.flow.income') : named(from);
+    const share = shareOfIncome(amount, income);
+    const value =
+      context.unit === 'PERCENT'
+        ? share === null
+          ? null
+          : `${formatPercentDecimal(ratioToPercent(share), context.language)} %`
+        : formatFlowAmount(amount, context);
+
+    return {
+      name: context.t('budget.monthly.flow.linkName', { source: named(from), target: named(to) }),
+      value,
+      parentShare: parentShareText(amount, parent, parentLabel, context),
+    };
+  };
 }
 
 export function describeLink(flow: FlowData, context: FlowContext) {

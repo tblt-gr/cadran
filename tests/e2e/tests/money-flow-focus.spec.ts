@@ -38,7 +38,7 @@ async function useTheme(page: Page, theme: string) {
 
 for (const theme of ['dark', 'light']) {
   for (const [name, route, title] of cards) {
-    test(`the ${name} money flow draws its focus mark in the text colour in the ${theme} theme`, async ({
+    test(`the ${name} money flow draws its focus and hover marks in the text colour in the ${theme} theme`, async ({
       page,
     }) => {
       await useTheme(page, theme);
@@ -62,7 +62,8 @@ for (const theme of ['dark', 'light']) {
       await link.hover({ force: true });
       const hovered = await focusMark(link);
       expect(hovered.linkDecoration).toBe('none');
-      expect(hovered.textDecoration).toBe('none');
+      expect(hovered.textDecoration).toBe('underline');
+      expect(hovered.textFill).toBe(text);
     });
   }
 }

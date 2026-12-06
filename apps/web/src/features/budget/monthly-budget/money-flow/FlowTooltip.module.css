@@ -1,0 +1,28 @@
+.tooltip {
+  position: absolute;
+  z-index: var(--z-toast);
+  display: grid;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: var(--border-line-subtle);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--bg-surface-2);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--font-size-label);
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - var(--spacing-2)));
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: var(--font-weight-medium);
+}
+
+.value {
+  font-family: var(--font-family-mono);
+}
+
+.parent {
+  color: var(--text-muted);
+}

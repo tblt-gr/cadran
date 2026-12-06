@@ -232,16 +232,34 @@ final class MonthlyFlowBuilderTest extends TestCase
         MonthlyFlowBuilder::build([self::cat('salary', null, '10')], $categories);
     }
 
-    public function testIncomeSourcesAreTheLevelOneCategoriesWithTheirChildrenFoldedIn(): void
+    public function testIncomeSourcesAreTheLowestLevelCategoriesAndStillAddUpToTheIncome(): void
     {
         $graph = MonthlyFlowBuilder::build(
             [self::cat('work', null, '0'), self::cat('salary', 'work', '2000'), self::cat('bonus', 'work', '500'), self::cat('benefit', null, '300')],
             [self::cat('food', null, '100')],
         );
 
-        self::assertSame('2500', self::linkAmount($graph, 'i:work', 'total'));
+        self::assertSame('2000', self::linkAmount($graph, 'i:salary', 'total'));
+        self::assertSame('500', self::linkAmount($graph, 'i:bonus', 'total'));
         self::assertSame('300', self::linkAmount($graph, 'i:benefit', 'total'));
-        self::assertSame(['e:food' => 2, 'i:benefit' => 0, 'i:work' => 0, 'savings' => 2, 'total' => 1], self::sorted(self::columns($graph)));
+        self::assertSame(['e:food' => 2, 'i:benefit' => 0, 'i:bonus' => 0, 'i:salary' => 0, 'savings' => 2, 'total' => 1], self::sorted(self::columns($graph)));
+        self::assertSame('2800', $graph->income->toString());
+        self::assertSame('2700', self::linkAmount($graph, 'total', 'savings'));
+    }
+
+    public function testAnAmountBookedOnAnIncomeParentIsASourceOfItsOwn(): void
+    {
+        $graph = MonthlyFlowBuilder::build(
+            [self::cat('work', null, '100'), self::cat('salary', 'work', '2000')],
+            [],
+            3,
+        );
+
+        self::assertSame('100', self::linkTotal($graph, 'i:work:direct', 'total'));
+        self::assertSame('Work', self::node($graph, 'i:work:direct')->label);
+        self::assertSame('direct', self::node($graph, 'i:work:direct')->role);
+        self::assertSame('2000', self::linkTotal($graph, 'i:salary', 'total'));
+        self::assertSame('700.000000000000000000000000', self::linkAmount($graph, 'total', 'savings'));
     }
 
     public function testSavingsSplitByDestinationAccountAndWhatStaysOnTheCurrentAccount(): void

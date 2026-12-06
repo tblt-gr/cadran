@@ -8,8 +8,8 @@ use App\Module\Foundation\Domain\DecimalValue;
 use App\Module\Foundation\Domain\ExactDecimal;
 
 /**
- * Builds the money flow of a month or of a period: the income sources (one node per level 1 income
- * category, its sub-categories folded into it), a central total, then the expense tree level by level
+ * Builds the money flow of a month or of a period: the income sources (one node per lowest level
+ * income category), a central total, then the expense tree level by level
  * and the savings, split by destination account, or the draw on savings. Every amount is rolled up
  * here, exactly, so the width of a node is always the sum of its outgoing flows. Unsplit spending
  * is one level 1 node of its own, never folded into "Autres".
@@ -71,14 +71,12 @@ final class MonthlyFlowBuilder
             return new MonthlyFlowGraph([], [], [], $incomeTotal, $expenseTotal, $periodIncome, $periodExpenses);
         }
 
-        // The sources are the level 1 income categories: their sub-categories are folded into them.
         $incomeDepth = 1;
         $nodes = [new MonthlyFlowNode('total', $incomeDepth, MonthlyFlowNode::KIND_TOTAL, MonthlyFlowNode::ROLE_TOTAL, null, null, null)];
         $links = [];
         $merged = [];
         foreach ($incomeRoots as $root) {
-            $nodes[] = new MonthlyFlowNode($root->id, 0, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_CATEGORY, $root->label, $root->color, $root->categoryId);
-            $links[] = new MonthlyFlowLink($root->id, 'total', $root->rolled, $root->periodRolled);
+            self::emitIncomeSources($root, $nodes, $links);
         }
         foreach ($expenseRoots as $root) {
             self::emitExpense($root, 1, $incomeDepth, 'total', $nodes, $links, $merged);
@@ -243,6 +241,31 @@ final class MonthlyFlowBuilder
         }
 
         return $kept;
+    }
+
+    /**
+     * One source per lowest level income category. An amount booked on a category that also has
+     * sub-categories is a source of its own, so the sources still add up to the income.
+     *
+     * @param list<MonthlyFlowNode> $nodes
+     * @param list<MonthlyFlowLink> $links
+     */
+    private static function emitIncomeSources(MonthlyFlowTreeNode $node, array &$nodes, array &$links): void
+    {
+        if ([] === $node->children) {
+            $nodes[] = new MonthlyFlowNode($node->id, 0, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_CATEGORY, $node->label, $node->color, $node->categoryId);
+            $links[] = new MonthlyFlowLink($node->id, 'total', $node->rolled, $node->periodRolled);
+
+            return;
+        }
+        if ($node->hasDirectNode()) {
+            $id = $node->id.':direct';
+            $nodes[] = new MonthlyFlowNode($id, 0, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_DIRECT, $node->label, $node->color, $node->categoryId);
+            $links[] = new MonthlyFlowLink($id, 'total', $node->direct, $node->periodDirect);
+        }
+        foreach ($node->children as $child) {
+            self::emitIncomeSources($child, $nodes, $links);
+        }
     }
 
     /**

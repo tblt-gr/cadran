@@ -6,7 +6,7 @@ import { compareDecimals } from '@/lib/decimal';
 import { FlowList } from './FlowList';
 import type { FlowData, FlowModel } from './flowModel';
 import { sankeyGeometry } from './flowDrawing';
-import { describeLink, drawNodes, type FlowContext } from './flowPresentation';
+import { describeLink, drawNodes, tipLink, type FlowContext } from './flowPresentation';
 import { FlowSankey } from './FlowSankey';
 import styles from './MonthlyFlowCard.module.css';
 
@@ -80,6 +80,7 @@ export function FlowDiagram({
     drawNodes(model, context),
     compareDecimals(reference, '0') > 0 ? reference : '1',
     describeLink(flow, context),
+    tipLink(flow, model, context),
   );
   const perColumn = new Map<number, number>();
   for (const entry of model.nodes) {
