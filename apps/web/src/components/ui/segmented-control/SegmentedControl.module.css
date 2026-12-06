@@ -49,6 +49,13 @@
   cursor: not-allowed;
 }
 
+/* A touch screen keeps even a one-character segment, such as a unit, at the 44 px target. */
+@media (pointer: coarse) {
+  .segment {
+    min-width: var(--touch-target-min);
+  }
+}
+
 /* Narrow screens: the drawn segment stays small so four presets fit a 360 px line, while an invisible
    pseudo-element keeps the 44 px touch target. */
 @media (max-width: 42rem) {

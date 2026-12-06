@@ -34,6 +34,7 @@ const deepFlow: MonthlyFlow = {
   pendingCount: 0,
   includesUpcoming: false,
   upcomingCount: 0,
+  savingsTransfersExceed: false,
   total: { income: metric('4000.00'), expenses: metric('2500.00'), balance: metric('1500.00') },
   nodes: [
     node('i:salary', 0, 'INCOME', 'Salaire et primes', 1, '#2E7D5B'),
@@ -45,6 +46,8 @@ const deepFlow: MonthlyFlow = {
     node('e:food', 2, 'EXPENSE', 'Alimentation et courses du quotidien', 6, '#336699'),
     node('e:others:root', 2, 'EXPENSE', 'Autres'),
     node('savings', 2, 'SAVINGS', 'Épargne'),
+    node('s:livret', 3, 'SAVINGS', 'Livret A'),
+    node('s:remainder', 3, 'SAVINGS', 'Reste sur le compte courant'),
   ],
   links: [
     link('i:salary', 'total', '4000.00'),
@@ -55,6 +58,8 @@ const deepFlow: MonthlyFlow = {
     link('total', 'e:food', '950.00'),
     link('total', 'e:others:root', '50.00'),
     link('total', 'savings', '1500.00'),
+    link('savings', 's:livret', '900.00'),
+    link('savings', 's:remainder', '600.00'),
   ],
   mergedCategories: [
     { nodeId: 'e:others:root', categoryId: category(7), label: 'Timbres', amount: '30.00' },
@@ -100,13 +105,22 @@ test('a node expands and collapses by keyboard and keeps focus', async ({ page }
   await expect(home).toHaveAttribute('aria-expanded', 'true');
   await card.screenshot({ path: testInfo.outputPath('flow-deep.png') });
 
-  // One income block, first from the left, and the savings in the column of the level 1 categories.
-  await expect(chart.getByText('Salaire et primes')).toHaveCount(0);
-  await expect(chart.getByText('Revenus', { exact: true })).toHaveCount(1);
+  // The sources, then one income block, and the savings in the column of the level 1 categories.
+  await expect(chart.getByText(/Salaire et p/)).toHaveCount(1);
   const left = async (name: string) =>
-    Number(await chart.getByText(name, { exact: true }).getAttribute('x'));
+    Number(
+      await chart
+        .locator('text')
+        .filter({ hasText: new RegExp(name) })
+        .first()
+        .getAttribute('x'),
+    );
+  expect(await left('Salaire et p')).toBeLessThan(await left('Revenus'));
   expect(await left('Revenus')).toBeLessThan(await left('Épargne'));
   expect(await left('Épargne')).toBeLessThan(await left('Loyer'));
+  // The savings split by account sit after the savings, the amount leading each name.
+  expect(await left('Épargne')).toBeLessThan(await left('Livret A'));
+  await expect(chart.getByText(/900,00\s€\sLivret A/)).toBeVisible();
 
   await home.focus();
   await expect(card.getByRole('tooltip', { includeHidden: true })).toContainText('37,50');
@@ -123,6 +137,25 @@ test('a node expands and collapses by keyboard and keeps focus', async ({ page }
   await auditAccessibility(page);
 });
 
+test('the unit of the node titles switches to percent and survives a reload', async ({ page }) => {
+  await serveDeepFlow(page);
+  const card = await openFlow(page);
+  const chart = card.getByRole('group', { name: CHART });
+  await expect(chart.getByText(/1\s?500,00\s€\sLogement/)).toBeVisible();
+
+  await card.getByRole('button', { name: 'Parts des revenus en pourcentage' }).click();
+  await expect(page).toHaveURL(/flowUnit=percent/);
+  await expect(chart.getByText(/37,50\s%\sLogement/)).toBeVisible();
+
+  await page.reload();
+  const reloaded = page.getByRole('region', { name: 'Flux du mois', exact: true });
+  await reloaded.scrollIntoViewIfNeeded();
+  await expect(
+    reloaded.getByRole('group', { name: CHART }).getByText(/37,50\s%\sLogement/),
+  ).toBeVisible();
+  await auditAccessibility(page);
+});
+
 for (const width of [360, 768]) {
   test(`the flow card passes the touch audits at ${width} px`, async ({ browser }, testInfo) => {
     await withViewport(browser, { width, height: 900, touch: true }, async (page) => {
@@ -133,7 +166,7 @@ for (const width of [360, 768]) {
           ? card.getByRole('list', { name: LIST })
           : card.getByRole('group', { name: CHART });
       await expect(drawing.getByRole('button').first()).toBeVisible();
-      await expect(drawing.getByText('Salaire et primes')).toHaveCount(0);
+      await expect(drawing.getByRole('link', { name: /Salaire et primes/ })).toBeVisible();
       await card.screenshot({ path: testInfo.outputPath(`flow-${width}.png`) });
       expect(await auditLayout(page, true, '[aria-labelledby="monthly-flow-title"]')).toEqual([]);
       await auditAccessibility(page);

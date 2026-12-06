@@ -14,6 +14,7 @@ export const emptyPeriodFlow: PeriodFlow = {
   state: 'EMPTY',
   quality: 'CURRENT',
   pendingCount: 0,
+  savingsTransfersExceed: false,
   total: figures,
   periodTotal: null,
   nodes: [],

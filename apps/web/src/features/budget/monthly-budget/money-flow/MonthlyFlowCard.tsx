@@ -6,6 +6,8 @@ import { monthBounds } from '@/features/budget/monthly-budget/expense-donut/expe
 import { FlowDiagram } from './FlowDiagram';
 import { buildFlowModel } from './flowModel';
 import { FlowTable } from './FlowTable';
+import { FlowUnitControl } from './FlowUnitControl';
+import { useFlowUnit } from './useFlowUnit';
 import type { FlowContext } from './flowPresentation';
 import { useMonthlyFlow } from './useMonthlyFlow';
 import styles from './MonthlyFlowCard.module.css';
@@ -22,6 +24,7 @@ export function MonthlyFlowCard({ axis, enabled = true, month }: MonthlyFlowCard
   const { i18n, t } = useTranslation();
   const { ref, seen } = useInView<HTMLElement>();
   const query = useMonthlyFlow(month, axis, seen && enabled);
+  const [unit, setUnit] = useFlowUnit();
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
   const flow = query.data ?? null;
   const titleId = 'monthly-flow-title';
@@ -31,6 +34,7 @@ export function MonthlyFlowCard({ axis, enabled = true, month }: MonthlyFlowCard
     language: i18n.language,
     period: monthBounds(month),
     t,
+    unit,
   };
   const model = useMemo(
     () => (flow === null ? null : buildFlowModel(flow, toggled)),
@@ -44,10 +48,13 @@ export function MonthlyFlowCard({ axis, enabled = true, month }: MonthlyFlowCard
     });
 
   const heading = (
-    <>
-      <h3 id={titleId}>{t('budget.monthly.flow.title')}</h3>
-      <p className={styles.description}>{t('budget.monthly.flow.description')}</p>
-    </>
+    <header className={styles.header}>
+      <div className={styles.heading}>
+        <h3 id={titleId}>{t('budget.monthly.flow.title')}</h3>
+        <p className={styles.description}>{t('budget.monthly.flow.description')}</p>
+      </div>
+      <FlowUnitControl disabled={!enabled || flow === null} onChange={setUnit} value={unit} />
+    </header>
   );
 
   if (query.isError) {
@@ -71,6 +78,9 @@ export function MonthlyFlowCard({ axis, enabled = true, month }: MonthlyFlowCard
         <p className={styles.description}>
           {t('budget.monthly.pending', { count: flow.pendingCount })}
         </p>
+      ) : null}
+      {flow?.savingsTransfersExceed ? (
+        <p className={styles.description}>{t('budget.monthly.flow.savingsExceed')}</p>
       ) : null}
       {!seen ? (
         // Nothing is loading yet: the room is reserved, without a skeleton that would never end.

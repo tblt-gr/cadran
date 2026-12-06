@@ -6,6 +6,8 @@ import { FlowDiagram } from '@/features/budget/monthly-budget/money-flow/FlowDia
 import { buildFlowModel } from '@/features/budget/monthly-budget/money-flow/flowModel';
 import type { FlowContext } from '@/features/budget/monthly-budget/money-flow/flowPresentation';
 import { FlowTable } from '@/features/budget/monthly-budget/money-flow/FlowTable';
+import { FlowUnitControl } from '@/features/budget/monthly-budget/money-flow/FlowUnitControl';
+import { useFlowUnit } from '@/features/budget/monthly-budget/money-flow/useFlowUnit';
 import cardStyles from '@/features/budget/monthly-budget/money-flow/MonthlyFlowCard.module.css';
 import { useInView } from '@/hooks/use-in-view';
 import { PeriodFlowNotes } from './PeriodFlowNotes';
@@ -28,6 +30,7 @@ export function PeriodFlowCard({ enabled = true, period, title }: PeriodFlowCard
   const titleId = useId();
   const { ref, seen } = useInView<HTMLElement>();
   const [mode, setMode] = useFlowMode();
+  const [unit, setUnit] = useFlowUnit();
   const query = usePeriodFlow(period, mode, seen && enabled);
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
   const flow = query.data ?? null;
@@ -50,6 +53,7 @@ export function PeriodFlowCard({ enabled = true, period, title }: PeriodFlowCard
     language: i18n.language,
     period: flow === null ? { from: '', to: '' } : countedDays(flow),
     t,
+    unit,
   };
   const reason = flow?.total.income.reason;
 
@@ -69,16 +73,19 @@ export function PeriodFlowCard({ enabled = true, period, title }: PeriodFlowCard
             )}
           </p>
         </div>
-        <SegmentedControl
-          disabled={!enabled || period === null}
-          label={t('reports.flow.mode')}
-          onChange={setMode}
-          options={[
-            { value: 'TOTAL', label: t('reports.flow.total') },
-            { value: 'MONTHLY_AVERAGE', label: t('reports.flow.monthlyAverage') },
-          ]}
-          value={mode}
-        />
+        <div className={styles.controls}>
+          <SegmentedControl
+            disabled={!enabled || period === null}
+            label={t('reports.flow.mode')}
+            onChange={setMode}
+            options={[
+              { value: 'TOTAL', label: t('reports.flow.total') },
+              { value: 'MONTHLY_AVERAGE', label: t('reports.flow.monthlyAverage') },
+            ]}
+            value={mode}
+          />
+          <FlowUnitControl disabled={!enabled || period === null} onChange={setUnit} value={unit} />
+        </div>
       </header>
       {query.isError ? (
         <div className={cardStyles.state} role="alert">

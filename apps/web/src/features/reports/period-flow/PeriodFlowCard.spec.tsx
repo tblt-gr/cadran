@@ -71,6 +71,7 @@ function flow(mode: PeriodFlow['mode']): PeriodFlow {
       link('total', 'savings', '4800', '600'),
     ],
     mergedCategories: [],
+    savingsTransfersExceed: false,
   };
 }
 
@@ -136,7 +137,8 @@ describe('PeriodFlowCard', () => {
     expect(window.location.search).toBe('?flow=average');
     expect(await screen.findByText(/Moyenne sur 8 mois\./)).toBeTruthy();
     expect(screen.getByText(/septembre 2026 \(mois en cours\)/)).toBeTruthy();
-    expect(within(list()).getAllByText(/^1\s000,00\s€$/)).toHaveLength(1);
+    // The income source and the block carry 1 000 €, each in its title and in its amount column.
+    expect(within(list()).getAllByText(/^1\s000,00\s€$/)).toHaveLength(4);
     fireEvent.click(screen.getByText('Flux', { selector: 'summary *' }));
     const table = await screen.findByRole('table', {
       name: 'Chaque flux de la période, de sa source à sa cible',
@@ -147,6 +149,31 @@ describe('PeriodFlowCard', () => {
 
     fireEvent.click(button('Total'));
     expect(window.location.search).toBe('');
+  });
+
+  it('keeps the unit of the node titles in the URL, apart from the total or average choice', async () => {
+    renderCard();
+    await screen.findByText(/Total sur 9 mois/);
+    fireEvent.click(button('Moyenne mensuelle'));
+    fireEvent.click(button('Parts des revenus en pourcentage'));
+
+    expect(window.location.search).toBe('?flow=average&flowUnit=percent');
+    expect(within(list()).getAllByText(/^40,00\s%$/).length).toBeGreaterThan(0);
+    fireEvent.click(button('Total'));
+    expect(window.location.search).toBe('?flowUnit=percent');
+    fireEvent.click(button('Montants en euros'));
+    expect(window.location.search).toBe('');
+  });
+
+  it('says so when the transfers exceed the savings', async () => {
+    api.readReportFlows.mockReturnValue(ok({ ...flow('TOTAL'), savingsTransfersExceed: true }));
+    renderCard();
+
+    expect(
+      await screen.findByText(
+        'Les virements de la période dépassent l’épargne : détail non affiché',
+      ),
+    ).toBeTruthy();
   });
 
   it('reads the mode of a shared link and keeps the former diagram while the other loads', async () => {

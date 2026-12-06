@@ -27,6 +27,7 @@ final readonly class ReadFlowFacts
     public function __construct(
         private ReadMonthlyTransactionFacts $transactions,
         private ReadBudgetCategoryFacts $categories,
+        private ReadFlowTransfers $savingsTransfers,
     ) {
     }
 
@@ -91,8 +92,17 @@ final readonly class ReadFlowFacts
             }
         }
         $mixed = $mixed || count($assets) > 1;
+        $asset = 1 === count($assets) ? array_values($assets)[0] : null;
+        $transfers = [];
+        if ([] !== $months && !$mixed) {
+            [$transfers, $transferAsset] = ($this->savingsTransfers)($workspace, $months);
+            // A transfer in another asset than the flow cannot split its savings.
+            if (null !== $transferAsset && (null === $asset || !$asset->equals($transferAsset))) {
+                $transfers = [];
+            }
+        }
 
-        return new FlowFacts($flows['INCOME'], $flows['EXPENSE'], 1 === count($assets) ? array_values($assets)[0] : null, $mixed, $booked, $pending, $upcoming, $uncategorized);
+        return new FlowFacts($flows['INCOME'], $flows['EXPENSE'], $asset, $mixed, $booked, $pending, $upcoming, $uncategorized, $transfers);
     }
 
     /** Expense categories follow their budget flag exactly as the budget figures do. */

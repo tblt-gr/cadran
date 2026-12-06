@@ -19,12 +19,14 @@ final readonly class MonthlyFlowNode
     public const string ROLE_OTHERS = 'others';
     public const string ROLE_DIRECT = 'direct';
     public const string ROLE_REFUND = 'refund';
+    public const string ROLE_SAVINGS_ACCOUNT = 'savings_account';
+    public const string ROLE_SAVINGS_REMAINDER = 'savings_remainder';
     public const string ROLE_UNCATEGORIZED = 'uncategorized';
     public const string ROLE_UNCATEGORIZED_REFUND = 'uncategorized_refund';
 
     /**
      * `$role` tells the presentation which wording a node without a category label takes; `$label` is the
-     * category label for the roles `category`, `direct` and `refund`, null otherwise.
+     * category label for the roles `category`, `direct` and `refund`, the account name for `savings_account`, null otherwise.
      */
     public function __construct(
         public string $id,

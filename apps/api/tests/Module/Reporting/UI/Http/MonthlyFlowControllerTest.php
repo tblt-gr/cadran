@@ -17,6 +17,7 @@ final class MonthlyFlowControllerTest extends WebTestCase
 {
     private const string CURRENT = '00000000-0000-7000-8000-0000000000a1';
     private const string SAVINGS = '00000000-0000-7000-8000-0000000000a2';
+    private const string SECOND_SAVINGS = '00000000-0000-7000-8000-0000000000a3';
     private const string OTHER_ACCOUNT = '00000000-0000-7000-8000-0000000000a9';
     private const string SALARY = '00000000-0000-7000-8000-0000000000c1';
     private const string FOOD = '00000000-0000-7000-8000-0000000000c2';
@@ -107,6 +108,47 @@ final class MonthlyFlowControllerTest extends WebTestCase
 
         $axis = $this->read('/api/v1/reports/monthly/flows?month=2026-09&axis=ESSENTIAL');
         self::assertSame('80.00', self::fields(self::fields($axis['total'])['expenses'])['value']);
+    }
+
+    public function testSavingsAreSplitByDestinationAccountWithTheRestStayingOnTheCurrentAccount(): void
+    {
+        $this->signIn();
+        $this->account(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->account(self::SAVINGS, WorkspaceFixture::OWN_WORKSPACE, 'Livret A', 'SAVINGS');
+        $this->account(self::SECOND_SAVINGS, WorkspaceFixture::OWN_WORKSPACE, 'PEL', 'SAVINGS');
+        $this->account(self::OTHER_ACCOUNT, WorkspaceFixture::OTHER_WORKSPACE, 'Secret', 'SAVINGS');
+        $this->category(self::SALARY, WorkspaceFixture::OWN_WORKSPACE, 'INCOME', 'Salaire', true, null, null);
+        $this->category(self::FOOD, WorkspaceFixture::OWN_WORKSPACE, 'EXPENSE', 'Alimentation', true, null, null);
+        $this->transaction('01', self::CURRENT, '1000', 'INCOME', splits: [[self::SALARY, '1000', []]]);
+        $this->transaction('02', self::CURRENT, '-300', 'EXPENSE', splits: [[self::FOOD, '-300', []]]);
+        $this->transfer('a', self::CURRENT, self::SAVINGS, '200.50');
+        $this->transfer('b', self::CURRENT, self::SECOND_SAVINGS, '100');
+        // A withdrawal from a savings account nets against what it received.
+        $this->transfer('c', self::SAVINGS, self::CURRENT, '50.50');
+        $this->transfer('d', self::CURRENT, self::SAVINGS, '10', 'PENDING');
+
+        $flow = $this->read('/api/v1/reports/monthly/flows?month=2026-09');
+        $amounts = [];
+        foreach (self::rows($flow, 'links') as $link) {
+            $amounts[self::text($link['source']).'>'.self::text($link['target'])] = self::text($link['amount']);
+        }
+        self::assertSame('700.00', $amounts['total>savings']);
+        self::assertSame('150.00', $amounts['savings>s:'.self::SAVINGS]);
+        self::assertSame('100.00', $amounts['savings>s:'.self::SECOND_SAVINGS]);
+        self::assertSame('450.00', $amounts['savings>s:remainder']);
+        self::assertFalse($flow['savingsTransfersExceed']);
+        $labels = array_column(self::rows($flow, 'nodes'), 'label');
+        self::assertContains('Livret A', $labels);
+        self::assertContains('Reste sur le compte courant', $labels);
+        self::assertNotContains('Secret', $labels);
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'en');
+        self::assertContains('Left on the current account', array_column(self::rows($this->read('/api/v1/reports/monthly/flows?month=2026-09'), 'nodes'), 'label'));
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
+
+        $this->transfer('e', self::CURRENT, self::SAVINGS, '900');
+        $exceeded = $this->read('/api/v1/reports/monthly/flows?month=2026-09');
+        self::assertTrue($exceeded['savingsTransfersExceed']);
+        self::assertNotContains('Reste sur le compte courant', array_column(self::rows($exceeded, 'nodes'), 'label'));
     }
 
     public function testTransfersStayNeutralTheAxisFiltersAndPlannedRowsCountOnlyOnDemand(): void

@@ -12,6 +12,7 @@ required:
   - pendingCount
   - total
   - periodTotal
+  - savingsTransfersExceed
   - nodes
   - links
   - mergedCategories
@@ -97,6 +98,11 @@ properties:
     oneOf:
       - $ref: ./PeriodFlowFigures.yaml
       - type: 'null'
+  savingsTransfersExceed:
+    type: boolean
+    description: >-
+      The transfers to other accounts exceed the savings of the flow: the savings node is not split
+      by destination account and no figure is invented.
   nodes:
     type: array
     maxItems: 500

@@ -689,6 +689,7 @@
     "flow": {
       "yearTitle": "Flux de l’année",
       "periodTitle": "Flux de la période",
+      "savingsExceed": "Les virements de la période dépassent l’épargne : détail non affiché",
       "mode": "Vue du flux",
       "total": "Total",
       "monthlyAverage": "Moyenne mensuelle",
@@ -5257,6 +5258,10 @@
         "loading": "Chargement du flux du mois…",
         "error": "Le flux du mois n’a pas pu être chargé.",
         "mixedAssets": "Des montants utilisent des actifs différents : aucun flux n’est calculé.",
+        "unit": "Unité du flux",
+        "unitAmount": "Montants en euros",
+        "unitPercent": "Parts des revenus en pourcentage",
+        "savingsExceed": "Les virements du mois dépassent l’épargne : détail non affiché",
         "expand": "Développer {{label}}",
         "collapse": "Réduire {{label}}",
         "nodeDescription": "{{label}} : {{amount}}, {{share}} des revenus",

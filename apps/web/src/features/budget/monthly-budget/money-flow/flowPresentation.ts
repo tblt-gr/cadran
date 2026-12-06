@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
 import type { MonthlyFlowNode } from '@cadran/api-client';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
-import { formatAmount } from '@/lib/decimal';
-import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
+import { formatAmount, formatPercentDecimal } from '@/lib/decimal';
+import { formatRatioPercentage, ratioToPercent } from '@/lib/formatRatioPercentage';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
 import {
   expenseTransactionsHref,
@@ -20,12 +20,28 @@ export interface FlowContext {
   language: string;
   period: { from: string; to: string };
   t: TFunction;
+  /** What a node's title shows before its name: its amount or its share of the income. */
+  unit: FlowUnit;
 }
+
+export type FlowUnit = 'AMOUNT' | 'PERCENT';
 
 export function formatFlowAmount(amount: string | null, context: FlowContext): string | null {
   return amount === null || context.assetCode === null
     ? null
     : formatAmount(amount, context.assetCode, context.language);
+}
+
+/** The figure written in a node's title, in the chosen unit; null when it cannot be read. */
+export function nodeValue(entry: FlowNodeModel, context: FlowContext): string | null {
+  if (context.unit === 'PERCENT') {
+    // A share is not an amount: hiding the amounts leaves it readable, unlike the share of a description.
+    return entry.share === null
+      ? null
+      : `${formatPercentDecimal(ratioToPercent(entry.share), context.language)} %`;
+  }
+
+  return formatFlowAmount(entry.amount, context);
 }
 
 /** Savings and deficit carry their meaning tokens; a category carries its validated colour. */
@@ -92,6 +108,8 @@ export function drawNodes(model: FlowModel, context: FlowContext): FlowDrawNode[
     id: entry.node.id,
     label: entry.node.label,
     color: accentOf(entry.node),
+    linkColor: canonicalCategoryColor(entry.node.color),
+    value: nodeValue(entry, context),
     href: nodeHref(entry, context),
     expandable: entry.hasChildren,
     open: entry.open,

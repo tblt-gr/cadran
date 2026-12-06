@@ -51,19 +51,6 @@ final readonly class MonthlyFlowTreeNode
         return null === $this->categoryId;
     }
 
-    public function depth(): int
-    {
-        $below = 0;
-        foreach ($this->children as $child) {
-            $below = max($below, $child->depth());
-        }
-        if ([] !== $this->children && $this->hasDirectNode()) {
-            $below = max($below, 1);
-        }
-
-        return 1 + $below;
-    }
-
     /** An amount booked on a category that also has children is drawn apart, so a width stays the sum of its flows. */
     public function hasDirectNode(): bool
     {

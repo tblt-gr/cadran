@@ -6,7 +6,13 @@ import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { formatRatioPercentage, ratioToPercent } from '@/lib/formatRatioPercentage';
 import type { FlowNodeModel } from './flowModel';
-import { accentOf, formatFlowAmount, nodeHref, type FlowContext } from './flowPresentation';
+import {
+  accentOf,
+  formatFlowAmount,
+  nodeHref,
+  nodeValue,
+  type FlowContext,
+} from './flowPresentation';
 import styles from './FlowList.module.css';
 
 interface FlowListProps {
@@ -52,9 +58,11 @@ export function FlowList({ context, label: listLabel, nodes, onToggle }: FlowLis
       {nodes.map((entry) => {
         const href = nodeHref(entry, context);
         const amount = formatFlowAmount(entry.amount, context);
+        const value = nodeValue(entry, context);
         const label = (
           <>
             <ColorDot color={accentOf(entry.node)} />
+            {value === null ? null : <span className={styles.value}>{value}</span>}
             {entry.node.label}
           </>
         );

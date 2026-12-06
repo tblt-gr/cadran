@@ -39,12 +39,13 @@ const flow = {
   ],
 } as unknown as MonthlyFlow;
 
-const context = (): FlowContext => ({
+const context = (unit: FlowContext['unit'] = 'AMOUNT'): FlowContext => ({
   assetCode: 'EUR',
   axis: null,
   language: 'fr',
   period: { from: '2026-10-01', to: '2026-10-31' },
   t: i18n.t,
+  unit,
 });
 
 function geometry(toggled: ReadonlySet<string>) {
@@ -92,9 +93,8 @@ describe('sankey input', () => {
     const drawing = geometry(new Set());
     const index = (id: string) => drawing.nodes.findIndex((entry) => entry.id === id);
 
-    // The income source link stays in the table only.
-    expect(drawing.links).toHaveLength(flow.links.length - 1);
-    expect(index('i:salary')).toBe(-1);
+    expect(drawing.links).toHaveLength(flow.links.length);
+    expect(index('i:salary')).toBeGreaterThanOrEqual(0);
     const home = drawing.links.find((link) => link.target === index('e:home'))!;
     expect(home.source).toBe(index('total'));
     expect(home.value).toBeCloseTo(0.4);
@@ -102,6 +102,30 @@ describe('sankey input', () => {
     expect(drawing.nodes[index('savings')]!.color).toBe('var(--positive)');
     expect(drawing.nodes[index('e:home')]!.color).toBe('#AA5500');
     expect(drawing.nodes[index('e:home')]!.href).toContain('includeDescendants');
+  });
+
+  it('colours each link with its target category and leaves the others neutral', () => {
+    const drawing = geometry(new Set());
+    const index = (id: string) => drawing.nodes.findIndex((entry) => entry.id === id);
+    const into = (id: string) => drawing.links.find((link) => link.target === index(id))!;
+
+    expect(into('e:home').color).toBe('#AA5500');
+    expect(into('savings').color).toBeNull();
+    expect(into('total').color).toBeNull();
+  });
+
+  it('writes the amount, or the share of the income, before each name', () => {
+    const named = (unit: FlowContext['unit']) => {
+      const model = buildFlowModel(flow, new Set());
+
+      return drawNodes(model, context(unit)).map((entry) => [entry.id, entry.value]);
+    };
+
+    expect(Object.fromEntries(named('AMOUNT'))['e:home']).toMatch(/^400,00\s€$/);
+    expect(Object.fromEntries(named('PERCENT'))['e:home']).toMatch(/^40,00\s%$/);
+    act(() => setAmountsHidden(true));
+    expect(Object.fromEntries(named('AMOUNT'))['e:home']).toBe(AMOUNT_MASK);
+    expect(Object.fromEntries(named('PERCENT'))['e:home']).toMatch(/^40,00\s%$/);
   });
 });
 
@@ -146,17 +170,17 @@ describe('FlowSankeyChart', () => {
     expect(screen.getByRole('img', { name: /^Épargne/ }).getAttribute('tabindex')).toBe('0');
   });
 
-  it('puts the total first and the savings in the column of the level 1 categories', async () => {
+  it('puts the sources first, then the total, and the savings in the column of the level 1 categories', async () => {
     const { container } = render(<Harness />);
     await screen.findByRole('button', { name: /^Logement/ });
     const x = (name: string) =>
       Number(
         [...container.querySelectorAll('text')]
-          .find((text) => text.textContent === name)
+          .find((text) => text.textContent?.endsWith(name))
           ?.getAttribute('x'),
       );
 
-    expect(screen.queryByText('Salaire')).toBeNull();
+    expect(x('Salaire')).toBeLessThan(x('Revenus'));
     expect(x('Revenus')).toBeLessThan(x('Épargne'));
     // An expandable node's label sits further from its box than a plain one.
     const box = (id: string) => x(id) - (id === 'Logement' ? 24 / 2 + 2 + 5 : 10 + 6);
@@ -168,12 +192,12 @@ describe('FlowSankeyChart', () => {
     render(<Harness />);
     const button = await screen.findByRole('button', { name: /^Logement/ });
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText('Loyer')).toBeTruthy();
+    expect(screen.getByText(/Loyer/)).toBeTruthy();
 
     button.focus();
     fireEvent.keyDown(button, { key: 'Enter' });
 
-    await waitFor(() => expect(screen.queryByText('Loyer')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/Loyer/)).toBeNull());
     await waitFor(() => {
       const pressed = screen.getByRole('button', { name: /^Logement/ });
       expect(pressed.getAttribute('aria-expanded')).toBe('false');
@@ -181,6 +205,6 @@ describe('FlowSankeyChart', () => {
     });
 
     fireEvent.keyDown(document.activeElement!, { key: ' ' });
-    expect(await screen.findByText('Loyer')).toBeTruthy();
+    expect(await screen.findByText(/Loyer/)).toBeTruthy();
   });
 });

@@ -44,20 +44,14 @@
   text-decoration: underline;
 }
 
-.linkBase {
+.band {
   fill: none;
-  stroke: var(--border-strong);
-  stroke-opacity: 0.4;
+  stroke-opacity: var(--flow-link-opacity);
 }
 
-.linkTint {
-  fill: none;
-  stroke-opacity: 0.18;
-}
-
-.flow:hover .linkTint,
-.flow:focus-visible .linkTint {
-  stroke-opacity: 0.5;
+.flow:hover .band,
+.flow:focus-visible .band {
+  stroke-opacity: var(--flow-link-opacity-active);
 }
 
 .tooltip {

@@ -14,6 +14,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 - Tint the light theme with the chosen main color, and preview the three themes as small interface mock-ups in the interface settings.
 - A new Emergency fund tab in Accounts shows the fund, its policy form chooses the accounts that back it, and an interface setting hides it from the dashboard.
 - The annual and multi-year reports draw the money flow of the period, as a total or as a monthly average.
+- The money flow starts with the income sources, colours each link with the category it feeds, splits the savings by destination account, and shows each node's amount or share of the income in its title.
 - Edit the report columns, the goal marks and the monthly flows summary display from the interface settings, now organized in sections that load and fail on their own.
 - Choose which monthly flow indicators and goals appear as cards on the dashboard summary, pin them from the flows summary or the goals panel, and reorder them in the interface settings.
 - Drag the pinned dashboard cards by their handle to reorder them in the interface settings; the monthly flows summary no longer shows a pin button on each row.

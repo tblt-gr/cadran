@@ -33,6 +33,7 @@ final class PeriodFlowRepresentation
             'pendingCount' => $view->pendingCount,
             'total' => self::figures($view->total),
             'periodTotal' => null === $view->periodTotal ? null : self::figures($view->periodTotal),
+            'savingsTransfersExceed' => $view->savingsTransfersExceed,
             'nodes' => array_map(static fn (MonthlyFlowNode $node): array => MonthlyFlowRepresentation::node($node, $translator), $view->nodes),
             'links' => array_map(static fn (MonthlyFlowLink $link): array => [
                 'source' => $link->source,

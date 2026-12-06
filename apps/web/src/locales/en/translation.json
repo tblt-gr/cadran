@@ -689,6 +689,7 @@
     "flow": {
       "yearTitle": "Money flow of the year",
       "periodTitle": "Money flow of the period",
+      "savingsExceed": "The period’s transfers exceed the savings: detail not shown",
       "mode": "Flow view",
       "total": "Total",
       "monthlyAverage": "Monthly average",
@@ -5257,6 +5258,10 @@
         "loading": "Loading the monthly flow…",
         "error": "The monthly flow could not be loaded.",
         "mixedAssets": "Some amounts use different assets: no flow is calculated.",
+        "unit": "Flow unit",
+        "unitAmount": "Amounts in euros",
+        "unitPercent": "Shares of the income in percent",
+        "savingsExceed": "The month’s transfers exceed the savings: detail not shown",
         "expand": "Expand {{label}}",
         "collapse": "Collapse {{label}}",
         "nodeDescription": "{{label}}: {{amount}}, {{share}} of income",
