@@ -56,6 +56,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- The investment value lines by account follow the chosen accent (platinum by default) unless the group has a chosen color, stay readable in both themes, and no longer bulge between close dates.
 - Draw the pin buttons and the withdrawn balances toggle like the other pressed toggles, without a
   strong border.
 - Keep report column and monthly flows summary choices from being overwritten or dropped when they

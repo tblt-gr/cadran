@@ -77,6 +77,9 @@ export function instrumentHistoryFixture(
   };
 }
 
-export function groupFixture(resolvedColor = '#6fa8dc'): AccountGroup {
-  return { id: GROUP_ID, resolvedColor } as AccountGroup;
+export function groupFixture(
+  resolvedColor = '#6fa8dc',
+  colorMode: AccountGroup['colorMode'] = 'CUSTOM',
+): AccountGroup {
+  return { id: GROUP_ID, resolvedColor, colorMode, parentId: null } as AccountGroup;
 }

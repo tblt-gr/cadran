@@ -134,6 +134,21 @@ describe('HoldingsHistoryCard', () => {
     expect(fills.every((fill) => /^#[0-9A-F]{6}$/.test(fill ?? ''))).toBe(true);
   });
 
+  it('draws the accounts of an automatically coloured group in the accent, not in a palette colour', async () => {
+    api.listAccountGroups.mockImplementation(() =>
+      success({ items: [groupFixture('#803078', 'AUTO')], page: 1, pageSize: 100, total: 1 }),
+    );
+    renderCard('account');
+    const legend = await loaded();
+
+    const fills = [...legend.querySelectorAll('circle')].map((circle) =>
+      circle.getAttribute('fill'),
+    );
+    expect(fills[0]).toBe('var(--accent)');
+    expect(fills[1]).toContain('var(--accent)');
+    expect(fills.join('')).not.toContain('#');
+  });
+
   it('holds the same figures in the collapsed table, newest date first, with a dash for the gap', async () => {
     renderCard('account');
     await loaded();

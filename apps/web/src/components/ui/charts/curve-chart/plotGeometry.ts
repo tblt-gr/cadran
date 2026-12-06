@@ -108,9 +108,10 @@ export function plotRuns(
 }
 
 /**
- * Catmull-Rom spline as cubic Bézier commands. Coordinates only - never a
- * published figure. Control points stay within their segment's x range, so unevenly
- * spaced dates cannot make the line loop back in time.
+ * Monotone cubic (Fritsch-Carlson) as Bézier commands. Coordinates only - never a published figure.
+ * The control points sit a third of the segment along x and follow slopes that never exceed the
+ * neighbouring chords, so unevenly spaced dates can neither loop back in time nor overshoot the
+ * values of a segment, and a flat stretch stays flat.
  */
 export function smoothPath(run: readonly PlotPoint[]): string {
   if (run.length === 0) {
@@ -125,18 +126,43 @@ export function smoothPath(run: readonly PlotPoint[]): string {
     return `M${run[0].x},${run[0].y} L${run[1].x},${run[1].y}`;
   }
 
-  const parts = [`M${run[0].x},${run[0].y}`];
+  const chords = run
+    .slice(1)
+    .map((point, index) =>
+      point.x === run[index].x ? 0 : (point.y - run[index].y) / (point.x - run[index].x),
+    );
+  const slopes = run.map((_, index) => {
+    if (index === 0) return chords[0];
+    if (index === run.length - 1) return chords[index - 1];
+    const before = chords[index - 1];
+    const after = chords[index];
+    return before * after <= 0 ? 0 : (before + after) / 2;
+  });
+  chords.forEach((chord, index) => {
+    if (chord === 0) {
+      slopes[index] = 0;
+      slopes[index + 1] = 0;
+      return;
+    }
+    const alpha = slopes[index] / chord;
+    const beta = slopes[index + 1] / chord;
+    const size = alpha * alpha + beta * beta;
+    if (size > 9) {
+      const scale = 3 / Math.sqrt(size);
+      slopes[index] = scale * alpha * chord;
+      slopes[index + 1] = scale * beta * chord;
+    }
+  });
 
+  const parts = [`M${run[0].x},${run[0].y}`];
   for (let index = 0; index < run.length - 1; index += 1) {
-    const previous = run[index === 0 ? 0 : index - 1];
     const current = run[index];
     const next = run[index + 1];
-    const after = run[index + 2] ?? next;
-    const control1x = Math.min(current.x + (next.x - previous.x) / 6, next.x);
-    const control1y = current.y + (next.y - previous.y) / 6;
-    const control2x = Math.max(next.x - (after.x - current.x) / 6, current.x);
-    const control2y = next.y - (after.y - current.y) / 6;
-    parts.push(`C${control1x},${control1y} ${control2x},${control2y} ${next.x},${next.y}`);
+    const third = (next.x - current.x) / 3;
+    parts.push(
+      `C${current.x + third},${current.y + slopes[index] * third} ` +
+        `${next.x - third},${next.y - slopes[index + 1] * third} ${next.x},${next.y}`,
+    );
   }
 
   return parts.join(' ');
