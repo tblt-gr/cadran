@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
 import { CurveChartSkeleton } from '@/components/ui/charts/curve-chart/CurveChartSkeleton';
-import { SkeletonChartArea, SkeletonStatus, SkeletonText } from '@/components/ui/skeleton/Skeleton';
+import { SkeletonChartArea, SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { ChartFrame } from '@/features/reports/annual/ChartFrame';
 import { PeriodFlowCard } from '@/features/reports/period-flow/PeriodFlowCard';
 import { yearPeriod } from '@/features/reports/period-flow/usePeriodFlow';
@@ -47,7 +47,7 @@ export function MultiYearSkeleton({ range }: MultiYearSkeletonProps) {
   );
 }
 
-/** Mirrors MultiYearCharts element for element: frame titles and data toggles real, plots pending. */
+/** Mirrors MultiYearCharts element for element: frame titles real, plots pending. */
 export function MultiYearChartsSkeleton() {
   const { t } = useTranslation();
   return (
@@ -63,12 +63,11 @@ export function MultiYearChartsSkeleton() {
             <Icon name="calendar" size={16} />
           </button>
         }
-        data={<SkeletonText lines={2} />}
         title={t('reports.multiYear.charts.flows')}
       >
         <SkeletonChartArea />
       </ChartFrame>
-      <ChartFrame data={<SkeletonText lines={2} />} title={t('reports.multiYear.charts.netWorth')}>
+      <ChartFrame title={t('reports.multiYear.charts.netWorth')}>
         <CurveChartSkeleton />
       </ChartFrame>
     </div>

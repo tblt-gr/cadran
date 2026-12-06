@@ -87,17 +87,14 @@ test('dashboard and report charts retain readable data equivalents', async ({ pa
   for (const id of ['/budget/:year', '/budget/:year?view=multi']) {
     await page.goto(entry(id).route(fixtures));
     await settled(page);
-    const disclosures = page
-      .locator('details')
-      .filter({ has: page.getByText('Voir les données', { exact: true }) });
+    const tables = page.locator('.sr-only table');
     // The report may still be mounting when no skeleton is drawn yet.
-    await expect(disclosures.nth(1)).toBeVisible();
+    await expect(tables.nth(1)).toBeAttached();
     await settled(page);
-    expect(await disclosures.count()).toBeGreaterThanOrEqual(2);
-    for (const disclosure of await disclosures.all()) {
-      await disclosure.locator('summary').click();
-      await expect(disclosure.getByRole('table')).toBeVisible();
-      expect(await disclosure.getByRole('row').count()).toBeGreaterThan(1);
+    await expect(page.getByText('Voir les données', { exact: true })).toHaveCount(0);
+    expect(await tables.count()).toBeGreaterThanOrEqual(2);
+    for (const table of await tables.all()) {
+      expect(await table.getByRole('row').count()).toBeGreaterThan(1);
     }
     await auditAccessibility(page);
   }

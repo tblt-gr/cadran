@@ -209,7 +209,7 @@ describe('AnnualCharts net worth baseline', () => {
     } satisfies AnnualReport;
     render(<AnnualCharts report={report} />);
     const region = screen.getByRole('region', { name: 'Patrimoine net' });
-    return [...region.querySelectorAll('details tbody tr')].map((row) => row.textContent ?? '');
+    return [...region.querySelectorAll('.sr-only tbody tr')].map((row) => row.textContent ?? '');
   }
 
   it('lists December of the previous year first when there is an opening', () => {

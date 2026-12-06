@@ -561,7 +561,6 @@
         "goalMarks": "Afficher les objectifs (couleur des chiffres et bouton d’explication)"
       },
       "charts": {
-        "viewData": "Voir les données",
         "flows": "Flux mensuels",
         "netWorth": "Patrimoine net",
         "topCategories": "Principales catégories de dépenses",
