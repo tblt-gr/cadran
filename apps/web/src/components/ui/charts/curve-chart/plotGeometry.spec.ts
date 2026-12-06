@@ -73,6 +73,26 @@ describe('smoothPath', () => {
     }
   });
 
+  it('never overshoots in value between two close dates next to far ones', () => {
+    const run = [
+      { index: 0, x: 0, y: 100 },
+      { index: 1, x: 280, y: 20 },
+      { index: 2, x: 290, y: 18 },
+      { index: 3, x: 300, y: 18 },
+    ];
+    const numbers = (segment: string) => segment.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+    const segments = smoothPath(run).split('C').slice(1);
+    segments.forEach((segment, index) => {
+      const [, c1y, , c2y] = numbers(segment);
+      const low = Math.min(run[index].y, run[index + 1].y);
+      const high = Math.max(run[index].y, run[index + 1].y);
+      expect(c1y).toBeGreaterThanOrEqual(low - 1e-9);
+      expect(c1y).toBeLessThanOrEqual(high + 1e-9);
+      expect(c2y).toBeGreaterThanOrEqual(low - 1e-9);
+      expect(c2y).toBeLessThanOrEqual(high + 1e-9);
+    });
+  });
+
   it('draws nothing, a move, or a line for shorter runs', () => {
     expect(smoothPath([])).toBe('');
     expect(smoothPath([{ index: 0, x: 10, y: 20 }])).toBe('M10,20');
