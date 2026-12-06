@@ -397,11 +397,11 @@ describe('MultiYearReportPage', () => {
     const overview = screen.getByRole('region', { name: 'Vue d’ensemble 2024-2026' });
     expect(within(overview).getAllByText(/principales catégories de dépenses/i)).toHaveLength(1);
     expect(screen.queryByRole('region', { name: /^Rapport 20/ })).toBeNull();
-    // The two chart tables, then the one of the money flow card.
-    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(3));
+    // The two chart tables; the money flow table is hidden, not in a disclosure.
+    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(2));
     const alternatives = [...document.querySelectorAll('details table')];
     expect(alternatives.map((table) => table.querySelectorAll('tbody tr').length)).toEqual([
-      36, 36, 0,
+      36, 36,
     ]);
     expect(api.readAnnualReport).toHaveBeenCalledWith(
       expect.objectContaining({ path: { year: 2024 } }),
@@ -443,8 +443,8 @@ describe('MultiYearReportPage', () => {
     await screen.findByRole('table', { name: /rapport détaillé/i });
 
     await screen.findByRole('table', { name: /rapport détaillé 2024-2026/i });
-    // The two chart tables, then the one of the money flow card.
-    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(3));
+    // The two chart tables; the money flow table is hidden, not in a disclosure.
+    await waitFor(() => expect(document.querySelectorAll('details table')).toHaveLength(2));
 
     const netWorth = [...document.querySelectorAll('details table')][1]!;
     const labels = [...netWorth.querySelectorAll('tbody th')].map((cell) => cell.textContent);

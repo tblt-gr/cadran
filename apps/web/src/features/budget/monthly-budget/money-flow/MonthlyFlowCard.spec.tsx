@@ -115,7 +115,7 @@ describe('MonthlyFlowCard', () => {
     api.readMonthlyFlows.mockReturnValue(new Promise(() => undefined));
     renderCard();
     expect(screen.getByRole('heading', { name: 'Flux du mois' })).toBeTruthy();
-    expect(screen.getByText('Flux').closest('summary')?.closest('details')).toBeTruthy();
+    expect(document.querySelector('details')).toBeNull();
     await waitFor(() =>
       expect(api.readMonthlyFlows).toHaveBeenCalledWith(
         expect.objectContaining({ query: { month: '2026-10', includeUpcoming: true } }),
@@ -200,23 +200,18 @@ describe('MonthlyFlowCard', () => {
     expect(href.searchParams.getAll('categoryId')).toEqual([]);
     const list = await loadedList();
     expect(within(list).getByText('Sans catégorie')).toBeTruthy();
-    const details = screen.getByText('Flux').closest('details')!;
-    details.open = true;
-    fireEvent(details, new Event('toggle'));
     const table = await screen.findByRole('table', { name: /Chaque flux du mois/ });
     expect(within(table).getAllByText(/60,24/).length).toBeGreaterThan(0);
     expect(within(table).getAllByText(/539,76/).length).toBeGreaterThan(0);
   });
 
-  it('carries every link in the collapsed table', async () => {
+  it('carries every link in a visually hidden table with no disclosure', async () => {
     renderCard();
     await loadedList();
-    const details = screen.getByText('Flux').closest('details')!;
-    expect(details.open).toBe(false);
-    fireEvent.click(screen.getByText('Flux'));
-    details.open = true;
-    fireEvent(details, new Event('toggle'));
+    expect(document.querySelector('details')).toBeNull();
     const table = await screen.findByRole('table', { name: /Chaque flux du mois/ });
+    expect(table.parentElement!.classList.contains('sr-only')).toBe(true);
+    expect(table.closest('[tabindex]')).toBeNull();
     expect(within(table).getAllByRole('row')).toHaveLength(flow.links.length + 1);
     expect(within(table).getAllByText(/600,00/).length).toBeGreaterThan(0);
     expect(within(table).getByText('Salaire')).toBeTruthy();
@@ -234,9 +229,6 @@ describe('MonthlyFlowCard', () => {
     );
     renderCard();
     await loadedList();
-    const details = screen.getByText('Flux').closest('details')!;
-    details.open = true;
-    fireEvent(details, new Event('toggle'));
     expect(await screen.findByText('Timbres')).toBeTruthy();
   });
 
@@ -304,7 +296,7 @@ describe('MonthlyFlowCard', () => {
     cleanup();
     api.readMonthlyFlows.mockReturnValue(ok(flow));
     const loaded = renderCard();
-    await screen.findByText('Flux', { selector: 'summary *' });
+    await screen.findByRole('table', { name: /Chaque flux du mois/ });
     await waitFor(() => expect(loaded.container.querySelector('[data-skeleton]')).toBeNull());
 
     expect(frame(loaded.container)).toEqual(skeleton);

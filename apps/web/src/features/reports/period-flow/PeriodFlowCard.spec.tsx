@@ -139,7 +139,7 @@ describe('PeriodFlowCard', () => {
     expect(screen.getByText(/septembre 2026 \(mois en cours\)/)).toBeTruthy();
     // The income source and the block carry 1 000 €, each in its title and in its amount column.
     expect(within(list()).getAllByText(/^1\s000,00\s€$/)).toHaveLength(4);
-    fireEvent.click(screen.getByText('Flux', { selector: 'summary *' }));
+    expect(document.querySelector('details')).toBeNull();
     const table = await screen.findByRole('table', {
       name: 'Chaque flux de la période, de sa source à sa cible',
     });

@@ -149,12 +149,10 @@ for (const width of [1280, 360]) {
       await rows.first().click();
       await expect(lines).toHaveCount(2);
 
-      // The table alternative is collapsed, then readable without scrolling the page sideways.
-      const disclosure = page.getByText('Voir en tableau');
-      await expect(page.getByRole('table', { name: /Valeur dans le temps/ })).toBeHidden();
-      await disclosure.click();
+      // The table alternative stays in the page for screen readers, with no visible disclosure.
+      await expect(page.getByText('Voir en tableau')).toHaveCount(0);
       const table = page.getByRole('table', { name: /Valeur dans le temps/ });
-      await expect(table).toBeVisible();
+      await expect(table).toHaveCount(1);
       await expect(table.getByRole('columnheader')).toHaveCount(3);
       expect(
         await page.evaluate(

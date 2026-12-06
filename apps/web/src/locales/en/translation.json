@@ -391,10 +391,7 @@
       "mixedAssets": "The accounts do not share one asset: the values cannot be added and no line is drawn.",
       "truncated": "Only the 240 most recent dates are drawn.",
       "error": "The value history could not be loaded",
-      "viewTable": "View as a table",
       "tableLabel": "Value over time, one column per line",
-      "tableCount_one": "{{count}} date",
-      "tableCount_other": "{{count}} dates",
       "date": "Date",
       "hitLabel": "{{date}}: {{figures}}",
       "hitFigure": "{{label}} {{value}}"
@@ -5268,7 +5265,6 @@
         "nodeDescriptionNoShare": "{{label}}: {{amount}}",
         "linkDescription": "{{source}} to {{target}}: {{amount}}, {{share}} of income",
         "linkDescriptionNoShare": "{{source}} to {{target}}: {{amount}}",
-        "tableTitle": "Flows",
         "tableCaption": "Every flow of the month, from its source to its target",
         "source": "Source",
         "target": "Target",
