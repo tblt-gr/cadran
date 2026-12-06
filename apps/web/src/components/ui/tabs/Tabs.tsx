@@ -4,6 +4,8 @@ import styles from './Tabs.module.css';
 interface TabsItem {
   id: string;
   label: string;
+  /** Short status shown after the label (a count, an error mark); its text joins the tab name. */
+  suffix?: ReactNode;
   content: ReactNode;
 }
 
@@ -75,6 +77,8 @@ export function Tabs({ activeId: controlledId, label, onActiveChange, tabs }: Ta
             type="button"
           >
             {tab.label}
+            {tab.suffix ? ' ' : null}
+            {tab.suffix}
           </button>
         ))}
       </div>

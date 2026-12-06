@@ -308,6 +308,8 @@ describe('EmergencyFundPolicyModal', () => {
   });
   it('sends the chosen accounts only once the selection differs', async () => {
     const close = renderModal();
+    await waitFor(() => expect(screen.queryByTestId('emergency-policy-skeleton')).toBeNull());
+    fireEvent.click(await screen.findByRole('tab', { name: /^Comptes/ }));
     const box = (await screen.findByRole('checkbox', { name: /Livret A/ })) as HTMLInputElement;
     const excluded = screen.getByRole('checkbox', { name: /Compte pro/ }) as HTMLInputElement;
     expect(excluded.disabled).toBe(true);
@@ -326,6 +328,8 @@ describe('EmergencyFundPolicyModal', () => {
       }),
     );
     const close = renderModal();
+    await waitFor(() => expect(screen.queryByTestId('emergency-policy-skeleton')).toBeNull());
+    fireEvent.click(await screen.findByRole('tab', { name: /^Comptes/ }));
     const group = await screen.findByRole('group', { name: 'Épargne' });
     const box = within(group).getByRole('checkbox', { name: /Livret A/ });
     fireEvent.click(box);
@@ -333,5 +337,56 @@ describe('EmergencyFundPolicyModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() => expect(close).toHaveBeenCalled());
     expect(api.updateEmergencyFundPolicy.mock.calls[0][0].body).not.toHaveProperty('accountIds');
+  });
+
+  it('shows two tabs, the number of selected accounts and keeps changes across a switch', async () => {
+    api.readEmergencyFundPolicy.mockImplementation(() =>
+      respond({ ...defaultPolicy, accountIds: ['a1'] }),
+    );
+    const close = renderModal();
+    await waitFor(() => expect(screen.queryByTestId('emergency-policy-skeleton')).toBeNull());
+    const settings = await screen.findByRole('tab', { name: 'Paramètres' });
+    const accounts = screen.getByRole('tab', { name: 'Comptes 1' });
+    expect(settings.getAttribute('aria-selected')).toBe('true');
+    fireEvent.change(await screen.findByLabelText(/objectif en mois/i), {
+      target: { value: '9' },
+    });
+    fireEvent.keyDown(settings, { key: 'ArrowRight' });
+    expect(accounts.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Livret A/ }));
+    expect(screen.getByRole('tab', { name: 'Comptes 0' })).toBeTruthy();
+    fireEvent.click(settings);
+    expect((screen.getByLabelText(/objectif en mois/i) as HTMLInputElement).value).toBe('9');
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(close).toHaveBeenCalled());
+    expect(api.updateEmergencyFundPolicy).toHaveBeenCalledTimes(1);
+    expect(api.updateEmergencyFundPolicy.mock.calls[0][0].body).toMatchObject({
+      targetMonths: '9',
+      accountIds: [],
+    });
+  });
+
+  it('marks and focuses the settings tab when a refused save hides the error', async () => {
+    const close = renderModal();
+    await waitFor(() => expect(screen.queryByTestId('emergency-policy-skeleton')).toBeNull());
+    fireEvent.click(await screen.findByRole('tab', { name: /^Comptes/ }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Montant fixe', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    const settings = await screen.findByRole('tab', { name: /^Paramètres.*Erreur à corriger/ });
+    expect(settings.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(settings);
+    expect(api.updateEmergencyFundPolicy).not.toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('marks the accounts tab when the server refuses an account', async () => {
+    api.updateEmergencyFundPolicy.mockImplementation(() =>
+      respond({ code: 'invalid_emergency_fund_account' }, 422),
+    );
+    renderModal();
+    await screen.findByLabelText(/objectif en mois/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    const accounts = await screen.findByRole('tab', { name: /^Comptes.*Erreur à corriger/ });
+    expect(accounts.getAttribute('aria-selected')).toBe('true');
   });
 });

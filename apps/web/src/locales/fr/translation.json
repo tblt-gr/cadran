@@ -5008,6 +5008,8 @@
         "FUTURE": "à venir",
         "NULL_VALUE": "non calculable"
       },
+      "tabs": { "settings": "Paramètres", "accounts": "Comptes" },
+      "tabError": "Erreur à corriger",
       "policyTitle": "Politique du fonds d’urgence",
       "essentialMode": "Dépenses essentielles",
       "essentialModes": {

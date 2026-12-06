@@ -114,4 +114,11 @@ describe('Tabs', () => {
 
     expect(screen.getByRole('tab', { name: 'Alpha' }).getAttribute('aria-selected')).toBe('true');
   });
+
+  it('appends a suffix to the tab name', () => {
+    render(
+      <Tabs label="Colonnes" tabs={[{ id: 'a', label: 'Alpha', suffix: '3', content: null }]} />,
+    );
+    expect(screen.getByRole('tab', { name: 'Alpha 3' })).toBeTruthy();
+  });
 });

@@ -1,12 +1,10 @@
 import { ModalForm } from '@/components/ui/form-layout/ModalForm';
-import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { ModalActions } from '@/components/ui/form-layout/ModalActions';
-import { FormGrid } from '@/components/ui/form-layout/FormGrid';
 import type { EmergencyFundPolicy, UpdateEmergencyFundPolicyRequest } from '@cadran/api-client';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWorkspaceBaseCurrency } from '@/features/auth/useWorkspaceBaseCurrency';
-import { AmountInput } from '@/features/goals/AmountInput';
+import { Tabs } from '@/components/ui/tabs/Tabs';
 import type { GoalErrorKind } from '@/features/goals/goalError';
 import {
   draftFromPolicy,
@@ -14,7 +12,7 @@ import {
   policyValidity,
   type PolicyDraft,
 } from './emergencyFundPolicyFields';
-import { EssentialCategories } from './essential-categories/EssentialCategories';
+import { EmergencyFundSettingsFields } from './EmergencyFundSettingsFields';
 import { FundAccountsFieldset } from './fund-accounts/FundAccountsFieldset';
 import type { FundAccounts } from './fund-accounts/useFundAccounts';
 import styles from './EmergencyFund.module.css';
@@ -67,7 +65,17 @@ export function EmergencyFundPolicyForm({
   const [selection, setSelection] = useState<string[] | null>(null);
   const selected = selection ?? policy?.accountIds ?? [];
   const validity = policyValidity(draft);
-  const flag = (valid: boolean) => (showErrors && !valid ? true : undefined);
+  const [tab, setTab] = useState('settings');
+  const [focusTab, setFocusTab] = useState(0);
+  const formRef = useRef<HTMLFieldSetElement>(null);
+  const settingsInvalid = showErrors && Object.values(validity).some((valid) => !valid);
+  const accountsInvalid = submitError === 'invalid_emergency_fund_account';
+  const errorMark = (
+    <span className={styles.tabError}>
+      <span aria-hidden="true">!</span>
+      <span className="sr-only">{t('goals.emergencyFund.tabError')}</span>
+    </span>
+  );
   const patch = (changes: Partial<PolicyDraft>) =>
     setDraft((current) => ({ ...current, ...changes }));
 
@@ -82,6 +90,8 @@ export function EmergencyFundPolicyForm({
       !validity.targetRatio
     ) {
       setShowErrors(true);
+      setTab('settings');
+      setFocusTab((count) => count + 1);
       return;
     }
     const body = policyRequest(
@@ -96,10 +106,23 @@ export function EmergencyFundPolicyForm({
     onSubmit(changed ? { ...body, accountIds: selection } : body);
   };
 
+  // A refused save brings the first tab holding an error into view and its label into focus.
+  useEffect(() => {
+    if (focusTab > 0)
+      formRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+  }, [focusTab]);
+  useEffect(() => {
+    if (accountsInvalid && !settingsInvalid) {
+      setTab('accounts');
+      setFocusTab((count) => count + 1);
+    }
+  }, [accountsInvalid, settingsInvalid, submitError]);
+
   return (
     <ModalForm className={styles.form} noValidate onSubmit={submit}>
       <fieldset
         className={styles.frozen}
+        ref={formRef}
         disabled={policy === null || pending}
         inert={policy === null}
       >
@@ -108,135 +131,47 @@ export function EmergencyFundPolicyForm({
             {t(`goals.emergencyFund.errors.${policyErrorKey(submitError)}`)}
           </p>
         ) : null}
-        <FormGrid>
-          <fieldset className={styles.radios}>
-            <legend>{t('goals.emergencyFund.essentialMode')}</legend>
-            {(['AXIS', 'CATEGORIES'] as const).map((mode) => (
-              <label key={mode}>
-                <input
-                  checked={policy !== null && draft.essentialMode === mode}
-                  data-autofocus={mode === 'AXIS' ? true : undefined}
-                  name="essentialMode"
-                  onChange={() => patch({ essentialMode: mode })}
-                  type="radio"
-                />
-                <span>{t(`goals.emergencyFund.essentialModes.${mode}`)}</span>
-              </label>
-            ))}
-          </fieldset>
-          {draft.essentialMode === 'CATEGORIES' ? (
-            <EssentialCategories
-              categories={draft.categories}
-              invalid={showErrors && !validity.categories}
-              onChange={(categories) => patch({ categories })}
-            />
-          ) : null}
-        </FormGrid>
-        <FormGrid>
-          <fieldset className={styles.radios}>
-            <legend>{t('goals.emergencyFund.referenceMode')}</legend>
-            {(['PREVIOUS_YEAR', 'TRAILING_MONTHS'] as const).map((mode) => (
-              <label key={mode}>
-                <input
-                  checked={policy !== null && draft.referenceMode === mode}
-                  name="referenceMode"
-                  onChange={() => patch({ referenceMode: mode })}
-                  type="radio"
-                />
-                <span>{t(`goals.emergencyFund.referenceModes.${mode}`)}</span>
-              </label>
-            ))}
-          </fieldset>
-          {draft.referenceMode === 'TRAILING_MONTHS' ? (
-            <label>
-              <span>{t('goals.emergencyFund.trailingMonths')}</span>
-              <input
-                aria-invalid={flag(validity.trailingMonths)}
-                inputMode="numeric"
-                onChange={(event) => patch({ trailingMonths: event.target.value })}
-                value={draft.trailingMonths}
-              />
-              {showErrors && !validity.trailingMonths ? (
-                <small className={styles.fieldError}>
-                  {t('goals.emergencyFund.validation.trailingMonths')}
-                </small>
-              ) : null}
-            </label>
-          ) : null}
-        </FormGrid>
-        <FormGrid>
-          <fieldset className={styles.radios}>
-            <legend>{t('goals.emergencyFund.targetMode')}</legend>
-            {(['MONTHS', 'AMOUNT', 'INCOME_RATIO'] as const).map((mode) => (
-              <label key={mode}>
-                <input
-                  checked={policy !== null && draft.targetMode === mode}
-                  name="targetMode"
-                  onChange={() => patch({ targetMode: mode })}
-                  type="radio"
-                />
-                <span>{t(`goals.emergencyFund.targetModes.${mode}`)}</span>
-              </label>
-            ))}
-          </fieldset>
-          {draft.targetMode === 'MONTHS' ? (
-            <label>
-              <span>{t('goals.emergencyFund.targetMonths')}</span>
-              {policy === null ? (
-                <SkeletonBlock />
-              ) : (
-                <input
-                  aria-invalid={flag(validity.targetMonths)}
-                  inputMode="decimal"
-                  onChange={(event) => patch({ targetMonths: event.target.value })}
-                  value={draft.targetMonths}
-                />
-              )}
-              {showErrors && !validity.targetMonths ? (
-                <small className={styles.fieldError}>
-                  {t('goals.emergencyFund.validation.targetMonths')}
-                </small>
-              ) : null}
-            </label>
-          ) : null}
-          {draft.targetMode === 'AMOUNT' ? (
-            <label>
-              <span>{t('goals.emergencyFund.targetAmount')}</span>
-              <AmountInput
-                aria-label={t('goals.emergencyFund.targetAmount')}
-                invalid={Boolean(flag(validity.targetAmount))}
-                onChange={(targetAmount) => patch({ targetAmount })}
-                value={draft.targetAmount}
-              />
-              {showErrors && !validity.targetAmount ? (
-                <small className={styles.fieldError}>
-                  {t('goals.emergencyFund.validation.targetAmount')}
-                </small>
-              ) : null}
-            </label>
-          ) : null}
-          {draft.targetMode === 'INCOME_RATIO' ? (
-            <label>
-              <span>{t('goals.emergencyFund.targetRatio')}</span>
-              <input
-                aria-invalid={flag(validity.targetRatio)}
-                inputMode="decimal"
-                onChange={(event) => patch({ targetRatioPercent: event.target.value })}
-                value={draft.targetRatioPercent}
-              />
-              <small className={styles.hint}>{t('goals.emergencyFund.targetRatioHint')}</small>
-              {showErrors && !validity.targetRatio ? (
-                <small className={styles.fieldError}>
-                  {t('goals.emergencyFund.validation.targetRatio')}
-                </small>
-              ) : null}
-            </label>
-          ) : null}
-        </FormGrid>
-        <FundAccountsFieldset
-          data={policy === null ? null : fundAccounts}
-          onChange={setSelection}
-          selected={selected}
+        <Tabs
+          activeId={tab}
+          label={t('goals.emergencyFund.policyTitle')}
+          onActiveChange={setTab}
+          tabs={[
+            {
+              id: 'settings',
+              label: t('goals.emergencyFund.tabs.settings'),
+              suffix: settingsInvalid ? errorMark : undefined,
+              content: (
+                <div className={styles.tabContent}>
+                  <EmergencyFundSettingsFields
+                    draft={draft}
+                    loaded={policy !== null}
+                    patch={patch}
+                    showErrors={showErrors}
+                    validity={validity}
+                  />
+                </div>
+              ),
+            },
+            {
+              id: 'accounts',
+              label: t('goals.emergencyFund.tabs.accounts'),
+              suffix: (
+                <>
+                  <span className={styles.tabCount}>{policy === null ? '' : selected.length}</span>
+                  {accountsInvalid ? errorMark : null}
+                </>
+              ),
+              content: (
+                <div className={styles.tabContent}>
+                  <FundAccountsFieldset
+                    data={policy === null ? null : fundAccounts}
+                    onChange={setSelection}
+                    selected={selected}
+                  />
+                </div>
+              ),
+            },
+          ]}
         />
       </fieldset>
       <ModalActions>
