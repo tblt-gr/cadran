@@ -138,9 +138,18 @@ describe('LabelSuggestionField on a new transaction', () => {
     expect(label().getAttribute('aria-controls')).toBe(list.id);
     expect(label().getAttribute('aria-activedescendant')).toBeNull();
     const first = text(options()[0]);
-    for (const part of ['Loyer', '-850,00 €', 'Logement', 'Compte joint', 'dernière : 5 nov.']) {
+    for (const part of ['Loyer', '-850,00 €', 'Logement', 'Compte joint', '5 nov.', '12x']) {
       expect(first).toContain(part);
     }
+    expect(first).not.toContain('dernière');
+    expect(options()[0]?.getAttribute('aria-label')?.replace(/\s/g, ' ')).toBe(
+      'Loyer, -850,00 €, Logement, Compte joint, 5 nov., 12x',
+    );
+    expect(options()[0]?.querySelector('mark')?.textContent).toBe('Loy');
+    expect(options()[0]?.querySelector('strong')?.getAttribute('title')).toBe('Loyer');
+    expect(
+      within(options()[0]!).getByText('Compte joint').closest('[title]')?.getAttribute('title'),
+    ).toBe('Compte joint');
     expect(screen.getByText('2 suggestions')).toBeTruthy();
   });
 
@@ -225,6 +234,9 @@ describe('LabelSuggestionField on a new transaction', () => {
     expect(list.getAttribute('aria-busy')).toBe('true');
     expect(list.querySelectorAll('li')).toHaveLength(3);
     expect(list.querySelector('[data-skeleton]')).not.toBeNull();
+    const first = list.querySelector('li')!;
+    expect(first.querySelectorAll('strong [data-skeleton]')).toHaveLength(1);
+    expect(first.querySelectorAll('span[class*="meta"] > span')).toHaveLength(2);
     expect(text(list)).toBe('');
     expect(screen.queryByRole('option', { name: /Loyer/ })).toBeNull();
   });
@@ -258,6 +270,8 @@ describe('LabelSuggestionField on a new transaction', () => {
     await suggestions();
 
     expect(text(options()[0])).not.toContain('850');
+    expect(options()[0]?.getAttribute('aria-label')).toContain('Montant masqué');
+    expect(options()[0]?.getAttribute('aria-label')).not.toContain('850');
     fireEvent.click(options()[0]!);
     expect(text(screen.getByText(/Montant variable/))).toBe(
       'Montant variable : de •••••• à ••••••',
@@ -314,6 +328,7 @@ describe('LabelSuggestionField on a new transfer', () => {
     fireEvent.change(label(), { target: { value: 'épa' } });
     const option = await screen.findByRole('option', { name: /Épargne mensuelle/ });
     expect(within(option).getByText('Compte courant > Livret A')).toBeTruthy();
+    expect(option.getAttribute('aria-label')).toContain('Compte courant > Livret A, ');
     expect(api.suggest.mock.calls[0]?.[0].query.kind).toBe('TRANSFER');
 
     fireEvent.click(option);

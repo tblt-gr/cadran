@@ -34,6 +34,12 @@ test('a previous label prefills the next entry by keyboard on a phone', async ({
   const box = (await list.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(360);
+  const metrics = await option.evaluate((element) => ({
+    height: element.getBoundingClientRect().height,
+    overflow: element.scrollWidth - element.clientWidth,
+  }));
+  expect(metrics.height).toBeLessThanOrEqual(48);
+  expect(metrics.overflow).toBe(0);
   await auditAccessibility(page);
 
   await field.press('ArrowDown');
