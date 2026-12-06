@@ -27,6 +27,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Changed
 
+- The money flow no longer uses gradients: each bar is the colour of its category as in the category donut, and each path is a softened flat version of that colour, raised on hover or focus.
 - The money flow shows one income source per lowest level income category, draws every bar in the solid colour of its category and every link fading from transparent to that colour, names nodes without their amount, and shows the amount or share in a tooltip on hover or focus.
 - In the dark theme the soft light in the corner of the page follows the chosen main color, and the theme previews in the interface settings show it; platinum keeps the warm white light.
 - The previous entry suggestions show the category icon in its colour before the label instead of the category name on the second line.

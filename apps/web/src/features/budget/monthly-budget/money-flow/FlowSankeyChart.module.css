@@ -63,6 +63,13 @@
 
 .band {
   fill: none;
+  stroke-opacity: var(--flow-path-opacity);
+}
+
+.flow:hover .band,
+.flow:focus-visible .band,
+.active .band {
+  stroke-opacity: var(--flow-path-opacity-active);
 }
 
 .halo {
@@ -72,5 +79,5 @@
 
 .flow:focus-visible .halo {
   stroke: var(--text-primary);
-  stroke-opacity: var(--flow-link-opacity);
+  stroke-opacity: var(--flow-path-opacity-active);
 }

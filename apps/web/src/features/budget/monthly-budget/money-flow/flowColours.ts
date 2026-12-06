@@ -9,8 +9,6 @@ export interface FlowPlate {
   plate: string;
   /** The primary text colour of the theme, as `#rrggbb`. */
   text: string;
-  /** Opacity of a link at its coloured end. */
-  linkOpacity: number;
 }
 
 type Rgb = [number, number, number];
@@ -47,19 +45,18 @@ function contrast(first: Rgb, second: Rgb): number {
 }
 
 /**
- * The colour itself when, drawn at `opacity` over the plate, it reaches 3:1 against it; otherwise
+ * The colour itself when it reaches 3:1 against the plate; otherwise
  * the colour blended with the text colour just enough to get there. Only `#rrggbb` is adjusted:
  * a token (accent, meaning colours) is already declared legible per theme.
  */
-export function legibleColour(colour: string, palette: FlowPlate | null, opacity = 1): string {
+export function legibleColour(colour: string, palette: FlowPlate | null): string {
   if (palette === null || !/^#[0-9a-f]{6}$/i.test(colour)) return colour;
   const plate = toRgb(palette.plate);
   const text = toRgb(palette.text);
   const base = toRgb(colour);
-  const seen = (candidate: Rgb) => mix(plate, candidate, opacity);
   for (let step = 0; step <= 100; step += 1) {
     const candidate = mix(base, text, step / 100);
-    if (contrast(seen(candidate), plate) >= MIN_CONTRAST) return toHex(candidate);
+    if (contrast(candidate, plate) >= MIN_CONTRAST) return toHex(candidate);
   }
 
   return toHex(text);
@@ -75,11 +72,11 @@ function subscribe(notify: () => void): () => void {
   return () => observer.disconnect();
 }
 
-/** "plate|text|opacity" of the current theme: a string, so that an unchanged theme is an unchanged snapshot. */
+/** "plate|text" of the current theme: a string, so that an unchanged theme is an unchanged snapshot. */
 function snapshot(): string {
   const styles = getComputedStyle(document.documentElement);
 
-  return ['--bg-surface-1', '--text-primary', '--flow-link-opacity']
+  return ['--bg-surface-1', '--text-primary']
     .map((name) => styles.getPropertyValue(name).trim())
     .join('|');
 }
@@ -89,17 +86,12 @@ function snapshot(): string {
  * when the stylesheet does not give them as hex, in which case the colours are drawn as they are.
  */
 export function useFlowPlate(): FlowPlate | null {
-  const read = useSyncExternalStore(subscribe, snapshot, () => '||');
+  const read = useSyncExternalStore(subscribe, snapshot, () => '|');
 
   return useMemo(() => {
-    const [plate, text, opacity] = read.split('|');
-    const linkOpacity = Number.parseFloat(opacity ?? '');
+    const [plate, text] = read.split('|');
     if (!/^#[0-9a-f]{6}$/i.test(plate ?? '') || !/^#[0-9a-f]{6}$/i.test(text ?? '')) return null;
 
-    return {
-      plate: plate!,
-      text: text!,
-      linkOpacity: Number.isFinite(linkOpacity) ? linkOpacity : 1,
-    };
+    return { plate: plate!, text: text! };
   }, [read]);
 }

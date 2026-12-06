@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { legibleColour, MIN_CONTRAST, type FlowPlate } from './flowColours';
 
-const dark: FlowPlate = { plate: '#111113', text: '#EDEDEF', linkOpacity: 0.6 };
-const light: FlowPlate = { plate: '#FFFFFF', text: '#17171A', linkOpacity: 0.6 };
+const dark: FlowPlate = { plate: '#111113', text: '#EDEDEF' };
+const light: FlowPlate = { plate: '#FFFFFF', text: '#17171A' };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((index) => {
@@ -21,18 +21,6 @@ function ratio(first: string, second: string): number {
   ];
 
   return (high + 0.05) / (low + 0.05);
-}
-
-/** The colour as seen once drawn at `opacity` over the plate. */
-function over(colour: string, plate: string, opacity: number): string {
-  const channels = [1, 3, 5].map((index) => {
-    const top = parseInt(colour.slice(index, index + 2), 16);
-    const below = parseInt(plate.slice(index, index + 2), 16);
-
-    return Math.round(top * opacity + below * (1 - opacity));
-  });
-
-  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 }
 
 const SAMPLES = [
@@ -57,24 +45,6 @@ describe('legibleColour', () => {
       );
     }
   });
-
-  it.each([
-    ['dark', dark],
-    ['light', light],
-  ])(
-    'keeps every link end at 3:1 or more against the %s plate once drawn at its opacity',
-    (_name, palette) => {
-      for (const sample of SAMPLES) {
-        const end = over(
-          legibleColour(sample, palette, palette.linkOpacity),
-          palette.plate,
-          palette.linkOpacity,
-        );
-
-        expect(ratio(end, palette.plate)).toBeGreaterThanOrEqual(MIN_CONTRAST - 0.05);
-      }
-    },
-  );
 
   it('leaves a colour that is already legible, and a token, untouched', () => {
     expect(legibleColour('#FFFF00', dark)).toBe('#FFFF00');

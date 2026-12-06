@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -55,7 +54,6 @@ export function FlowSankeyChart({
 }: FlowSankeyChartProps) {
   const container = useRef<HTMLDivElement>(null);
   const palette = useFlowPlate();
-  const gradients = useId().replace(/:/g, '');
   const [shown, setShown] = useState<{ anchor: TipAnchor; tip: FlowTip } | null>(null);
   const refocus = useRef<string | null>(null);
   const margin = {
@@ -114,14 +112,15 @@ export function FlowSankeyChart({
     const link = links[index];
     const path = `M${sourceX},${sourceY}C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`;
 
+    const touches = (position: number | undefined) =>
+      shown !== null && position !== undefined && nodes[position]?.tip.name === shown.tip.name;
+
     return (
       <FlowLink
-        colour={legibleColour(link?.color ?? '', palette, palette?.linkOpacity)}
-        gradientId={`${gradients}-link-${index}`}
+        active={link !== undefined && (touches(link.source) || touches(link.target))}
+        colour={legibleColour(link?.color ?? '', palette)}
         link={link}
         path={path}
-        sourceX={sourceX}
-        targetX={targetX}
         tip={tip}
         width={linkWidth}
       />

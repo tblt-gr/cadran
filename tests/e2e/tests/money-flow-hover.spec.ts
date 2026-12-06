@@ -19,7 +19,7 @@ async function stableBands(card: Locator): Promise<number> {
   let still = 0;
   for (let attempt = 0; attempt < 40; attempt += 1) {
     await card.page().waitForTimeout(250);
-    const current = await card.locator('svg g[role="img"] path[stroke^="url(#"]').count();
+    const current = await card.locator('svg g[role="img"] path[class*="band"]').count();
     still = current === previous ? still + 1 : 0;
     if (still >= 3) return current;
     previous = current;
@@ -36,7 +36,7 @@ for (const [name, route, title] of cards) {
     await settled(page);
     const card = page.getByRole('region', { name: title, exact: true });
     await card.scrollIntoViewIfNeeded();
-    const link = card.locator('svg g[role="img"] path[stroke^="url(#"]').first();
+    const link = card.locator('svg g[role="img"] path[class*="band"]').first();
     const node = card.locator('[data-flow-node]').first();
     const label = card.locator('svg a').first();
     await expect(link).toBeVisible();

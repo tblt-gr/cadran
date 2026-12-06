@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import '@/i18n';
 import { AMOUNT_MASK, setAmountsHidden } from '@/lib/amountPrivacy';
+import { fillSlots } from '@/lib/default-colours';
 import { sankeyGeometry } from './flowDrawing';
 import { buildFlowModel } from './flowModel';
 import { describeLink, drawNodes, tipLink, type FlowContext } from './flowPresentation';
@@ -173,26 +174,35 @@ describe('FlowSankeyChart', () => {
     expect(container.querySelector('circle')).toBeNull();
   });
 
-  it('paints each bar solid, without border, and each link as a gradient from transparent', async () => {
+  it('paints each bar solid and each link flat in the colour of its category, without gradient', async () => {
     const { container } = render(<Harness />);
     await screen.findByRole('button', { name: /^Logement/ });
 
     const home = container.querySelector('[data-flow-node="e:home"] rect:not([class*="hit"])')!;
     expect(home.getAttribute('fill')).toMatch(/^#/);
     expect(home.getAttribute('stroke')).toBeNull();
-    const gradients = [...container.querySelectorAll('linearGradient')];
-    expect(gradients).toHaveLength(4);
-    expect(new Set(gradients.map((gradient) => gradient.id)).size).toBe(4);
-    for (const gradient of gradients) {
-      const [from, to] = [...gradient.querySelectorAll('stop')];
-      expect(from?.getAttribute('style')).toContain('stop-opacity: 0');
-      expect(to?.getAttribute('style')).toContain('var(--flow-link-opacity)');
-    }
-    for (const band of container.querySelectorAll('path[stroke^="url(#"]')) {
-      expect(gradients.map((gradient) => `url(#${gradient.id})`)).toContain(
-        band.getAttribute('stroke'),
-      );
-    }
+    expect(container.querySelector('linearGradient, defs, stop')).toBeNull();
+    expect(container.innerHTML).not.toContain('url(#');
+    const bands = [...container.querySelectorAll('path[class*="band"]')];
+    expect(bands).toHaveLength(4);
+    for (const band of bands) expect(band.getAttribute('stroke')).toMatch(/^(#|var\()/);
+    expect(
+      container
+        .querySelector('[aria-label^="Revenus vers Logement"] path[class*="band"]')
+        ?.getAttribute('stroke'),
+    ).toBe(home.getAttribute('fill'));
+  });
+
+  it('gives a category without colour the shared default of the donut', () => {
+    const model = buildFlowModel(flow, new Set());
+    const fills = Object.fromEntries(
+      drawNodes(model, context()).map((entry) => [entry.id, entry.color]),
+    );
+
+    expect(fills['e:home']).toBe('#AA5500');
+    expect(fills['i:salary']).toBe(fillSlots([null])[0]);
+    expect(fills.savings).toBe('var(--positive)');
+    expect(fills.total).toBe('var(--text-muted)');
   });
 
   it('shows the name, the figure and the share of the parent on hover and on focus, then hides them', async () => {
