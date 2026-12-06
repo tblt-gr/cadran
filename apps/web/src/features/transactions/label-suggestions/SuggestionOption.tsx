@@ -1,10 +1,8 @@
 import type { Account } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
-import { ColorDot } from '@/components/ui/color-dot/ColorDot';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
-import { ACCENT_COLOUR } from '@/lib/default-colours';
-import { canonicalCategoryColor } from '@/features/categories/category-color';
+import { CategoryMark } from '@/features/categories/category-mark/CategoryMark';
 import { AMOUNT_MASK } from '@/lib/amountPrivacy';
 import { formatAmount, formatCalendarAbbreviatedDay } from '@/lib/decimal';
 import type { LabelSuggestion } from './labelSuggestion';
@@ -51,7 +49,6 @@ export function SuggestionOption({
       );
     } else {
       const account = accountLabel(suggestion.accountId);
-      if (suggestion.categoryLabel !== null) details.push(suggestion.categoryLabel);
       if (account !== null) details.push(account);
     }
   }
@@ -66,6 +63,9 @@ export function SuggestionOption({
       : [
           suggestion.label,
           formattedAmount.includes(AMOUNT_MASK) ? t('privacy.hidden') : formattedAmount,
+          ...(suggestion.kind === 'TRANSACTION' && suggestion.categoryLabel !== null
+            ? [suggestion.categoryLabel]
+            : []),
           ...details,
           `${date}${repeated ? `, ${t('transactions.suggestions.occurrences', { count: suggestion.occurrences })}` : ''}`,
         ].join(', ');
@@ -82,19 +82,32 @@ export function SuggestionOption({
       role={suggestion === null ? undefined : 'option'}
     >
       <span className={styles.main}>
-        <strong className={styles.label} title={suggestion?.label}>
+        <span className={styles.title}>
           {suggestion === null ? (
-            <SkeletonBlock className={styles.block} />
-          ) : match === null ? (
-            suggestion.label
-          ) : (
-            <>
-              {suggestion.label.slice(0, match.start)}
-              <mark className={styles.match}>{suggestion.label.slice(match.start, match.end)}</mark>
-              {suggestion.label.slice(match.end)}
-            </>
-          )}
-        </strong>
+            <span className={styles.mark}>
+              <SkeletonBlock className={styles.markBlock} />
+            </span>
+          ) : suggestion.kind === 'TRANSACTION' && suggestion.categoryLabel !== null ? (
+            <span className={styles.mark} title={suggestion.categoryLabel}>
+              <CategoryMark color={suggestion.categoryColor} icon={suggestion.categoryIcon} />
+            </span>
+          ) : null}
+          <strong className={styles.label} title={suggestion?.label}>
+            {suggestion === null ? (
+              <SkeletonBlock className={styles.block} />
+            ) : match === null ? (
+              suggestion.label
+            ) : (
+              <>
+                {suggestion.label.slice(0, match.start)}
+                <mark className={styles.match}>
+                  {suggestion.label.slice(match.start, match.end)}
+                </mark>
+                {suggestion.label.slice(match.end)}
+              </>
+            )}
+          </strong>
+        </span>
         <MoneyValue
           className={styles.amount}
           skeletonClassName={styles.block}
@@ -119,14 +132,6 @@ export function SuggestionOption({
               </span>
             ) : (
               <>
-                {suggestion.categoryLabel === null ? null : (
-                  <span className={styles.detail} title={suggestion.categoryLabel}>
-                    <ColorDot
-                      color={canonicalCategoryColor(suggestion.categoryColor) ?? ACCENT_COLOUR}
-                    />
-                    <span className={styles.ellipsis}>{suggestion.categoryLabel}</span>
-                  </span>
-                )}
                 {accountLabel(suggestion.accountId) === null ? null : (
                   <span className={styles.detail} title={accountLabel(suggestion.accountId) ?? ''}>
                     <span className={styles.ellipsis}>{accountLabel(suggestion.accountId)}</span>

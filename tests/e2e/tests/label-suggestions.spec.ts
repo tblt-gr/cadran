@@ -20,6 +20,8 @@ test('a previous label prefills the next entry by keyboard on a phone', async ({
   await selectAccount(editor.getByLabel('Compte', { exact: true }), 'Compte courant');
   await editor.getByLabel('Montant', { exact: true }).fill('85.40');
   await editor.getByLabel('Libellé', { exact: true }).fill(label);
+  await editor.getByRole('combobox', { name: 'Catégorie' }).fill('Courses');
+  await editor.getByRole('option', { name: 'Courses', exact: true }).click();
   await editor.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(editor).toBeHidden();
   await settled(page);
@@ -40,6 +42,11 @@ test('a previous label prefills the next entry by keyboard on a phone', async ({
   }));
   expect(metrics.height).toBeLessThanOrEqual(48);
   expect(metrics.overflow).toBe(0);
+  // The category is a decorative icon before the label, named by its title, no longer on line 2.
+  const mark = option.locator('strong').locator('xpath=preceding-sibling::*[1]');
+  await expect(mark).toHaveAttribute('title', 'Courses');
+  await expect(mark.locator('[data-icon]')).toHaveCount(1);
+  await expect(option.locator('span[class*="meta"]')).not.toContainText('Courses');
   await auditAccessibility(page);
 
   await field.press('ArrowDown');

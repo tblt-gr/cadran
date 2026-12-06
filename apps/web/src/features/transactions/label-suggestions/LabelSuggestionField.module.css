@@ -64,6 +64,25 @@
   gap: var(--spacing-3);
 }
 
+.title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--spacing-1-5);
+}
+
+.mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.markBlock {
+  display: inline-block;
+  width: var(--category-glyph-size);
+  height: var(--category-glyph-size);
+}
+
 .label {
   min-width: 0;
   overflow: hidden;
