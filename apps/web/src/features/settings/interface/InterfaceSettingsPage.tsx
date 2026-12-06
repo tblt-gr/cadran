@@ -107,7 +107,7 @@ export function InterfaceSettingsPage() {
             <DashboardPinsCard
               onChange={(dashboardPins) => change({ dashboardPins })}
               pending={save.isPending}
-              preferences={data}
+              preferences={shown ?? data}
             />
             <EmergencyFundSetting
               onChange={(showEmergencyFund) => change({ showEmergencyFund })}

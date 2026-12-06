@@ -380,7 +380,7 @@ describe('MetricExplanationModal', () => {
 });
 
 describe('TotalsCard pins', () => {
-  it('ends each of the twelve flow rows with a pin toggle, none on the axes and categories', async () => {
+  it('shows no pin button on the flow rows, even for the owner', async () => {
     api.getSession.mockResolvedValue(ok({ workspace: { role: 'OWNER' } }));
     api.readInterfacePreferences.mockResolvedValue(
       ok({
@@ -391,11 +391,8 @@ describe('TotalsCard pins', () => {
     );
     renderCard();
 
-    expect(await screen.findAllByRole('button', { name: /la Synthèse/ })).toHaveLength(12);
-    const income = within(rowOf('Revenus')).getByRole('button', {
-      name: 'Retirer de la Synthèse : Revenus',
-    });
-    expect(income.getAttribute('aria-pressed')).toBe('true');
-    expect(within(rowOf('Courses')).queryByRole('button', { name: /Synthèse/ })).toBeNull();
+    expect(await screen.findByText('Revenus')).toBeTruthy();
+    expect(screen.queryAllByRole('button', { name: /la Synthèse/ })).toHaveLength(0);
+    expect(within(rowOf('Revenus')).queryByRole('button', { name: /Synthèse/ })).toBeNull();
   });
 });

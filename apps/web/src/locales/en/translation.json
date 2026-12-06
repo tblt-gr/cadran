@@ -3662,6 +3662,9 @@
       "moveUp": "Move the card up: {{label}}",
       "moveDown": "Move the card down: {{label}}",
       "removeCard": "Remove the card: {{label}}",
+      "drag": "Drag the card: {{label}}",
+      "dragHelp": "Drag the handle, or use the arrow keys; Escape cancels the move.",
+      "moved": "{{label}}: position {{position}} of {{count}}.",
       "settings": {
         "title": "Summary cards",
         "help": "The cards shown at the top of the summary, in this order: a flow indicator of the month or a goal, up to {{max}}.",

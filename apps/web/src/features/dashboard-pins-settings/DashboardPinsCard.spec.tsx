@@ -85,6 +85,52 @@ describe('DashboardPinsCard', () => {
     ).toBe(true);
   });
 
+  it('reorders a card by dragging its handle and announces the new position', async () => {
+    const onChange = renderCard([
+      indicatorPin('cashIncome'),
+      indicatorPin('budgetExpenses'),
+      indicatorPin('cashSavingsRate'),
+    ]);
+    const handle = await screen.findByRole('button', { name: 'Déplacer la carte : Revenus' });
+    const rows = screen.getAllByRole('listitem');
+    // jsdom has no layout: each row is a 40px band stacked from the top.
+    rows.forEach((row, index) => {
+      row.getBoundingClientRect = () =>
+        ({ top: index * 40, bottom: index * 40 + 40, height: 40 }) as DOMRect;
+    });
+    handle.setPointerCapture = vi.fn();
+    handle.hasPointerCapture = () => true;
+    handle.releasePointerCapture = vi.fn();
+
+    fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientY: 20 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientY: 70 });
+    expect(rows[1]?.hasAttribute('data-drop-after')).toBe(true);
+    fireEvent.pointerUp(handle, { pointerId: 1, clientY: 70 });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith([
+      indicatorPin('budgetExpenses'),
+      indicatorPin('cashIncome'),
+      indicatorPin('cashSavingsRate'),
+    ]);
+    expect(screen.getByText('Revenus : position 2 sur 3.')).toBeTruthy();
+  });
+
+  it('moves a card with the arrow keys on its handle and lets Escape cancel a drag', async () => {
+    const onChange = renderCard([indicatorPin('cashIncome'), indicatorPin('budgetExpenses')]);
+    const handle = await screen.findByRole('button', { name: 'Déplacer la carte : Revenus' });
+
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+    expect(onChange).toHaveBeenCalledWith([
+      indicatorPin('budgetExpenses'),
+      indicatorPin('cashIncome'),
+    ]);
+
+    onChange.mockClear();
+    fireEvent.keyDown(handle, { key: 'Escape' });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('removes a card', async () => {
     const onChange = renderCard([indicatorPin('cashIncome'), indicatorPin('budgetExpenses')]);
 

@@ -3662,6 +3662,9 @@
       "moveUp": "Monter la carte : {{label}}",
       "moveDown": "Descendre la carte : {{label}}",
       "removeCard": "Retirer la carte : {{label}}",
+      "drag": "Déplacer la carte : {{label}}",
+      "dragHelp": "Glissez la poignée, ou utilisez les flèches du clavier ; Échap annule le déplacement.",
+      "moved": "{{label}} : position {{position}} sur {{count}}.",
       "settings": {
         "title": "Cartes de la Synthèse",
         "help": "Les cartes affichées en haut de la Synthèse, dans cet ordre : un indicateur de flux du mois ou un objectif, jusqu’à {{max}}.",

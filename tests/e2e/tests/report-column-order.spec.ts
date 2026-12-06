@@ -27,8 +27,8 @@ async function savePreferences(page: Page, value: Preferences) {
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Colonnes du rapport' });
 const ids = (page: Page) =>
   dialog(page)
-    .locator('li[data-column-id]')
-    .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-column-id')));
+    .locator('li[data-reorder-id]')
+    .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-reorder-id')));
 async function open(page: Page) {
   await page.getByRole('button', { name: 'Colonnes', exact: true }).click();
   await settled(page);
@@ -37,7 +37,7 @@ async function dragIncomeToEnd(page: Page) {
   const handle = dialog(page).getByRole('button', { name: 'Déplacer : Revenus', exact: true });
   await handle.scrollIntoViewIfNeeded();
   const start = await handle.boundingBox();
-  const end = await dialog(page).locator('li[data-column-id]').last().boundingBox();
+  const end = await dialog(page).locator('li[data-reorder-id]').last().boundingBox();
   await page.mouse.move(start!.x + start!.width / 2, start!.y + start!.height / 2);
   await page.mouse.down();
   await page.mouse.move(start!.x + start!.width / 2, end!.y + end!.height - 2, { steps: 8 });
@@ -207,7 +207,7 @@ test('touch reordering scrolls a long selected list at 360 px and keeps keyboard
         type: 'touchMove',
         touchPoints: [{ x, y: bottom - 4 }],
       });
-      await expect(dialog(phone).locator('li[data-column-id]').last()).toHaveAttribute(
+      await expect(dialog(phone).locator('li[data-reorder-id]').last()).toHaveAttribute(
         'data-drop-after',
         'true',
       );

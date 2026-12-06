@@ -18,6 +18,38 @@
   border-bottom: var(--border-none);
 }
 
+.handle {
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  color: var(--text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.entry[data-dragging] {
+  background: var(--bg-surface-2);
+  outline: var(--border-line-strong);
+  outline-offset: var(--outline-offset-inset);
+}
+
+.entry[data-dragging] .handle {
+  cursor: grabbing;
+}
+
+.entry[data-drop-before] {
+  border-top: var(--outline-focus);
+}
+
+.entry[data-drop-after] {
+  border-bottom: var(--outline-focus);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry[data-dragging] {
+    transition: background var(--duration-fast);
+  }
+}
+
 .entryLabel {
   flex: 1;
   min-width: 0;

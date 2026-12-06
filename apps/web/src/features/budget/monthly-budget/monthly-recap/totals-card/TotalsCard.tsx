@@ -18,7 +18,6 @@ import { useCategoryIdentities } from '@/features/categories/useCategoryIdentiti
 import { CategoryRow, MetricRow } from './MetricRow';
 import { asRecapMetric, UNAVAILABLE, type RecapMetric } from './recapMetric';
 import { RATE_KPIS, RECAP_KPIS } from './recapKpis';
-import { indicatorPin } from '@/features/pins/dashboardPins';
 import styles from './TotalsCard.module.css';
 
 interface TotalsCardProps {
@@ -73,11 +72,7 @@ export function TotalsCard({
         includesUpcoming={projection.data?.includesUpcoming ?? false}
         upcomingCount={projection.data?.upcomingCount ?? 0}
       />
-      <TotalsSection
-        goalHead={goals.shown}
-        pinned={owner}
-        title={t('budget.monthly.recap.totals.flows')}
-      >
+      <TotalsSection goalHead={goals.shown} title={t('budget.monthly.recap.totals.flows')}>
         {RECAP_KPIS.map((kpi) => {
           const own =
             kpi in totals ? (totals[kpi as keyof MonthlyRecapTotals] as RecapMetric) : null;
@@ -99,7 +94,6 @@ export function TotalsCard({
               onCreateGoal={creatorFor(kpi)}
               goalPeriod={month}
               month={month}
-              pin={owner ? indicatorPin(kpi) : undefined}
               rate={RATE_KPIS.includes(kpi)}
             />
           );

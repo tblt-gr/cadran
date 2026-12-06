@@ -18,9 +18,10 @@ function scrollContainer(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
-/** Pointer capture keeps touch and mouse moves attached to the handle, including outside a row.
+/** Vertical drag of the rows of a list, from a handle button; rows carry `data-reorder-id`.
+ * Pointer capture keeps touch and mouse moves attached to the handle, including outside a row.
  * The list stays put until release; edge scrolling remeasures the insertion point every frame. */
-export function useColumnDrag(
+export function usePointerReorder(
   selected: readonly string[],
   move: (from: number, to: number) => void,
   listRef: RefObject<HTMLOListElement | null>,
@@ -50,7 +51,7 @@ export function useColumnDrag(
   function measure(drag: Drag) {
     const rows = Array.from(listRef.current?.children ?? []);
     drag.target = rows.filter((row) => {
-      if ((row as HTMLElement).dataset.columnId === drag.id) return false;
+      if ((row as HTMLElement).dataset.reorderId === drag.id) return false;
       const bounds = row.getBoundingClientRect();
       return drag.y > bounds.top + bounds.height / 2;
     }).length;

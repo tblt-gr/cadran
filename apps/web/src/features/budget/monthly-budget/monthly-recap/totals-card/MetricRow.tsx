@@ -14,8 +14,6 @@ import { CategoryMark, hasCategoryMark } from '@/features/categories/category-ma
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
 import { GoalMarkedValue, GoalTarget } from '@/features/goals/goal-mark/GoalMark';
-import type { DashboardPin } from '@/features/pins/dashboardPins';
-import { PinToggle } from '@/features/pins/pin-toggle/PinToggle';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import { formatAmount } from '@/lib/decimal';
 import { MetricExplanationModal } from './MetricExplanationModal';
@@ -37,12 +35,9 @@ export function MetricRow({
   onCreateGoal,
   lead,
   href = null,
-  pin,
 }: {
   /** Opens the filtered transactions instead of the calculation explanation. */
   href?: string | null;
-  /** The dashboard card this row can be pinned as; absent for the owner-less view and the rows no card can show. */
-  pin?: DashboardPin;
   /** Glyph drawn before the label, such as a category's icon. */
   lead?: ReactNode;
   /** Opens the goal form on this row's figure; absent when no goal can target it. */
@@ -85,12 +80,9 @@ export function MetricRow({
     ) : (
       <MetricLabelButton label={label} onClick={() => setOpen(true)} />
     );
-  const rowClass =
-    [goalColumn ? styles.withGoals : null, pin ? styles.withPin : null].filter(Boolean).join(' ') ||
-    undefined;
   return (
     <li className={styles.row}>
-      <div className={rowClass}>
+      <div className={goalColumn ? styles.withGoals : undefined}>
         {lead ? (
           <span className={styles.labelCell}>
             {lead}
@@ -113,7 +105,6 @@ export function MetricRow({
             ) : null}
           </span>
         ) : null}
-        {pin ? <PinToggle label={label} pin={pin} /> : null}
       </div>
       {benefit ? (
         <p className={styles.benefit}>
