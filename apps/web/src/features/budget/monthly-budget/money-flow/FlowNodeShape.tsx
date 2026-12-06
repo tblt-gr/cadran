@@ -1,6 +1,7 @@
-import type { KeyboardEvent } from 'react';
+import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { handleClientNavigation } from '@/hooks/use-client-navigation';
 import type { FlowDrawNode } from './flowDrawing';
+import type { TipHandlers } from './FlowTooltip';
 import styles from './FlowSankeyChart.module.css';
 
 interface FlowNodeShapeProps {
@@ -11,13 +12,12 @@ interface FlowNodeShapeProps {
   node: FlowDrawNode;
   onActivate: (event: KeyboardEvent) => void;
   onToggle: () => void;
+  tip: TipHandlers;
   showTransactions: (label: string) => string;
   target: number;
 }
 
 const LABEL_GAP = 6;
-const DOT_RADIUS = 4;
-const DOT_SPACE = 12;
 /** Average width of a label character, to cut a name before it runs into the next column. */
 const CHARACTER_WIDTH = 7;
 const MIN_CHARACTERS = 3;
@@ -29,8 +29,8 @@ function shorten(label: string, room: number): string {
 }
 
 /**
- * One node: a thin box edged with its colour, then a dot and its name. The box is the expand button
- * and the name the link to the transactions; both carry an invisible pointer target.
+ * One node: a solid bar in its colour, then its name only (the figure shows in the tooltip). The bar
+ * is the expand button and the name the link to the transactions; both carry an invisible pointer target.
  */
 export function FlowNodeShape({
   box,
@@ -42,15 +42,14 @@ export function FlowNodeShape({
   onToggle,
   showTransactions,
   target,
+  tip,
 }: FlowNodeShapeProps) {
   const centerX = box.x + box.width / 2;
   const centerY = box.y + box.height / 2;
   const labelX = node.expandable ? centerX + target / 2 + 2 : box.x + box.width + LABEL_GAP;
   const room = (lastColumn ? chartWidth : box.x + columnGap - target / 2) - labelX;
-  const dot = node.color === null ? 0 : DOT_SPACE;
-  // The value leads the title and is kept whole: the name is cut first, and still reads in full as the accessible name.
-  const lead = node.value === null ? '' : `${node.value} `;
-  const text = `${lead}${shorten(node.label, room - dot - lead.length * CHARACTER_WIDTH)}`;
+  // The name is cut to its room, and still reads in full as the accessible name.
+  const text = shorten(node.label, room);
   if (node.junction) {
     return (
       <g aria-hidden="true">
@@ -68,25 +67,22 @@ export function FlowNodeShape({
     <rect
       className={styles.node}
       height={Math.max(box.height, 1)}
-      stroke={node.color ?? 'var(--text-muted)'}
+      fill={node.color}
       width={box.width}
       x={box.x}
       y={box.y}
     />
   );
   const label = (
-    <>
-      {node.color === null ? null : (
-        <circle cx={labelX + DOT_RADIUS} cy={centerY} fill={node.color} r={DOT_RADIUS} />
-      )}
-      <text className={styles.label} dominantBaseline="middle" x={labelX + dot} y={centerY}>
-        {text}
-      </text>
-    </>
+    <text className={styles.label} dominantBaseline="middle" x={labelX} y={centerY}>
+      {text}
+    </text>
   );
 
+  const show = (event: MouseEvent | FocusEvent) => tip.show(node.tip, event);
+
   return (
-    <g>
+    <g onBlur={tip.hide} onFocus={show} onMouseLeave={tip.hide} onMouseMove={show}>
       {node.expandable ? (
         <g
           aria-expanded={node.open}
@@ -126,7 +122,7 @@ export function FlowNodeShape({
           <rect
             className={styles.hit}
             height={target}
-            width={Math.max(target, dot + text.length * CHARACTER_WIDTH)}
+            width={Math.max(target, text.length * CHARACTER_WIDTH)}
             x={labelX}
             y={centerY - target / 2}
           />

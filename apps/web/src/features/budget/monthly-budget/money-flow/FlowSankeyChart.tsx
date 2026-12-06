@@ -1,7 +1,19 @@
-import { useEffect, useRef, type ComponentProps, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react';
 import { Sankey } from 'recharts';
+import { legibleColour, useFlowPlate } from './flowColours';
+import { FlowLink } from './FlowLink';
 import { FlowNodeShape } from './FlowNodeShape';
-import type { FlowDrawLink, FlowDrawNode } from './flowDrawing';
+import { FlowTooltip, type TipAnchor, type TipHandlers } from './FlowTooltip';
+import type { FlowDrawLink, FlowDrawNode, FlowTip } from './flowDrawing';
 import styles from './FlowSankeyChart.module.css';
 
 interface FlowSankeyChartProps {
@@ -42,6 +54,9 @@ export function FlowSankeyChart({
   width,
 }: FlowSankeyChartProps) {
   const container = useRef<HTMLDivElement>(null);
+  const palette = useFlowPlate();
+  const gradients = useId().replace(/:/g, '');
+  const [shown, setShown] = useState<{ anchor: TipAnchor; tip: FlowTip } | null>(null);
   const refocus = useRef<string | null>(null);
   const margin = {
     top: target / 2,
@@ -72,6 +87,27 @@ export function FlowSankeyChart({
     toggle(id);
   };
 
+  const tip: TipHandlers = {
+    hide: () => setShown(null),
+    show: (content: FlowTip, event: MouseEvent | FocusEvent) => {
+      const box = container.current?.getBoundingClientRect();
+      if (box === undefined) return;
+      if ('clientX' in event) {
+        setShown({
+          anchor: { x: event.clientX - box.left, y: event.clientY - box.top },
+          tip: content,
+        });
+
+        return;
+      }
+      const focused = (event.target as Element).getBoundingClientRect();
+      setShown({
+        anchor: { x: focused.left + focused.width / 2 - box.left, y: focused.top - box.top },
+        tip: content,
+      });
+    },
+  };
+
   const renderLink = (props: LinkProps) => {
     const { sourceX, targetX, sourceY, targetY, sourceControlX, targetControlX } = props;
     const { index, linkWidth } = props;
@@ -79,14 +115,16 @@ export function FlowSankeyChart({
     const path = `M${sourceX},${sourceY}C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`;
 
     return (
-      <g aria-label={link?.description} className={styles.flow} role="img" tabIndex={0}>
-        <path
-          className={styles.band}
-          d={path}
-          stroke={link?.color ?? 'var(--flow-link-neutral)'}
-          strokeWidth={linkWidth}
-        />
-      </g>
+      <FlowLink
+        colour={legibleColour(link?.color ?? '', palette, palette?.linkOpacity)}
+        gradientId={`${gradients}-link-${index}`}
+        link={link}
+        path={path}
+        sourceX={sourceX}
+        targetX={targetX}
+        tip={tip}
+        width={linkWidth}
+      />
     );
   };
 
@@ -111,11 +149,12 @@ export function FlowSankeyChart({
               chartWidth={width}
               columnGap={columnGap}
               lastColumn={x + boxWidth >= width - margin.right - 1}
-              node={node}
+              node={{ ...node, color: legibleColour(node.color, palette) }}
               onActivate={(event) => activate(event, node.id)}
               onToggle={() => toggle(node.id)}
               showTransactions={showTransactions}
               target={target}
+              tip={tip}
             />
           );
         }}
@@ -124,6 +163,9 @@ export function FlowSankeyChart({
         role="group"
         width={width}
       />
+      {shown === null ? null : (
+        <FlowTooltip anchor={shown.anchor} boundary={width} tip={shown.tip} />
+      )}
     </div>
   );
 }

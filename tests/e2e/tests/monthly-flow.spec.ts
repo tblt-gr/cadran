@@ -1,5 +1,5 @@
 import type { MonthlyFlow } from '@cadran/api-client';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { withViewport } from './support/context';
@@ -119,12 +119,13 @@ test('a node expands and collapses by keyboard and keeps focus', async ({ page }
   await expect(chart.getByText('Revenus')).toHaveCount(0);
   expect(await left('Salaire et p')).toBeLessThan(await left('Épargne'));
   expect(await left('Épargne')).toBeLessThan(await left('Loyer'));
-  // The savings split by account sit after the savings, the amount leading each name.
+  // The savings split by account sit after the savings, labelled by name only.
   expect(await left('Épargne')).toBeLessThan(await left('Livret A'));
-  await expect(chart.getByText(/900,00\s€\sLivret A/)).toBeVisible();
+  await expect(chart.getByText('Livret A', { exact: true })).toBeVisible();
 
+  // The figure shows in the tooltip of the focused node.
   await home.focus();
-  await expect(card.getByRole('tooltip', { includeHidden: true })).toHaveCount(0);
+  await expect(card.locator('[role="tooltip"]')).toContainText(/Logement et charges/);
   await page.keyboard.press('Enter');
   await expect(home).toHaveAttribute('aria-expanded', 'false');
   await expect(home).toBeFocused();
@@ -141,18 +142,22 @@ test('the unit of the node titles switches to percent and survives a reload', as
   await serveDeepFlow(page);
   const card = await openFlow(page);
   const chart = card.getByRole('group', { name: CHART });
-  await expect(chart.getByText(/1\s?500,00\s€\sLogement/)).toBeVisible();
+  const tooltip = (scope: Locator) => scope.locator('[role="tooltip"]');
+  const homeNode = (scope: Locator) =>
+    scope.getByRole('group', { name: CHART }).getByRole('button', { name: /^Logement/ });
+  await homeNode(card).focus();
+  await expect(tooltip(card)).toContainText(/1\s?500,00\s€/);
 
   await card.getByRole('button', { name: 'Parts des revenus en pourcentage' }).click();
   await expect(page).toHaveURL(/flowUnit=percent/);
-  await expect(chart.getByText(/37,50\s%\sLogement/)).toBeVisible();
+  await homeNode(card).focus();
+  await expect(tooltip(card)).toContainText(/37,50\s%/);
 
   await page.reload();
   const reloaded = page.getByRole('region', { name: 'Flux du mois', exact: true });
   await reloaded.scrollIntoViewIfNeeded();
-  await expect(
-    reloaded.getByRole('group', { name: CHART }).getByText(/37,50\s%\sLogement/),
-  ).toBeVisible();
+  await homeNode(reloaded).focus();
+  await expect(tooltip(reloaded)).toContainText(/37,50\s%/);
   await auditAccessibility(page);
 });
 

@@ -8,8 +8,7 @@
 }
 
 .node {
-  fill: var(--bg-surface-2);
-  stroke-width: var(--border-width-thin);
+  stroke: none;
 }
 
 /* Painted, so it takes the pointer, and invisible. */
@@ -29,6 +28,7 @@
 
 .button:focus-visible .node,
 .focusable:focus-visible .node {
+  /* A mark of the focus only: a node has no border at rest. */
   stroke: var(--text-primary);
   stroke-width: var(--border-width-focus);
 }
@@ -40,7 +40,7 @@
 }
 
 /* An SVG link paints its own underline with its own fill, which is black unless set: the global
-   link rule would draw it on hover. Only the focused label is underlined, in the text colour. */
+   link rule would draw it on hover. Only the hovered or focused label is underlined, in the text colour. */
 .link,
 .link:hover,
 .link:focus-visible {
@@ -56,15 +56,21 @@
   outline-color: var(--text-primary);
 }
 
+.link:hover .label,
 .link:focus-visible .label {
   text-decoration: underline;
 }
 
 .band {
   fill: none;
-  stroke-opacity: var(--flow-link-opacity);
 }
 
-.flow:focus-visible .band {
-  stroke-opacity: var(--flow-link-opacity-active);
+.halo {
+  fill: none;
+  stroke: none;
+}
+
+.flow:focus-visible .halo {
+  stroke: var(--text-primary);
+  stroke-opacity: var(--flow-link-opacity);
 }

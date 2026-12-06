@@ -8,10 +8,11 @@ import '@/i18n';
 import { AMOUNT_MASK, setAmountsHidden } from '@/lib/amountPrivacy';
 import { sankeyGeometry } from './flowDrawing';
 import { buildFlowModel } from './flowModel';
-import { describeLink, drawNodes, type FlowContext } from './flowPresentation';
+import { describeLink, drawNodes, tipLink, type FlowContext } from './flowPresentation';
 import { FlowSankeyChart } from './FlowSankeyChart';
 
 const ID_HOME = '11111111-1111-4111-8111-111111111111';
+const ID_SALARY = '22222222-2222-4222-8222-222222222222';
 const metric = (value: string) => ({ value, assetCode: 'EUR', reason: null });
 const node = (
   id: string,
@@ -25,7 +26,7 @@ const node = (
 const flow = {
   total: { income: metric('1000.00'), expenses: metric('400.00'), balance: metric('600.00') },
   nodes: [
-    node('i:salary', 0, 'INCOME', 'Salaire'),
+    node('i:salary', 0, 'INCOME', 'Salaire', ID_SALARY),
     node('total', 1, 'TOTAL', 'Revenus'),
     node('e:home', 2, 'EXPENSE', 'Logement', ID_HOME, '#aa5500'),
     node('e:rent', 3, 'EXPENSE', 'Loyer'),
@@ -56,6 +57,7 @@ function geometry(toggled: ReadonlySet<string>) {
     drawNodes(model, context()),
     '1000.00',
     describeLink(flow, context()),
+    tipLink(flow, model, context()),
   );
 }
 
@@ -104,28 +106,43 @@ describe('sankey input', () => {
     expect(drawing.nodes[index('e:home')]!.href).toContain('includeDescendants');
   });
 
-  it('colours each link with its target category and leaves the others neutral', () => {
+  it('fills each node with one solid colour: its category, a meaning token or the neutral token', () => {
+    const drawing = geometry(new Set());
+    const fill = (id: string) => drawing.nodes.find((entry) => entry.id === id)!.color;
+
+    expect(fill('e:home')).toBe('#AA5500');
+    expect(fill('i:salary')).toBe('var(--accent)');
+    expect(fill('savings')).toBe('var(--positive)');
+    expect(fill('total')).toBe('var(--text-muted)');
+  });
+
+  it('takes the colour of the source for an income source and of the target for the others', () => {
     const drawing = geometry(new Set());
     const index = (id: string) => drawing.nodes.findIndex((entry) => entry.id === id);
     const into = (id: string) => drawing.links.find((link) => link.target === index(id))!;
 
     expect(into('e:home').color).toBe('#AA5500');
-    expect(into('savings').color).toBeNull();
-    expect(into('total').color).toBeNull();
+    expect(into('e:rent').color).toBe('var(--text-muted)');
+    expect(into('savings').color).toBe('var(--positive)');
+    expect(into('total').color).toBe('var(--accent)');
   });
 
-  it('writes the amount, or the share of the income, before each name', () => {
-    const named = (unit: FlowContext['unit']) => {
+  it('keeps the amount, or the share of the income, and the share of the parent for the tooltip', () => {
+    const tips = (unit: FlowContext['unit']) => {
       const model = buildFlowModel(flow, new Set());
 
-      return drawNodes(model, context(unit)).map((entry) => [entry.id, entry.value]);
+      return Object.fromEntries(
+        drawNodes(model, context(unit)).map((entry) => [entry.id, entry.tip]),
+      );
     };
 
-    expect(Object.fromEntries(named('AMOUNT'))['e:home']).toMatch(/^400,00\s€$/);
-    expect(Object.fromEntries(named('PERCENT'))['e:home']).toMatch(/^40,00\s%$/);
+    expect(tips('AMOUNT')['e:home']?.value).toMatch(/^400,00\s€$/);
+    expect(tips('AMOUNT')['e:home']?.parentShare).toMatch(/^40,00\s% de Revenus$/);
+    expect(tips('PERCENT')['e:home']?.value).toMatch(/^40,00\s%$/);
+    expect(tips('PERCENT')['e:rent']?.parentShare).toMatch(/^100,00\s% de Logement$/);
     act(() => setAmountsHidden(true));
-    expect(Object.fromEntries(named('AMOUNT'))['e:home']).toBe(AMOUNT_MASK);
-    expect(Object.fromEntries(named('PERCENT'))['e:home']).toMatch(/^40,00\s%$/);
+    expect(tips('AMOUNT')['e:home']?.value).toBe(AMOUNT_MASK);
+    expect(tips('PERCENT')['e:home']?.value).toMatch(/^40,00\s%$/);
   });
 });
 
@@ -146,21 +163,60 @@ describe('junction flag', () => {
 });
 
 describe('FlowSankeyChart', () => {
-  it('shows no tooltip and keeps every element unchanged under the pointer or the focus', async () => {
+  it('names nodes without their amount and draws no circle', async () => {
+    const { container } = render(<Harness />);
+    await screen.findByRole('button', { name: /^Logement/ });
+
+    const texts = [...container.querySelectorAll('text')].map((text) => text.textContent);
+    expect(texts).toContain('Logement');
+    expect(texts.join('')).not.toMatch(/€/);
+    expect(container.querySelector('circle')).toBeNull();
+  });
+
+  it('paints each bar solid, without border, and each link as a gradient from transparent', async () => {
+    const { container } = render(<Harness />);
+    await screen.findByRole('button', { name: /^Logement/ });
+
+    const home = container.querySelector('[data-flow-node="e:home"] rect:not([class*="hit"])')!;
+    expect(home.getAttribute('fill')).toMatch(/^#/);
+    expect(home.getAttribute('stroke')).toBeNull();
+    const gradients = [...container.querySelectorAll('linearGradient')];
+    expect(gradients).toHaveLength(4);
+    expect(new Set(gradients.map((gradient) => gradient.id)).size).toBe(4);
+    for (const gradient of gradients) {
+      const [from, to] = [...gradient.querySelectorAll('stop')];
+      expect(from?.getAttribute('style')).toContain('stop-opacity: 0');
+      expect(to?.getAttribute('style')).toContain('var(--flow-link-opacity)');
+    }
+    for (const band of container.querySelectorAll('path[stroke^="url(#"]')) {
+      expect(gradients.map((gradient) => `url(#${gradient.id})`)).toContain(
+        band.getAttribute('stroke'),
+      );
+    }
+  });
+
+  it('shows the name, the figure and the share of the parent on hover and on focus, then hides them', async () => {
     const { container } = render(<Harness />);
     const button = await screen.findByRole('button', { name: /^Logement/ });
     const link = screen.getByRole('img', { name: /^Revenus vers Épargne/ });
-    const before = container.innerHTML;
+    expect(container.querySelector('[role="tooltip"]')).toBeNull();
 
-    for (const target of [button, link]) {
-      fireEvent.mouseEnter(target);
-      fireEvent.mouseOver(target);
-      fireEvent.focus(target);
-      expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
-      expect(container.innerHTML).toBe(before);
-      fireEvent.mouseLeave(target);
-      fireEvent.blur(target);
-    }
+    fireEvent.mouseMove(link, { clientX: 10, clientY: 10 });
+    expect(plain(container.querySelector('[role="tooltip"]')?.textContent ?? '')).toMatch(
+      /^Revenus vers Épargne600,00 €60,00 % de Revenus$/,
+    );
+    fireEvent.mouseLeave(link);
+    expect(container.querySelector('[role="tooltip"]')).toBeNull();
+
+    fireEvent.mouseMove(button, { clientX: 10, clientY: 10 });
+    expect(plain(container.querySelector('[role="tooltip"]')?.textContent ?? '')).toMatch(
+      /^Logement400,00 €40,00 % de Revenus$/,
+    );
+    fireEvent.mouseLeave(button);
+    fireEvent.focus(link);
+    expect(container.querySelector('[role="tooltip"]')).not.toBeNull();
+    fireEvent.blur(link);
+    expect(container.querySelector('[role="tooltip"]')).toBeNull();
     expect(link.getAttribute('tabindex')).toBe('0');
   });
 
