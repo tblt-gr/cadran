@@ -151,6 +151,40 @@ describe('MonthlyFlowCard', () => {
     expect(screen.getAllByText(/^40,00\s%$/).length).toBeGreaterThan(0);
   });
 
+  it('draws the uncategorized spending as a level 1 node linked to the transactions without a category', async () => {
+    api.readMonthlyFlows.mockReturnValue(
+      ok({
+        ...flow,
+        total: { income: metric('1000.00'), expenses: metric('460.24'), balance: metric('539.76') },
+        nodes: [
+          ...flow.nodes.filter((entry) => entry.kind !== 'SAVINGS'),
+          node('e:uncategorized', 2, 'EXPENSE', 'Sans catégorie'),
+          node('savings', 2, 'SAVINGS', 'Épargne'),
+        ],
+        links: [
+          ...flow.links.filter((link) => link.target !== 'savings'),
+          { source: 'total', target: 'e:uncategorized', amount: '60.24' },
+          { source: 'total', target: 'savings', amount: '539.76' },
+        ],
+      }),
+    );
+    renderCard();
+    const link = await screen.findByRole('link', {
+      name: 'Afficher les transactions de Sans catégorie',
+    });
+    const href = new URL(link.getAttribute('href')!, 'https://x.test');
+    expect(href.searchParams.get('categorization')).toBe('NONE');
+    expect(href.searchParams.getAll('categoryId')).toEqual([]);
+    const list = await loadedList();
+    expect(within(list).getByText('Sans catégorie')).toBeTruthy();
+    const details = screen.getByText('Flux').closest('details')!;
+    details.open = true;
+    fireEvent(details, new Event('toggle'));
+    const table = await screen.findByRole('table', { name: /Chaque flux du mois/ });
+    expect(within(table).getAllByText(/60,24/).length).toBeGreaterThan(0);
+    expect(within(table).getAllByText(/539,76/).length).toBeGreaterThan(0);
+  });
+
   it('carries every link in the collapsed table', async () => {
     renderCard();
     await loadedList();

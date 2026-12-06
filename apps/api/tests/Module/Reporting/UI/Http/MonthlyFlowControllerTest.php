@@ -152,6 +152,62 @@ final class MonthlyFlowControllerTest extends WebTestCase
         self::assertSame('255.00', self::fields(self::fields($without['total'])['expenses'])['value']);
     }
 
+    public function testUncategorizedSpendingIsDrawnAfterWhichSavingsBalanceInBothLanguagesAndStaysInTheWorkspace(): void
+    {
+        $this->signIn();
+        $this->account(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->account(self::OTHER_ACCOUNT, WorkspaceFixture::OTHER_WORKSPACE, 'Secret', 'CURRENT');
+        $this->category(self::SALARY, WorkspaceFixture::OWN_WORKSPACE, 'INCOME', 'Salaire', true, null, null);
+        $this->category(self::FOOD, WorkspaceFixture::OWN_WORKSPACE, 'EXPENSE', 'Alimentation', true, null, null);
+        $this->transaction('01', self::CURRENT, '1000', 'INCOME', splits: [[self::SALARY, '1000', []]]);
+        $this->transaction('02', self::CURRENT, '-300', 'EXPENSE', splits: [[self::FOOD, '-300', []]]);
+        $this->transaction('03', self::CURRENT, '-70.25', 'EXPENSE');
+        $this->transaction('04', self::CURRENT, '-9.99', 'FEE');
+        $this->transaction('05', self::CURRENT, '20', 'REFUND');
+        $this->transaction('06', self::CURRENT, '-500', 'EXPENSE', state: 'PENDING');
+        $this->transaction('09', self::OTHER_ACCOUNT, '-999999', 'EXPENSE', workspace: WorkspaceFixture::OTHER_WORKSPACE);
+
+        $flow = $this->read('/api/v1/reports/monthly/flows?month=2026-09');
+
+        $links = [];
+        foreach (self::rows($flow, 'links') as $link) {
+            $links[sprintf('%s>%s', self::text($link['source']), self::text($link['target']))] = $link['amount'];
+        }
+        // 70.25 + 9.99 - 20 = 60.24 unsplit, after the 300 of the food category.
+        self::assertSame('60.24', $links['total>e:uncategorized']);
+        self::assertSame('639.76', $links['total>savings']);
+        $total = self::fields($flow['total']);
+        self::assertSame('360.24', self::fields($total['expenses'])['value']);
+        self::assertSame('639.76', self::fields($total['balance'])['value']);
+        $nodes = self::rows($flow, 'nodes');
+        $node = array_values(array_filter($nodes, static fn (array $row): bool => 'e:uncategorized' === $row['id']))[0];
+        self::assertSame('Sans catégorie', $node['label']);
+        self::assertNull($node['categoryId']);
+        self::assertNull($node['color']);
+        self::assertStringNotContainsString('999999', (string) $this->client->getResponse()->getContent());
+
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'en');
+        self::assertContains('Uncategorized', array_column(self::rows($this->read('/api/v1/reports/monthly/flows?month=2026-09'), 'nodes'), 'label'));
+        $this->client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr');
+
+        // An analytic axis reads split amounts only: unsplit spending has none.
+        $axis = $this->read('/api/v1/reports/monthly/flows?month=2026-09&axis=ESSENTIAL');
+        self::assertNotContains('e:uncategorized', array_column(self::rows($axis, 'nodes'), 'id'));
+    }
+
+    public function testAMonthWithoutUncategorizedSpendingHasNoSuchNode(): void
+    {
+        $this->signIn();
+        $this->account(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->category(self::SALARY, WorkspaceFixture::OWN_WORKSPACE, 'INCOME', 'Salaire', true, null, null);
+        $this->transaction('01', self::CURRENT, '1000', 'INCOME', splits: [[self::SALARY, '1000', []]]);
+
+        $flow = $this->read('/api/v1/reports/monthly/flows?month=2026-09');
+
+        self::assertNotContains('e:uncategorized', array_column(self::rows($flow, 'nodes'), 'id'));
+        self::assertSame('1000.00', self::fields(self::fields($flow['total'])['balance'])['value']);
+    }
+
     public function testInvalidQueriesAndAnonymousCallersAreRefused(): void
     {
         $this->client->request('GET', '/api/v1/reports/monthly/flows?month=2026-09');

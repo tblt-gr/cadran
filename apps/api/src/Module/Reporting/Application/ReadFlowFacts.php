@@ -39,6 +39,7 @@ final readonly class ReadFlowFacts
         $booked = 0;
         $pending = 0;
         $upcoming = 0;
+        $uncategorized = null;
         try {
             $categories = ($this->categories)($workspace);
             // One month at a time: a long period holds no more rows in memory than its busiest month.
@@ -48,7 +49,19 @@ final readonly class ReadFlowFacts
                 $booked += count($rows);
                 $pending += $transactions->pendingCount;
                 $upcoming += count($transactions->upcoming);
-                $entries = self::entriesByCategory(MonthlyLedgerFacts::entries($rows));
+                $ledger = MonthlyLedgerFacts::entries($rows);
+                $entries = self::entriesByCategory($ledger);
+                // Unsplit spending carries no analytic axis: an axis view leaves it out, as the categories are.
+                $unsplit = null === $axis ? MonthlyLedgerCalculator::total(MonthlyLedgerCalculator::uncategorizedSources($ledger), true) : null;
+                if (null !== $unsplit) {
+                    $mixed = $mixed || 'MIXED_ASSETS' === $unsplit->reason;
+                    if (null !== $unsplit->asset) {
+                        $assets[$unsplit->asset->toString()] = $unsplit->asset;
+                    }
+                    if (null !== $unsplit->value) {
+                        $uncategorized = ExactDecimal::add($uncategorized ?? DecimalValue::zero(), $unsplit->value);
+                    }
+                }
                 foreach ($categories as $category) {
                     if (!isset($entries[$category->id]) || !self::drawn($category)) {
                         continue;
@@ -79,7 +92,7 @@ final readonly class ReadFlowFacts
         }
         $mixed = $mixed || count($assets) > 1;
 
-        return new FlowFacts($flows['INCOME'], $flows['EXPENSE'], 1 === count($assets) ? array_values($assets)[0] : null, $mixed, $booked, $pending, $upcoming);
+        return new FlowFacts($flows['INCOME'], $flows['EXPENSE'], 1 === count($assets) ? array_values($assets)[0] : null, $mixed, $booked, $pending, $upcoming, $uncategorized);
     }
 
     /** Expense categories follow their budget flag exactly as the budget figures do. */

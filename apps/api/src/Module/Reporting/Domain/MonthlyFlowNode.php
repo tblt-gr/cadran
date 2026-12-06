@@ -19,6 +19,8 @@ final readonly class MonthlyFlowNode
     public const string ROLE_OTHERS = 'others';
     public const string ROLE_DIRECT = 'direct';
     public const string ROLE_REFUND = 'refund';
+    public const string ROLE_UNCATEGORIZED = 'uncategorized';
+    public const string ROLE_UNCATEGORIZED_REFUND = 'uncategorized_refund';
 
     /**
      * `$role` tells the presentation which wording a node without a category label takes; `$label` is the

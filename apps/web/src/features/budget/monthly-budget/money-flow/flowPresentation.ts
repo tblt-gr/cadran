@@ -4,9 +4,15 @@ import { canonicalCategoryColor } from '@/features/categories/category-color';
 import { formatAmount } from '@/lib/decimal';
 import { formatRatioPercentage } from '@/lib/formatRatioPercentage';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
-import { expenseTransactionsHref } from '@/features/budget/monthly-budget/expense-donut/expenseTransactionsHref';
+import {
+  expenseTransactionsHref,
+  uncategorizedTransactionsHref,
+} from '@/features/budget/monthly-budget/expense-donut/expenseTransactionsHref';
 import type { FlowDrawNode } from './flowDrawing';
 import { shareOfIncome, type FlowData, type FlowModel, type FlowNodeModel } from './flowModel';
+
+/** The server id of the unsplit spending node; its refund source carries the `:refund` suffix. */
+const UNCATEGORIZED_NODE_ID = 'e:uncategorized';
 
 export interface FlowContext {
   assetCode: string | null;
@@ -68,6 +74,8 @@ function describeNodeAmount(entry: FlowNodeModel, context: FlowContext): string 
 /** The transactions of a category over the month; a parent covers its sub-categories, its direct node does not. */
 export function nodeHref(entry: FlowNodeModel, context: FlowContext): string | null {
   const { categoryId, id } = entry.node;
+  if (id === UNCATEGORIZED_NODE_ID || id === `${UNCATEGORIZED_NODE_ID}:refund`)
+    return uncategorizedTransactionsHref(context.period);
   if (categoryId === null) return null;
   const direct = id.endsWith(':direct');
 

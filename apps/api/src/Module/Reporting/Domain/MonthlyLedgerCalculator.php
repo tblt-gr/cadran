@@ -94,6 +94,27 @@ final class MonthlyLedgerCalculator
         return $sources;
     }
 
+    /**
+     * One source per booked unsplit expense, fee or refund: the movements the recap counts as
+     * uncategorized spending, signed as the ledger holds them.
+     *
+     * @param list<MonthlyLedgerEntry> $entries
+     *
+     * @return list<MonthlyLedgerSource>
+     */
+    public static function uncategorizedSources(array $entries): array
+    {
+        $sources = [];
+        foreach ($entries as $entry) {
+            if ([] !== $entry->splits || !MonthlyProjectionCalculator::contributesToBudgetExpenses($entry->kind)) {
+                continue;
+            }
+            $sources[] = new MonthlyLedgerSource($entry->id, $entry->id, $entry->bookedOn, $entry->label, $entry->amount, $entry->asset);
+        }
+
+        return $sources;
+    }
+
     /** @param list<MonthlyLedgerSource> $sources */
     public static function total(array $sources, bool $invert): MonthlyLedgerTotal
     {

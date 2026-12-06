@@ -169,6 +169,7 @@ final class MonthlyLedgerCalculatorTest extends TestCase
         MonthlyMovementKind $kind,
         array $splits,
         string $asset = 'EUR',
+        string $amount = '-1',
     ): MonthlyLedgerEntry {
         return new MonthlyLedgerEntry(
             '00000000-0000-7000-8000-0000000001'.$suffix,
@@ -177,6 +178,7 @@ final class MonthlyLedgerCalculatorTest extends TestCase
             new \DateTimeImmutable('2026-09-15'),
             'Movement '.$suffix,
             $splits,
+            DecimalValue::fromString($amount),
         );
     }
 }

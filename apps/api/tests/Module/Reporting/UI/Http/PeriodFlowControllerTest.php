@@ -278,6 +278,29 @@ final class PeriodFlowControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
+    public function testUncategorizedSpendingIsSummedOverThePeriodAndAveragedOverItsMonths(): void
+    {
+        $this->account(self::OTHER_ACCOUNT, WorkspaceFixture::OTHER_WORKSPACE, 'EUR');
+        for ($month = 1; $month <= 12; ++$month) {
+            $this->income(sprintf('2025-%02d-10', $month), '3000');
+        }
+        $this->transaction(self::CURRENT, '-100.10', 'EXPENSE', '2025-02-10', null);
+        $this->transaction(self::CURRENT, '-50', 'FEE', '2025-07-10', null);
+        $this->transaction(self::CURRENT, '10.05', 'REFUND', '2025-07-11', null);
+        $this->transaction(self::OTHER_ACCOUNT, '-999999', 'EXPENSE', '2025-02-10', null, workspace: WorkspaceFixture::OTHER_WORKSPACE);
+
+        $total = $this->flows('from=2025-01&to=2025-12&mode=TOTAL');
+        self::assertSame('140.05', self::amounts($total, 'amount')['total>e:uncategorized']);
+        self::assertDecimal('36000', self::figure($total, 'total', 'income'));
+        self::assertDecimal('140.05', self::figure($total, 'total', 'expenses'));
+        self::assertDecimal('35859.95', self::figure($total, 'total', 'balance'));
+        self::assertStringNotContainsString('999999', (string) $this->client->getResponse()->getContent());
+
+        $average = $this->flows('from=2025-01&to=2025-12&mode=MONTHLY_AVERAGE');
+        self::assertDecimal('11.670833333333333333333333', self::amounts($average, 'amount')['total>e:uncategorized']);
+        self::assertSame('140.05', self::amounts($average, 'periodAmount')['total>e:uncategorized']);
+    }
+
     private function income(string $day, string $amount): void
     {
         $this->transaction(self::CURRENT, $amount, 'INCOME', $day, self::SALARY);
@@ -330,7 +353,7 @@ final class PeriodFlowControllerTest extends WebTestCase
         string $amount,
         string $nature,
         string $bookedOn,
-        string $category,
+        ?string $category,
         array $axes = [],
         string $state = 'BOOKED',
         string $workspace = WorkspaceFixture::OWN_WORKSPACE,
@@ -346,6 +369,9 @@ final class PeriodFlowControllerTest extends WebTestCase
                 'version' => 1, 'created_at' => $bookedOn.' 12:00:00+00', 'updated_at' => $bookedOn.' 12:00:00+00',
                 'voided_at' => null,
             ]);
+            if (null === $category) {
+                return;
+            }
             $this->connection->insert('transaction_splits', [
                 'id' => sprintf('00000000-0000-7000-8000-0002%08d', $sequence),
                 'workspace_id' => $workspace, 'transaction_id' => $id, 'category_id' => $category,
