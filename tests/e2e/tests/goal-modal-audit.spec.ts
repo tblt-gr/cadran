@@ -72,6 +72,13 @@ for (const kind of ['create', 'edit', 'policy'] as const) {
           await dialog.evaluate((element) => element.setAttribute('data-audit-root', ''));
           expect(await auditLayout(page, touch, '[data-audit-root]')).toEqual([]);
           await auditAccessibility(page);
+          if (kind === 'policy') {
+            const accounts = dialog.getByRole('tab', { name: /^Comptes/ });
+            await accounts.click();
+            await expect(accounts).toHaveAttribute('aria-selected', 'true');
+            expect(await auditLayout(page, touch, '[data-audit-root]')).toEqual([]);
+            await auditAccessibility(page);
+          }
           const save = dialog.getByRole('button', { name: 'Enregistrer', exact: true });
           await expect(save).toBeInViewport({ ratio: 0.99 });
           await save.scrollIntoViewIfNeeded();

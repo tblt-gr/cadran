@@ -209,3 +209,22 @@
 .fieldError {
   font-size: var(--font-size-xs);
 }
+/* Each tab starts at the top and keeps the body height whichever tab is shown. */
+.tabContent {
+  display: flex;
+  min-height: 24rem;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--spacing-4);
+}
+.tabCount {
+  margin-left: var(--spacing-2);
+  color: var(--text-secondary);
+  font-family: var(--font-family-mono);
+}
+.tabError {
+  margin-left: var(--spacing-2);
+  color: var(--negative);
+  font-weight: var(--font-weight-medium);
+}

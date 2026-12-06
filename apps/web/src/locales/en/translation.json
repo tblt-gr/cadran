@@ -5008,6 +5008,8 @@
         "FUTURE": "upcoming",
         "NULL_VALUE": "not calculable"
       },
+      "tabs": { "settings": "Settings", "accounts": "Accounts" },
+      "tabError": "Error to fix",
       "policyTitle": "Emergency fund policy",
       "essentialMode": "Essential spending",
       "essentialModes": {
