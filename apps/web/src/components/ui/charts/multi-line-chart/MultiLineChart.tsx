@@ -16,6 +16,7 @@ import {
   yLevels,
 } from '@/components/ui/charts/curve-chart/plotLayout';
 import { SeriesCursor } from '@/components/ui/charts/curve-chart/series-cursor/SeriesCursor';
+import { HoverMarkers } from './HoverMarkers';
 import styles from './MultiLineChart.module.css';
 
 export interface LineSeries {
@@ -196,6 +197,7 @@ export function MultiLineChart({
         {at === null ? null : (
           <>
             <span className={curve.guide} style={{ left: `${(at.x / AREA.width) * 100}%` }} />
+            <HoverMarkers activeIndex={at.index} drawn={drawn} highlightedKey={highlightedKey} />
             <div
               className={`${curve.tooltip} ${styles.tooltip}`}
               data-edge={

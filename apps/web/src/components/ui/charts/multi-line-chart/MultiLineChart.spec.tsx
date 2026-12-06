@@ -100,6 +100,31 @@ describe('MultiLineChart', () => {
     expect(cursor.getAttribute('aria-valuetext')).toBe('28 février');
   });
 
+  it('draws a dot on every visible line at the cursor date, none on a gap or a hidden series', () => {
+    renderChart();
+    expect(document.querySelectorAll('[data-marker]')).toHaveLength(0);
+
+    const cursor = screen.getByRole('slider', { name: 'Valeurs' });
+    fireEvent.focus(cursor);
+    const dots = () => [...document.querySelectorAll<HTMLElement>('[data-marker]')];
+    expect(dots().map((dot) => dot.dataset.marker)).toEqual(['a', 'b']);
+    expect(dots()[0].style.background).toContain('rgb(111, 168, 220)');
+    expect(dots()[0].classList.contains(curve.marker)).toBe(true);
+
+    fireEvent.keyDown(cursor, { key: 'ArrowRight' });
+    expect(dots().map((dot) => dot.dataset.marker)).toEqual(['a']);
+    expect(dots()[0].style.left).toBe(
+      document.querySelector<HTMLElement>(`.${curve.guide}`)!.style.left,
+    );
+
+    cleanup();
+    renderChart([series[1]]);
+    const lone = screen.getByRole('slider', { name: 'Valeurs' });
+    fireEvent.focus(lone);
+    fireEvent.keyDown(lone, { key: 'ArrowRight' });
+    expect(document.querySelectorAll('[data-marker]')).toHaveLength(0);
+  });
+
   it('draws nothing for a series without any value', () => {
     renderChart([{ ...series[1], values: [null, null, null] }]);
 
