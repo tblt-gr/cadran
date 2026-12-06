@@ -57,8 +57,13 @@
   text-decoration: none;
 }
 
-a.label:hover,
+/* Hover draws nothing; the focused link is underlined and outlined in the text colour. */
+a.label:hover {
+  text-decoration: none;
+}
+
 a.label:focus-visible {
+  outline-color: var(--text-primary);
   text-decoration: underline;
 }
 

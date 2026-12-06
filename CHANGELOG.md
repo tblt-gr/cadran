@@ -66,6 +66,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
+- The money flow now draws its focus mark in the theme text colour, with no black underline on hover or after a click, in the monthly, annual and multi-year cards and the phone list.
 - The investment account lines now use the theme accent only, in lightness steps for several accounts, instead of a group colour, and draw with the same stroke and soft area as the net worth curve.
 - Start every tab of the report columns modal at the top and keep the dialog the same size when
   switching tabs, instead of spreading the selected columns down the modal.

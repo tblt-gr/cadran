@@ -29,7 +29,7 @@
 
 .button:focus-visible .node,
 .focusable:focus-visible .node {
-  stroke: var(--focus);
+  stroke: var(--text-primary);
   stroke-width: var(--border-width-focus);
 }
 
@@ -39,8 +39,21 @@
   font-size: var(--font-size-label);
 }
 
+/* An SVG link paints its own underline with its own fill, which is black unless set: the global
+   link rule would draw it on hover. Only the focused label is underlined, in the text colour. */
+.link,
+.link:hover,
+.link:focus-visible {
+  fill: var(--text-primary);
+  text-decoration: none;
+}
+
 .link {
   cursor: pointer;
+}
+
+.link:focus-visible {
+  outline-color: var(--text-primary);
 }
 
 .link:focus-visible .label {
