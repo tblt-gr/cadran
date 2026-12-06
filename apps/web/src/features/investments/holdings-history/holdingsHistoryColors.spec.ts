@@ -1,9 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { HoldingsHistorySeries } from '@cadran/api-client';
 import { describe, expect, it } from 'vitest';
-import { chosenGroupColors } from '@/features/account-groups/group-color';
-import { contrastRatio } from '@/lib/shadeSeries';
-import { accentShade, seriesColors } from './holdingsHistoryColors';
+import { ACCENT_STEPS, accentShade, seriesColors } from './holdingsHistoryColors';
 
 function account(key: string, groupId: string | null): HoldingsHistorySeries {
   return { key, kind: 'ACCOUNT', label: key, accountId: key, primaryGroupId: groupId, values: [] };
@@ -12,50 +10,25 @@ function instrument(key: string): HoldingsHistorySeries {
   return { key, kind: 'INSTRUMENT', label: key, accountId: null, primaryGroupId: null, values: [] };
 }
 
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((index) => {
+    const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(first: string, second: string): number {
+  const [high, low] = [luminance(first), luminance(second)].sort((a, b) => b - a) as [
+    number,
+    number,
+  ];
+  return (high + 0.05) / (low + 0.05);
+}
+
 describe('seriesColors', () => {
-  const groups = new Map([
-    ['g1', '#486DF0'],
-    ['g2', '#E0A458'],
-  ]);
-
-  it('gives two accounts of one group two shades of its colour and another group its own colour', () => {
-    const colors = seriesColors(
-      [account('a', 'g1'), account('b', 'g1'), account('c', 'g2')],
-      groups,
-    );
-
-    expect(colors.get('a')).not.toBe(colors.get('b'));
-    // Same hue: the blue channel leads in both shades of the blue group.
-    for (const key of ['a', 'b']) {
-      const hex = colors.get(key)!;
-      expect(parseInt(hex.slice(5, 7), 16)).toBeGreaterThan(parseInt(hex.slice(1, 3), 16));
-    }
-    expect(colors.get('c')).toBe('#E0A458');
-  });
-
-  it('keeps the shades of a dark group colour readable on the plate of each theme', () => {
-    for (const theme of ['dark', 'light'] as const) {
-      const colors = seriesColors(
-        [account('a', 'g3'), account('b', 'g3'), account('c', 'g3')],
-        new Map([['g3', '#2B2B6B']]),
-        theme,
-      );
-      for (const hex of colors.values()) {
-        expect(contrastRatio(hex, theme === 'dark' ? '#111113' : '#FFFFFF')).toBeGreaterThan(3);
-      }
-    }
-  });
-
-  it('draws a single ungrouped account, or one of an unknown group, in the accent', () => {
-    expect(seriesColors([account('a', null)], groups).get('a')).toBe('var(--accent)');
-    expect(seriesColors([account('b', 'gone')], groups).get('b')).toBe('var(--accent)');
-  });
-
-  it('softens several ungrouped accounts from the accent, never to another hue', () => {
-    const colors = seriesColors(
-      [account('a', null), account('b', null), account('c', null)],
-      groups,
-    );
+  it('draws every account in the accent whatever its group, never in a group colour', () => {
+    const colors = seriesColors([account('a', 'g1'), account('b', 'g1'), account('c', 'g2')]);
 
     expect(colors.get('a')).toBe('var(--accent)');
     for (const key of ['b', 'c']) {
@@ -63,10 +36,23 @@ describe('seriesColors', () => {
         /^color-mix\(in srgb, var\(--accent\) \d+%, var\(--bg-surface-1\)\)$/,
       );
     }
-    expect(colors.get('b')).not.toBe(colors.get('c'));
+    expect([...colors.values()].join('')).not.toMatch(/#/);
+    expect(new Set(colors.values()).size).toBe(3);
   });
 
-  it('keeps every ungrouped shade at 3:1 on the plate for each theme and accent', () => {
+  it('draws a single account in the accent', () => {
+    expect(seriesColors([account('a', 'g1')]).get('a')).toBe('var(--accent)');
+  });
+
+  it('steps down in fixed lightness steps, then starts over', () => {
+    const lines = Array.from({ length: 6 }, (_, index) => account(`a${index}`, null));
+    const colors = seriesColors(lines);
+    const kept = lines.map((line) => /(\d+)%/.exec(colors.get(line.key)!)?.[1] ?? '100');
+
+    expect(kept).toEqual(['100', '88', '78', '70', '100', '88']);
+  });
+
+  it('keeps every accent step at 3:1 on the plate for each theme and accent', () => {
     const css = readFileSync('src/styles/variables.css', 'utf8');
     const block = (selector: string) =>
       new RegExp(`(?:^|\\n)${selector.replace(/[[\]'.]/g, '\\$&')} \\{([^}]*)\\}`).exec(css)?.[1] ??
@@ -103,48 +89,27 @@ describe('seriesColors', () => {
         const value = token(block(selector), '--accent');
         // A light accent without its own block inherits the platinum of the theme.
         const hex = value ?? token(block(themeRoot), '--accent')!;
-        for (const count of [2, 3, 5, 8]) {
-          for (let index = 0; index < count; index += 1) {
-            const shade = accentShade(index, count);
-            const kept = /(\d+)%/.exec(shade)?.[1];
-            const shown = kept === undefined ? hex : mix(hex, plate, Number(kept) / 100);
-            expect(contrastRatio(shown.toUpperCase(), plate.toUpperCase())).toBeGreaterThan(3);
-          }
+        for (let index = 0; index < ACCENT_STEPS.length; index += 1) {
+          const shade = accentShade(index);
+          const kept = /(\d+)%/.exec(shade)?.[1];
+          const shown = kept === undefined ? hex : mix(hex, plate, Number(kept) / 100);
+          expect(contrastRatio(shown.toUpperCase(), plate.toUpperCase())).toBeGreaterThan(3);
         }
       }
     }
   });
 
-  it('keeps a group colour only when the owner chose it, directly or through a parent', () => {
-    const group = (colorMode: 'AUTO' | 'PARENT' | 'CUSTOM', parentId: string | null) => ({
-      colorMode,
-      parentId,
-      resolvedColor: '#112233',
-    });
-    const chosen = chosenGroupColors(
-      new Map([
-        ['auto', group('AUTO', null)],
-        ['custom', group('CUSTOM', null)],
-        ['child', group('PARENT', 'custom')],
-        ['shaded', group('AUTO', 'custom')],
-        ['plain', group('AUTO', 'auto')],
-      ]),
-    );
-
-    expect([...chosen.keys()].sort()).toEqual(['child', 'custom', 'shaded']);
-  });
-
-  it('starts with the accent then cycles the eight series tokens and keeps the unsplit line neutral', () => {
-    const lines = Array.from({ length: 10 }, (_, index) => instrument(`i${index}`));
-    const colors = seriesColors(
-      [...lines, { ...instrument('UNSPLIT'), kind: 'UNSPLIT' as const }],
-      groups,
-    );
+  it('draws the instruments in the same steps and keeps the unsplit line neutral', () => {
+    const colors = seriesColors([
+      instrument('i0'),
+      instrument('i1'),
+      { ...instrument('UNSPLIT'), kind: 'UNSPLIT' as const },
+      instrument('i2'),
+    ]);
 
     expect(colors.get('i0')).toBe('var(--accent)');
-    expect(colors.get('i1')).toBe('var(--chart-series-1)');
-    expect(colors.get('i8')).toBe('var(--chart-series-8)');
-    expect(colors.get('i9')).toBe('var(--chart-series-1)');
+    expect(colors.get('i1')).toBe(accentShade(1));
+    expect(colors.get('i2')).toBe(accentShade(2));
     expect(colors.get('UNSPLIT')).toBe('var(--chart-allocation-2)');
   });
 });

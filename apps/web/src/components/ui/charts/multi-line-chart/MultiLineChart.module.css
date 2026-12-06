@@ -1,17 +1,3 @@
-/* The colour of a line is its series' own, set on the element: it is a user or palette colour. */
-.line {
-  fill: none;
-  stroke-linecap: round;
-  stroke-width: 1.75;
-  vector-effect: non-scaling-stroke;
-  animation: reveal-line var(--duration-chart-draw) var(--ease-out) both;
-}
-
-.point {
-  stroke-width: 3;
-  vector-effect: non-scaling-stroke;
-}
-
 g[data-dim] {
   opacity: 0.25;
 }
@@ -53,21 +39,4 @@ g[data-dim] {
 
 .rows .rowLabel {
   flex: 1;
-}
-
-@keyframes reveal-line {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .line {
-    animation: none;
-    clip-path: none;
-  }
 }

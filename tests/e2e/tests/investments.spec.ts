@@ -140,9 +140,8 @@ for (const width of [1280, 360]) {
       for (const path of await lines.locator('path').all()) {
         await expect(path).toHaveAttribute('d', /^M[^HV]*$/);
       }
-      // Accounts of no chosen group take the accent of the interface (platinum by default), never a palette violet.
-      if (!view)
-        await expect(lines.first().locator('path')).toHaveCSS('stroke', 'rgb(215, 219, 225)');
+      // Lines take the accent of the interface (platinum by default), never a group or palette colour.
+      await expect(lines.first().locator('path')).toHaveCSS('stroke', 'rgb(215, 219, 225)');
       await rows.first().click();
       await expect(rows.first()).toHaveAttribute('aria-pressed', 'false');
       await expect(lines).toHaveCount(1);

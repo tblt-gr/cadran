@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import curve from '@/components/ui/charts/curve-chart/CurveChart.module.css';
 import { MultiLineChart, type LineSeries } from './MultiLineChart';
 
 afterEach(cleanup);
@@ -103,5 +104,80 @@ describe('MultiLineChart', () => {
     renderChart([{ ...series[1], values: [null, null, null] }]);
 
     expect(document.querySelector('[data-series="b"]')!.querySelectorAll('path')).toHaveLength(0);
+  });
+
+  it('draws a line with the stroke, caps, dots and opacity of the net worth curve', () => {
+    renderChart(series.map((line) => ({ ...line, color: 'var(--accent)' })));
+
+    const line = document.querySelector('[data-series="a"] path')!;
+    const dot = document.querySelector('[data-series="b"] circle')!;
+    expect(line.getAttribute('class')).toBe(curve.line);
+    expect(dot.getAttribute('class')).toBe(curve.point);
+    expect((line as SVGPathElement).style.stroke).toBe('var(--accent)');
+    expect((dot as SVGCircleElement).style.fill).toBe('var(--accent)');
+  });
+
+  it('adds the soft area of the curve under a single series only, and dashes a dashed one', () => {
+    renderChart([{ ...series[0], dashed: true }]);
+    expect(document.querySelectorAll(`path.${curve.area}`)).toHaveLength(1);
+    expect(document.querySelector('[data-series="a"] path')!.getAttribute('stroke-dasharray')).toBe(
+      '6 5',
+    );
+    cleanup();
+
+    renderChart();
+    expect(document.querySelectorAll(`path.${curve.area}`)).toHaveLength(0);
+    expect(document.querySelector('[data-series="a"] path')!.hasAttribute('stroke-dasharray')).toBe(
+      false,
+    );
+  });
+
+  it('keeps a smooth curve through dense, irregular and flat then jump dates without overshoot', () => {
+    const days = Array.from({ length: 120 }, (_, index) =>
+      new Date(Date.UTC(2026, 0, 1 + index)).toISOString().slice(0, 10),
+    );
+    // Flat for a long stretch, a jump, then two close dates after a long gap.
+    const values = days.map((_, index) => (index < 60 ? '100' : index < 118 ? '400' : '420'));
+    const irregular = ['2026-01-01', '2026-01-02', '2026-03-01', '2026-03-02'];
+    for (const [dateList, list] of [
+      [days, values],
+      [irregular, ['10', '20', '20', '30']],
+    ] as const) {
+      render(
+        <MultiLineChart
+          dateLabels={[...dateList]}
+          dates={dateList}
+          hitLabels={[...dateList]}
+          label="Dense"
+          series={[
+            { key: 'x', label: 'X', color: 'var(--accent)', values: [...list], figures: [...list] },
+          ]}
+          timeAxisLabel="Dates"
+          valueAxisLabel="Montants"
+        />,
+      );
+      const d = document.querySelector('[data-series="x"] path')!.getAttribute('d')!;
+      const numbers = [
+        ...d.matchAll(/C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)/g),
+      ];
+      expect(numbers.length).toBe(dateList.length - 1);
+      const ys = numbers.flatMap((m) => [Number(m[2]), Number(m[4]), Number(m[6])]);
+      const area = document.querySelector<SVGElement>('svg')!.getAttribute('viewBox')!.split(' ');
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...ys)).toBeLessThanOrEqual(Number(area[3]));
+      // The control points never leave the band of their segment's end values: no bump.
+      numbers.forEach((m, index) => {
+        const [start, end] = [
+          Number(index === 0 ? d.match(/^M[\d.-]+,([\d.-]+)/)![1] : numbers[index - 1][6]),
+          Number(m[6]),
+        ];
+        const [low, high] = [Math.min(start, end), Math.max(start, end)];
+        expect(Number(m[2])).toBeGreaterThanOrEqual(low - 1e-6);
+        expect(Number(m[2])).toBeLessThanOrEqual(high + 1e-6);
+        expect(Number(m[4])).toBeGreaterThanOrEqual(low - 1e-6);
+        expect(Number(m[4])).toBeLessThanOrEqual(high + 1e-6);
+      });
+      cleanup();
+    }
   });
 });

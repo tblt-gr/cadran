@@ -122,21 +122,9 @@ describe('HoldingsHistoryCard', () => {
     expect(document.querySelectorAll('svg [data-dim]')).toHaveLength(1);
   });
 
-  it('colours the accounts of one group with two shades of the group colour', async () => {
-    renderCard('account');
-    const legend = await loaded();
-
-    const fills = [...legend.querySelectorAll('circle')].map((circle) =>
-      circle.getAttribute('fill'),
-    );
-    expect(fills).toHaveLength(2);
-    expect(fills[0]).not.toBe(fills[1]);
-    expect(fills.every((fill) => /^#[0-9A-F]{6}$/.test(fill ?? ''))).toBe(true);
-  });
-
-  it('draws the accounts of an automatically coloured group in the accent, not in a palette colour', async () => {
+  it('draws the accounts in the accent and its lightness steps, whatever colour their group was given', async () => {
     api.listAccountGroups.mockImplementation(() =>
-      success({ items: [groupFixture('#803078', 'AUTO')], page: 1, pageSize: 100, total: 1 }),
+      success({ items: [groupFixture('#803078', 'CUSTOM')], page: 1, pageSize: 100, total: 1 }),
     );
     renderCard('account');
     const legend = await loaded();
@@ -145,8 +133,13 @@ describe('HoldingsHistoryCard', () => {
       circle.getAttribute('fill'),
     );
     expect(fills[0]).toBe('var(--accent)');
-    expect(fills[1]).toContain('var(--accent)');
+    expect(fills[1]).toBe('color-mix(in srgb, var(--accent) 88%, var(--bg-surface-1))');
     expect(fills.join('')).not.toContain('#');
+    const strokes = [...document.querySelectorAll<SVGPathElement>('svg [data-series] path')].map(
+      (path) => path.style.stroke,
+    );
+    expect(strokes.join('')).not.toContain('#');
+    expect(api.listAccountGroups).not.toHaveBeenCalled();
   });
 
   it('holds the same figures in a visually hidden table, newest date first, with a dash for the gap', async () => {
@@ -194,7 +187,13 @@ describe('HoldingsHistoryCard', () => {
     const fills = [...legend.querySelectorAll('circle')].map((circle) =>
       circle.getAttribute('fill'),
     );
-    expect(fills.slice(0, 2)).toEqual(['var(--accent)', 'var(--chart-series-1)']);
+    expect(fills).toEqual([
+      'var(--accent)',
+      'color-mix(in srgb, var(--accent) 88%, var(--bg-surface-1))',
+      'var(--chart-allocation-2)',
+    ]);
+    const unsplit = document.querySelector<SVGPathElement>('svg [data-series="UNSPLIT"] path');
+    expect(unsplit!.getAttribute('stroke-dasharray')).toBeTruthy();
     expect(api.listAccountGroups).not.toHaveBeenCalled();
   });
 

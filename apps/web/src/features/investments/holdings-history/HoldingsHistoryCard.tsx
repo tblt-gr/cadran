@@ -4,15 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { ChartPeriodControl } from '@/components/ui/chart-period-control/ChartPeriodControl';
 import { CurveChartSkeleton } from '@/components/ui/charts/curve-chart/CurveChartSkeleton';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
-import { useAccountGroupIdentities } from '@/features/accounts/useAccountGroupIdentities';
-import { useChartPlate } from '@/hooks/use-chart-plate';
 import { useWorkspaceToday } from '@/features/auth/useWorkspaceToday';
 import { chartPeriodFrom, type ChartPeriod } from '@/lib/chartPeriodRange';
 import type { HoldingsViewMode } from '@/features/investments/useHoldings';
 import { HoldingsHistoryChart } from './HoldingsHistoryChart';
 import { HoldingsHistoryLegend } from './HoldingsHistoryLegend';
 import { HoldingsHistoryTable } from './HoldingsHistoryTable';
-import { chosenGroupColors } from '@/features/account-groups/group-color';
 import { seriesColors } from './holdingsHistoryColors';
 import { DEFAULT_HOLDINGS_HISTORY_PERIOD, HOLDINGS_HISTORY_PERIODS } from './holdingsHistoryPeriod';
 import { historyRows } from './holdingsHistoryRows';
@@ -35,20 +32,10 @@ export function HoldingsHistoryCard({ holdings, view }: HoldingsHistoryCardProps
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const history = useHoldingsHistory(by, chartPeriodFrom(period, today), today);
-  const { plate, theme } = useChartPlate();
-  const groups = useAccountGroupIdentities(by === 'ACCOUNT');
   const data = history.data?.by === by ? history.data : undefined;
-  const pending =
-    holdings === null ||
-    (data === undefined && !history.isError) ||
-    (by === 'ACCOUNT' && groups.isLoading);
-  // Nothing is drawn before the colours are known, so a line never changes colour under the eye.
+  const pending = holdings === null || (data === undefined && !history.isError);
   const shown = pending ? undefined : data;
-  const colors = useMemo(
-    () =>
-      seriesColors(data?.series ?? [], chosenGroupColors(groups.data ?? new Map()), theme, plate),
-    [data, groups.data, theme, plate],
-  );
+  const colors = useMemo(() => seriesColors(data?.series ?? []), [data]);
   const rows = shown && holdings ? historyRows(shown, holdings, colors) : null;
   const assetCode = shown?.assetCode ?? null;
   const plotted = shown?.series.some((series) => series.values.some((value) => value !== null));
