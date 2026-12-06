@@ -149,13 +149,11 @@ describe('HoldingsHistoryCard', () => {
     expect(fills.join('')).not.toContain('#');
   });
 
-  it('holds the same figures in the collapsed table, newest date first, with a dash for the gap', async () => {
+  it('holds the same figures in a visually hidden table, newest date first, with a dash for the gap', async () => {
     renderCard('account');
     await loaded();
-    const disclosure = screen.getByText('Voir en tableau').closest('details')!;
-    expect(disclosure.open).toBe(false);
-
-    fireEvent.click(screen.getByText('Voir en tableau'));
+    expect(screen.queryByText('Voir en tableau')).toBeNull();
+    expect(document.querySelector('details')).toBeNull();
     const table = await screen.findByRole('table', {
       name: 'Valeur dans le temps, une colonne par courbe',
     });
@@ -171,7 +169,8 @@ describe('HoldingsHistoryCard', () => {
     ]);
     expect(body[0]!.textContent).toMatch(/Non calculable/);
     expect(body[1]!.textContent).toMatch(/1\s510,00/);
-    expect(table.closest('[role="region"]')!.getAttribute('tabindex')).toBe('0');
+    expect(table.parentElement!.classList.contains('sr-only')).toBe(true);
+    expect(table.closest('[tabindex]')).toBeNull();
   });
 
   it('draws the instruments and the accounts valued as a total in the asset view', async () => {
@@ -207,9 +206,7 @@ describe('HoldingsHistoryCard', () => {
       screen.getByRole('heading', { name: 'Valeur de chaque compte dans le temps' }),
     ).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Tout' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText('Voir en tableau')).toBeTruthy();
-    // The static column head of the table is real text; only the rows are pending.
-    expect(screen.getByRole('columnheader', { name: 'Date', hidden: true })).toBeTruthy();
+    expect(screen.queryByText('Voir en tableau')).toBeNull();
     expect(screen.getAllByRole('status')).toHaveLength(1);
     expect(document.querySelectorAll('[data-skeleton]').length).toBeGreaterThan(0);
     expect(screen.queryByText('Non calculable')).toBeNull();

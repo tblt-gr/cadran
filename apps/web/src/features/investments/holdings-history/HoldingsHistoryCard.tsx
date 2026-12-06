@@ -3,7 +3,6 @@ import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChartPeriodControl } from '@/components/ui/chart-period-control/ChartPeriodControl';
 import { CurveChartSkeleton } from '@/components/ui/charts/curve-chart/CurveChartSkeleton';
-import { Disclosure } from '@/components/ui/disclosure/Disclosure';
 import { SkeletonStatus } from '@/components/ui/skeleton/Skeleton';
 import { useAccountGroupIdentities } from '@/features/accounts/useAccountGroupIdentities';
 import { useChartPlate } from '@/hooks/use-chart-plate';
@@ -26,14 +25,13 @@ interface HoldingsHistoryCardProps {
   view: HoldingsViewMode;
 }
 
-/** The value of each account, or of each instrument, over time: one line each, a legend and the same figures as a table. */
+/** The value of each account, or of each instrument, over time: one line each, a legend and the same figures as a hidden table. */
 export function HoldingsHistoryCard({ holdings, view }: HoldingsHistoryCardProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const by = view === 'account' ? 'ACCOUNT' : 'INSTRUMENT';
   const today = useWorkspaceToday();
   const [period, setPeriod] = useState<ChartPeriod>(DEFAULT_HOLDINGS_HISTORY_PERIOD);
-  const [tableOpen, setTableOpen] = useState(false);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const history = useHoldingsHistory(by, chartPeriodFrom(period, today), today);
@@ -127,17 +125,7 @@ export function HoldingsHistoryCard({ holdings, view }: HoldingsHistoryCardProps
             onToggle={toggle}
             rows={rows}
           />
-          <Disclosure
-            disabled={shown === undefined}
-            meta={
-              shown ? t('investments.history.tableCount', { count: shown.dates.length }) : undefined
-            }
-            onToggle={setTableOpen}
-            open={tableOpen}
-            title={t('investments.history.viewTable')}
-          >
-            <HoldingsHistoryTable assetCode={assetCode} colors={colors} history={shown ?? null} />
-          </Disclosure>
+          <HoldingsHistoryTable assetCode={assetCode} colors={colors} history={shown ?? null} />
         </>
       )}
     </section>

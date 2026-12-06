@@ -391,10 +391,7 @@
       "mixedAssets": "Les comptes ne partagent pas le même actif : les valeurs ne sont pas additionnables et aucune courbe n’est tracée.",
       "truncated": "Seules les 240 dates les plus récentes sont tracées.",
       "error": "Impossible de charger l’historique des valeurs",
-      "viewTable": "Voir en tableau",
       "tableLabel": "Valeur dans le temps, une colonne par courbe",
-      "tableCount_one": "{{count}} date",
-      "tableCount_other": "{{count}} dates",
       "date": "Date",
       "hitLabel": "{{date}} : {{figures}}",
       "hitFigure": "{{label}} {{value}}"
@@ -5268,7 +5265,6 @@
         "nodeDescriptionNoShare": "{{label}} : {{amount}}",
         "linkDescription": "{{source}} vers {{target}} : {{amount}}, {{share}} des revenus",
         "linkDescriptionNoShare": "{{source}} vers {{target}} : {{amount}}",
-        "tableTitle": "Flux",
         "tableCaption": "Chaque flux du mois, de sa source à sa cible",
         "source": "Source",
         "target": "Cible",

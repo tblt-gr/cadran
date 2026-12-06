@@ -83,15 +83,16 @@ async function serveDeepFlow(page: Page) {
   );
 }
 
-test('the flow card draws the month of the server and repeats its figures in a table', async ({
+test('the flow card draws the month of the server and repeats its figures in a hidden table', async ({
   page,
 }, testInfo) => {
   const card = await openFlow(page);
   await expect(card.getByRole('group', { name: CHART })).toBeVisible();
   await expect(card.getByRole('link').first()).toBeVisible();
-  await card.locator('summary').click();
+  await expect(card.locator('details')).toHaveCount(0);
   const table = card.getByRole('table', { name: 'Chaque flux du mois, de sa source à sa cible' });
-  await expect(table).toBeVisible();
+  await expect(table).toBeAttached();
+  await expect(table.locator('xpath=..')).toHaveCSS('clip-path', 'inset(50%)');
   expect(await table.getByRole('row').count()).toBeGreaterThan(1);
   await auditAccessibility(page);
   await card.screenshot({ path: testInfo.outputPath('flow-server.png') });

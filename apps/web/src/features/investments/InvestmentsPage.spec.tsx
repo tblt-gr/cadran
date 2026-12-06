@@ -205,7 +205,7 @@ describe('InvestmentsPage', () => {
     await screen.findByRole('heading', { name: 'Valeur de chaque compte dans le temps' });
   });
 
-  it('keeps the chosen period and the open table across a view switch', async () => {
+  it('keeps the chosen period across a view switch', async () => {
     window.history.replaceState({}, '', '/investments');
     api.readHoldings.mockImplementation(() => success(holdingsFixture()));
     renderPage();
@@ -214,12 +214,11 @@ describe('InvestmentsPage', () => {
       name: 'Valeur de chaque compte d’investissement dans le temps',
     });
     fireEvent.click(screen.getByRole('button', { name: 'Tout' }));
-    fireEvent.click(screen.getByText('Voir en tableau'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Par actif' }));
     await screen.findByRole('img', { name: 'Valeur de chaque actif dans le temps' });
     expect(screen.getByRole('button', { name: 'Tout' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText('Voir en tableau').closest('details')!.open).toBe(true);
+    expect(screen.queryByText('Voir en tableau')).toBeNull();
     expect(api.readHoldingsHistory.mock.calls.at(-1)![0].query.from).toBeUndefined();
   });
 
