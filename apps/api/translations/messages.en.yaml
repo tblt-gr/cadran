@@ -999,5 +999,7 @@ api:
       savings: 'Savings'
       deficit: 'Drawn from savings'
       others: 'Others'
+      uncategorized: 'Uncategorized'
+      uncategorized_refund: 'Uncategorized (refund)'
       direct: '%label% (direct)'
       refund: '%label% (refund)'

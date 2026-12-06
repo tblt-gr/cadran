@@ -73,6 +73,56 @@ final class MonthlyFlowBuilderTest extends TestCase
         self::assertSame('travel', self::node($graph, 'e:travel:refund')->categoryId);
     }
 
+    public function testUncategorizedSpendingIsALevelOneNodeNeverFoldedAndSavingsAreComputedAfterIt(): void
+    {
+        $graph = MonthlyFlowBuilder::build(
+            [self::cat('salary', null, '1000')],
+            [self::cat('food', null, '300'), self::cat('tiny-a', null, '5'), self::cat('tiny-b', null, '5')],
+            null,
+            DecimalValue::fromString('10.50'),
+        );
+
+        self::assertSame('10.50', self::linkAmount($graph, 'total', 'e:uncategorized'));
+        self::assertSame(self::columns($graph)['e:food'], self::columns($graph)['e:uncategorized']);
+        self::assertSame('uncategorized', self::node($graph, 'e:uncategorized')->role);
+        self::assertNull(self::node($graph, 'e:uncategorized')->categoryId);
+        self::assertSame('10', self::linkAmount($graph, 'total', 'e:others:root'));
+        self::assertSame('679.50', self::linkAmount($graph, 'total', 'savings'));
+        self::assertSame('320.50', $graph->expenses->toString());
+    }
+
+    public function testUncategorizedSpendingAloneDrawsAMonthAndANetRefundFlowsBack(): void
+    {
+        $alone = MonthlyFlowBuilder::build([], [], null, DecimalValue::fromString('40'));
+        self::assertSame('40', self::linkAmount($alone, 'deficit', 'total'));
+        self::assertSame('40', self::linkAmount($alone, 'total', 'e:uncategorized'));
+
+        $back = MonthlyFlowBuilder::build([self::cat('salary', null, '100')], [], null, DecimalValue::fromString('-15'));
+        self::assertSame('15', self::linkAmount($back, 'e:uncategorized:refund', 'total'));
+        self::assertSame('115', self::linkAmount($back, 'total', 'savings'));
+        self::assertSame('uncategorized_refund', self::node($back, 'e:uncategorized:refund')->role);
+        self::assertSame('-15', $back->expenses->toString());
+    }
+
+    public function testZeroUncategorizedSpendingChangesNothing(): void
+    {
+        $without = MonthlyFlowBuilder::build([self::cat('salary', null, '1000')], [self::cat('food', null, '300')]);
+        $zero = MonthlyFlowBuilder::build([self::cat('salary', null, '1000')], [self::cat('food', null, '300')], null, DecimalValue::zero());
+
+        self::assertEquals($without, $zero);
+    }
+
+    public function testAveragedUncategorizedSpendingIsDividedAndKeepsItsPeriodSum(): void
+    {
+        $graph = MonthlyFlowBuilder::build([self::cat('salary', null, '1200')], [self::cat('food', null, '600')], 12, DecimalValue::fromString('100'));
+
+        self::assertSame('8.333333333333333333333333', self::linkAmount($graph, 'total', 'e:uncategorized'));
+        self::assertSame('100', self::linkTotal($graph, 'total', 'e:uncategorized'));
+        self::assertSame('41.666666666666666666666667', self::linkAmount($graph, 'total', 'savings'));
+        self::assertSame('500', self::linkTotal($graph, 'total', 'savings'));
+        self::assertSame('700', $graph->periodExpenses?->toString());
+    }
+
     public function testIncomeWithoutExpenseFlowsToSavingsAndAnEmptyMonthDrawsNothing(): void
     {
         $graph = MonthlyFlowBuilder::build([self::cat('salary', null, '100')], []);

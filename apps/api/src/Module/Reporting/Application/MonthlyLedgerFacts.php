@@ -33,6 +33,7 @@ final class MonthlyLedgerFacts
                 $split->amount,
                 $split->analyticAxes,
             ), $fact->splits),
+            $fact->amount,
         ), $facts);
     }
 

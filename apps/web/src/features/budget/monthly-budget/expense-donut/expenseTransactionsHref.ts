@@ -38,6 +38,26 @@ export function expenseTransactionsHref(
   return `/budget/transactions?${params.toString()}`;
 }
 
+/**
+ * The booked expenses, fees and refunds of a period that carry no category: the transactions behind
+ * an "uncategorized" slice. No axis is sent, as an axis only ever matches through a split.
+ */
+export function uncategorizedTransactionsHref(period: { from: string; to: string }): string {
+  const params = encodeFilters({
+    ...DEFAULT_FILTERS,
+    categorization: 'NONE',
+    from: period.from,
+    nature: ['EXPENSE', 'FEE', 'REFUND'],
+    period: 'custom',
+    state: ['BOOKED'],
+    to: period.to,
+  });
+  if (period.from.slice(0, 7) === period.to.slice(0, 7))
+    appendBudgetContext(params, period.from.slice(0, 7), null);
+
+  return `/budget/transactions?${params.toString()}`;
+}
+
 /** First and last day of a `YYYY-MM` month, as the transactions filter reads them. */
 export function monthBounds(month: string): { from: string; to: string } {
   return { from: `${month}-01`, to: lastDayOfMonth(month) };

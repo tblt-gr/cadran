@@ -29,13 +29,15 @@ final readonly class FlowFacts
         public int $bookedCount,
         public int $pendingCount,
         public int $upcomingCount,
+        /** Net booked unsplit spending, spending positive; null when no unsplit movement was booked. */
+        public ?DecimalValue $uncategorized = null,
     ) {
     }
 
     public function graph(?int $averagedOver = null): MonthlyFlowGraph
     {
         try {
-            return MonthlyFlowBuilder::build($this->income, $this->expenses, $averagedOver);
+            return MonthlyFlowBuilder::build($this->income, $this->expenses, $averagedOver, $this->uncategorized);
         } catch (MonthlyFlowTooLarge $exception) {
             throw new MonthlyProjectionScopeTooLarge('The money flow exceeds its node or depth bound.', previous: $exception);
         }

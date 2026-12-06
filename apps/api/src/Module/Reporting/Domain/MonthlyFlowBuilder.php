@@ -10,7 +10,8 @@ use App\Module\Foundation\Domain\ExactDecimal;
 /**
  * Builds the money flow of a month or of a period: income categories, a central total, then the
  * expense tree level by level and the savings or the draw on savings. Every amount is rolled up
- * here, exactly, so the width of a node is always the sum of its outgoing flows.
+ * here, exactly, so the width of a node is always the sum of its outgoing flows. Unsplit spending
+ * is one level 1 node of its own, never folded into "Autres".
  */
 final class MonthlyFlowBuilder
 {
@@ -18,6 +19,7 @@ final class MonthlyFlowBuilder
     public const int MAX_EXPENSE_LEVELS = 8;
     /** A category under this share of the income is folded with its siblings. */
     public const int MERGE_PERCENT = 2;
+    public const string UNCATEGORIZED_ID = 'e:uncategorized';
 
     /**
      * `$averagedOver` draws the monthly average over that many months. The nodes, their order and
@@ -25,10 +27,11 @@ final class MonthlyFlowBuilder
      * then divided (scale 24, HALF_UP) and rolled up again, and the savings or the draw on savings
      * is the difference of the averaged figures, which carries the rounding residual.
      *
-     * @param list<MonthlyFlowCategory> $income   a null or non-positive amount draws nothing
-     * @param list<MonthlyFlowCategory> $expenses net of refunds; a negative amount flows back as a refund source
+     * @param list<MonthlyFlowCategory> $income        a null or non-positive amount draws nothing
+     * @param list<MonthlyFlowCategory> $expenses      net of refunds; a negative amount flows back as a refund source
+     * @param DecimalValue|null         $uncategorized net unsplit spending of the period; negative when refunds exceed it, flowing back
      */
-    public static function build(array $income, array $expenses, ?int $averagedOver = null): MonthlyFlowGraph
+    public static function build(array $income, array $expenses, ?int $averagedOver = null, ?DecimalValue $uncategorized = null): MonthlyFlowGraph
     {
         if (null !== $averagedOver && $averagedOver < 1) {
             throw new \InvalidArgumentException('An average needs at least one month.');
@@ -43,20 +46,23 @@ final class MonthlyFlowBuilder
             return $category->direct;
         }, $refunds);
         // Net expenses, exactly as the ledger rows add up: a net refund lowers them.
-        $expenseTotal = ExactDecimal::add(self::rolled($expenseRoots), ExactDecimal::sum(...$refunded));
+        $uncategorized ??= DecimalValue::zero();
+        $expenseTotal = ExactDecimal::sum(self::rolled($expenseRoots), ExactDecimal::sum(...$refunded), $uncategorized);
         $periodIncome = null;
+        $periodUncategorized = null;
         $periodExpenses = null;
         $periodRefunded = [];
         if (null !== $averagedOver) {
             $months = DecimalValue::fromString((string) $averagedOver);
-            [$periodIncome, $periodExpenses, $periodRefunded] = [$incomeTotal, $expenseTotal, $refunded];
+            [$periodIncome, $periodExpenses, $periodRefunded, $periodUncategorized] = [$incomeTotal, $expenseTotal, $refunded, $uncategorized];
+            $uncategorized = ExactDecimal::divide($uncategorized, $months);
             $incomeRoots = array_map(static fn (MonthlyFlowTreeNode $node): MonthlyFlowTreeNode => $node->averaged($months), $incomeRoots);
             $expenseRoots = array_map(static fn (MonthlyFlowTreeNode $node): MonthlyFlowTreeNode => $node->averaged($months), $expenseRoots);
             $refunded = array_map(static fn (DecimalValue $amount): DecimalValue => ExactDecimal::divide($amount, $months), $refunded);
             $incomeTotal = self::rolled($incomeRoots);
-            $expenseTotal = ExactDecimal::add(self::rolled($expenseRoots), ExactDecimal::sum(...$refunded));
+            $expenseTotal = ExactDecimal::sum(self::rolled($expenseRoots), ExactDecimal::sum(...$refunded), $uncategorized);
         }
-        if ([] === $incomeRoots && [] === $expenseRoots && [] === $refunds) {
+        if ([] === $incomeRoots && [] === $expenseRoots && [] === $refunds && ExactDecimal::isZero($uncategorized) && ExactDecimal::isZero($periodUncategorized ?? DecimalValue::zero())) {
             return new MonthlyFlowGraph([], [], [], $incomeTotal, $expenseTotal, $periodIncome, $periodExpenses);
         }
 
@@ -74,6 +80,18 @@ final class MonthlyFlowBuilder
             $id = 'e:'.$refund->id.':refund';
             $nodes[] = new MonthlyFlowNode($id, $incomeDepth - 1, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_REFUND, $refund->label, $refund->color, $refund->id);
             $links[] = new MonthlyFlowLink($id, 'total', ExactDecimal::negate($refunded[$index]), isset($periodRefunded[$index]) ? ExactDecimal::negate($periodRefunded[$index]) : null);
+        }
+        if (!ExactDecimal::isZero($uncategorized)) {
+            $flowsBack = $uncategorized->isNegative();
+            $id = $flowsBack ? self::UNCATEGORIZED_ID.':refund' : self::UNCATEGORIZED_ID;
+            $periodAmount = null === $periodUncategorized ? null : ($flowsBack ? ExactDecimal::negate($periodUncategorized) : $periodUncategorized);
+            if ($flowsBack) {
+                $nodes[] = new MonthlyFlowNode($id, $incomeDepth - 1, MonthlyFlowNode::KIND_INCOME, MonthlyFlowNode::ROLE_UNCATEGORIZED_REFUND, null, null, null);
+                $links[] = new MonthlyFlowLink($id, 'total', ExactDecimal::negate($uncategorized), $periodAmount);
+            } else {
+                $nodes[] = new MonthlyFlowNode($id, $incomeDepth + 1, MonthlyFlowNode::KIND_EXPENSE, MonthlyFlowNode::ROLE_UNCATEGORIZED, null, null, null);
+                $links[] = new MonthlyFlowLink('total', $id, $uncategorized, $periodAmount);
+            }
         }
 
         $balance = ExactDecimal::subtract($incomeTotal, $expenseTotal);
