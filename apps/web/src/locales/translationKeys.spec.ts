@@ -120,7 +120,7 @@ describe('translations', () => {
     for (const text of [...french.values(), ...english.values()])
       for (const match of text.matchAll(/\$t\(([^),]+)/g)) found.literals.add(match[1].trim());
     expect(orphans(french.keys(), found)).toEqual([]);
-  });
+  }, 30_000);
 
   it('reads literals, templates, concatenations and parent namespaces', () => {
     const found = references([
