@@ -46,34 +46,44 @@ test.describe('dashboard summary cards', () => {
     }
   });
 
-  test('pins an indicator from the monthly flows summary and keeps the toggle usable at 360px', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    try {
+  test('draws no pin button in the monthly flows summary, desktop and 360px', async ({ page }) => {
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 800 });
       await page.goto('/budget');
       await settled(page);
-      const toggle = page.getByRole('button', {
-        name: 'Épingler sur la Synthèse : Excédent',
-      });
-      // The toggle exists once the preferences are read; on a phone its group starts folded.
-      await expect(page.locator('button[aria-label$="la Synthèse : Excédent"]')).toHaveCount(1);
-      const group = page.locator('details', { hasText: 'Flux du mois' }).first();
-      if ((await group.getAttribute('open')) === null) {
-        await group.locator('summary').click();
-      }
-      await toggle.scrollIntoViewIfNeeded();
-      await toggle.click();
-      await expect(
-        page.getByRole('button', { name: 'Retirer de la Synthèse : Excédent' }),
-      ).toHaveAttribute('aria-pressed', 'true');
-
-      await page.goto('/');
-      await settled(page);
-      await expect(page.getByRole('region', { name: 'Excédent' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Synthèse des flux' })).toBeVisible();
+      await expect(page.locator('button[aria-label$="la Synthèse : Excédent"]')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /Épingler sur la Synthèse/ })).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
+    }
+  });
+
+  test('reorders a pinned card by dragging its handle', async ({ page }) => {
+    try {
+      await page.goto('/parameters/interface');
+      await settled(page);
+      const card = page.getByRole('region', { name: 'Synthèse', exact: true });
+      const handle = card.getByRole('button', { name: 'Déplacer la carte : Revenus' });
+      const target = card.getByRole('listitem').nth(1);
+      // Both rows must sit inside the viewport: the mouse cannot move outside it.
+      await card.getByRole('listitem').nth(2).scrollIntoViewIfNeeded();
+      const [from, to] = await Promise.all([handle.boundingBox(), target.boundingBox()]);
+      await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(from!.x + from!.width / 2, to!.y + to!.height * 0.8, { steps: 8 });
+      await expect(card.locator('[data-drop-after]')).toHaveCount(1);
+      await page.mouse.up();
+      await expect(page.getByRole('status').filter({ hasText: 'enregistrée' })).toBeVisible();
+      await expect(card.getByRole('listitem').nth(1)).toContainText('Revenus');
+
+      await navigateTo(page, 'Synthèse');
+      const [a, b] = await Promise.all([
+        page.getByRole('region', { name: 'Dépenses' }).boundingBox(),
+        page.getByRole('region', { name: 'Revenus' }).boundingBox(),
+      ]);
+      expect(a!.x).toBeLessThan(b!.x);
     } finally {
       await restoreDefaults(page);
     }

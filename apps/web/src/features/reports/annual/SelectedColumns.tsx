@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/icon/Icon';
+import { usePointerReorder } from '@/hooks/use-pointer-reorder';
 import { SkeletonBlock } from '@/components/ui/skeleton/Skeleton';
-import { useColumnDrag } from './useColumnDrag';
 import { ColumnHeader } from './ColumnHeader';
 import { useAnnualColumnLabel } from './columnLabel';
 import styles from './SelectedColumns.module.css';
@@ -49,7 +49,11 @@ export function SelectedColumns({ columnOf, onMove, onRemove, selected }: Select
       }),
     );
   }
-  const { preview, start, update, finish, cancel, active } = useColumnDrag(selected, move, listRef);
+  const { preview, start, update, finish, cancel, active } = usePointerReorder(
+    selected,
+    move,
+    listRef,
+  );
   // Moving a keyed row can detach the focused DOM node. Restore it after React commits the order;
   // at an arrow-button boundary, the same row's handle remains an enabled focus destination.
   useLayoutEffect(() => {
@@ -103,7 +107,7 @@ export function SelectedColumns({ columnOf, onMove, onRemove, selected }: Select
             return (
               <li
                 className={styles.row}
-                data-column-id={id}
+                data-reorder-id={id}
                 data-dragging={preview?.id === id || undefined}
                 data-drop-before={
                   (preview &&

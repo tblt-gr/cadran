@@ -215,6 +215,28 @@ describe('InterfaceSettingsPage', () => {
     await waitFor(() => expect(isChecked()).toBe(true));
   });
 
+  it('shows a reordered pinned card at once and rolls the order back when the save fails', async () => {
+    api.readInterfacePreferences.mockReturnValue(ok(defaults));
+    api.saveInterfacePreferences.mockReturnValue(failure(409));
+    renderPage();
+
+    const down = await screen.findByRole('button', { name: 'Descendre la carte : Revenus' });
+    await waitFor(() => expect((down as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(down);
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/modifié ailleurs/);
+    const labels = () =>
+      screen.getByRole('list', { name: 'Cartes de la Synthèse' }).querySelectorAll('li > span')
+        .length;
+    expect(labels()).toBe(3);
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Monter la carte : Revenus' }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(true),
+    );
+  });
+
   it('renders the four sections in order, before the about card', async () => {
     api.readInterfacePreferences.mockReturnValue(ok(defaults));
     renderPage();

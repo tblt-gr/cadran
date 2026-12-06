@@ -8,13 +8,10 @@ import styles from './TotalsCard.module.css';
 export function TotalsSection({
   children,
   goalHead,
-  pinned = false,
   title,
 }: {
   children: ReactNode;
   goalHead: boolean;
-  /** Each row ends with a pin toggle, which shifts the goal column. */
-  pinned?: boolean;
   title: string;
 }) {
   const phone = useMediaQuery('(max-width: 47.999rem)');
@@ -23,13 +20,7 @@ export function TotalsSection({
     <div className={styles.section}>
       <Disclosure
         compact
-        meta={
-          goalHead && open ? (
-            <span className={pinned ? styles.headPinSpace : undefined}>
-              <GoalColumnHead />
-            </span>
-          ) : undefined
-        }
+        meta={goalHead && open ? <GoalColumnHead /> : undefined}
         onToggle={setOpen}
         open={open}
         spread

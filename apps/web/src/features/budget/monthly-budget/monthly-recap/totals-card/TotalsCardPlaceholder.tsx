@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { MoneyValue } from '@/components/ui/money-value/MoneyValue';
-import { PinTogglePlaceholder } from '@/features/pins/pin-toggle/PinToggle';
 import { MetricLabelButton } from './MetricLabelButton';
 import { RECAP_KPIS } from './recapKpis';
 import { RecapSettingsButton } from './RecapSettingsButton';
@@ -10,18 +9,13 @@ import totalsStyles from './TotalsCard.module.css';
 const TOTAL_LABELS = RECAP_KPIS.map((kpi) => `reports.metrics.${kpi}` as const);
 
 /** One TotalsCard row: the metric name and its explain button are real, the value pending. */
-function PendingMetricRow({ label, pinned = false }: { label?: string; pinned?: boolean }) {
+function PendingMetricRow({ label }: { label?: string }) {
   return (
     <li className={totalsStyles.row}>
-      <div
-        className={
-          pinned ? `${totalsStyles.withGoals} ${totalsStyles.withPin}` : totalsStyles.withGoals
-        }
-      >
+      <div className={totalsStyles.withGoals}>
         <MetricLabelButton disabled label={label ?? null} />
         <MoneyValue skeletonClassName={totalsStyles.amountSkeleton} value={null} />
         <span className={totalsStyles.goal} />
-        {pinned ? <PinTogglePlaceholder /> : null}
       </div>
     </li>
   );
@@ -40,9 +34,9 @@ export function TotalsCardPlaceholder() {
           <RecapSettingsButton disabled />
         </div>
       </header>
-      <TotalsSection goalHead pinned title={t('budget.monthly.recap.totals.flows')}>
+      <TotalsSection goalHead title={t('budget.monthly.recap.totals.flows')}>
         {TOTAL_LABELS.map((label) => (
-          <PendingMetricRow key={label} label={t(label)} pinned />
+          <PendingMetricRow key={label} label={t(label)} />
         ))}
       </TotalsSection>
       <TotalsSection goalHead title={t('budget.monthly.recap.totals.axes')}>
