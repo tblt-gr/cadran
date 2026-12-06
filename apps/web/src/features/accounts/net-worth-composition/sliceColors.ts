@@ -1,3 +1,4 @@
+import { isDefaultColour, softerShade } from '@/lib/default-colours';
 import { canonicalSvgColor } from '@/lib/svg-color';
 
 interface ColoredEntry {
@@ -61,10 +62,11 @@ export function shadeWithinGroups(entries: ColoredEntry[]): (string | null)[] {
   const seen = new Map<string | null, number>();
 
   return entries.map((entry) => {
-    const base = canonicalSvgColor(entry.color);
+    const base = isDefaultColour(entry.color) ? entry.color : canonicalSvgColor(entry.color);
     const count = totals.get(entry.groupId)!;
     const position = seen.get(entry.groupId) ?? 0;
     seen.set(entry.groupId, position + 1);
+    if (base !== null && isDefaultColour(base)) return softerShade(base, position, count);
     if (base === null || count < 2) return base;
 
     const step = Math.min(MAX_STEP, 0.5 / (count - 1));

@@ -2,6 +2,7 @@ import type { AccountGroup } from '@cadran/api-client';
 import { useTranslation } from 'react-i18next';
 import { useMoveFocus, type MoveDirection } from '@/hooks/use-move-focus';
 import { buildTree } from '@/lib/tree/buildTree';
+import { chosenGroupColors } from '@/features/account-groups/group-color';
 import { GroupTreeNode } from './GroupTreeNode';
 import tree from '@/components/ui/tree-list/TreeList.module.css';
 
@@ -39,12 +40,14 @@ export function GroupTree({
   }
 
   const roots = buildTree(groups);
+  const chosen = chosenGroupColors(new Map(groups.map((group) => [group.id, group])));
 
   return (
     <ul aria-label={t('accountGroups.list.caption')} className={`${tree.tree} ${tree.branch}`}>
       {roots.map((node) => (
         <GroupTreeNode
           buttonRef={focus.buttonRef}
+          chosen={chosen}
           key={node.item.id}
           moveDisabled={moveDisabled}
           node={node}

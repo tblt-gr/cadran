@@ -4,7 +4,7 @@ import { compareDecimals, decimalRatio, sumDecimals } from '@/lib/decimal';
 /** Share precision carried to the formatter; the screen rounds it to two digits. */
 const SHARE_SCALE = 8;
 
-export interface ExpenseSlice {
+interface ExpenseSlice {
   amount: string;
   /** Effective category colour, null for a category without one. */
   color: string | null;

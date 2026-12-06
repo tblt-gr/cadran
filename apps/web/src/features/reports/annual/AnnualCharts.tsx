@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { GroupingModeToggle } from '@/features/account-groups/grouping-mode/GroupingModeToggle';
 import { allocationEntries } from '@/features/account-groups/grouping-mode/allocationEntries';
 import { useGroupingMode } from '@/features/account-groups/grouping-mode/useGroupingMode';
-import { canonicalGroupColor } from '@/features/account-groups/group-color';
-import { canonicalCategoryColor } from '@/features/categories/category-color';
+import { paintGroups } from '@/features/account-groups/group-color';
+import { useChosenGroupColours } from '@/features/accounts/useChosenGroupColours';
+import { displayColour, fillSlots } from '@/lib/default-colours';
 import { useCategoryIdentities } from '@/features/categories/useCategoryIdentities';
 import { SkeletonChartArea } from '@/components/ui/skeleton/Skeleton';
 import { expenseTransactionsHref } from '@/features/budget/monthly-budget/expense-donut/expenseTransactionsHref';
@@ -31,7 +32,6 @@ function toRow(
 ): AnnualDonutItem & AnnualLegendRow {
   return {
     amount: item.total,
-    color: canonicalCategoryColor(item.color) ?? undefined,
     href: item.categoryId ? expenseTransactionsHref([item.categoryId], period, null) : null,
     icon: item.categoryId ? (identities?.get(item.categoryId)?.effectiveIcon ?? null) : null,
     key: item.categoryId ?? item.label ?? '',
@@ -57,6 +57,7 @@ export function AnnualCharts({
   const { t, i18n } = useTranslation();
   const [mode, setMode] = useGroupingMode('cadran.reports.allocation.grouping', 'PRIMARY');
   const identities = useCategoryIdentities();
+  const chosenGroups = useChosenGroupColours();
   const { topExpenseCategories: top, allocation } = report.charts;
   // The series start at the first month with data, not in January of a year that began later.
   const first = firstDataMonth(report.rows);
@@ -77,28 +78,32 @@ export function AnnualCharts({
   /** Every category is its own slice: the top items followed by the "other"
    * bucket's individual items, exact amount and share each, no summed
    * "Autres" slice. */
-  const topCategoryRows = [...top.items, ...(top.other?.items ?? [])].map((item) =>
-    toRow(
+  const topItems = [...top.items, ...(top.other?.items ?? [])];
+  const categoryFills = fillSlots(topItems.map((item) => item.color));
+  const topCategoryRows = topItems.map((item, index) => ({
+    ...toRow(
       item,
       identities.data,
       period ?? { from: `${report.year}-01-01`, to: `${report.year}-12-31` },
     ),
-  );
+    color: categoryFills[index],
+  }));
 
   const itemsById = new Map(allocation.items.map((item) => [item.groupId, item]));
-  const allocationRows = allocationEntries(allocation.items, mode, (amount) => amount).map(
-    (entry) => ({
-      amount: entry.value,
-      color: canonicalGroupColor(entry.color) ?? undefined,
-      key: entry.groupId,
-      label: entry.path,
-      reason:
-        (mode === 'PARENT'
-          ? itemsById.get(entry.groupId)?.reason
-          : itemsById.get(entry.groupId)?.directReason) ?? null,
-      share: entry.share,
-    }),
-  );
+  const allocationRows = paintGroups(
+    allocationEntries(allocation.items, mode, (amount) => amount),
+    chosenGroups,
+  ).map((entry) => ({
+    amount: entry.value,
+    color: displayColour(entry.color) ?? undefined,
+    key: entry.groupId,
+    label: entry.path,
+    reason:
+      (mode === 'PARENT'
+        ? itemsById.get(entry.groupId)?.reason
+        : itemsById.get(entry.groupId)?.directReason) ?? null,
+    share: entry.share,
+  }));
 
   return (
     <div className={styles.grid}>

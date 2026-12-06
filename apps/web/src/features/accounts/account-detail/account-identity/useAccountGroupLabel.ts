@@ -1,3 +1,4 @@
+import { chosenGroupColors } from '@/features/account-groups/group-color';
 import { useAccountGroupIdentities } from '@/features/accounts/useAccountGroupIdentities';
 
 export interface AccountGroupLabelQuery {
@@ -15,7 +16,7 @@ export function useAccountGroupLabel(groupId: string | null): AccountGroupLabelQ
   }
   const group = groups.data?.get(groupId);
   return {
-    color: group?.resolvedColor ?? null,
+    color: (groups.data && chosenGroupColors(groups.data).get(groupId)) ?? null,
     label: group?.label ?? null,
     isPending: groups.isPending,
     isError: groups.isError,

@@ -195,7 +195,7 @@ describe('HoldingsHistoryCard', () => {
     const fills = [...legend.querySelectorAll('circle')].map((circle) =>
       circle.getAttribute('fill'),
     );
-    expect(fills.slice(0, 2)).toEqual(['var(--chart-series-1)', 'var(--chart-series-2)']);
+    expect(fills.slice(0, 2)).toEqual(['var(--accent)', 'var(--chart-series-1)']);
     expect(api.listAccountGroups).not.toHaveBeenCalled();
   });
 

@@ -63,7 +63,7 @@
   --chart-series-1: #6fa8dc;
   --chart-series-2: #e0a458;
   --chart-series-3: #7bc8a4;
-  --chart-series-4: #c792ea;
+  --chart-series-4: #e08fb0;
   --chart-series-5: #e57f84;
   --chart-series-6: #66c3c9;
   --chart-series-7: #b5c46a;
@@ -249,6 +249,7 @@
   --text-on-primary: #0c0d10;
   --focus: #7fb0ff;
   --chart-allocation-1: #7fb0ff;
+  --chart-series-1: #c9b86b;
 }
 
 [data-accent='indigo'] {
@@ -260,6 +261,7 @@
   --text-on-primary: #0c0d10;
   --focus: #9aa5ff;
   --chart-allocation-1: #9aa5ff;
+  --chart-series-1: #c9b86b;
 }
 
 [data-accent='violet'] {
@@ -293,6 +295,8 @@
   --text-on-primary: #0c0d10;
   --focus: #4fc1e0;
   --chart-allocation-1: #4fc1e0;
+  --chart-series-1: #c9b86b;
+  --chart-series-6: #9ec97f;
 }
 
 /* Light theme (SET-005): colours only. Platine is its default accent, like the dark :root. The
@@ -340,7 +344,7 @@
   --chart-series-1: #2f75b5;
   --chart-series-2: #a5660f;
   --chart-series-3: #24835c;
-  --chart-series-4: #8a4fbf;
+  --chart-series-4: #b8446f;
   --chart-series-5: #bd3f47;
   --chart-series-6: #17808a;
   --chart-series-7: #667515;
@@ -373,6 +377,7 @@
   --text-on-primary: #ffffff;
   --focus: #1d5fd1;
   --chart-allocation-1: #1d5fd1;
+  --chart-series-1: #4f7a2a;
 }
 
 [data-theme='light'][data-accent='indigo'] {
@@ -390,6 +395,7 @@
   --text-on-primary: #ffffff;
   --focus: #3f4bc4;
   --chart-allocation-1: #3f4bc4;
+  --chart-series-1: #4f7a2a;
 }
 
 [data-theme='light'][data-accent='violet'] {
@@ -441,6 +447,8 @@
   --text-on-primary: #ffffff;
   --focus: #0a6f8c;
   --chart-allocation-1: #0a6f8c;
+  --chart-series-1: #4f7a2a;
+  --chart-series-6: #8a6d00;
 }
 
 /* A coarse pointer needs 44 px targets (WCAG 2.5.5): the control density tokens grow, a mouse keeps

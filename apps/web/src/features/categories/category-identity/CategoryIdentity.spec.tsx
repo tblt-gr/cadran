@@ -41,19 +41,20 @@ describe('CategoryIdentity', () => {
     );
 
     expect(screen.getByText('<img src=x>')).toBeTruthy();
-    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('svg path')).toBeNull();
     expect(container.querySelector('img, script, image, use, [href], [style]')).toBeNull();
     expect(container.innerHTML).not.toContain('https://evil');
   });
 
   it.each([null, '#FFF', '#12345678', '#AABBCC\n', 'red', 'var(--accent)', '#000000;stroke:red'])(
-    'draws no colour mark for noncanonical colour input %s',
+    'draws the accent dot for noncanonical colour input %s',
     (color) => {
       const { container } = render(<CategoryIdentity color={color} label="Restaurants" />);
 
       expect(container.querySelector('[style]')).toBeNull();
-      expect(mark(container)).toBeNull();
-      expect(container.querySelector('[data-color-dot]')).toBeNull();
+      expect(container.querySelector('[data-color-dot] circle')?.getAttribute('fill')).toBe(
+        'var(--accent)',
+      );
       expect(screen.getByText('Restaurants')).toBeTruthy();
     },
   );

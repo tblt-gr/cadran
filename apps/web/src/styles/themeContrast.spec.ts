@@ -34,6 +34,21 @@ function luminance(color: Rgb): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+function hue([r, g, b]: Rgb): number {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max === min) return 0;
+  const delta = max - min;
+  const raw =
+    max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  return (raw * 60 + 360) % 360;
+}
+
+function hueGap(a: number, b: number): number {
+  const gap = Math.abs(a - b) % 360;
+  return Math.min(gap, 360 - gap);
+}
+
 function contrast(foreground: Rgb, background: Rgb): number {
   const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (light! + 0.05) / (dark! + 0.05);
@@ -123,6 +138,22 @@ describe.each(['dark', 'light'] as const)('%s theme contrast', (theme) => {
       expect(tokens[`--swatch-${accent}`]).toBe(tokens['--accent']);
       const series = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => tokens[`--chart-series-${index}`]);
       expect(new Set(series).size).toBe(8);
+    });
+
+    it('keeps every series away from the accent hue and out of violet unless the accent is one', () => {
+      const series = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => color(`--chart-series-${index}`));
+      const violetAccent = ['indigo', 'violet', 'orchidee'].includes(accent);
+      for (const [index, rgb] of series.entries()) {
+        if (!violetAccent) {
+          expect(hue(rgb) >= 255 && hue(rgb) <= 300, `--chart-series-${index + 1}`).toBe(false);
+        }
+        if (accent !== 'platine') {
+          expect(
+            hueGap(hue(rgb), hue(color('--accent'))),
+            `--chart-series-${index + 1} against the accent`,
+          ).toBeGreaterThanOrEqual(25);
+        }
+      }
     });
   });
 });

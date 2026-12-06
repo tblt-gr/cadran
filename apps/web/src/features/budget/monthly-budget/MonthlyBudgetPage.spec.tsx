@@ -1049,12 +1049,12 @@ describe('MonthlyBudgetPage', () => {
     // The category's own icon in its colour, as in the category picker, instead of a dot.
     expect(row.querySelector('[data-color-dot]')).toBeNull();
     const toggle = within(row).getByRole('button', { name: 'Afficher les mouvements de Salaire' });
-    // An account shows the account icon in its group colour, not a dot.
+    // An account shows the account icon in the accent, its group having no chosen colour.
     const accountRow = screen.getByText('Compte courant', { selector: 'span' }).closest('li')!;
     expect(accountRow.querySelector('[data-color-dot]')).toBeNull();
     expect(
       (accountRow.querySelector('[data-account-icon]') as HTMLElement | null)?.style.color,
-    ).toMatch(/#2F9E6E|rgb\(47, 158, 110\)/i);
+    ).toBe('var(--accent)');
     expect(toggle.textContent).toContain('Salaire');
     expect(toggle.textContent).not.toContain('(1)');
     expect(within(toggle).queryByRole('button')).toBeNull();
@@ -1749,12 +1749,12 @@ describe('MonthlyBudgetPage', () => {
     expect(
       screen.queryByRole('button', { name: 'Valeurs provisoires à la date du jour.' }),
     ).toBeNull();
-    // The group's colour moved from a dot to its fold chevron.
+    // The group's colour (the accent unless chosen) moved from a dot to its fold chevron.
     const liquidity = screen.getByRole('button', { name: /^Liquidités/ });
     expect(liquidity.getAttribute('aria-expanded')).toBe('true');
-    expect(
-      (liquidity.querySelector('[data-expanded]') as HTMLElement | null)?.style.color.toUpperCase(),
-    ).toMatch(/#FFFFFF|RGB\(255, 255, 255\)/);
+    expect((liquidity.querySelector('[data-expanded]') as HTMLElement | null)?.style.color).toBe(
+      'var(--accent)',
+    );
     fireEvent.click(liquidity);
     expect(document.querySelector(`a[href="/accounts/${accountId}"]`)?.closest('tr')?.hidden).toBe(
       true,

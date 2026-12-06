@@ -7,6 +7,8 @@ import { AllocationLegend as Legend } from '@/components/ui/charts/allocation-le
 import { EmptyValue } from '@/components/ui/empty-value/EmptyValue';
 import { NetWorthFigure } from '@/components/ui/net-worth-figure/NetWorthFigure';
 import { formatSharePercent } from '@/lib/formatSharePercent';
+import { paintGroups } from '@/features/account-groups/group-color';
+import { useChosenGroupColours } from '@/features/accounts/useChosenGroupColours';
 import { allocationEntries } from '@/features/account-groups/grouping-mode/allocationEntries';
 import styles from './AllocationPanel.module.css';
 
@@ -19,10 +21,15 @@ interface AllocationLegendProps {
 /** Net-worth groups of the chosen mode as the shared legend: label, backend share, amount, bar. */
 export function AllocationLegend({ allocation, mode = 'PARENT', reason }: AllocationLegendProps) {
   const { t } = useTranslation();
+  const chosen = useChosenGroupColours();
+  const entries = paintGroups(
+    allocationEntries(allocation, mode, (amount) => amount.value),
+    chosen,
+  );
 
   return (
     <Legend
-      items={allocationEntries(allocation, mode, (amount) => amount.value).map((entry) => ({
+      items={entries.map((entry) => ({
         amount: <NetWorthFigure amount={entry.value} reason={reason} />,
         barPercent: entry.share.percentDisplay,
         key: entry.groupId,

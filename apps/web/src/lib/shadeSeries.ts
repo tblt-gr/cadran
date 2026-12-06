@@ -1,3 +1,4 @@
+import { isDefaultColour, softerShade } from '@/lib/default-colours';
 import { canonicalSvgColor } from '@/lib/svg-color';
 
 function toHsl(hex: string): [number, number, number] {
@@ -43,11 +44,17 @@ function toHex(hue: number, saturation: number, lightness: number): string {
     .toUpperCase()}`;
 }
 
+/** A default token has no hex to shade: its members take softer mixes of it. */
+function softerShades(token: string, count: number): string[] {
+  return Array.from({ length: count }, (_, index) => softerShade(token, index, count));
+}
+
 /**
  * `count` shades of one colour, from lighter to darker, keeping its hue: the members of a group read
  * as parts of the group's colour. A colour that is not canonical hex is returned as it is.
  */
 export function shadeSeries(color: string | null | undefined, count: number): (string | null)[] {
+  if (isDefaultColour(color)) return softerShades(color, count);
   const base = canonicalSvgColor(color);
   if (base === null || count <= 1)
     return Array.from({ length: count }, () => base ?? color ?? null);
@@ -102,6 +109,7 @@ export function shadeLines(
   /** Canonical hex of the plate (`--bg-surface-1`); a stand-in of the theme when unknown. */
   plateColor?: string | null,
 ): (string | null)[] {
+  if (isDefaultColour(color)) return softerShades(color, count);
   const base = canonicalSvgColor(color);
   if (base === null) return Array.from({ length: count }, () => color ?? null);
   const [hue, saturation, lightness] = toHsl(base);
