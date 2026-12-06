@@ -8,7 +8,6 @@ import {
   type MouseEvent,
 } from 'react';
 import { Sankey } from 'recharts';
-import { legibleColour, useFlowPlate } from './flowColours';
 import { FlowLink } from './FlowLink';
 import { FlowNodeShape } from './FlowNodeShape';
 import { FlowTooltip, type TipAnchor, type TipHandlers } from './FlowTooltip';
@@ -53,7 +52,6 @@ export function FlowSankeyChart({
   width,
 }: FlowSankeyChartProps) {
   const container = useRef<HTMLDivElement>(null);
-  const palette = useFlowPlate();
   const [shown, setShown] = useState<{ anchor: TipAnchor; tip: FlowTip } | null>(null);
   const refocus = useRef<string | null>(null);
   const margin = {
@@ -118,7 +116,7 @@ export function FlowSankeyChart({
     return (
       <FlowLink
         active={link !== undefined && (touches(link.source) || touches(link.target))}
-        colour={legibleColour(link?.color ?? '', palette)}
+        colour={link?.color ?? ''}
         link={link}
         path={path}
         tip={tip}
@@ -148,7 +146,7 @@ export function FlowSankeyChart({
               chartWidth={width}
               columnGap={columnGap}
               lastColumn={x + boxWidth >= width - margin.right - 1}
-              node={{ ...node, color: legibleColour(node.color, palette) }}
+              node={node}
               onActivate={(event) => activate(event, node.id)}
               onToggle={() => toggle(node.id)}
               showTransactions={showTransactions}

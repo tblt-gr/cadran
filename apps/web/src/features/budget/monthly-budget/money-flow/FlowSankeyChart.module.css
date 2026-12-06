@@ -63,13 +63,13 @@
 
 .band {
   fill: none;
-  stroke-opacity: var(--flow-path-opacity);
+  stroke-opacity: var(--chart-slice-fill-opacity);
 }
 
 .flow:hover .band,
 .flow:focus-visible .band,
 .active .band {
-  stroke-opacity: var(--flow-path-opacity-active);
+  stroke-opacity: var(--chart-slice-fill-opacity-active);
 }
 
 .halo {
@@ -79,5 +79,5 @@
 
 .flow:focus-visible .halo {
   stroke: var(--text-primary);
-  stroke-opacity: var(--flow-path-opacity-active);
+  stroke-opacity: var(--chart-slice-fill-opacity-active);
 }

@@ -76,9 +76,6 @@
   --chart-tile-fill-opacity: 0.12;
   --chart-slice-fill-opacity: 0.5;
   --chart-slice-fill-opacity-active: 0.7;
-  /* A money flow path is its category colour softened to this opacity; hovering or focusing raises it. */
-  --flow-path-opacity: 0.35;
-  --flow-path-opacity-active: 0.6;
   --focus: #d7dbe1;
   /* The six main colours as the picker shows them, whichever one is applied. */
   --swatch-platine: #d7dbe1;

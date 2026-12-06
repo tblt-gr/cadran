@@ -6,7 +6,7 @@ import styles from './FlowSankeyChart.module.css';
 interface FlowLinkProps {
   /** Raised to the active opacity while a node it touches is hovered or focused. */
   active: boolean;
-  /** The colour of its category, already legible over the plate: the same as its bar. */
+  /** The colour of its category, exactly the one of its bar and of its donut slice. */
   colour: string;
   link: FlowDrawLink | undefined;
   path: string;

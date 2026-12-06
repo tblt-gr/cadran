@@ -129,12 +129,34 @@ function fixedFill(node: MonthlyFlowNode): string | null {
  * node that is no category, else what the category donut would give it. The categories go through
  * the donut's own `fillSlots`: the chosen colour, otherwise the next shared default.
  */
-function fillsOf(nodes: readonly MonthlyFlowNode[]): string[] {
-  const categories = nodes.filter((node) => fixedFill(node) === null);
-  const slots = fillSlots(categories.map((node) => canonicalCategoryColor(node.color)));
-  let next = 0;
+function fillsOf(entries: readonly FlowNodeModel[]): string[] {
+  const defaults = new Map<string, string>();
+  // The donut hands out its defaults slice by slice, largest first: do the same per side, once per category.
+  for (const kind of ['EXPENSE', 'INCOME']) {
+    const seen = new Map<string, FlowNodeModel>();
+    for (const entry of entries) {
+      if (entry.node.kind !== kind || fixedFill(entry.node) !== null) continue;
+      const key = entry.node.categoryId ?? entry.node.id;
+      const known = seen.get(key);
+      if (known === undefined || compareDecimals(entry.amount ?? '0', known.amount ?? '0') > 0) {
+        seen.set(key, entry);
+      }
+    }
+    const ordered = [...seen.entries()].sort(
+      ([, left], [, right]) =>
+        compareDecimals(right.amount ?? '0', left.amount ?? '0') ||
+        left.node.label.localeCompare(right.node.label),
+    );
+    const slots = fillSlots(ordered.map(([, entry]) => canonicalCategoryColor(entry.node.color)));
+    ordered.forEach(([key], index) => defaults.set(`${kind}:${key}`, slots[index]!));
+  }
 
-  return nodes.map((node) => fixedFill(node) ?? slots[next++]!);
+  return entries.map(
+    ({ node }) =>
+      fixedFill(node) ??
+      defaults.get(`${node.kind}:${node.categoryId ?? node.id}`) ??
+      NEUTRAL_COLOUR,
+  );
 }
 
 /** The node that a node is a share of: the income for a source, else the node it flows from. */
@@ -175,7 +197,7 @@ function parentShareText(
 
 export function drawNodes(model: FlowModel, context: FlowContext): FlowDrawNode[] {
   const byId = new Map(model.nodes.map((entry) => [entry.node.id, entry]));
-  const fills = fillsOf(model.nodes.map((entry) => entry.node));
+  const fills = fillsOf(model.nodes);
 
   return model.nodes.map((entry, position) => {
     const parentId =
