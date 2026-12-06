@@ -73,7 +73,8 @@ describe('seriesColors', () => {
   it('keeps every ungrouped shade at 3:1 on the plate for each theme and accent', () => {
     const css = readFileSync('src/styles/variables.css', 'utf8');
     const block = (selector: string) =>
-      new RegExp(`${selector.replace(/[[\]'.]/g, '\\$&')} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+      new RegExp(`(?:^|\\n)${selector.replace(/[[\]'.]/g, '\\$&')} \\{([^}]*)\\}`).exec(css)?.[1] ??
+      '';
     const token = (text: string, name: string) =>
       new RegExp(`${name}: (#[0-9a-f]{6})`, 'i').exec(text)?.[1];
     const mix = (accent: string, plate: string, keep: number) =>
@@ -96,10 +97,13 @@ describe('seriesColors', () => {
       "[data-accent='cyan']",
     ];
     for (const theme of ['dark', 'light'] as const) {
-      const themeRoot = theme === 'dark' ? ':root' : ":root[data-theme='light']";
-      const plate = token(block(themeRoot), '--bg-surface-1')!;
+      const themeRoot = theme === 'dark' ? "[data-theme='dark']" : "[data-theme='light']";
+      const themePlate = token(block(themeRoot), '--bg-surface-1')!;
       for (const accent of accents) {
-        const selector = theme === 'dark' ? `:root${accent}` : `:root[data-theme='light']${accent}`;
+        const selector =
+          accent === '' ? themeRoot : theme === 'dark' ? accent : `${themeRoot}${accent}`;
+        // The light field is tinted per accent: its own block overrides the plate.
+        const plate = token(block(selector), '--bg-surface-1') ?? themePlate;
         const value = token(block(selector), '--accent');
         // A light accent without its own block inherits the platinum of the theme.
         const hex = value ?? token(block(themeRoot), '--accent')!;
