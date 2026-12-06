@@ -65,7 +65,7 @@ function withPeriodAmount(
     : context.t('budget.monthly.flow.withPeriodAmount', { description, total });
 }
 
-/** "label, amount, share of the income": the text of the tooltip and of a node's name. */
+/** "label, amount, share of the income": the accessible name of a node's name. */
 function describeNode(entry: FlowNodeModel, context: FlowContext): string {
   return withPeriodAmount(describeNodeAmount(entry, context), entry.periodAmount, context);
 }
@@ -111,6 +111,7 @@ export function drawNodes(model: FlowModel, context: FlowContext): FlowDrawNode[
     linkColor: canonicalCategoryColor(entry.node.color),
     value: nodeValue(entry, context),
     href: nodeHref(entry, context),
+    junction: entry.node.kind === 'TOTAL',
     expandable: entry.hasChildren,
     open: entry.open,
     description: describeNode(entry, context),

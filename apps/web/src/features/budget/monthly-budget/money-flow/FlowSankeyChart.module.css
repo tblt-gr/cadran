@@ -3,6 +3,10 @@
   min-width: 0;
 }
 
+.junction {
+  fill: var(--text-muted);
+}
+
 .node {
   fill: var(--bg-surface-2);
   stroke-width: var(--border-width-thin);
@@ -39,7 +43,6 @@
   cursor: pointer;
 }
 
-.link:hover .label,
 .link:focus-visible .label {
   text-decoration: underline;
 }
@@ -49,22 +52,6 @@
   stroke-opacity: var(--flow-link-opacity);
 }
 
-.flow:hover .band,
 .flow:focus-visible .band {
   stroke-opacity: var(--flow-link-opacity-active);
-}
-
-.tooltip {
-  position: absolute;
-  z-index: 1;
-  max-width: 50%;
-  padding: var(--spacing-2);
-  border: var(--border-width-thin) solid var(--border-strong);
-  border-radius: var(--radius-small);
-  background: var(--bg-surface-2);
-  color: var(--text-primary);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-meta);
-  pointer-events: none;
-  transform: translateY(-100%);
 }

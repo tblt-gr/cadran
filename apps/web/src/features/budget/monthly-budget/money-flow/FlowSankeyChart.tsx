@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type ComponentProps, type KeyboardEvent } from 'react';
 import { Sankey } from 'recharts';
 import { FlowNodeShape } from './FlowNodeShape';
-import { FlowTooltip, type FlowTooltipAnchor } from './FlowTooltip';
 import type { FlowDrawLink, FlowDrawNode } from './flowDrawing';
 import styles from './FlowSankeyChart.module.css';
 
@@ -42,8 +41,6 @@ export function FlowSankeyChart({
   title,
   width,
 }: FlowSankeyChartProps) {
-  // Only the position is kept: the text, which holds amounts, is read again at each render.
-  const [anchor, setAnchor] = useState<FlowTooltipAnchor | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const refocus = useRef<string | null>(null);
   const margin = {
@@ -65,10 +62,8 @@ export function FlowSankeyChart({
     });
   });
 
-  const hide = () => setAnchor(null);
   const toggle = (id: string) => {
     refocus.current = id;
-    setAnchor(null);
     onToggle(id);
   };
   const activate = (event: KeyboardEvent, id: string) => {
@@ -82,25 +77,9 @@ export function FlowSankeyChart({
     const { index, linkWidth } = props;
     const link = links[index];
     const path = `M${sourceX},${sourceY}C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`;
-    const show = () =>
-      setAnchor({
-        index,
-        kind: 'link',
-        x: (sourceX + targetX) / 2,
-        y: (sourceY + targetY) / 2,
-      });
 
     return (
-      <g
-        aria-label={link?.description}
-        className={styles.flow}
-        onBlur={hide}
-        onFocus={show}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        role="img"
-        tabIndex={0}
-      >
+      <g aria-label={link?.description} className={styles.flow} role="img" tabIndex={0}>
         <path
           className={styles.band}
           d={path}
@@ -110,11 +89,6 @@ export function FlowSankeyChart({
       </g>
     );
   };
-
-  const tooltip =
-    anchor === null
-      ? undefined
-      : (anchor.kind === 'node' ? nodes : links)[anchor.index]?.description;
 
   return (
     <div className={styles.chart} ref={container}>
@@ -139,8 +113,6 @@ export function FlowSankeyChart({
               lastColumn={x + boxWidth >= width - margin.right - 1}
               node={node}
               onActivate={(event) => activate(event, node.id)}
-              onHide={hide}
-              onShow={() => setAnchor({ index, kind: 'node', x: x + boxWidth / 2, y })}
               onToggle={() => toggle(node.id)}
               showTransactions={showTransactions}
               target={target}
@@ -152,9 +124,6 @@ export function FlowSankeyChart({
         role="group"
         width={width}
       />
-      {anchor !== null && tooltip !== undefined ? (
-        <FlowTooltip anchor={anchor} chartWidth={width} text={tooltip} />
-      ) : null}
     </div>
   );
 }

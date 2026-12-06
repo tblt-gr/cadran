@@ -129,34 +129,58 @@ describe('sankey input', () => {
   });
 });
 
+describe('junction flag', () => {
+  it('flags only the central total as the junction', () => {
+    const model = buildFlowModel(flow, new Set());
+
+    expect(
+      Object.fromEntries(drawNodes(model, context()).map((entry) => [entry.id, entry.junction])),
+    ).toEqual({
+      'i:salary': false,
+      total: true,
+      'e:home': false,
+      'e:rent': false,
+      savings: false,
+    });
+  });
+});
+
 describe('FlowSankeyChart', () => {
-  it('shows the exact amount and share of a focused node or link, then hides them', async () => {
-    render(<Harness />);
+  it('shows no tooltip and keeps every element unchanged under the pointer or the focus', async () => {
+    const { container } = render(<Harness />);
     const button = await screen.findByRole('button', { name: /^Logement/ });
-
-    fireEvent.focus(button);
-    expect(plain(screen.getByRole('tooltip', { hidden: true }).textContent)).toBe(
-      'Logement : 400,00 €, 40,00 % des revenus',
-    );
-    fireEvent.blur(button);
-    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
-
     const link = screen.getByRole('img', { name: /^Revenus vers Épargne/ });
+    const before = container.innerHTML;
+
+    for (const target of [button, link]) {
+      fireEvent.mouseEnter(target);
+      fireEvent.mouseOver(target);
+      fireEvent.focus(target);
+      expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+      expect(container.innerHTML).toBe(before);
+      fireEvent.mouseLeave(target);
+      fireEvent.blur(target);
+    }
     expect(link.getAttribute('tabindex')).toBe('0');
-    fireEvent.focus(link);
-    expect(plain(screen.getByRole('tooltip', { hidden: true }).textContent)).toContain('60,00 %');
   });
 
-  it('masks an open tooltip and the node names as soon as amounts are hidden', async () => {
+  it('draws the total as an unnamed, valueless and inert junction bar', async () => {
+    const { container } = render(<Harness />);
+    await screen.findByRole('button', { name: /^Logement/ });
+
+    expect(screen.queryByText('Revenus')).toBeNull();
+    const bars = container.querySelectorAll('g[aria-hidden="true"] > rect');
+    expect(bars).toHaveLength(1);
+    expect(bars[0]?.parentElement?.querySelector('text')).toBeNull();
+    expect(bars[0]?.closest('[role="button"], a, [tabindex]')).toBeNull();
+  });
+
+  it('masks the node names and descriptions as soon as amounts are hidden', async () => {
     render(<Harness />);
-    const button = await screen.findByRole('button', { name: /^Logement/ });
-    fireEvent.focus(button);
+    await screen.findByRole('button', { name: /^Logement/ });
 
     act(() => setAmountsHidden(true));
 
-    const tooltip = screen.getByRole('tooltip', { hidden: true });
-    expect(tooltip.textContent).toContain(AMOUNT_MASK);
-    expect(tooltip.textContent).not.toContain('400');
     expect(screen.getByRole('button', { name: /^Logement/ }).getAttribute('aria-label')).toContain(
       AMOUNT_MASK,
     );
@@ -170,7 +194,7 @@ describe('FlowSankeyChart', () => {
     expect(screen.getByRole('img', { name: /^Épargne/ }).getAttribute('tabindex')).toBe('0');
   });
 
-  it('puts the sources first, then the total, and the savings in the column of the level 1 categories', async () => {
+  it('puts the sources first, then the unnamed junction, and the savings in the column of the level 1 categories', async () => {
     const { container } = render(<Harness />);
     await screen.findByRole('button', { name: /^Logement/ });
     const x = (name: string) =>
@@ -180,8 +204,7 @@ describe('FlowSankeyChart', () => {
           ?.getAttribute('x'),
       );
 
-    expect(x('Salaire')).toBeLessThan(x('Revenus'));
-    expect(x('Revenus')).toBeLessThan(x('Épargne'));
+    expect(x('Salaire')).toBeLessThan(x('Épargne'));
     // An expandable node's label sits further from its box than a plain one.
     const box = (id: string) => x(id) - (id === 'Logement' ? 24 / 2 + 2 + 5 : 10 + 6);
     expect(box('Épargne')).toBeCloseTo(box('Logement'));
