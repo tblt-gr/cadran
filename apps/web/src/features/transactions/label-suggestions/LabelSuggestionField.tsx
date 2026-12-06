@@ -71,6 +71,7 @@ export function LabelSuggestionField<K extends SuggestionKind>({
                     id={combobox.optionId(index)}
                     key={suggestion.label}
                     onApply={() => combobox.apply(suggestion)}
+                    query={value}
                     suggestion={suggestion}
                   />
                 ))}

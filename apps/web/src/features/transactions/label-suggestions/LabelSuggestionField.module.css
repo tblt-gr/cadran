@@ -39,13 +39,11 @@
 
 .option {
   display: flex;
-  min-height: var(--control-height);
   flex-direction: column;
   justify-content: center;
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-3);
   border-radius: var(--radius-small);
   color: var(--text-primary);
-  gap: var(--spacing-0-5);
   cursor: pointer;
 }
 
@@ -68,36 +66,65 @@
 
 .label {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-normal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match {
+  background: none;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
 }
 
 .amount {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  color: var(--text-secondary);
-  gap: var(--spacing-1) var(--spacing-3);
+  color: var(--text-muted);
+  font-size: var(--font-size-meta);
+  gap: var(--spacing-1-5);
+  white-space: nowrap;
 }
 
 .detail {
   display: inline-flex;
   min-width: 0;
+  flex: 0 1 auto;
   align-items: center;
   gap: var(--spacing-1-5);
-  overflow-wrap: anywhere;
+}
+
+.detail + .detail::before {
+  flex-shrink: 0;
+  content: '·';
+  margin-right: var(--spacing-1);
+}
+
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .date {
+  display: inline-flex;
   flex: 1 0 auto;
-  text-align: right;
-  color: var(--text-muted);
+  align-items: baseline;
+  justify-content: flex-end;
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-meta);
+  gap: var(--spacing-1-5);
+}
+
+.count {
+  color: var(--text-muted);
 }
 
 .block {

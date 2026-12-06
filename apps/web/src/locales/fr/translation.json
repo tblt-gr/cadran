@@ -4424,7 +4424,7 @@
       "list": "Entrées précédentes",
       "count_one": "{{count}} suggestion",
       "count_other": "{{count}} suggestions",
-      "lastSeen": "dernière : {{date}}",
+      "occurrences": "{{count}}x",
       "appliedFrom": "Repris de l’entrée du {{date}}",
       "variation": "Montant variable : de {{min}} à {{max}}",
       "unavailable": "Suggestions indisponibles"
