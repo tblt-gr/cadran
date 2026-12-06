@@ -127,6 +127,20 @@ describe('LabelSuggestionField on a new transaction', () => {
     expect(api.suggest.mock.calls[0]?.[0].query).toEqual({ q: 'loy', kind: 'TRANSACTION' });
   });
 
+  it('shows no mark and no gap without a category', async () => {
+    answers([
+      { ...rent, categoryId: null, categoryLabel: null, categoryColor: null, categoryIcon: null },
+    ]);
+    renderTransaction();
+    await suggestions();
+
+    for (const option of options()) {
+      expect(option.querySelector('strong')!.previousElementSibling).toBeNull();
+      expect(option.querySelector('[data-icon]')).toBeNull();
+    }
+    expect(options()[0]?.getAttribute('aria-label')).not.toContain('Logement');
+  });
+
   it('is a combobox whose options say where the entry went and when', async () => {
     renderTransaction();
     expect(label().getAttribute('role')).toBe('combobox');
@@ -138,9 +152,15 @@ describe('LabelSuggestionField on a new transaction', () => {
     expect(label().getAttribute('aria-controls')).toBe(list.id);
     expect(label().getAttribute('aria-activedescendant')).toBeNull();
     const first = text(options()[0]);
-    for (const part of ['Loyer', '-850,00 €', 'Logement', 'Compte joint', '5 nov.', '12x']) {
+    for (const part of ['Loyer', '-850,00 €', 'Compte joint', '5 nov.', '12x']) {
       expect(first).toContain(part);
     }
+    expect(first).not.toContain('Logement');
+    const mark = options()[0]!.querySelector('strong')!.previousElementSibling!;
+    expect(mark.getAttribute('title')).toBe('Logement');
+    expect(mark.querySelector('[data-icon="home"]')).not.toBeNull();
+    expect(mark.querySelector('[data-color="#4F6D7A"]')).not.toBeNull();
+    expect(mark.querySelector('[aria-hidden="true"]')).not.toBeNull();
     expect(first).not.toContain('dernière');
     expect(options()[0]?.getAttribute('aria-label')?.replace(/\s/g, ' ')).toBe(
       'Loyer, -850,00 €, Logement, Compte joint, 5 nov., 12x',
@@ -236,6 +256,9 @@ describe('LabelSuggestionField on a new transaction', () => {
     expect(list.querySelector('[data-skeleton]')).not.toBeNull();
     const first = list.querySelector('li')!;
     expect(first.querySelectorAll('strong [data-skeleton]')).toHaveLength(1);
+    expect(
+      first.querySelector('strong')!.previousElementSibling?.querySelector('[data-skeleton]'),
+    ).not.toBeNull();
     expect(first.querySelectorAll('span[class*="meta"] > span')).toHaveLength(2);
     expect(text(list)).toBe('');
     expect(screen.queryByRole('option', { name: /Loyer/ })).toBeNull();
@@ -329,6 +352,8 @@ describe('LabelSuggestionField on a new transfer', () => {
     const option = await screen.findByRole('option', { name: /Épargne mensuelle/ });
     expect(within(option).getByText('Compte courant > Livret A')).toBeTruthy();
     expect(option.getAttribute('aria-label')).toContain('Compte courant > Livret A, ');
+    expect(option.querySelector('strong')!.previousElementSibling).toBeNull();
+    expect(option.querySelector('[data-icon]')).toBeNull();
     expect(api.suggest.mock.calls[0]?.[0].query.kind).toBe('TRANSFER');
 
     fireEvent.click(option);

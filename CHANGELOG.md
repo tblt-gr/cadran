@@ -27,6 +27,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 ### Changed
 
 - In the dark theme the soft light in the corner of the page follows the chosen main color, and the theme previews in the interface settings show it; platinum keeps the warm white light.
+- The previous entry suggestions show the category icon in its colour before the label instead of the category name on the second line.
 - The emergency fund policy modal splits its settings and its accounts into two tabs, with the number of selected accounts and an error mark on the tab that holds a refused field.
 - The money flow and investment value charts no longer show a "View as a table" or "Flows" section; their table stays in the page for screen readers.
 - Categories, account groups and chart series without a colour of their own now follow the main colour chosen in the interface settings, and the other chart hues keep away from it; a colour you chose is never changed.
