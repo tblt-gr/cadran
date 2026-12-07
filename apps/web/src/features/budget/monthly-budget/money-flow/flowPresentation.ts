@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { MonthlyFlowNode } from '@cadran/api-client';
 import { canonicalCategoryColor } from '@/features/categories/category-color';
-import { ACCENT_COLOUR } from '@/lib/default-colours';
+import { fillSlots } from '@/lib/default-colours';
 import { compareDecimals, decimalRatio, formatAmount, formatPercentDecimal } from '@/lib/decimal';
 import { formatRatioPercentage, ratioToPercent } from '@/lib/formatRatioPercentage';
 import type { BudgetAxis } from '@/features/budget/monthly-budget/budgetPeriod';
@@ -115,16 +115,48 @@ function isNeutral(node: MonthlyFlowNode): boolean {
   );
 }
 
-/**
- * The one solid fill of a node: the meaning token of savings and deficit, the neutral token of a node
- * that is no category, else the category colour, or the shared default colour when it has none.
- */
-function fillOf(node: MonthlyFlowNode): string {
+/** The fixed fill of a meaning or neutral node; null for a category, which the donut helper colours. */
+function fixedFill(node: MonthlyFlowNode): string | null {
   if (node.kind === 'SAVINGS') return 'var(--positive)';
   if (node.kind === 'DEFICIT') return 'var(--warning)';
   if (isNeutral(node)) return NEUTRAL_COLOUR;
 
-  return canonicalCategoryColor(node.color) ?? ACCENT_COLOUR;
+  return null;
+}
+
+/**
+ * The one solid fill of each node: the meaning token of savings and deficit, the neutral token of a
+ * node that is no category, else what the category donut would give it. The categories go through
+ * the donut's own `fillSlots`: the chosen colour, otherwise the next shared default.
+ */
+function fillsOf(entries: readonly FlowNodeModel[]): string[] {
+  const defaults = new Map<string, string>();
+  // The donut hands out its defaults slice by slice, largest first: do the same per side, once per category.
+  for (const kind of ['EXPENSE', 'INCOME']) {
+    const seen = new Map<string, FlowNodeModel>();
+    for (const entry of entries) {
+      if (entry.node.kind !== kind || fixedFill(entry.node) !== null) continue;
+      const key = entry.node.categoryId ?? entry.node.id;
+      const known = seen.get(key);
+      if (known === undefined || compareDecimals(entry.amount ?? '0', known.amount ?? '0') > 0) {
+        seen.set(key, entry);
+      }
+    }
+    const ordered = [...seen.entries()].sort(
+      ([, left], [, right]) =>
+        compareDecimals(right.amount ?? '0', left.amount ?? '0') ||
+        left.node.label.localeCompare(right.node.label),
+    );
+    const slots = fillSlots(ordered.map(([, entry]) => canonicalCategoryColor(entry.node.color)));
+    ordered.forEach(([key], index) => defaults.set(`${kind}:${key}`, slots[index]!));
+  }
+
+  return entries.map(
+    ({ node }) =>
+      fixedFill(node) ??
+      defaults.get(`${node.kind}:${node.categoryId ?? node.id}`) ??
+      NEUTRAL_COLOUR,
+  );
 }
 
 /** The node that a node is a share of: the income for a source, else the node it flows from. */
@@ -165,8 +197,9 @@ function parentShareText(
 
 export function drawNodes(model: FlowModel, context: FlowContext): FlowDrawNode[] {
   const byId = new Map(model.nodes.map((entry) => [entry.node.id, entry]));
+  const fills = fillsOf(model.nodes);
 
-  return model.nodes.map((entry) => {
+  return model.nodes.map((entry, position) => {
     const parentId =
       entry.node.kind === 'INCOME' || entry.node.kind === 'DEFICIT'
         ? model.links.find((link) => link.source === entry.node.id)?.target
@@ -181,7 +214,7 @@ export function drawNodes(model: FlowModel, context: FlowContext): FlowDrawNode[
     return {
       id: entry.node.id,
       label: entry.node.label,
-      color: fillOf(entry.node),
+      color: fills[position]!,
       source: entry.node.kind === 'INCOME' || entry.node.kind === 'DEFICIT',
       tip: {
         name: entry.node.label,

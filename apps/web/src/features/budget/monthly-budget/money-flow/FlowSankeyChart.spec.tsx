@@ -1,4 +1,4 @@
-import type { MonthlyFlow } from '@cadran/api-client';
+import type { MonthlyFlow, MonthlyLedgerCategoryRow } from '@cadran/api-client';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
 import { useState } from 'react';
@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { useAmountPrivacy } from '@/hooks/use-amount-privacy';
 import '@/i18n';
 import { AMOUNT_MASK, setAmountsHidden } from '@/lib/amountPrivacy';
+import { fillSlots } from '@/lib/default-colours';
+import { buildExpenseBreakdown } from '@/features/budget/monthly-budget/expense-donut/expenseBreakdown';
 import { sankeyGeometry } from './flowDrawing';
 import { buildFlowModel } from './flowModel';
 import { describeLink, drawNodes, tipLink, type FlowContext } from './flowPresentation';
@@ -173,26 +175,35 @@ describe('FlowSankeyChart', () => {
     expect(container.querySelector('circle')).toBeNull();
   });
 
-  it('paints each bar solid, without border, and each link as a gradient from transparent', async () => {
+  it('paints each bar solid and each link flat in the colour of its category, without gradient', async () => {
     const { container } = render(<Harness />);
     await screen.findByRole('button', { name: /^Logement/ });
 
     const home = container.querySelector('[data-flow-node="e:home"] rect:not([class*="hit"])')!;
     expect(home.getAttribute('fill')).toMatch(/^#/);
     expect(home.getAttribute('stroke')).toBeNull();
-    const gradients = [...container.querySelectorAll('linearGradient')];
-    expect(gradients).toHaveLength(4);
-    expect(new Set(gradients.map((gradient) => gradient.id)).size).toBe(4);
-    for (const gradient of gradients) {
-      const [from, to] = [...gradient.querySelectorAll('stop')];
-      expect(from?.getAttribute('style')).toContain('stop-opacity: 0');
-      expect(to?.getAttribute('style')).toContain('var(--flow-link-opacity)');
-    }
-    for (const band of container.querySelectorAll('path[stroke^="url(#"]')) {
-      expect(gradients.map((gradient) => `url(#${gradient.id})`)).toContain(
-        band.getAttribute('stroke'),
-      );
-    }
+    expect(container.querySelector('linearGradient, defs, stop')).toBeNull();
+    expect(container.innerHTML).not.toContain('url(#');
+    const bands = [...container.querySelectorAll('path[class*="band"]')];
+    expect(bands).toHaveLength(4);
+    for (const band of bands) expect(band.getAttribute('stroke')).toMatch(/^(#|var\()/);
+    expect(
+      container
+        .querySelector('[aria-label^="Revenus vers Logement"] path[class*="band"]')
+        ?.getAttribute('stroke'),
+    ).toBe(home.getAttribute('fill'));
+  });
+
+  it('gives a category without colour the shared default of the donut', () => {
+    const model = buildFlowModel(flow, new Set());
+    const fills = Object.fromEntries(
+      drawNodes(model, context()).map((entry) => [entry.id, entry.color]),
+    );
+
+    expect(fills['e:home']).toBe('#AA5500');
+    expect(fills['i:salary']).toBe(fillSlots([null])[0]);
+    expect(fills.savings).toBe('var(--positive)');
+    expect(fills.total).toBe('var(--text-muted)');
   });
 
   it('shows the name, the figure and the share of the parent on hover and on focus, then hides them', async () => {
@@ -285,5 +296,74 @@ describe('FlowSankeyChart', () => {
 
     fireEvent.keyDown(document.activeElement!, { key: ' ' });
     expect(await screen.findByText(/Loyer/)).toBeTruthy();
+  });
+});
+
+describe('colours shared with the expense donut', () => {
+  const ID_FOOD = '33333333-3333-4333-8333-333333333333';
+  const ID_FUN = '44444444-4444-4444-8444-444444444444';
+  /** The server resolves each effective colour once, parent inheritance included: Loyer inherits its parent's. */
+  const chosen: Record<string, string | null> = {
+    [ID_HOME]: '#AA5500',
+    [ID_FOOD]: '#33CC99',
+    [ID_FUN]: null,
+  };
+  const ledgerRow = (id: string, label: string, value: string): MonthlyLedgerCategoryRow =>
+    ({
+      archived: false,
+      budgetIncluded: true,
+      color: chosen[id] ?? null,
+      hasMovements: true,
+      icon: null,
+      id,
+      label,
+      movementCount: 1,
+      pendingAmount: null,
+      pendingCount: 0,
+      total: { assetCode: 'EUR', reason: null, value },
+    }) as MonthlyLedgerCategoryRow;
+
+  it('gives every chosen category the very colour of its donut slice, and the same default when it has none', () => {
+    const shared = {
+      ...flow,
+      nodes: [
+        node('i:salary', 0, 'INCOME', 'Salaire', ID_SALARY),
+        node('total', 1, 'TOTAL', 'Revenus'),
+        node('e:home', 2, 'EXPENSE', 'Logement', ID_HOME, chosen[ID_HOME]),
+        node('e:food', 2, 'EXPENSE', 'Courses', ID_FOOD, chosen[ID_FOOD]),
+        node('e:fun', 2, 'EXPENSE', 'Loisirs', ID_FUN, null),
+      ],
+      links: [
+        { source: 'i:salary', target: 'total', amount: '1000.00' },
+        { source: 'total', target: 'e:home', amount: '400.00' },
+        { source: 'total', target: 'e:food', amount: '300.00' },
+        { source: 'total', target: 'e:fun', amount: '100.00' },
+      ],
+    } as unknown as MonthlyFlow;
+    const drawn = Object.fromEntries(
+      drawNodes(buildFlowModel(shared, new Set()), context()).map((entry) => [
+        entry.label,
+        entry.color,
+      ]),
+    );
+    const donut = buildExpenseBreakdown(
+      [
+        ledgerRow(ID_HOME, 'Logement', '400.00'),
+        ledgerRow(ID_FOOD, 'Courses', '300.00'),
+        ledgerRow(ID_FUN, 'Loisirs', '100.00'),
+      ],
+      'fr',
+    );
+    expect(donut.kind).toBe('ready');
+    if (donut.kind !== 'ready') return;
+    const fills = fillSlots(donut.slices.map((slice) => slice.color));
+    const slices = Object.fromEntries(
+      donut.slices.map((slice, index) => [slice.label, fills[index]]),
+    );
+
+    expect(drawn.Logement).toBe(slices.Logement);
+    expect(drawn.Courses).toBe(slices.Courses);
+    expect(drawn.Loisirs).toBe(slices.Loisirs);
+    expect(drawn.Logement).toBe('#AA5500');
   });
 });

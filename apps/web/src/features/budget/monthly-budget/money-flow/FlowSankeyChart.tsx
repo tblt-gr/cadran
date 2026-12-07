@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -9,7 +8,6 @@ import {
   type MouseEvent,
 } from 'react';
 import { Sankey } from 'recharts';
-import { legibleColour, useFlowPlate } from './flowColours';
 import { FlowLink } from './FlowLink';
 import { FlowNodeShape } from './FlowNodeShape';
 import { FlowTooltip, type TipAnchor, type TipHandlers } from './FlowTooltip';
@@ -54,8 +52,6 @@ export function FlowSankeyChart({
   width,
 }: FlowSankeyChartProps) {
   const container = useRef<HTMLDivElement>(null);
-  const palette = useFlowPlate();
-  const gradients = useId().replace(/:/g, '');
   const [shown, setShown] = useState<{ anchor: TipAnchor; tip: FlowTip } | null>(null);
   const refocus = useRef<string | null>(null);
   const margin = {
@@ -114,14 +110,15 @@ export function FlowSankeyChart({
     const link = links[index];
     const path = `M${sourceX},${sourceY}C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`;
 
+    const touches = (position: number | undefined) =>
+      shown !== null && position !== undefined && nodes[position]?.tip.name === shown.tip.name;
+
     return (
       <FlowLink
-        colour={legibleColour(link?.color ?? '', palette, palette?.linkOpacity)}
-        gradientId={`${gradients}-link-${index}`}
+        active={link !== undefined && (touches(link.source) || touches(link.target))}
+        colour={link?.color ?? ''}
         link={link}
         path={path}
-        sourceX={sourceX}
-        targetX={targetX}
         tip={tip}
         width={linkWidth}
       />
@@ -149,7 +146,7 @@ export function FlowSankeyChart({
               chartWidth={width}
               columnGap={columnGap}
               lastColumn={x + boxWidth >= width - margin.right - 1}
-              node={{ ...node, color: legibleColour(node.color, palette) }}
+              node={node}
               onActivate={(event) => activate(event, node.id)}
               onToggle={() => toggle(node.id)}
               showTransactions={showTransactions}
