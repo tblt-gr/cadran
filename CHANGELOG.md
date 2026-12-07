@@ -6,6 +6,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
 ### Added
 
 - Choose French or English in the interface settings: the language is kept with the workspace, and error
