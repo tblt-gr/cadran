@@ -8,49 +8,40 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Added
 
-- The investment value chart draws a dot on every visible line at the hovered or selected month.
 - Choose French or English in the interface settings: the language is kept with the workspace, and error
   messages and money flow labels from the server follow it.
-- Choose a light, dark or system theme and a main color in the interface settings.
-- Tint the light theme with the chosen main color, and preview the three themes as small interface mock-ups in the interface settings.
-- A new Emergency fund tab in Accounts shows the fund, its policy form chooses the accounts that back it, and an interface setting hides it from the dashboard.
-- The annual and multi-year reports draw the money flow of the period, as a total or as a monthly average.
-- The money flow starts with the income sources, colours each link with the category it feeds, splits the savings by destination account, and shows each node's amount or share of the income in its title.
+- Choose a light, dark or system theme and a main color in the interface settings, previewed as small
+  interface mock-ups. The light theme and the soft light of the dark theme take the chosen color, as
+  do categories, account groups and chart series without a color of their own.
+- A new Emergency fund tab in Accounts shows the fund; its policy modal has a settings tab and an
+  accounts tab that chooses what backs it, and an interface setting hides it from the dashboard.
 - Edit the report columns, the goal marks and the monthly flows summary display from the interface settings, now organized in sections that load and fail on their own.
-- Choose which monthly flow indicators and goals appear as cards on the dashboard summary, pin them from the flows summary or the goals panel, and reorder them in the interface settings.
-- Drag the pinned dashboard cards by their handle to reorder them in the interface settings; the monthly flows summary no longer shows a pin button on each row.
-- The monthly budget shows a Sankey diagram of the month's money flow, from income through the category tree to savings, with a table and a phone list.
-- Chart the value of each investment account or instrument over time on the Investments page, with a
-  legend of current values and gains and a table alternative, replacing the two position tables.
-- Suggest previous transactions and transfers while their label is typed and prefill the new entry,
-  keeping its date.
+- Choose which monthly flow indicators and goals appear as cards on the dashboard summary, up to
+  nine, pin them from the goals panel or the interface settings and drag them into order. A pinned
+  goal reads as met or missed from the green or red color of its achieved value.
+- The monthly budget and the annual and multi-year reports draw the money flow as a Sankey diagram,
+  as a total or a monthly average: one income source per lowest level income category, a junction,
+  the category tree with spending without a category, and savings split by destination account.
+  Bars use the category colours of the expense donut, nodes show their name, the amount or share
+  appears on hover or focus, and phones get a list instead.
+- Chart the value of each investment account or instrument over time on the Investments page, in the
+  main color of the theme, with a dot on every visible line at the hovered or selected month and a
+  legend of current values and gains, replacing the two position tables.
+- Suggest previous transactions and transfers while their label is typed, with the category icon,
+  amount, account, last date and repeat count, and prefill the new entry, keeping its date.
 
 ### Changed
 
-- The money flow no longer uses gradients: each bar is the exact colour of its category as in the expense donut, and each path is the same colour at the donut's softened opacity, raised on hover or focus.
-- The money flow shows one income source per lowest level income category, draws every bar in the solid colour of its category and every link fading from transparent to that colour, names nodes without their amount, and shows the amount or share in a tooltip on hover or focus.
-- In the dark theme the soft light in the corner of the page follows the chosen main color, and the theme previews in the interface settings show it; platinum keeps the warm white light.
-- The previous entry suggestions show the category icon in its colour before the label instead of the category name on the second line.
-- The annual and multi-year report charts no longer show a "View data" section; their table stays in the page for screen readers.
-- The emergency fund policy modal splits its settings and its accounts into two tabs, with the number of selected accounts and an error mark on the tab that holds a refused field.
-- The money flow draws its central income block as a thin unnamed junction bar and no longer shows a tooltip or a highlight under the pointer; the amount stays in each node title.
-- The money flow and investment value charts no longer show a "View as a table" or "Flows" section; their table stays in the page for screen readers.
-- Categories, account groups and chart series without a colour of their own now follow the main colour chosen in the interface settings, and the other chart hues keep away from it; a colour you chose is never changed.
-- The money flow draws spending without a category as its own "Sans catégorie" node linked to those transactions, so savings match the recap, in the monthly, annual and multi-year flows.
-- The money flow diagrams start at a single income block, with savings ranked beside the expense categories; income sources stay listed in the table.
-- Pin up to nine dashboard cards, and read a pinned goal as met or missed from the green or red colour
-  of its achieved value.
-- The investment value chart draws smooth lines like the net worth curve instead of stairs.
-- The label suggestions show two compact lines per entry, with the matched start of the label in bold, the amount on the right, and the category, account, last date and repeat count below.
+- Report, money flow and investment charts no longer show a section to open their data; each table
+  stays in the page for screen readers.
 - Pick several categories from the category tree in the monthly summary display and the emergency fund essential categories.
 - Keep hidden amounts, performance table columns, year-over-year changes and empty transfer accounts
   with the workspace instead of the browser, and set them in the interface settings.
 - Record scheduled job results in var/log/cron.log, refuse concurrent backup operations and take
   the pre-restore backup with the application stopped.
-- The category form accepts a hexadecimal colour again and shows a cleaner preview.
 - Budget pages are now served under /budget; old links redirect.
-- The category form separates general settings from appearance and offers colour swatches.
-- The category colour is now a single selector with a No colour choice, and icons show their name on hover.
+- The category form separates general settings from appearance, with color swatches, a hexadecimal
+  field, a No color choice and icon names on hover.
 - Open the full goal detail, including replaced goals, from the information button of a goal row.
 - Show the formula, scope, period and quality of each report figure in its explanation.
 - Compute the hovered net-worth movement and the multi-year top expense categories on the server.
@@ -68,8 +59,6 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
-- The money flow now draws its focus mark in the theme text colour, with no black underline on hover or after a click, in the monthly, annual and multi-year cards and the phone list.
-- The investment account lines now use the theme accent only, in lightness steps for several accounts, instead of a group colour, and draw with the same stroke and soft area as the net worth curve.
 - Start every tab of the report columns modal at the top and keep the dialog the same size when
   switching tabs, instead of spreading the selected columns down the modal.
 - Draw the pin buttons and the withdrawn balances toggle like the other pressed toggles, without a
