@@ -448,6 +448,7 @@ describe('TransactionsPage', () => {
       await screen.findByRole('button', { name: 'Enregistrer la première transaction' }),
     );
     fireEvent.change(screen.getByLabelText('Montant'), { target: { value: '-42.90' } });
+    fireEvent.change(screen.getByLabelText(/^Date comptable/), { target: { value: '2026-09-10' } });
     fireEvent.change(screen.getByLabelText('Date de valeur'), { target: { value: '2026-09-09' } });
     fireEvent.change(screen.getByLabelText('Libellé'), {
       target: { value: 'CB BOULANGERIE 1234' },
@@ -493,6 +494,7 @@ describe('TransactionsPage', () => {
     expect(api.createTransaction.mock.calls[0]?.[0].headers['X-CSRF-TOKEN']).toBeUndefined();
     expect(api.createTransaction.mock.calls[0]?.[0].body).toMatchObject({
       amount: { value: '-42.90', assetCode: 'EUR' },
+      bookedOn: '2026-09-10',
       valueOn: '2026-09-09',
       rawLabel: 'CB BOULANGERIE 1234',
       note: 'Petit-déjeuner',
