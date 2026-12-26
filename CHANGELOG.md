@@ -6,6 +6,11 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ## [Unreleased]
 
+### Security
+
+- Refresh the application image base and remove three expired vulnerability exceptions so the nightly image scan can run again.
+- Update Symfony and the affected development and frontend dependencies to address dependency audit findings.
+
 ## [1.1.0] - 2026-12-07
 
 ### Added
