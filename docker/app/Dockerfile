@@ -39,7 +39,7 @@ RUN composer install \
     --ignore-platform-req=php \
     --ignore-platform-req=ext-bcmath
 
-FROM dunglas/frankenphp:1.13.5-php8.5-trixie@sha256:7e73a27eb7712a5b4073b92f8f0dec91e9400138604b76cc791589faaa6a639c AS php_extensions
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS php_extensions
 
 # The compiler toolchain that install-php-extensions pulls in lives only in this
 # stage: the runtime image receives the built modules and nothing else.
@@ -48,7 +48,7 @@ RUN install-php-extensions pdo_pgsql bcmath \
     && cp "$(php -r 'echo ini_get("extension_dir");')"/pdo_pgsql.so "$(php -r 'echo ini_get("extension_dir");')"/bcmath.so /out/extensions/ \
     && cp "$PHP_INI_DIR"/conf.d/docker-php-ext-pdo_pgsql.ini "$PHP_INI_DIR"/conf.d/docker-php-ext-bcmath.ini /out/conf.d/
 
-FROM dunglas/frankenphp:1.13.5-php8.5-trixie@sha256:7e73a27eb7712a5b4073b92f8f0dec91e9400138604b76cc791589faaa6a639c AS runtime
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS runtime
 
 # The FrankenPHP base image ships a compiler toolchain, kernel headers, curl and
 # perl for building extensions. None of them is used at run time, so they are
