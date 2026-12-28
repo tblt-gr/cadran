@@ -6,6 +6,8 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-26
+
 ### Security
 
 - Refresh the application image base and remove three expired vulnerability exceptions so the nightly image scan can run again.
