@@ -342,6 +342,28 @@ final class TransferControllerTest extends WebTestCase
         self::assertSame('Virement épargne corrigé', self::arrayValue($this->decode(), 'source')['rawLabel']);
     }
 
+    public function testATransferOfAClosedAccountStaysEditableButCannotMovePastItsClosingDate(): void
+    {
+        $id = self::stringValue($this->createTransfer(), 'id');
+        $this->connection->update(
+            'account_financial_accounts',
+            ['closed_on' => '2026-03-14', 'updated_at' => '2026-03-20 00:00:00+00'],
+            ['workspace_id' => WorkspaceFixture::OWN_WORKSPACE, 'id' => self::TARGET_ACCOUNT],
+        );
+
+        $this->requestUpdate($id, $this->editBody('2026-03-14', 'Virement corrigé'));
+        self::assertResponseIsSuccessful();
+
+        $this->requestUpdate($id, $this->editBody('2026-03-15', version: 2));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(2, $this->countRows("SELECT count(*) FROM transaction_transactions WHERE nature = 'TRANSFER' AND booked_on = '2026-03-14'"));
+
+        // A closing date recorded too early must not freeze the label of what it left behind.
+        $this->connection->update('account_financial_accounts', ['closed_on' => '2026-03-01'], ['id' => self::TARGET_ACCOUNT]);
+        $this->requestUpdate($id, $this->editBody('2026-03-14', 'Encore corrigé', version: 2));
+        self::assertResponseIsSuccessful();
+    }
+
     public function testACoercedVersionIsRefused(): void
     {
         $id = self::stringValue($this->createTransfer(), 'id');

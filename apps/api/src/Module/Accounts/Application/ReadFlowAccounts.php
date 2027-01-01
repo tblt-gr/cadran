@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Module\Accounts\Application;
 
-use App\Module\Accounts\Domain\AccountRepository;
 use App\Module\Accounts\Domain\CalendarMonth;
 use App\Module\Foundation\Application\WorkspaceTimezoneReader;
 use App\Module\Foundation\Domain\WorkspaceScope;
@@ -13,7 +12,7 @@ use App\Module\Foundation\Domain\WorkspaceScope;
 final readonly class ReadFlowAccounts
 {
     public function __construct(
-        private AccountRepository $accounts,
+        private ListPeriodAccounts $accounts,
         private WorkspaceTimezoneReader $timezones,
     ) {
     }
@@ -21,7 +20,7 @@ final readonly class ReadFlowAccounts
     /** @return list<FlowAccountFact> */
     public function __invoke(WorkspaceScope $workspace, CalendarMonth $first, CalendarMonth $last): array
     {
-        $accounts = $this->accounts->listOpenDuring(
+        $accounts = ($this->accounts)(
             $workspace,
             $first->firstDay(),
             $last->lastDay(),

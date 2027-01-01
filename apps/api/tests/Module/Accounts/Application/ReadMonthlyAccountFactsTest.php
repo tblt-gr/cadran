@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Module\Accounts\Application;
 
+use App\Module\Accounts\Application\ListPeriodAccounts;
 use App\Module\Accounts\Application\LoadGroupTree;
 use App\Module\Accounts\Application\NetWorthScopeTooLarge;
 use App\Module\Accounts\Application\ReadMonthlyAccountFacts;
@@ -18,6 +19,7 @@ use App\Tests\Module\Accounts\Application\Double\FixedWorkspaceTimezoneReader;
 use App\Tests\Module\Accounts\Application\Double\InMemoryAccountBalanceSnapshotRepository;
 use App\Tests\Module\Accounts\Application\Double\InMemoryAccountGroupRepository;
 use App\Tests\Module\Accounts\Application\Double\InMemoryAccountRepository;
+use App\Tests\Module\Accounts\Application\Double\NoMovingAccounts;
 use App\Tests\Module\Accounts\Domain\AccountFixture;
 use App\Tests\Module\Accounts\Domain\AccountGroupFixture;
 use PHPUnit\Framework\TestCase;
@@ -77,7 +79,7 @@ final class ReadMonthlyAccountFactsTest extends TestCase
     private function reader(array $accounts, AccountGroupRepository $groups): ReadMonthlyAccountFacts
     {
         return new ReadMonthlyAccountFacts(
-            new InMemoryAccountRepository(...$accounts),
+            new ListPeriodAccounts(new InMemoryAccountRepository(...$accounts), new NoMovingAccounts()),
             new ResolveAccountValuations(new InMemoryAccountBalanceSnapshotRepository(), new EmptyBookedMovementTotals()),
             new FixedWorkspaceTimezoneReader(),
             new LoadGroupTree($groups),

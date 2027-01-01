@@ -1019,6 +1019,64 @@ final class AccountControllerTest extends WebTestCase
         self::assertSame(1, (int) $version);
     }
 
+    public function testAClosedAccountCanBeEditedAndReopened(): void
+    {
+        $account = $this->createAccount('Épargne B', ['openedOn' => '2026-01-10', 'closedOn' => '2026-02-01']);
+        $id = self::stringValue($account, 'id');
+        self::assertSame('CLOSED', $account['status']);
+        self::assertTrue($account['editable']);
+
+        $this->requestUpdate($id, [...$account, 'label' => 'Épargne B (clos)', 'closedOn' => '2026-02-15']);
+        self::assertResponseIsSuccessful();
+        $corrected = $this->decode();
+        self::assertSame('Épargne B (clos)', $corrected['label']);
+        self::assertSame('2026-02-15', $corrected['closedOn']);
+
+        $this->requestUpdate($id, [...$corrected, 'closedOn' => null]);
+        self::assertResponseIsSuccessful();
+        $reopened = $this->decode();
+        self::assertSame('ACTIVE', $reopened['status']);
+        self::assertNull($reopened['closedOn']);
+    }
+
+    public function testAnAccountCannotBeClosedBeforeItsLastLiveMovement(): void
+    {
+        $account = $this->createAccount('Épargne B', ['openedOn' => '2026-01-10']);
+        $id = self::stringValue($account, 'id');
+        $this->insertMovement('01', $id, '2026-02-10', 'BOOKED');
+        $this->insertMovement('02', $id, '2026-03-20', 'PENDING');
+        $this->insertMovement('03', $id, '2026-06-05', 'VOIDED');
+
+        $this->requestUpdate($id, [...$account, 'closedOn' => '2026-03-19']);
+        self::assertResponseStatusCodeSame(422);
+        $problem = $this->decode();
+        self::assertSame('/problems/account-closing-before-movement', $problem['type']);
+        self::assertSame('2026-03-20', $problem['lastMovementOn']);
+        self::assertNull($this->connection->fetchOne('SELECT closed_on FROM account_financial_accounts WHERE id = ?', [$id]));
+
+        // The day of the last movement is still a day of the account, and a voided one holds nothing back.
+        $this->requestUpdate($id, [...$account, 'closedOn' => '2026-03-20']);
+        self::assertResponseIsSuccessful();
+        self::assertSame('CLOSED', $this->decode()['status']);
+    }
+
+    public function testAnAccountAlreadyClosedTooEarlyStaysEditableUntilItsDateIsCorrected(): void
+    {
+        $account = $this->createAccount('Épargne B', ['openedOn' => '2026-01-10', 'closedOn' => '2026-02-01']);
+        $id = self::stringValue($account, 'id');
+        $this->insertMovement('01', $id, '2026-03-20', 'BOOKED');
+
+        $this->requestUpdate($id, [...$account, 'label' => 'Livret renommé']);
+        self::assertResponseIsSuccessful();
+        $renamed = $this->decode();
+
+        $this->requestUpdate($id, [...$renamed, 'closedOn' => '2026-03-01']);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->requestUpdate($id, [...$renamed, 'closedOn' => '2026-03-31']);
+        self::assertResponseIsSuccessful();
+    }
+
     private function signIn(): void
     {
         $this->client->request('POST', '/api/v1/session', server: self::jsonHeaders(), content: json_encode([
@@ -1123,6 +1181,18 @@ final class AccountControllerTest extends WebTestCase
             'primaryGroupId' => self::DEFAULT_GROUP,
             ...$overrides,
         ];
+    }
+
+    private function insertMovement(string $suffix, string $accountId, string $bookedOn, string $state): void
+    {
+        $this->connection->insert('transaction_transactions', [
+            'id' => '00000000-0000-7000-8000-0000000007'.$suffix, 'workspace_id' => WorkspaceFixture::OWN_WORKSPACE,
+            'account_id' => $accountId, 'asset_code' => 'EUR', 'amount_value' => '10.00', 'amount_scale' => 2,
+            'state' => $state, 'nature' => 'INCOME', 'source' => 'MANUAL', 'booked_on' => $bookedOn,
+            'raw_label' => 'Mouvement '.$suffix, 'version' => 1,
+            'voided_at' => 'VOIDED' === $state ? $bookedOn.' 12:00:00+00' : null,
+            'created_at' => $bookedOn.' 12:00:00+00', 'updated_at' => $bookedOn.' 12:00:00+00',
+        ]);
     }
 
     private function ownAccountCount(): int

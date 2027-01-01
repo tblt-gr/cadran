@@ -588,16 +588,19 @@ describe('PortfolioAccountPage', () => {
     'explains a %s account with a notice',
     async (status) => {
       window.history.replaceState({}, '', `/portfolios/${accountId}?tab=account`);
-      api.readAccount.mockImplementation(() => ok({ ...account, status, editable: false }));
+      api.readAccount.mockImplementation(() =>
+        ok({ ...account, status, editable: status === 'CLOSED' }),
+      );
       renderPage();
       await screen.findByText(/Gain/);
 
       expect(
         screen.getByText(status === 'CLOSED' ? /Ce compte est clôturé/ : /Ce compte est archivé/),
       ).toBeTruthy();
+      // Only the archive is final: a closing date stays correctable, and clearing it reopens.
       const item = menuItem(/^Modifier/);
-      expect(item.disabled).toBe(true);
-      expect(item.textContent).toMatch(status === 'CLOSED' ? /compte clôturé/ : /compte archivé/);
+      expect(item.disabled).toBe(status === 'ARCHIVED');
+      if (status === 'ARCHIVED') expect(item.textContent).toMatch(/compte archivé/);
     },
   );
 

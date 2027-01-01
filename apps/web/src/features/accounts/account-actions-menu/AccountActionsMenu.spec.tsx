@@ -118,6 +118,21 @@ describe('AccountActionsMenu', () => {
     expect(handlers.onRules).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a closed account correctable and refuses new movements only', () => {
+    setup({ ...balanceAccount, status: 'CLOSED' } as unknown as Account);
+    openMenu();
+
+    const transfer = screen.getByRole('menuitem', { name: /^Nouveau virement/ });
+    expect((transfer as HTMLButtonElement).disabled).toBe(true);
+    expect(transfer.getAttribute('aria-label')).toMatch(/compte clôturé/);
+    for (const name of ['Enregistrer un solde', 'Rapprocher', 'Modifier', 'Archiver']) {
+      expect((screen.getByRole('menuitem', { name }) as HTMLButtonElement).disabled).toBe(false);
+    }
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
   it('calls the matching handler and closes on selection', () => {
     const handlers = setup(balanceAccount);
     openMenu();

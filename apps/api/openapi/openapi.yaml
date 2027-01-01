@@ -3910,13 +3910,14 @@ paths:
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
-          description: 'The account fields are invalid, an immutable rule was violated, or the account is archived and read-only (`type: /problems/account-archived`). Switching a cash, current or savings account from snapshot-based to transaction-based valuation is refused when the movements it newly counts would put a day-end balance below zero (`type: /problems/account-balance-insufficient`, with `accountId`, `field` and `firstNegativeOn`) and writes nothing.'
+          description: 'The account fields are invalid, an immutable rule was violated, or the account is archived and read-only (`type: /problems/account-archived`). Switching a cash, current or savings account from snapshot-based to transaction-based valuation is refused when the movements it newly counts would put a day-end balance below zero (`type: /problems/account-balance-insufficient`, with `accountId`, `field` and `firstNegativeOn`) and writes nothing. A closing date earlier than the last booked or pending movement of the account is refused (`type: /problems/account-closing-before-movement`, with `lastMovementOn`).'
           content:
             application/problem+json:
               schema:
                 oneOf:
                   - $ref: '#/components/schemas/Problem'
                   - $ref: '#/components/schemas/AccountBalanceInsufficientProblem'
+                  - $ref: '#/components/schemas/AccountClosingBeforeMovementProblem'
         '500':
           $ref: '#/components/responses/InternalServerError'
       requestBody:
@@ -23972,6 +23973,8 @@ components:
           description: A balance snapshot already exists for the account and date.
         - const: /problems/account-balance-insufficient
           description: The write would put a current, savings or cash account below zero; the extension members name the account, the input and the first negative day.
+        - const: /problems/account-closing-before-movement
+          description: The closing date precedes the last booked or pending movement of the account; the extension member names the day of that movement.
         - const: /problems/account-group-archived
           description: The account group is archived and cannot be changed.
         - const: /problems/account-group-label-taken
@@ -26573,5 +26576,20 @@ components:
                 - amount
                 - sourceAmount
             firstNegativeOn:
+              type: string
+              format: date
+    AccountClosingBeforeMovementProblem:
+      description: Raised when an account would be closed before its last booked or pending movement. The document carries the day of that movement, never its amount or label. Nothing is written.
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required:
+            - lastMovementOn
+          properties:
+            type:
+              const: /problems/account-closing-before-movement
+            status:
+              const: 422
+            lastMovementOn:
               type: string
               format: date

@@ -34,13 +34,14 @@ export function BalanceTab({
     [items, showWithdrawn],
   );
   const withdrawal = useBalanceWithdrawal(account.id, items);
-  const recordable = account.status === 'ACTIVE';
+  // A closed account still takes the balances of the days it was open: a month cannot close without them.
+  const recordable = account.editable;
   // The closure modal links here to record the statement balance of a month end.
   useArrivalAction(
     'record-balance',
     true,
     ({ asOf }) => {
-      if (account.status === 'ACTIVE' && account.editable) setDialog(asOf ? { asOf } : {});
+      if (account.editable) setDialog(asOf ? { asOf } : {});
     },
     { consumesAsOf: true },
   );

@@ -63,7 +63,7 @@ export function AccountDetailActions({
                   : 'accounts.detail.actions.addTransaction',
               )}
               className="primary-action"
-              disabled={balanceTab ? !writable : !creatable}
+              disabled={balanceTab ? !account.editable : !creatable}
               onClick={balanceTab ? recordBalance : onAddTransaction}
               type="button"
             >

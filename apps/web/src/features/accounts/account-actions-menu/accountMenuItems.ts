@@ -63,7 +63,8 @@ export function accountActionHref(account: Pick<Account, 'id'>, action: ArrivalA
  * The actions of one account, in a fixed order, shared by the header menu of the account and
  * portfolio pages and by the row menu of the accounts list. Availability by type comes from the
  * valuation mode; a state that cannot accept an action keeps the item visible and disabled with
- * its reason as a visible hint and in the accessible name. `names` replaces the base accessible
+ * its reason as a visible hint and in the accessible name. A closed account refuses new movements
+ * only: its past balances and its closing date stay correctable, which is also how it reopens. `names` replaces the base accessible
  * name of an item (a row names the account it acts on).
  */
 export function accountMenuItems({
@@ -77,12 +78,12 @@ export function accountMenuItems({
   names?: Partial<Record<AccountMenuItemId, string>>;
   t: TFunction;
 }): ActionMenuItem[] {
-  const writable = account.editable && account.status === 'ACTIVE';
-  const locked = writable
-    ? undefined
-    : t(
-        `accounts.detail.actionsMenu.reasons.${account.status === 'ACTIVE' ? 'READ_ONLY' : account.status}`,
-      );
+  const stateReason = t(
+    `accounts.detail.actionsMenu.reasons.${account.status === 'ACTIVE' ? 'READ_ONLY' : account.status}`,
+  );
+  const locked = account.editable ? undefined : stateReason;
+  const closedToMovements =
+    account.editable && account.status === 'ACTIVE' ? undefined : stateReason;
   const nothingToReconcile =
     account.valuation.snapshotId === null ||
     account.valuation.reconciliationStatus !== 'UNRECONCILED';
@@ -119,13 +120,13 @@ export function accountMenuItems({
   ];
   const [rules, edit, archive] = common;
 
-  const operation = item('operation', 'add', handlers.onAddOperation, locked);
+  const operation = item('operation', 'add', handlers.onAddOperation, closedToMovements);
 
   if (valuedByPortfolio(account)) {
     return [
       ...operation,
-      ...item('valuation', 'balance', handlers.onRecordValuation, locked),
-      ...item('takeover', 'investments', handlers.onTakeover, locked),
+      ...item('valuation', 'balance', handlers.onRecordValuation, closedToMovements),
+      ...item('takeover', 'investments', handlers.onTakeover, closedToMovements),
       rules,
       ...item('instruments', 'chart-line', handlers.onInstruments),
       edit,
@@ -135,7 +136,7 @@ export function accountMenuItems({
 
   return [
     ...operation,
-    ...item('transfer', 'transfer', handlers.onAddTransfer, locked),
+    ...item('transfer', 'transfer', handlers.onAddTransfer, closedToMovements),
     ...item('recordBalance', 'balance', handlers.onRecordBalance, locked),
     ...item(
       'reconcile',

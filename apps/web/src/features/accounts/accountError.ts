@@ -5,6 +5,7 @@ import { classifyProblem } from '@/lib/apiProblem';
 
 export type AccountErrorKind =
   | 'archived'
+  | 'closingBeforeMovement'
   | 'conflict'
   | 'insufficientBalance'
   | 'invalid'
@@ -21,12 +22,16 @@ export class AccountRequestError extends ProblemError {
   readonly kind: AccountErrorKind;
   /** For an insufficient balance: the first day the account would be negative (ISO 8601). */
   readonly firstNegativeOn: string | undefined;
+  /** For a closing date set too early: the day of the last movement of the account (ISO 8601). */
+  readonly lastMovementOn: string | undefined;
 
   constructor(result: FailedResult) {
     super(result, 'Account');
     this.kind = classifyProblem(this.status, this.type, PROBLEM_KINDS);
-    this.firstNegativeOn = (this.problem as (Problem & { firstNegativeOn?: string }) | undefined)
-      ?.firstNegativeOn;
+    const problem = this.problem as
+      (Problem & { firstNegativeOn?: string; lastMovementOn?: string }) | undefined;
+    this.firstNegativeOn = problem?.firstNegativeOn;
+    this.lastMovementOn = problem?.lastMovementOn;
   }
 }
 
@@ -34,6 +39,7 @@ const PROBLEM_KINDS: Record<string, AccountErrorKind> = {
   '/problems/stale-account-order': 'stale',
   '/problems/account-label-taken': 'conflict',
   '/problems/account-archived': 'archived',
+  '/problems/account-closing-before-movement': 'closingBeforeMovement',
   // A standing override already covering these dates, or one withdrawn
   // between the read and the write: both ask the caller to reload the
   // account's claims and reapply, not to correct a field.
@@ -54,7 +60,9 @@ export function accountErrorKind(error: unknown, isError: boolean): AccountError
   return isError ? 'network' : null;
 }
 
-/** The first day an insufficient-balance refusal leaves the account below zero, when the error carried it. */
+/** The day a refusal names: the first one below zero, or the last movement a closing date ignores. */
 export function accountErrorDay(error: unknown): string | null {
-  return error instanceof AccountRequestError ? (error.firstNegativeOn ?? null) : null;
+  return error instanceof AccountRequestError
+    ? (error.firstNegativeOn ?? error.lastMovementOn ?? null)
+    : null;
 }

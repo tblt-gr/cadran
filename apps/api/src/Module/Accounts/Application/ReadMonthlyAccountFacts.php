@@ -6,7 +6,6 @@ namespace App\Module\Accounts\Application;
 
 use App\Module\Accounts\Domain\Account;
 use App\Module\Accounts\Domain\AccountGroupColors;
-use App\Module\Accounts\Domain\AccountRepository;
 use App\Module\Accounts\Domain\AccountValuation;
 use App\Module\Accounts\Domain\CalendarMonth;
 use App\Module\Accounts\Domain\ReconciliationStatus;
@@ -19,7 +18,7 @@ final readonly class ReadMonthlyAccountFacts
     public const int MAX_ACCOUNTS = 500;
 
     public function __construct(
-        private AccountRepository $accounts,
+        private ListPeriodAccounts $accounts,
         private ResolveAccountValuations $valuations,
         private WorkspaceTimezoneReader $timezones,
         private LoadGroupTree $groupTree,
@@ -46,7 +45,7 @@ final readonly class ReadMonthlyAccountFacts
             throw new \InvalidArgumentException('A monthly read ends inside the month it reads.');
         }
         $workspaceTimezone = new \DateTimeZone($this->timezones->timezone($workspace));
-        $accounts = $this->accounts->listOpenDuring($workspace, $first, $last, $workspaceTimezone, self::MAX_ACCOUNTS + 1);
+        $accounts = ($this->accounts)($workspace, $first, $last, $workspaceTimezone, self::MAX_ACCOUNTS + 1);
         if (count($accounts) > self::MAX_ACCOUNTS) {
             throw new NetWorthScopeTooLarge('A monthly projection reads at most 500 accounts.');
         }

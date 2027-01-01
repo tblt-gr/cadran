@@ -96,13 +96,16 @@ put:
         transaction-based valuation is refused when the movements it newly
         counts would put a day-end balance below zero (`type:
         /problems/account-balance-insufficient`, with `accountId`, `field` and
-        `firstNegativeOn`) and writes nothing.
+        `firstNegativeOn`) and writes nothing. A closing date earlier than the
+        last booked or pending movement of the account is refused (`type:
+        /problems/account-closing-before-movement`, with `lastMovementOn`).
       content:
         application/problem+json:
           schema:
             oneOf:
               - $ref: ../components/schemas/Problem.yaml
               - $ref: ../components/schemas/AccountBalanceInsufficientProblem.yaml
+              - $ref: ../components/schemas/AccountClosingBeforeMovementProblem.yaml
     '500':
       $ref: ../components/responses/InternalServerError.yaml
   requestBody:

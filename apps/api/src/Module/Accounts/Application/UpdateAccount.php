@@ -37,6 +37,7 @@ final readonly class UpdateAccount
         private AssertPeriodOpen $periods,
         private AccountOrderRepository $orders,
         private AssertAccountBalanceNonNegative $assertBalance,
+        private BalanceMovementReader $movements,
     ) {
     }
 
@@ -89,6 +90,10 @@ final readonly class UpdateAccount
                     $openedOn,
                     $closedOn,
                 );
+            }
+            // Judged only when the day changes, so an account already closed too early can still be renamed.
+            if (null !== $closedOn && $closedOn != $current->closedOn) {
+                $this->assertNoMovementAfter($context->workspace, $current, $closedOn);
             }
             if ($this->accounts->hasActiveLabel($context->workspace, $label, $current->id)) {
                 throw new AccountConflict('An active account already uses this label.');
@@ -214,6 +219,18 @@ final readonly class UpdateAccount
         }
 
         return $group->id;
+    }
+
+    /**
+     * A movement dated after the closing day would belong to no month of its account: reports would
+     * lose the account while still counting the transfer.
+     */
+    private function assertNoMovementAfter(WorkspaceScope $workspace, Account $account, \DateTimeImmutable $closedOn): void
+    {
+        $days = $this->movements->dailyNet($workspace, $account->id, $account->assetCode, $closedOn)->days;
+        if ([] !== $days) {
+            throw new AccountClosedBeforeMovement($days[count($days) - 1]->day);
+        }
     }
 
     /**

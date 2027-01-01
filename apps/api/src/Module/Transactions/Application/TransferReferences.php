@@ -63,6 +63,8 @@ final readonly class TransferReferences
      * be active - correcting a label or a fee on a transfer whose account
      * was archived since must keep working, exactly like a plain
      * transaction's own edit path ({@see TransactionReferences::accountForExisting()}).
+     * The date may not move past the closing day of either account
+     * ({@see AccountClosingDay}).
      *
      * @return array{0: Account, 1: Account} source then target
      */
@@ -71,6 +73,7 @@ final readonly class TransferReferences
         string $sourceAccountId,
         string $targetAccountId,
         \DateTimeImmutable $bookedOn,
+        \DateTimeImmutable $currentDay,
         \DateTimeImmutable $today,
     ): array {
         $resolved = [];
@@ -80,6 +83,9 @@ final readonly class TransferReferences
                 throw new TransferNotFound();
             }
             self::assertDated($account, $bookedOn, $today);
+            if (AccountClosingDay::isOverstepped($account, $bookedOn, $currentDay)) {
+                throw new InvalidTransferInput('The booked date is after an account was closed.');
+            }
             $resolved[$id] = $account;
         }
 

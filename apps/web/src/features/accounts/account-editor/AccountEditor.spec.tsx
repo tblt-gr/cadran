@@ -78,7 +78,10 @@ function ok<T>(data: T) {
 function renderEditor(
   editedAccount: Account = account,
   onSubmit = vi.fn(),
-  refusal: { error: 'insufficientBalance'; day: string | null } | null = null,
+  refusal: {
+    error: 'insufficientBalance' | 'closingBeforeMovement';
+    day: string | null;
+  } | null = null,
 ) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return {
@@ -143,6 +146,42 @@ describe('AccountEditor', () => {
     expect(alert.querySelector('time')?.getAttribute('datetime')).toBe('2026-11-04');
     expect(screen.getByDisplayValue(account.label)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeTruthy();
+  });
+
+  it('reopens a closed account by clearing its closing date', async () => {
+    api.listAssets.mockReturnValue(ok({ items: [{ code: 'EUR', kind: 'FIAT' }] }));
+    api.listAccountGroups.mockReturnValue(ok({ items: [] }));
+    const submit = vi.fn();
+    renderEditor(
+      {
+        ...account,
+        productCode: null,
+        includeInNetWorth: false,
+        status: 'CLOSED',
+        closedOn: '2026-06-30',
+      },
+      submit,
+    );
+
+    const closing = await screen.findByLabelText<HTMLInputElement>('Date de clôture');
+    expect(closing.value).toBe('2026-06-30');
+    fireEvent.change(closing, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(submit.mock.calls[0]?.[0]).toMatchObject({ closedOn: null });
+  });
+
+  it.each([
+    ['2026-08-12', /encore un mouvement le 12 août 2026/],
+    [null, /précède le dernier mouvement/],
+  ])('explains a closing date set before the last movement (%s)', async (day, message) => {
+    api.listAssets.mockReturnValue(ok({ items: [{ code: 'EUR', kind: 'FIAT' }] }));
+    api.listAccountGroups.mockReturnValue(ok({ items: [] }));
+    renderEditor({ ...account, productCode: null, includeInNetWorth: false }, vi.fn(), {
+      error: 'closingBeforeMovement',
+      day,
+    });
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(message);
   });
 
   it('hides the primary preference for accounts that are not current accounts', async () => {

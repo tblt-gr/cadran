@@ -88,7 +88,7 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
     'reconcile',
     arrived,
     () => {
-      if (account.data?.status === 'ACTIVE' && account.data.editable) setReconciling(true);
+      if (account.data?.editable) setReconciling(true);
     },
     { consumesAsOf: true },
   );

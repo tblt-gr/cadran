@@ -51,6 +51,7 @@ const account = {
   id: 'courant',
   label: 'Compte courant',
   status: 'ACTIVE',
+  editable: true,
   assetCode: 'EUR',
   openedOn: '2020-01-01',
   closedOn: null,
@@ -228,9 +229,16 @@ describe('BalanceTab', () => {
   });
 
   it('keeps the toggle usable on an account that no longer records balances', async () => {
-    renderTab({ ...account, status: 'CLOSED' });
+    renderTab({ ...account, status: 'ARCHIVED', editable: false });
     await loaded();
     expect(toggle().disabled).toBe(false);
+    expect(screen.getByText('Un compte archivé n’accepte plus de nouveau solde.')).toBeTruthy();
+  });
+
+  it('still takes the balances of a closed account', async () => {
+    renderTab({ ...account, status: 'CLOSED', closedOn: '2026-08-31' });
+    await loaded();
+    expect(screen.queryByText(/n’accepte plus de nouveau solde/)).toBeNull();
   });
 
   it('removes a withdrawn row from view and enables the toggle', async () => {

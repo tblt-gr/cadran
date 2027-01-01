@@ -78,7 +78,6 @@ describe('AccountDetailActions balance record', () => {
   it.each([
     [{ status: 'ACTIVE', editable: false }, /lecture seule/i],
     [{ status: 'ARCHIVED', editable: false }, /archivé/i],
-    [{ status: 'CLOSED', editable: false }, /clos|clôturé|fermé/i],
   ])('keeps the item disabled with its reason (%o)', (state, reason) => {
     stubPhone(false);
     renderActions('account', vi.fn(), { ...account, ...state } as Account);
@@ -91,6 +90,23 @@ describe('AccountDetailActions balance record', () => {
     expect(item.disabled).toBe(true);
     expect(item.getAttribute('aria-label')).toMatch(reason);
   });
+
+  it.each(['account', 'balance'] as const)(
+    'records the balance of a past day of a closed account from the %s tab',
+    (tab) => {
+      stubPhone(false);
+      renderActions(tab, vi.fn(), { ...account, status: 'CLOSED', closedOn: '2026-08-31' });
+
+      if (tab === 'account') openAccountMenu();
+      fireEvent.click(
+        screen.getByRole(tab === 'account' ? 'menuitem' : 'button', {
+          name: 'Enregistrer un solde',
+        }),
+      );
+
+      expect(screen.getByRole('dialog', { name: /solde/i })).toBeTruthy();
+    },
+  );
 
   it('omits the item on a portfolio valued account', () => {
     stubPhone(false);

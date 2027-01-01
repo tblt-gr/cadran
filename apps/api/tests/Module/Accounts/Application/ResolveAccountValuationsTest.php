@@ -119,7 +119,7 @@ final class ResolveAccountValuationsTest extends TestCase
         $list = (new \App\Module\Accounts\Application\ListAccounts($caller, $accounts, $resolver, $assets, new \App\Module\Foundation\Application\WorkspaceCalendar($clock, $caller, $timezone)))(false, false, null, null);
         $detail = (new \App\Module\Accounts\Application\ReadAccount($caller, $accounts, $single))($account->id);
         $worth = (new \App\Module\Accounts\Application\ResolveNetWorthContributions($accounts, $resolver, $timezone))->on($account->workspace, [$day]);
-        $monthly = (new \App\Module\Accounts\Application\ReadMonthlyAccountFacts($accounts, $resolver, $timezone, new \App\Module\Accounts\Application\LoadGroupTree($this->createStub(\App\Module\Accounts\Domain\AccountGroupRepository::class))))($account->workspace, new \App\Module\Accounts\Domain\CalendarMonth(2026, 10), $day);
+        $monthly = (new \App\Module\Accounts\Application\ReadMonthlyAccountFacts(new \App\Module\Accounts\Application\ListPeriodAccounts($accounts, new Double\NoMovingAccounts()), $resolver, $timezone, new \App\Module\Accounts\Application\LoadGroupTree($this->createStub(\App\Module\Accounts\Domain\AccountGroupRepository::class))))($account->workspace, new \App\Module\Accounts\Domain\CalendarMonth(2026, 10), $day);
         $rules = \App\Module\Accounts\Domain\AccountRules::withoutProduct($account, $day, new \App\Module\Accounts\Domain\AccountRuleOverrides([
             \App\Tests\Module\Accounts\Domain\AccountRuleOverrideFixture::ceiling('00000000-0000-7000-8000-0000000000c1', '2500.00', '2026-01-01'),
         ]));

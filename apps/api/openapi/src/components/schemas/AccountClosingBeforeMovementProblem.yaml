@@ -1,0 +1,17 @@
+description: >-
+  Raised when an account would be closed before its last booked or pending
+  movement. The document carries the day of that movement, never its amount or
+  label. Nothing is written.
+allOf:
+  - $ref: ./Problem.yaml
+  - type: object
+    required:
+      - lastMovementOn
+    properties:
+      type:
+        const: /problems/account-closing-before-movement
+      status:
+        const: 422
+      lastMovementOn:
+        type: string
+        format: date

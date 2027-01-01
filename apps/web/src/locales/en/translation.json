@@ -917,6 +917,8 @@
       "conflict": "An active account already has this label. Choose another one.",
       "stale": "This account was modified elsewhere in the meantime. The list has just been reloaded: reopen the account and reapply your change.",
       "archived": "This account is archived and can no longer be edited.",
+      "closingBeforeMovement": "The closing date precedes the last movement of this account. Choose a later date.",
+      "closingBeforeMovementDated": "This account still holds a movement on {{date}}. Close it on that day or later.",
       "insufficientBalance": "Insufficient balance: this amount would put the account below zero.",
       "invalid": "The account is invalid. Check the type, the valuation mode and the dates.",
       "network": "Saving failed. Try again.",
@@ -1059,6 +1061,7 @@
         "conflict": "An active balance already exists for this date. Reload the list, then reapply.",
         "stale": "This balance was modified elsewhere. The list has just been reloaded: reopen, then reapply.",
         "archived": "This account is archived and can no longer receive a balance.",
+        "closingBeforeMovement": "The closing date precedes the last movement of this account. Choose a later date.",
         "insufficientBalance": "Insufficient balance: this amount would put the account below zero.",
         "invalid": "The balance is invalid. Check the date, the amount and the unit.",
         "network": "Saving failed. Try again.",
@@ -1192,6 +1195,7 @@
         "invalid": "Check the targeted rule, its value, its effective dates and the reason. An override can only state what the product or template followed by the account could state itself, and an amount is denominated in the account's currency.",
         "conflict": "An override in force already covers these dates for this rule, or has just been withdrawn by another request. Reload the account's overrides, then try again.",
         "archived": "This account is archived: it no longer accepts overrides.",
+        "closingBeforeMovement": "The closing date precedes the last movement of this account. Choose a later date.",
         "insufficientBalance": "Insufficient balance: this amount would put the account below zero.",
         "stale": "The account was modified by another request. Reload it, then reapply the change.",
         "reason": "The reason is required and does not exceed 200 characters.",
@@ -1242,7 +1246,7 @@
       "actions": {
         "addTransaction": "New operation",
         "unavailable": {
-          "CLOSED": "This account is closed: no new movement can be recorded on it. Reopen it from the account list to add one.",
+          "CLOSED": "This account is closed: no new movement can be recorded on it. Edit it to correct its closing date, or clear the date to reopen it.",
           "ARCHIVED": "This account is archived and no longer accepts new movements."
         }
       },
@@ -1317,7 +1321,7 @@
       "emptyTitle": "No balance recorded",
       "emptyDescription": "Record the account balance on a date to anchor its calculation.",
       "errorTitle": "Balances are unavailable",
-      "recordUnavailable": "An archived or closed account no longer accepts a new balance.",
+      "recordUnavailable": "An archived account no longer accepts a new balance.",
       "showWithdrawn": "Show withdrawn balances",
       "noActiveTitle": "No active balance",
       "noActiveDescription": "Every balance of this account is withdrawn. Use the “Show withdrawn balances” eye button to see them.",

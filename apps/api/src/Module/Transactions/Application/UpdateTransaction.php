@@ -108,7 +108,7 @@ final readonly class UpdateTransaction
                 $this->references->accountForNew($context->workspace, $input->accountId, $draft, $today, $now);
             }
             $this->references->accountForExisting(
-                $context->workspace, $input->accountId, $draft, $today,
+                $context->workspace, $input->accountId, $draft, $current->bookedOn, $today,
                 $current->autoBook && TransactionState::REJECTED === $draft->state,
             );
             if (null === $input->splits && count($current->splits) > 1) {
