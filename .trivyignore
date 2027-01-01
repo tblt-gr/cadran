@@ -13,15 +13,13 @@
 # exposure with no upstream patch is surfaced daily rather than silently passed.
 #
 
-# Every entry below is a Debian 13 package finding with no fix available when
-# SEC-004 was written. The runtime is non-root (www-data), read-only,
-# `cap_drop: ALL` and `no-new-privileges`, so privileged-mount and setuid
-# paths cannot be reached. These reasons rest on those runtime flags (mount
-# and su stay setuid in the image), and the file also applies to the db and
-# backup scans. Review again before the date shown, or earlier when
-# Debian ships a fix, and delete the entry then.
+# Debian 13 findings without a fix in the deployed application image, reviewed
+# against the Debian security tracker on 2027-01-01. The runtime is non-root
+# (www-data), read-only, with `cap_drop: ALL` and `no-new-privileges`, so
+# privileged-mount and setuid paths cannot be reached. Review again before
+# the date shown or when Debian ships a fix, and delete the entry then.
 
-# review: 2026-12-31
+# review: 2027-03-01
 # util-linux family (util-linux, mount, login, bsdutils, libmount1, libblkid1,
 # libuuid1, libsmartcols1, liblastlog2-2): the four CVEs concern privileged
 # mount helpers, nsenter and X-mount options. The container has no
@@ -32,72 +30,60 @@ CVE-2026-78408
 CVE-2026-78409
 CVE-2026-78410
 
-# review: 2026-12-31
+# review: 2027-03-01
 # libxml2: used by PHP only as a bundled dependency. No web route parses untrusted XML, request
 # bodies are JSON capped at 1 MB, and the process makes no outbound internet request.
 CVE-2026-6653
 CVE-2026-74860
 CVE-2026-86138
-CVE-2026-86139
 CVE-2026-86140
 CVE-2026-86142
 CVE-2026-86143
 CVE-2026-86144
 
-# review: 2026-12-31
+# review: 2027-03-01
 # libcurl4t64: the PHP curl extension is loaded but the application never
 # calls it or makes outbound HTTP requests; the curl CLI is purged.
 CVE-2026-12064
 CVE-2026-8458
 
-# review: 2026-12-31
+# review: 2027-03-01
 # libsystemd0 and libudev1: linked by system libraries only; no systemd or
 # udev daemon runs in the container and no device access is granted.
 CVE-2026-16742
 
-# review: 2026-12-31
+# review: 2027-03-01
 # ncurses (libtinfo6, ncurses-base, ncurses-bin): terminal library never used
 # by the web process and no interactive terminal is attached in production.
 CVE-2025-69720
 
-# review: 2026-12-31
+# review: 2027-03-01
 # libacl1: ACL helper used by dpkg and coreutils; the application never sets
 # or reads ACLs and the file system is read-only.
 CVE-2026-54369
 
-# review: 2026-12-31
+# review: 2027-03-01
 # perl-base: required by dpkg and cannot be removed. The affected module
 # (Archive::Tar) is never run, and no process in the container invokes perl.
 CVE-2026-9538
 
-# review: 2026-12-31
+# review: 2027-03-01
 # go-jose (embedded in the FrankenPHP/Caddy binary): the DoS needs a JWK with
 # RSA keys parsed from untrusted input. The Caddyfile configures no JWT/JWK
 # module, so no request path parses a JWK. No fixed v3 release exists upstream.
 CVE-2026-116587
 
-# review: 2026-12-31
+# review: 2027-03-01
 # krb5 family (libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0):
 # pulled in by libpq5 only. The application authenticates to PostgreSQL by
 # password over the internal network, GSSAPI encryption is disabled in the DSN
 # (gssencmode=disable), and the affected code (KDC, kadmind) is not installed
 # in the image.
-CVE-2026-107364
-CVE-2026-112315
-CVE-2026-112316
-CVE-2026-112317
-CVE-2026-112318
-CVE-2026-112319
-CVE-2026-112320
-CVE-2026-112321
-CVE-2026-112322
-CVE-2026-112323
-CVE-2026-118380
-CVE-2026-119079
-CVE-2026-71199
-CVE-2026-71200
+CVE-2026-137717
+CVE-2026-144713
+CVE-2026-144715
 
-# review: 2026-12-31
+# review: 2027-03-01
 # libsqlite3-0: cannot be purged. The PHP binary links it for the built-in
 # sqlite3 and pdo_sqlite extensions (and liblastlog2-2 depends on it). The
 # application stores everything in PostgreSQL and never opens a SQLite
@@ -105,3 +91,23 @@ CVE-2026-71200
 CVE-2026-119373
 CVE-2026-119374
 CVE-2026-119379
+CVE-2026-154739
+CVE-2026-154740
+CVE-2026-159452
+
+# review: 2027-03-01
+# SQLite .recover shell command: the sqlite3 CLI is absent. PHP links the
+# library, but never invokes the shell or imports SQLite database files.
+CVE-2026-119586
+
+# review: 2027-03-01
+# dpkg: vulnerable source-package extraction is implemented by dpkg-source,
+# which belongs to dpkg-dev and is purged from the runtime. No runtime path
+# unpacks Debian source packages.
+CVE-2026-91094
+
+# review: 2027-03-01
+# glibc: wcrtomb/wcsrtombs overflow requires a CP1255 or CP1258 locale.
+# The image contains only C, C.utf8 and POSIX, and the application never
+# selects another locale. No affected locale is available at runtime.
+CVE-2026-146838

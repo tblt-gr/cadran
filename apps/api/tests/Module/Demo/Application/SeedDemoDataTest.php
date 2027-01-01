@@ -12,7 +12,10 @@ use App\Module\Demo\Application\SeedDemoData;
 use App\Module\Identity\Domain\PasswordHasher;
 use App\Tests\Support\WorkspaceFixture;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 
 final class SeedDemoDataTest extends KernelTestCase
 {
@@ -143,8 +146,11 @@ final class SeedDemoDataTest extends KernelTestCase
         ));
     }
 
-    public function testTheDemoLifeInsuranceContractCarriesItsSupportsFeeTermsAndRates(): void
+    /** @param list<array{int, string}> $expectedRates */
+    #[DataProvider('lifeInsuranceRateYears')]
+    public function testTheDemoLifeInsuranceContractCarriesItsSupportsFeeTermsAndRates(string $today, array $expectedRates): void
     {
+        self::getContainer()->set(ClockInterface::class, new MockClock($today));
         $seed = self::getContainer()->get(SeedDemoData::class);
         self::assertInstanceOf(SeedDemoData::class, $seed);
         $seed(WorkspaceFixture::OWNER_EMAIL);
@@ -175,23 +181,26 @@ final class SeedDemoDataTest extends KernelTestCase
             'SELECT entry_fee_rate_value = 1 AND euro_fund_management_fee_rate_value = 0.60 AND unit_linked_management_fee_rate_value = 0.85 AND switch_fee_rate_value = 0.50 AND valid_from = DATE \'2023-12-31\' FROM portfolio_life_insurance_fee_terms WHERE workspace_id = ?',
             [$workspace],
         ));
-        self::assertSame(2, $this->rows('SELECT COUNT(*) FROM portfolio_euro_fund_rates WHERE workspace_id = ? AND served_rate_value IN (2.50, 2.80)', [$workspace]));
-        $years = $this->connection->fetchFirstColumn('SELECT year FROM portfolio_euro_fund_rates WHERE workspace_id = ? ORDER BY year DESC', [$workspace]);
-        $current = (int) (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y');
-        self::assertSame([$current - 1, $current - 2], array_map(static function (mixed $year): int {
-            self::assertIsInt($year);
-
-            return $year;
-        }, $years));
+        self::assertSame($expectedRates, array_map(array_values(...), $this->connection->fetchAllAssociative(
+            'SELECT year, trim_scale(served_rate_value)::text FROM portfolio_euro_fund_rates WHERE workspace_id = ? ORDER BY year DESC',
+            [$workspace],
+        )));
         self::assertSame(['NET_OF_MANAGEMENT_FEES'], $this->connection->fetchFirstColumn('SELECT DISTINCT basis FROM portfolio_euro_fund_rates WHERE workspace_id = ?', [$workspace]));
         self::assertGreaterThan(0, $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'PREMIUM'", [$workspace]));
         self::assertSame(1, $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'PARTIAL_SURRENDER' AND gross_amount_value = 1050 AND taxes_value = 16.10", [$workspace]));
         self::assertSame(1, $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'PREMIUM' AND gross_amount_value = 10000 AND fees_value = 100 AND cash_amount_value = 0", [$workspace]));
         self::assertGreaterThan(0, $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'PREMIUM' AND gross_amount_value = 1500 AND fees_value = 15 AND linked_transaction_id IS NOT NULL", [$workspace]));
-        self::assertSame(2, $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'EURO_FUND_INTEREST' AND gross_amount_value > taxes_value AND cash_amount_value = 0", [$workspace]));
-        self::assertSame(2, $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'MANAGEMENT_FEE' AND quantity_value = 0.30 AND cash_amount_value = 0", [$workspace]));
+        self::assertSame(count($expectedRates), $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'EURO_FUND_INTEREST' AND gross_amount_value > taxes_value AND cash_amount_value = 0", [$workspace]));
+        self::assertSame(count($expectedRates), $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'MANAGEMENT_FEE' AND quantity_value = 0.30 AND cash_amount_value = 0", [$workspace]));
         self::assertSame(1, $this->rows("SELECT COUNT(*) FROM portfolio_operations WHERE workspace_id = ? AND operation_type = 'EURO_FUND_INTEREST' AND interest_basis = 'UNKNOWN'", [$workspace]));
         self::assertSame(0, $this->rows("SELECT COUNT(*) FROM audit_events WHERE concat(before_json::text, after_json::text) LIKE '%00012345%'"));
+    }
+
+    /** @return iterable<string, array{string, list<array{int, string}>}> */
+    public static function lifeInsuranceRateYears(): iterable
+    {
+        yield 'before year end' => ['2026-12-30T12:00:00+00:00', [[2025, '2.8'], [2024, '2.5']]];
+        yield 'after year end' => ['2027-01-01T12:00:00+00:00', [[2026, '2.8'], [2025, '2.5'], [2024, '2.5']]];
     }
 
     public function testTheDemoPortfolioMirrorsEveryMonthlyInvestmentTransferAndShowsTheLifecycleCases(): void

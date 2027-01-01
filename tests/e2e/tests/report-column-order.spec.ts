@@ -5,6 +5,7 @@ import { expect, test } from './support/test';
 import { auditAccessibility } from './support/a11y';
 import { auditLayout } from './support/audit';
 import { settled } from './support/page';
+import { parisMonthsAgo } from './support/dates';
 
 const preferencesUrl = '/api/v1/reports/annual/preferences';
 const initial = ['cashIncome', 'budgetExpenses', 'cashSavingsRate', 'endNetWorth'];
@@ -76,7 +77,7 @@ test('phone report keeps month tabs and report view buttons', async ({ browser }
     );
     await auditAccessibility(phone);
     await phone.getByRole('link', { name: 'Suivi du budget' }).click();
-    await expect(phone).toHaveURL(/\/budget\/2026\/\d{2}$/);
+    await expect(phone).toHaveURL(`/budget/${parisMonthsAgo(0).replace('-', '/')}`);
   });
 });
 
