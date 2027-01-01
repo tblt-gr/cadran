@@ -7,7 +7,8 @@ import { expect, test } from './support/test';
 const year = () => parisToday().slice(0, 4);
 const cards = [
   ['monthly', () => `/budget/${parisMonthsAgo(1).replace('-', '/')}`, 'Flux du mois'],
-  ['annual', () => `/budget/${year()}`, 'Flux de l’année'],
+  // A full month of demo movements gives the annual flow non-degenerate bands even in January.
+  ['annual', () => `/budget/${parisMonthsAgo(1).slice(0, 4)}`, 'Flux de l’année'],
   ['multi-year', () => `/budget/${year()}?view=multi`, 'Flux de la période'],
 ] as const;
 

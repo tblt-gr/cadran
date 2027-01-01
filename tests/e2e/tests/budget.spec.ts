@@ -1,12 +1,14 @@
 import { expect, test } from './support/test';
 import { navigateTo, settled } from './support/page';
+import { parisMonthsAgo } from './support/dates';
 
 test.describe('monthly budget', () => {
   test('opens the current month from the navigation and reads a closed month', async ({ page }) => {
     await page.goto('/');
     await navigateTo(page, 'Budget');
 
-    await expect(page).toHaveURL(/\/budget\/\d{4}\/\d{2}$/);
+    const currentMonth = parisMonthsAgo(0);
+    await expect(page).toHaveURL(`/budget/${currentMonth.replace('-', '/')}`);
     await expect(page.getByRole('heading', { level: 1, name: /^Budget de / })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Revenus du mois', exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Dépenses du mois', exact: true })).toBeVisible();
@@ -15,14 +17,16 @@ test.describe('monthly budget', () => {
       /^\/budget\/transactions\?nature=INCOME&categoryType=INCOME&period=month&month=\d{4}-\d{2}&budgetMonth=\d{4}-\d{2}$/,
     );
 
-    // The previous month of the demo ledger is closed: the page says so instead of hiding it.
+    // The previous month of the demo ledger is closed, including across a year boundary.
+    const previousMonth = parisMonthsAgo(1);
+    if (previousMonth.slice(0, 4) !== currentMonth.slice(0, 4)) {
+      await page.getByRole('combobox', { name: 'Année' }).selectOption(previousMonth.slice(0, 4));
+      await settled(page);
+    }
     const months = page.getByRole('navigation', { name: 'Mois du budget' });
-    // The last link is the annual report, the one before it the current month.
-    const current = await months.getByRole('link').count();
-    await months
-      .getByRole('link')
-      .nth(current - 3)
-      .click();
+    const previousRoute = `/budget/${previousMonth.replace('-', '/')}`;
+    await months.locator(`a[href="${previousRoute}"]`).click();
+    await expect(page).toHaveURL(previousRoute);
     await settled(page);
 
     await expect(
