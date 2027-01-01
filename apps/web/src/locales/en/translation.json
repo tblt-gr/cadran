@@ -918,7 +918,7 @@
       "stale": "This account was modified elsewhere in the meantime. The list has just been reloaded: reopen the account and reapply your change.",
       "archived": "This account is archived and can no longer be edited.",
       "closingBeforeMovement": "The closing date precedes the last movement of this account. Choose a later date.",
-      "closingBeforeMovementDated": "This account still holds a movement on {{date}}. Close it on that day or later.",
+      "closingBeforeMovementDated": "This account still holds a movement on {{date}}. Close it on that day or later, or void that movement if it will not happen.",
       "insufficientBalance": "Insufficient balance: this amount would put the account below zero.",
       "invalid": "The account is invalid. Check the type, the valuation mode and the dates.",
       "network": "Saving failed. Try again.",
@@ -993,7 +993,8 @@
         },
         "ADJUST": {
           "label": "Adjust with a correcting entry",
-          "hint": "Records a correcting movement equal to the discrepancy."
+          "hint": "Records a correcting movement equal to the discrepancy.",
+          "closed": "Unavailable on a closed account: reopen it to record a correcting entry."
         },
         "adjustNote": "A correcting entry of {{amount}} will be recorded on the balance date. It is neither income nor spending.",
         "overrideConfirm": "I understand that the discrepancy remains unexplained and that the balance will be marked as reconciled without any entry.",

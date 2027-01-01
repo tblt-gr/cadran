@@ -9,6 +9,8 @@ import styles from './ResolutionForm.module.css';
 const CHOICES: AccountReconciliationResolution[] = ['MATCH', 'OVERRIDE', 'ADJUST'];
 
 interface ResolutionFormProps {
+  /** A closed account takes no correcting entry: the choice says why it is off. */
+  closed: boolean;
   pending: boolean;
   reconciliation: AccountReconciliation;
   onSubmit: (resolution: AccountReconciliationResolution) => void;
@@ -19,7 +21,7 @@ interface ResolutionFormProps {
  * server offers can be picked; accepting a non-zero discrepancy needs an
  * explicit confirmation naming what it does.
  */
-export function ResolutionForm({ pending, reconciliation, onSubmit }: ResolutionFormProps) {
+export function ResolutionForm({ closed, pending, reconciliation, onSubmit }: ResolutionFormProps) {
   const { i18n, t } = useTranslation();
   const [choice, setChoice] = useState<AccountReconciliationResolution | null>(null);
   const [confirmed, setConfirmed] = useState(false);
@@ -61,7 +63,11 @@ export function ResolutionForm({ pending, reconciliation, onSubmit }: Resolution
             />
             <span>
               {t(`accounts.reconciliation.resolution.${value}.label`)}
-              <small>{t(`accounts.reconciliation.resolution.${value}.hint`)}</small>
+              <small>
+                {closed && value === 'ADJUST'
+                  ? t('accounts.reconciliation.resolution.ADJUST.closed')
+                  : t(`accounts.reconciliation.resolution.${value}.hint`)}
+              </small>
             </span>
           </label>
         ))}

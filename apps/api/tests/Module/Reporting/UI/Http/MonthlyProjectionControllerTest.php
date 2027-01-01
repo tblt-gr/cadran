@@ -335,6 +335,25 @@ final class MonthlyProjectionControllerTest extends WebTestCase
         self::assertSame(['Courant'], array_column($next['accounts'], 'label'));
     }
 
+    public function testARunningMonthStaysCalculableWithATransferPlannedLaterOnAnAccountThatLeft(): void
+    {
+        $this->signIn();
+        $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->account(self::SAVINGS, WorkspaceFixture::OWN_WORKSPACE, 'Épargne B', 'SAVINGS');
+        $monthEnd = self::frozenToday()->modify('last day of this month');
+        self::assertGreaterThan(self::frozenToday(), $monthEnd);
+        $this->transferPair('a', self::SAVINGS, self::ACCOUNT, '300.00', state: 'PENDING', bookedOn: $monthEnd->format('Y-m-d'));
+        $this->connection->update('account_financial_accounts', [
+            'closed_on' => $this->previousAsOf->format('Y-m-d'),
+            'updated_at' => $this->month.'-01 09:00:00+00',
+        ], ['id' => self::SAVINGS]);
+
+        $report = $this->read('/api/v1/reports/monthly?month='.$this->runningMonth);
+
+        self::assertStringNotContainsString('MISSING_ACCOUNT_CLASSIFICATION', (string) $this->client->getResponse()->getContent());
+        self::assertSame(['Courant', 'Épargne B'], array_column((array) $report['accounts'], 'label'));
+    }
+
     public function testAnAccountArchivedAfterParisMidnightKeepsItsClosedMonthHistoryOnly(): void
     {
         $this->signIn();
@@ -588,9 +607,11 @@ final class MonthlyProjectionControllerTest extends WebTestCase
         string $targetAccount,
         string $amount,
         string $workspace = WorkspaceFixture::OWN_WORKSPACE,
+        string $state = 'BOOKED',
+        ?string $bookedOn = null,
     ): void {
-        $this->transaction($suffix.'1', $sourceAccount, '-'.$amount, 'TRANSFER', workspace: $workspace);
-        $this->transaction($suffix.'2', $targetAccount, $amount, 'TRANSFER', workspace: $workspace);
+        $this->transaction($suffix.'1', $sourceAccount, '-'.$amount, 'TRANSFER', $state, workspace: $workspace, bookedOn: $bookedOn);
+        $this->transaction($suffix.'2', $targetAccount, $amount, 'TRANSFER', $state, workspace: $workspace, bookedOn: $bookedOn);
         $this->connection->insert('transaction_transfers', [
             'id' => '00000000-0000-7000-8000-0000000004'.$suffix.'3',
             'workspace_id' => $workspace,

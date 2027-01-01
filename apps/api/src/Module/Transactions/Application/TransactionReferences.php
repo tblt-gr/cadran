@@ -62,7 +62,7 @@ final readonly class TransactionReferences
         \DateTimeImmutable $today,
         bool $keepsPlannedDate = false,
     ): Account {
-        $account = $this->accounts->find($workspace, $accountId);
+        $account = $draft->bookedOn > $currentDay ? $this->accounts->findForUpdate($workspace, $accountId) : $this->accounts->find($workspace, $accountId);
         if (null === $account) {
             throw new TransactionNotFound();
         }

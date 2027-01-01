@@ -45,7 +45,8 @@ final readonly class ReadMonthlyAccountFacts
             throw new \InvalidArgumentException('A monthly read ends inside the month it reads.');
         }
         $workspaceTimezone = new \DateTimeZone($this->timezones->timezone($workspace));
-        $accounts = ($this->accounts)($workspace, $first, $last, $workspaceTimezone, self::MAX_ACCOUNTS + 1);
+        // The transfers of a running month are read to its end, pending ones included: so are their accounts.
+        $accounts = ($this->accounts)($workspace, $first, $last, $workspaceTimezone, self::MAX_ACCOUNTS + 1, $month->lastDay());
         if (count($accounts) > self::MAX_ACCOUNTS) {
             throw new NetWorthScopeTooLarge('A monthly projection reads at most 500 accounts.');
         }

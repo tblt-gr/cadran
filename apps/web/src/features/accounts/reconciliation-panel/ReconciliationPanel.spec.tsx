@@ -64,11 +64,11 @@ function failure(status: number, type: string) {
   return { error: { type }, response: { ok: false, status } };
 }
 
-function mount(onReconciled = vi.fn()) {
+function mount(onReconciled = vi.fn(), shown = account) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <ReconciliationPanel account={account} onReconciled={onReconciled} />
+      <ReconciliationPanel account={shown} onReconciled={onReconciled} />
     </QueryClientProvider>,
   );
 
@@ -148,6 +148,18 @@ describe('ReconciliationPanel', () => {
     expect(
       (screen.getByRole('radio', { name: /Correspondance/ }) as HTMLInputElement).disabled,
     ).toBe(true);
+  });
+
+  it('explains why a closed account cannot be adjusted', async () => {
+    api.readAccountReconciliation.mockResolvedValue(
+      ok(view({ availableResolutions: ['OVERRIDE'] })),
+    );
+    mount(vi.fn(), { ...account, status: 'CLOSED' });
+    await screen.findByTestId('discrepancy');
+
+    const adjust = screen.getByRole('radio', { name: /rouvrez-le/ }) as HTMLInputElement;
+    expect(adjust.value).toBe('ADJUST');
+    expect(adjust.disabled).toBe(true);
   });
 
   it('requires an explicit confirmation before overriding', async () => {

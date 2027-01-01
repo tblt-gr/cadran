@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Module\Transactions\Application\Reconciliation;
 
+use App\Module\Accounts\Domain\Account;
 use App\Module\Accounts\Domain\AccountBalanceSnapshot;
 use App\Module\Accounts\Domain\AccountBalanceSnapshotRepository;
 use App\Module\Accounts\Domain\ReconciliationStatus;
@@ -13,6 +14,7 @@ use App\Module\Foundation\Domain\InvalidBusinessDay;
 use App\Module\Foundation\Domain\WorkspaceScope;
 use App\Module\Transactions\Application\PresentTransaction;
 use App\Module\Transactions\Domain\Reconciliation\AccountBalanceComparison;
+use App\Module\Transactions\Domain\Reconciliation\ReconciliationResolution;
 use App\Module\Transactions\Domain\TransactionRepository;
 
 /**
@@ -73,8 +75,22 @@ final readonly class AccountReconciliationCalculator
         );
     }
 
+    /**
+     * An adjustment is a new movement, which a closed account refuses until it is reopened.
+     *
+     * @return list<ReconciliationResolution>
+     */
+    public static function resolutionsFor(Account $account, AccountBalanceComparison $comparison): array
+    {
+        return array_values(array_filter(
+            $comparison->availableResolutions(),
+            static fn (ReconciliationResolution $resolution): bool => ReconciliationResolution::ADJUST !== $resolution || !$account->isClosed(),
+        ));
+    }
+
     public function view(
         WorkspaceScope $workspace,
+        Account $account,
         AccountBalanceSnapshot $closing,
         AccountReconciliationFigures $figures,
     ): AccountReconciliationView {
@@ -86,7 +102,7 @@ final readonly class AccountReconciliationCalculator
             : ['value' => $value->toString(), 'assetCode' => $asset->toString()];
         $resolutions = ReconciliationStatus::RECONCILED === $closing->reconciliationStatus
             ? []
-            : array_map(static fn ($resolution): string => $resolution->value, $comparison->availableResolutions());
+            : array_map(static fn ($resolution): string => $resolution->value, self::resolutionsFor($account, $comparison));
 
         return new AccountReconciliationView(
             accountId: $closing->accountId,

@@ -918,7 +918,7 @@
       "stale": "Ce compte a été modifié ailleurs entre-temps. La liste vient d’être rechargée : rouvrez le compte puis réappliquez votre modification.",
       "archived": "Ce compte est archivé et ne peut plus être modifié.",
       "closingBeforeMovement": "La date de clôture précède le dernier mouvement de ce compte. Choisissez une date postérieure.",
-      "closingBeforeMovementDated": "Ce compte porte encore un mouvement le {{date}}. Clôturez-le à cette date ou plus tard.",
+      "closingBeforeMovementDated": "Ce compte porte encore un mouvement le {{date}}. Clôturez-le à cette date ou plus tard, ou annulez ce mouvement s’il n’aura pas lieu.",
       "insufficientBalance": "Solde insuffisant : ce montant mettrait le compte en négatif.",
       "invalid": "Le compte est invalide. Vérifiez la nature, le mode de valorisation et les dates.",
       "network": "L’enregistrement a échoué. Réessayez.",
@@ -993,7 +993,8 @@
         },
         "ADJUST": {
           "label": "Ajuster par une régularisation",
-          "hint": "Enregistre un mouvement de régularisation égal à l’écart."
+          "hint": "Enregistre un mouvement de régularisation égal à l’écart.",
+          "closed": "Indisponible sur un compte clôturé : rouvrez-le pour enregistrer une régularisation."
         },
         "adjustNote": "Une régularisation de {{amount}} sera enregistrée à la date du solde. Ce n’est ni un revenu ni une dépense.",
         "overrideConfirm": "Je comprends que l’écart reste inexpliqué et que le solde sera marqué rapproché sans aucune écriture.",
