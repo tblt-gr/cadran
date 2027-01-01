@@ -6,6 +6,10 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ## [Unreleased]
 
+### Security
+
+- Update vulnerable JavaScript tooling dependencies and review the strict application image scan exceptions.
+
 ## [1.1.1] - 2026-12-26
 
 ### Security
