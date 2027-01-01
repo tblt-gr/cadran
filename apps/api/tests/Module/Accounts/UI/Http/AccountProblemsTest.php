@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Module\Accounts\UI\Http;
 
 use App\Module\Accounts\Application\AccountArchived;
+use App\Module\Accounts\Application\AccountClosedBeforeMovement;
 use App\Module\Accounts\Application\AccountConflict;
 use App\Module\Accounts\Application\AccountNotFound;
 use App\Module\Accounts\Application\AccountRuleOverrideConflict;
@@ -26,6 +27,13 @@ final class AccountProblemsTest extends ProblemTableTestCase
         $forbidden = [new WorkspaceAccessDenied(), 403, 'api.problem.account_forbidden'];
         $notFound = [new AccountNotFound(), 404, 'api.problem.account_not_found'];
         $archived = [new AccountArchived(), 422, 'api.problem.account_archived', '/problems/account-archived'];
+        $closedTooEarly = [
+            new AccountClosedBeforeMovement(new \DateTimeImmutable('2026-09-15')),
+            422,
+            'api.problem.account_closing_before_movement',
+            '/problems/account-closing-before-movement',
+            ['lastMovementOn' => '2026-09-15'],
+        ];
         $invalid = [new InvalidAccountInput(), 422, 'api.problem.invalid_account'];
         $malformed = [new MalformedPayload(), 422, 'api.problem.invalid_account'];
         $stale = [new StaleAccountVersion(), 409, 'api.problem.account_stale_version', '/problems/stale-version'];
@@ -43,8 +51,8 @@ final class AccountProblemsTest extends ProblemTableTestCase
             $notFound,
             $forbidden,
         ]];
-        yield 'create' => [AccountProblems::write(creating: true), [$archived, $invalid, $malformed, $labelTaken, $forbidden]];
-        yield 'update' => [AccountProblems::write(), [$archived, $invalid, $malformed, $notFound, $stale, $labelTaken, $forbidden]];
+        yield 'create' => [AccountProblems::write(creating: true), [$archived, $closedTooEarly, $invalid, $malformed, $labelTaken, $forbidden]];
+        yield 'update' => [AccountProblems::write(), [$archived, $closedTooEarly, $invalid, $malformed, $notFound, $stale, $labelTaken, $forbidden]];
         yield 'archive' => [AccountProblems::archive(), [$archived, $invalid, $malformed, $notFound, $stale, $forbidden]];
         yield 'move' => [AccountProblems::move(), [
             [new MalformedPayload(), 422, 'api.problem.invalid_account_move'],
