@@ -42,3 +42,39 @@ it('links and navigates a portfolio movement directly to its existing operations
   expect(window.location.pathname).toBe('/portfolios/portfolio');
   expect(window.location.search).toBe('?tab=operations');
 });
+
+it('offers only the detail on a movement of a closed account', () => {
+  const open = vi.fn();
+  const transaction = {
+    id: 'movement',
+    accountId: 'savings',
+    amount: { value: '-20.00', assetCode: 'EUR' },
+    bookedOn: '2026-05-12',
+    rawLabel: 'Frais',
+    displayLabel: 'Frais',
+    state: 'BOOKED',
+    nature: 'EXPENSE',
+    transferId: null,
+    reviewReason: null,
+    refundedAmount: null,
+  } as Transaction;
+  render(
+    <TransactionActionsContext.Provider
+      value={{
+        accounts: [{ id: 'savings', status: 'CLOSED', valuationMode: 'TRANSACTIONS' } as Account],
+        closedMonths: new Set<string>(),
+        duplicatingIds: new Set<string>(),
+        open,
+      }}
+    >
+      <TransactionRowActions transaction={transaction} />
+    </TransactionActionsContext.Provider>,
+  );
+
+  expect(screen.getByText('Ce compte est clôturé.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /Frais/ }));
+  const items = screen.getAllByRole('menuitem') as HTMLButtonElement[];
+  expect(items.filter((item) => !item.disabled)).toHaveLength(1);
+  fireEvent.click(items.find((item) => !item.disabled)!);
+  expect(open).toHaveBeenCalledWith('inspect', transaction);
+});

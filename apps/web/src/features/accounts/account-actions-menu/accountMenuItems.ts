@@ -63,9 +63,9 @@ export function accountActionHref(account: Pick<Account, 'id'>, action: ArrivalA
  * The actions of one account, in a fixed order, shared by the header menu of the account and
  * portfolio pages and by the row menu of the accounts list. Availability by type comes from the
  * valuation mode; a state that cannot accept an action keeps the item visible and disabled with
- * its reason as a visible hint and in the accessible name. A closed account refuses new movements
- * only: its past balances and its closing date stay correctable, which is also how it reopens. `names` replaces the base accessible
- * name of an item (a row names the account it acts on).
+ * its reason as a visible hint and in the accessible name. A closed account is frozen, movements and
+ * balances alike: editing it stays open to correct its closing date or clear it, which reopens it.
+ * `names` replaces the base accessible name of an item (a row names the account it acts on).
  */
 export function accountMenuItems({
   account,
@@ -82,8 +82,7 @@ export function accountMenuItems({
     `accounts.detail.actionsMenu.reasons.${account.status === 'ACTIVE' ? 'READ_ONLY' : account.status}`,
   );
   const locked = account.editable ? undefined : stateReason;
-  const closedToMovements =
-    account.editable && account.status === 'ACTIVE' ? undefined : stateReason;
+  const frozen = account.editable && account.status === 'ACTIVE' ? undefined : stateReason;
   const nothingToReconcile =
     account.valuation.snapshotId === null ||
     account.valuation.reconciliationStatus !== 'UNRECONCILED';
@@ -120,13 +119,13 @@ export function accountMenuItems({
   ];
   const [rules, edit, archive] = common;
 
-  const operation = item('operation', 'add', handlers.onAddOperation, closedToMovements);
+  const operation = item('operation', 'add', handlers.onAddOperation, frozen);
 
   if (valuedByPortfolio(account)) {
     return [
       ...operation,
-      ...item('valuation', 'balance', handlers.onRecordValuation, closedToMovements),
-      ...item('takeover', 'investments', handlers.onTakeover, closedToMovements),
+      ...item('valuation', 'balance', handlers.onRecordValuation, frozen),
+      ...item('takeover', 'investments', handlers.onTakeover, frozen),
       rules,
       ...item('instruments', 'chart-line', handlers.onInstruments),
       edit,
@@ -136,13 +135,13 @@ export function accountMenuItems({
 
   return [
     ...operation,
-    ...item('transfer', 'transfer', handlers.onAddTransfer, closedToMovements),
-    ...item('recordBalance', 'balance', handlers.onRecordBalance, locked),
+    ...item('transfer', 'transfer', handlers.onAddTransfer, frozen),
+    ...item('recordBalance', 'balance', handlers.onRecordBalance, frozen),
     ...item(
       'reconcile',
       'check-circle',
       handlers.onReconcile,
-      locked ??
+      frozen ??
         (nothingToReconcile
           ? t('accounts.detail.actionsMenu.reasons.NOTHING_TO_RECONCILE')
           : undefined),

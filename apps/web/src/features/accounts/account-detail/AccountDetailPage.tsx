@@ -88,7 +88,7 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
     'reconcile',
     arrived,
     () => {
-      if (account.data?.editable) setReconciling(true);
+      if (account.data?.status === 'ACTIVE' && account.data.editable) setReconciling(true);
     },
     { consumesAsOf: true },
   );
@@ -151,9 +151,9 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
         onToggleWithdrawn={() => setWithdrawnShownFor(showWithdrawn ? null : accountId)}
       />
 
-      {!creatable && current.status !== 'ACTIVE' ? (
+      {current.status === 'ARCHIVED' ? (
         <p className={styles.notice} role="status">
-          {t(`accounts.detail.actions.unavailable.${current.status}`)}
+          {t('accounts.detail.actions.unavailable.ARCHIVED')}
         </p>
       ) : null}
 

@@ -62,6 +62,7 @@ export function PortfolioAccountTabContent({
         accountId={account.id}
         asOf={asOf}
         includeClosed={includeClosed}
+        locked={account.status !== 'ACTIVE'}
         onTakeover={onTakeover}
       />
     );

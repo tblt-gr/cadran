@@ -40,6 +40,7 @@ export function AccountDetailActions({
 }) {
   const { t } = useTranslation();
   const writable = creatable && account.editable;
+  const recordable = account.status === 'ACTIVE' && account.editable;
   const balanceTab = tab === 'balance';
   const phone = useMediaQuery('(max-width: 767px)');
   // On a phone the primary action is an icon and the transfer moves into a menu: the account
@@ -63,7 +64,7 @@ export function AccountDetailActions({
                   : 'accounts.detail.actions.addTransaction',
               )}
               className="primary-action"
-              disabled={balanceTab ? !account.editable : !creatable}
+              disabled={balanceTab ? !recordable : !creatable}
               onClick={balanceTab ? recordBalance : onAddTransaction}
               type="button"
             >

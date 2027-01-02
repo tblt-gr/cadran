@@ -9,6 +9,7 @@ export function HoldingsTab({
   asOf,
   frozen = false,
   includeClosed = false,
+  locked = false,
   status,
   onTakeover,
 }: {
@@ -16,6 +17,7 @@ export function HoldingsTab({
   asOf: string;
   frozen?: boolean;
   includeClosed?: boolean;
+  locked?: boolean;
   status?: string;
   onTakeover?: () => void;
 }) {
@@ -28,6 +30,7 @@ export function HoldingsTab({
           accountId={accountId}
           asOf={asOf}
           includeClosed={includeClosed}
+          locked={locked}
           onTakeover={onTakeover}
         />
       )}

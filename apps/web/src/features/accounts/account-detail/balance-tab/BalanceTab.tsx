@@ -34,20 +34,20 @@ export function BalanceTab({
     [items, showWithdrawn],
   );
   const withdrawal = useBalanceWithdrawal(account.id, items);
-  // A closed account still takes the balances of the days it was open: a month cannot close without them.
-  const recordable = account.editable;
+  // A closed account is frozen: the page header says so and how to reopen it.
+  const recordable = account.status === 'ACTIVE' && account.editable;
   // The closure modal links here to record the statement balance of a month end.
   useArrivalAction(
     'record-balance',
     true,
     ({ asOf }) => {
-      if (account.editable) setDialog(asOf ? { asOf } : {});
+      if (recordable) setDialog(asOf ? { asOf } : {});
     },
     { consumesAsOf: true },
   );
   return (
     <div className={styles.tab}>
-      {!recordable ? (
+      {!account.editable ? (
         <p className={styles.notice}>{t('accounts.balanceTab.recordUnavailable')}</p>
       ) : null}
       {withdrawal.error ? (
@@ -96,6 +96,7 @@ export function BalanceTab({
               items={shown}
               label={t('accounts.balanceTab.caption')}
               loadingLabel={t('accounts.balanceTab.loading')}
+              locked={!recordable}
               onEdit={(snapshot) => setDialog({ correcting: snapshot })}
               withdrawal={withdrawal}
             />

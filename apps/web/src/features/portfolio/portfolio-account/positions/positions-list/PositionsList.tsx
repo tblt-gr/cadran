@@ -9,7 +9,7 @@ interface Props {
   announce?: boolean;
   loadingLabel?: string;
   onOpen: (item: PortfolioPosition) => void;
-  onReorder: (item: PortfolioPosition) => void;
+  onReorder?: (item: PortfolioPosition) => void;
 }
 
 /** The positions of a portfolio as compact rows on the shared dated list, without day headings. */

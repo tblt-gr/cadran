@@ -13,6 +13,8 @@ interface Props {
   items: readonly AccountBalanceSnapshot[] | null;
   /** Absent while loading, when no row carries an action. */
   withdrawal?: BalanceWithdrawal;
+  /** The account is closed or archived: its rows keep their menu, disabled. */
+  locked?: boolean;
   onEdit?: (snapshot: AccountBalanceSnapshot) => void;
   announce?: boolean;
   headingLevel?: 3 | 4;
@@ -28,6 +30,7 @@ export function BalanceDayList({
   items,
   label,
   loadingLabel,
+  locked,
   onEdit,
   withdrawal,
 }: Props) {
@@ -55,6 +58,7 @@ export function BalanceDayList({
         previousLoadedLabel={t('transactions.pagination.previousLoaded')}
         renderRow={(snapshot) => (
           <BalanceDayRow
+            locked={locked}
             onEdit={onEdit}
             onOpen={(opened) => setDetailId(opened.id)}
             snapshot={snapshot}

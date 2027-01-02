@@ -8,23 +8,25 @@ import styles from './BalanceRowActions.module.css';
 
 /**
  * Row actions of one balance snapshot: correct (manual only, when `onEdit` is given) and withdraw
- * with its inline confirmation. A withdrawn or calculated snapshot offers nothing, but keeps a
- * disabled menu so every row has the same shape and the columns stay aligned.
+ * with its inline confirmation. A withdrawn or calculated snapshot, or any one of a locked account,
+ * offers nothing, but keeps a disabled menu so every row has the same shape and the columns stay aligned.
  */
 export function BalanceRowActions({
   snapshot,
   withdrawal,
+  locked = false,
   onEdit,
 }: {
   snapshot: AccountBalanceSnapshot;
   withdrawal: BalanceWithdrawal;
+  locked?: boolean;
   onEdit?: (snapshot: AccountBalanceSnapshot) => void;
 }) {
   const { t } = useTranslation();
   // The button that opened the confirmation is replaced, so focus moves to the new one.
   const focusOnMount = useCallback((button: HTMLButtonElement | null) => button?.focus(), []);
   const date = formatCalendarNumericDay(snapshot.asOf);
-  if (!snapshot.active || snapshot.source === 'CALCULATED') {
+  if (locked || !snapshot.active || snapshot.source === 'CALCULATED') {
     return (
       <div className={styles.actions}>
         <ActionMenu disabled items={[]} label={t('accounts.snapshots.actionsOf', { date })} />

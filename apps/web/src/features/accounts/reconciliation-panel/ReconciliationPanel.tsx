@@ -161,7 +161,6 @@ export function ReconciliationPanel({ account, onReconciled }: ReconciliationPan
             transactions={reading.data.pendingTransactions}
           />
           <ResolutionForm
-            closed={account.status === 'CLOSED'}
             key={reading.data.snapshotVersion}
             onSubmit={(resolution) => resolve.mutate(resolution)}
             pending={resolve.isPending}

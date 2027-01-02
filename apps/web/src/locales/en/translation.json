@@ -993,8 +993,7 @@
         },
         "ADJUST": {
           "label": "Adjust with a correcting entry",
-          "hint": "Records a correcting movement equal to the discrepancy.",
-          "closed": "Unavailable on a closed account: reopen it to record a correcting entry."
+          "hint": "Records a correcting movement equal to the discrepancy."
         },
         "adjustNote": "A correcting entry of {{amount}} will be recorded on the balance date. It is neither income nor spending.",
         "overrideConfirm": "I understand that the discrepancy remains unexplained and that the balance will be marked as reconciled without any entry.",
@@ -1247,9 +1246,14 @@
       "actions": {
         "addTransaction": "New operation",
         "unavailable": {
-          "CLOSED": "This account is closed: no new movement can be recorded on it. Edit it to correct its closing date, or clear the date to reopen it.",
           "ARCHIVED": "This account is archived and no longer accepts new movements."
         }
+      },
+      "closed": {
+        "subtitle": "Account closed on {{date}}",
+        "explain": "What a closed account allows",
+        "title": "Closed account",
+        "text": "Its operations and balances are frozen. It can still be viewed and keeps its place in budgets, reports and net worth up to its closing date. To correct an operation or a balance, open Edit from the Account tab and clear the closing date: the account reopens. You can then close it again."
       },
       "actionsMenu": {
         "open": "Actions for account {{label}}",
@@ -4306,6 +4310,7 @@
       "confirmReconcile": "Confirm the reconciliation",
       "locked": {
         "closed": "This period is closed.",
+        "accountClosed": "This account is closed.",
         "terminal": "This transaction can no longer be modified.",
         "portfolio": "This entry is managed from the portfolio operations.",
         "archived": "This account is archived."
@@ -5010,7 +5015,10 @@
         "FUTURE": "upcoming",
         "NULL_VALUE": "not calculable"
       },
-      "tabs": { "settings": "Settings", "accounts": "Accounts" },
+      "tabs": {
+        "settings": "Settings",
+        "accounts": "Accounts"
+      },
       "tabError": "Error to fix",
       "policyTitle": "Emergency fund policy",
       "essentialMode": "Essential spending",

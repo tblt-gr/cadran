@@ -235,10 +235,16 @@ describe('BalanceTab', () => {
     expect(screen.getByText('Un compte archivé n’accepte plus de nouveau solde.')).toBeTruthy();
   });
 
-  it('still takes the balances of a closed account', async () => {
+  it('shows the balances of a closed account without any way to change them', async () => {
+    window.history.replaceState({}, '', '/accounts/a?tab=balance&action=record-balance');
     renderTab({ ...account, status: 'CLOSED', closedOn: '2026-08-31' });
     await loaded();
-    expect(screen.queryByText(/n’accepte plus de nouveau solde/)).toBeNull();
+    const menus = screen.getAllByRole('button', { name: /^Actions pour le relevé du/ });
+    expect(menus.length).toBeGreaterThan(0);
+    expect(menus.every((menu) => (menu as HTMLButtonElement).disabled)).toBe(true);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Détail du relevé du 15/02/2026' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
   it('removes a withdrawn row from view and enables the toggle', async () => {

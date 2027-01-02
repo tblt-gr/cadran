@@ -993,8 +993,7 @@
         },
         "ADJUST": {
           "label": "Ajuster par une régularisation",
-          "hint": "Enregistre un mouvement de régularisation égal à l’écart.",
-          "closed": "Indisponible sur un compte clôturé : rouvrez-le pour enregistrer une régularisation."
+          "hint": "Enregistre un mouvement de régularisation égal à l’écart."
         },
         "adjustNote": "Une régularisation de {{amount}} sera enregistrée à la date du solde. Ce n’est ni un revenu ni une dépense.",
         "overrideConfirm": "Je comprends que l’écart reste inexpliqué et que le solde sera marqué rapproché sans aucune écriture.",
@@ -1247,9 +1246,14 @@
       "actions": {
         "addTransaction": "Nouvelle opération",
         "unavailable": {
-          "CLOSED": "Ce compte est clôturé : aucun nouveau mouvement ne peut y être enregistré. Modifiez-le pour corriger sa date de clôture, ou effacez-la pour le rouvrir.",
           "ARCHIVED": "Ce compte est archivé et n’accepte plus de nouveau mouvement."
         }
+      },
+      "closed": {
+        "subtitle": "Compte clôturé le {{date}}",
+        "explain": "Ce que permet un compte clôturé",
+        "title": "Compte clôturé",
+        "text": "Ses opérations et ses soldes sont figés. Il reste consultable et garde sa place dans les budgets, les rapports et le patrimoine jusqu’à sa date de clôture. Pour corriger une opération ou un solde, ouvrez Modifier depuis l’onglet Compte et effacez la date de clôture : le compte est rouvert. Vous pourrez ensuite le clôturer à nouveau."
       },
       "actionsMenu": {
         "open": "Actions du compte {{label}}",
@@ -4306,6 +4310,7 @@
       "confirmReconcile": "Confirmer le rapprochement",
       "locked": {
         "closed": "Cette période est clôturée.",
+        "accountClosed": "Ce compte est clôturé.",
         "terminal": "Cette transaction ne peut plus être modifiée.",
         "portfolio": "Cette écriture se gère depuis les opérations du portefeuille.",
         "archived": "Ce compte est archivé."
@@ -5010,7 +5015,10 @@
         "FUTURE": "à venir",
         "NULL_VALUE": "non calculable"
       },
-      "tabs": { "settings": "Paramètres", "accounts": "Comptes" },
+      "tabs": {
+        "settings": "Paramètres",
+        "accounts": "Comptes"
+      },
       "tabError": "Erreur à corriger",
       "policyTitle": "Politique du fonds d’urgence",
       "essentialMode": "Dépenses essentielles",

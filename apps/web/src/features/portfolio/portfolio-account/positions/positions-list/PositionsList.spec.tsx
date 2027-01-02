@@ -135,6 +135,15 @@ describe('PositionsList', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
+  it('keeps the order warning without its action when the account is locked', () => {
+    const item = position({ flags: [{ code: 'ORDER_DEPENDENT_DAY', dates: ['2026-03-04'] }] });
+    renderList([item], { onReorder: undefined });
+
+    expect(
+      (screen.getByRole('button', { name: 'Ordre à vérifier' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
   it('mirrors the rows while loading', () => {
     renderList(null);
 

@@ -92,19 +92,16 @@ describe('AccountDetailActions balance record', () => {
   });
 
   it.each(['account', 'balance'] as const)(
-    'records the balance of a past day of a closed account from the %s tab',
+    'records no balance on a closed account from the %s tab',
     (tab) => {
       stubPhone(false);
       renderActions(tab, vi.fn(), { ...account, status: 'CLOSED', closedOn: '2026-08-31' });
 
       if (tab === 'account') openAccountMenu();
-      fireEvent.click(
-        screen.getByRole(tab === 'account' ? 'menuitem' : 'button', {
-          name: 'Enregistrer un solde',
-        }),
-      );
-
-      expect(screen.getByRole('dialog', { name: /solde/i })).toBeTruthy();
+      const record = screen.getByRole(tab === 'account' ? 'menuitem' : 'button', {
+        name: /^Enregistrer un solde/,
+      }) as HTMLButtonElement;
+      expect(record.disabled).toBe(true);
     },
   );
 

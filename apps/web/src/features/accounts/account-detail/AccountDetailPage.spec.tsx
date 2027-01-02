@@ -1066,7 +1066,7 @@ describe('AccountDetailPage', () => {
     expect(api.archiveAccount).toHaveBeenCalledOnce();
   });
 
-  it('keeps a closed account correctable but without new movements', async () => {
+  it('freezes a closed account but keeps it editable', async () => {
     api.readAccount.mockImplementation(() =>
       success({ ...account, status: 'CLOSED', closedOn: '2026-08-31' }),
     );
@@ -1076,7 +1076,10 @@ describe('AccountDetailPage', () => {
     expect(
       (screen.getByRole('button', { name: 'Nouveau virement' }) as HTMLButtonElement).disabled,
     ).toBe(true);
-    expect(screen.getByText(/effacez-la pour le rouvrir/)).toBeTruthy();
+    for (const name of [/^Enregistrer un solde/, /^Rapprocher/]) {
+      expect((await menuItem(name)).disabled).toBe(true);
+    }
+    expect(screen.queryByText(/Ce compte est clôturé/)).toBeNull();
     for (const name of ['Modifier', 'Archiver']) {
       expect((await menuItem(name)).disabled).toBe(false);
     }

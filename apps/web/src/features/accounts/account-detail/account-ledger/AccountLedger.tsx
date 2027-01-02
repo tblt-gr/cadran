@@ -78,7 +78,10 @@ export function AccountLedger({
   });
 
   // Like the transactions page: the switch is disabled chrome until there are rows to select.
-  const bulkControls = transactions.isPending || impossible || items.length === 0 ? null : bulk;
+  // A closed account is frozen, so its rows are never selectable.
+  const frozen = account.status === 'CLOSED';
+  const bulkControls =
+    frozen || transactions.isPending || impossible || items.length === 0 ? null : bulk;
 
   const activeAccounts = useQuery({
     queryKey: ['accounts', 'account-detail-transfer'],

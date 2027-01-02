@@ -139,9 +139,9 @@ export function PortfolioAccountPage({ accountId }: { accountId: string }) {
         closed={{ active: includeClosed, onToggle: () => setIncludeClosed((value) => !value) }}
         voided={{ active: includeVoided, onToggle: () => setIncludeVoided((value) => !value) }}
       />
-      {current.status !== 'ACTIVE' ? (
+      {current.status === 'ARCHIVED' ? (
         <p className={styles.notice} role="status">
-          {t(`accounts.detail.actions.unavailable.${current.status}`)}
+          {t('accounts.detail.actions.unavailable.ARCHIVED')}
         </p>
       ) : null}
       {takeoverNotice ? (
