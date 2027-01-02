@@ -23,12 +23,12 @@ final readonly class ReadAccountReconciliation
         $workspace = $this->caller->resolveContext()->workspace;
         $account = $this->accounts->find($workspace, $accountId);
         $closing = null === $account ? null : $this->snapshots->find($workspace, $account->id, $snapshotId);
-        if (null === $closing) {
+        if (null === $account || null === $closing) {
             throw new AccountReconciliationNotFound('No such snapshot on this account in this workspace.');
         }
 
         $start = $this->calculator->periodStart($periodStart, $closing);
 
-        return $this->calculator->view($workspace, $closing, $this->calculator->compare($workspace, $closing, $start));
+        return $this->calculator->view($workspace, $account, $closing, $this->calculator->compare($workspace, $closing, $start));
     }
 }

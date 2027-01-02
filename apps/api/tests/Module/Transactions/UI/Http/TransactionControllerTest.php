@@ -625,6 +625,25 @@ final class TransactionControllerTest extends WebTestCase
         self::assertSame(0, $this->ownTransactionCount());
     }
 
+    public function testAMovementOfAClosedAccountStaysEditableButCannotMovePastItsClosingDate(): void
+    {
+        $created = $this->createTransaction();
+        $id = self::stringValue($created, 'id');
+        $this->connection->update(
+            'account_financial_accounts',
+            ['closed_on' => '2026-03-14', 'updated_at' => '2026-03-20 00:00:00+00'],
+            ['workspace_id' => WorkspaceFixture::OWN_WORKSPACE, 'id' => self::OWN_ACCOUNT],
+        );
+
+        $this->requestUpdate($id, [...$created, 'note' => 'Corrigé après la clôture']);
+        self::assertResponseIsSuccessful();
+        $edited = $this->decode();
+
+        $this->requestUpdate($id, [...$edited, 'bookedOn' => '2026-03-15']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('2026-03-14', $this->decodeFromRow($id)['bookedOn']);
+    }
+
     public function testAnUpdateUsesOptimisticVersioningAndKeepsTheAccountImmutable(): void
     {
         $created = $this->createTransaction();

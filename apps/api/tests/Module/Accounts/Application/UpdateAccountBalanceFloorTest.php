@@ -177,6 +177,7 @@ final class UpdateAccountBalanceFloorTest extends TestCase
             new AssertPeriodOpen($this->createStub(PeriodClosureRepository::class)),
             new InMemoryAccountOrderRepository(),
             new AssertAccountBalanceNonNegative($accounts, $this->snapshots, $movements, new AlwaysInteractive()),
+            $movements,
         );
     }
 }

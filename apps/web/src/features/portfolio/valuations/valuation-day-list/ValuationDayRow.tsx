@@ -14,6 +14,8 @@ import {
 import styles from './ValuationDayRow.module.css';
 
 export interface ValuationRowActions {
+  /** The account is closed or archived: only the detail stays available. */
+  locked?: boolean;
   onDetail: (valuation: PortfolioValuationSummary) => void;
   onReplace: (valuation: PortfolioValuationSummary) => void;
   onWithdraw: (valuation: PortfolioValuationSummary) => void;
@@ -26,6 +28,7 @@ interface ValuationDayRowProps extends ValuationRowActions {
 
 /** Entry mode, quality badges and alert cue on the left, the total value on the right. */
 export function ValuationDayRow({
+  locked = false,
   onDetail,
   onReplace,
   onWithdraw,
@@ -91,6 +94,7 @@ export function ValuationDayRow({
               icon: 'edit',
               label: t('portfolio.valuations.row.replaceOf', { date }),
               text: t('portfolio.valuations.row.replace'),
+              disabled: locked,
               onSelect: () => onReplace(valuation),
             },
             {
@@ -98,6 +102,7 @@ export function ValuationDayRow({
               icon: 'archive',
               label: t('portfolio.valuations.row.withdrawOf', { date }),
               text: t('portfolio.valuations.row.withdraw'),
+              disabled: locked,
               onSelect: () => onWithdraw(valuation),
             },
           ]}

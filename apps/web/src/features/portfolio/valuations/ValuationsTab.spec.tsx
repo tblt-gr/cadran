@@ -448,6 +448,17 @@ describe('ValuationsTab', () => {
     expect(within(positions).getAllByText('Non détaillé').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('offers neither replacing nor withdrawing on a closed account', async () => {
+    renderTab({ status: 'CLOSED', closedOn: '2026-04-30' });
+    await loaded();
+    const row = valuationRow(0);
+    fireEvent.click(within(row).getByRole('button', { name: /Actions pour la valorisation/ }));
+    for (const name of [/Remplacer la valorisation/, /Retirer la valorisation/]) {
+      const item = (await screen.findByRole('menuitem', { name })) as HTMLButtonElement;
+      expect(item.disabled).toBe(true);
+    }
+  });
+
   it('withdraws a valuation after confirmation, sending its version', async () => {
     api.withdrawPortfolioValuation.mockImplementation(() => ok({}));
     renderTab();

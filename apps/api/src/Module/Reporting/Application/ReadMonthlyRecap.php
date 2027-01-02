@@ -10,6 +10,7 @@ use App\Module\Accounts\Application\ResolveNetWorthContributions;
 use App\Module\Accounts\Domain\CalendarMonth;
 use App\Module\Accounts\Domain\NetWorthContribution;
 use App\Module\Foundation\Application\CallerWorkspace;
+use App\Module\Foundation\Domain\ExactDecimal;
 use App\Module\Portfolio\Application\ReadMonthlyPortfolioCosts;
 use App\Module\Transactions\Application\ReadTransactionSummaries;
 
@@ -58,7 +59,14 @@ final readonly class ReadMonthlyRecap
                 $current,
                 self::previousOf($previousByAccount, $current->accountId),
             ),
-            $projection->netWorth->contributions,
+            array_values(array_filter(
+                $projection->netWorth->contributions,
+                static fn (NetWorthContributionView $current): bool => !self::leftEmptyBefore(
+                    $projection,
+                    $current,
+                    self::previousOf($previousByAccount, $current->accountId),
+                ),
+            )),
         );
 
         return new MonthlyRecapView(
@@ -98,6 +106,19 @@ final readonly class ReadMonthlyRecap
         sort($uniqueIds, SORT_STRING);
 
         return $uniqueIds;
+    }
+
+    /**
+     * An account that closed before the month began is only read for its N−1 value. Once that value
+     * is exactly zero the row explains nothing any more; any other one, unknown included, stays so the
+     * compared column still adds up.
+     */
+    private static function leftEmptyBefore(MonthlyProjectionView $projection, NetWorthContributionView $current, ?NetWorthContribution $previous): bool
+    {
+        return !$current->eligible
+            && null !== $previous?->amount
+            && ExactDecimal::isZero($previous->amount->value)
+            && !array_any($projection->accounts, static fn (MonthlyAccountView $account): bool => $account->id === $current->accountId);
     }
 
     /** @param array<string, NetWorthContribution> $previousByAccount */

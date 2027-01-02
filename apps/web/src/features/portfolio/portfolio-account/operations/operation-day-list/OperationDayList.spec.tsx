@@ -162,6 +162,16 @@ describe('OperationDayList', () => {
     expect(a.onReorder).toHaveBeenCalledWith(reorderable);
   });
 
+  it('keeps only the detail of an operation when the account is locked', async () => {
+    renderList([{ ...buy, activeDayOperationCount: 2 }], actions({ locked: true }));
+    await datedListLoaded();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Actions pour/ }));
+    expect(screen.queryByRole('menuitem', { name: /^Réordonner la journée/ })).toBeNull();
+    const items = screen.getAllByRole('menuitem') as HTMLButtonElement[];
+    expect(items.map((item) => item.disabled)).toEqual([false, true, true]);
+  });
+
   it('mirrors the rows while loading, with no value and one announcement', () => {
     renderList(null);
 

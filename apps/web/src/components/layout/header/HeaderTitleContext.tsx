@@ -11,12 +11,12 @@ import {
 interface HeaderTitleState {
   path: string;
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
 }
 
 interface HeaderTitleContextValue {
   state: HeaderTitleState | null;
-  setHeaderTitle: (path: string, title: string | null, subtitle?: string) => void;
+  setHeaderTitle: (path: string, title: string | null, subtitle?: ReactNode) => void;
 }
 
 const HeaderTitleContext = createContext<HeaderTitleContextValue>({
@@ -26,7 +26,7 @@ const HeaderTitleContext = createContext<HeaderTitleContextValue>({
 
 export function HeaderTitleProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<HeaderTitleState | null>(null);
-  const setHeaderTitle = useCallback((path: string, title: string | null, subtitle?: string) => {
+  const setHeaderTitle = useCallback((path: string, title: string | null, subtitle?: ReactNode) => {
     setState((current) => {
       if (title === null) return current !== null && current.path === path ? null : current;
       return current !== null &&
@@ -41,8 +41,11 @@ export function HeaderTitleProvider({ children }: { children: ReactNode }) {
   return <HeaderTitleContext.Provider value={value}>{children}</HeaderTitleContext.Provider>;
 }
 
-/** Published by a page so the shell header shows its own title for its own path. */
-export function useHeaderTitle(path: string, title: string | null, subtitle?: string) {
+/**
+ * Published by a page so the shell header shows its own title for its own path. A subtitle that is
+ * an element must be memoized: a new one on each render would publish again on each render.
+ */
+export function useHeaderTitle(path: string, title: string | null, subtitle?: ReactNode) {
   const { setHeaderTitle } = useContext(HeaderTitleContext);
   useEffect(() => {
     setHeaderTitle(path, title, subtitle);
@@ -56,7 +59,7 @@ export function useHeaderTitleValue(path: string): string | null {
   return state !== null && state.path === path ? state.title : null;
 }
 
-export function useHeaderSubtitleValue(path: string): string | undefined {
+export function useHeaderSubtitleValue(path: string): ReactNode {
   const { state } = useContext(HeaderTitleContext);
   return state?.path === path ? state.subtitle : undefined;
 }

@@ -92,7 +92,7 @@ final readonly class ReconcileAccountBalance
             if (null === $comparison->discrepancy) {
                 throw new InvalidAccountReconciliation('The discrepancy cannot be calculated, so nothing can be reconciled.');
             }
-            if (!in_array($resolution, $comparison->availableResolutions(), true)) {
+            if (!in_array($resolution, AccountReconciliationCalculator::resolutionsFor($account, $comparison), true)) {
                 throw new InvalidAccountReconciliation('This resolution does not fit the discrepancy.');
             }
             $pendingCount = $this->transactions->countPendingInPeriod($workspace, $account->id, $figures->windowStart, $snapshot->asOf);
@@ -133,7 +133,7 @@ final readonly class ReconcileAccountBalance
                 ),
             ));
 
-            return $this->calculator->view($workspace, $reconciled, $this->calculator->compare($workspace, $reconciled, $start));
+            return $this->calculator->view($workspace, $account, $reconciled, $this->calculator->compare($workspace, $reconciled, $start));
         });
     }
 }

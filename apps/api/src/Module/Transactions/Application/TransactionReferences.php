@@ -58,14 +58,18 @@ final readonly class TransactionReferences
         WorkspaceScope $workspace,
         string $accountId,
         TransactionDraft $draft,
+        \DateTimeImmutable $currentDay,
         \DateTimeImmutable $today,
         bool $keepsPlannedDate = false,
     ): Account {
-        $account = $this->accounts->find($workspace, $accountId);
+        $account = $draft->bookedOn > $currentDay ? $this->accounts->findForUpdate($workspace, $accountId) : $this->accounts->find($workspace, $accountId);
         if (null === $account) {
             throw new TransactionNotFound();
         }
         $this->assertAccountAndDates($account, $draft, $today, $keepsPlannedDate);
+        if (AccountClosingDay::isOverstepped($account, $draft->bookedOn, $currentDay)) {
+            throw new InvalidTransactionInput('The booked date is after the account was closed.');
+        }
 
         return $account;
     }

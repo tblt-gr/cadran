@@ -6,6 +6,10 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ## [Unreleased]
 
+### Fixed
+
+- A closed account can be edited and reopened again, and cannot be closed before its last movement. Until it is reopened its operations and balances are frozen on screen, and its closing date shows under its name. Its transfers stay in the budgets, reports and money flows of their month instead of making the savings figures non-calculable, and it leaves the accounts and wealth panel the month after an empty closing.
+
 ### Security
 
 - Update vulnerable JavaScript tooling dependencies and review the strict application image scan exceptions.

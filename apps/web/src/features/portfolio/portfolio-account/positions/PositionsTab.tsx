@@ -14,12 +14,15 @@ export function PositionsTab({
   accountId,
   asOf,
   includeClosed = false,
+  locked = false,
   onTakeover,
 }: {
   accountId: string;
   asOf: string;
   /** Owned by the page header, which carries the toggle. */
   includeClosed?: boolean;
+  /** The account is closed or archived: its operations cannot be reordered. */
+  locked?: boolean;
   /** Supplied only while the account can still take over the positions it already holds. */
   onTakeover?: () => void;
 }) {
@@ -64,10 +67,14 @@ export function PositionsTab({
         <PositionsList
           items={positions.data.items}
           onOpen={setDetail}
-          onReorder={(position) =>
-            setReorderingDate(
-              position.flags.find((flag) => flag.code === 'ORDER_DEPENDENT_DAY')?.dates[0] ?? null,
-            )
+          onReorder={
+            locked
+              ? undefined
+              : (position) =>
+                  setReorderingDate(
+                    position.flags.find((flag) => flag.code === 'ORDER_DEPENDENT_DAY')?.dates[0] ??
+                      null,
+                  )
           }
         />
       )}

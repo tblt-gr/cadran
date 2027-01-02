@@ -798,6 +798,9 @@ api:
     transfer_forbidden:
       title: 'Virements inaccessibles'
       detail: "Cette session n'est rattachée à aucun espace de travail."
+    account_closing_before_movement:
+      title: 'Clôture trop précoce'
+      detail: "Ce compte porte encore un mouvement le %date%. Choisissez cette date ou une date postérieure, ou annulez ce mouvement s'il n'aura pas lieu. Rien n'a été enregistré."
     account_balance_insufficient:
       title: 'Solde insuffisant'
       detail: "Cette opération mettrait le compte en négatif le %date%. Rien n'a été enregistré."

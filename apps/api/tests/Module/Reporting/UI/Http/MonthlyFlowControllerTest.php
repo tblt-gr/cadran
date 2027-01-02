@@ -151,6 +151,27 @@ final class MonthlyFlowControllerTest extends WebTestCase
         self::assertNotContains('Reste sur le compte courant', array_column(self::rows($exceeded, 'nodes'), 'label'));
     }
 
+    public function testASavingsAccountClosedBeforeItsLastTransferStaysADestinationOfTheFlow(): void
+    {
+        $this->signIn();
+        $this->account(self::CURRENT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->account(self::SAVINGS, WorkspaceFixture::OWN_WORKSPACE, 'Épargne B', 'SAVINGS');
+        $this->account(self::SECOND_SAVINGS, WorkspaceFixture::OWN_WORKSPACE, 'PEL', 'SAVINGS');
+        $this->category(self::SALARY, WorkspaceFixture::OWN_WORKSPACE, 'INCOME', 'Salaire', true, null, null);
+        $this->transaction('01', self::CURRENT, '1000', 'INCOME', splits: [[self::SALARY, '1000', []]]);
+        $this->transfer('a', self::CURRENT, self::SAVINGS, '200');
+        $this->transfer('b', self::CURRENT, self::SECOND_SAVINGS, '100');
+        $this->connection->update('account_financial_accounts', ['closed_on' => '2026-08-31', 'updated_at' => '2026-09-30 12:00:00+00'], ['id' => self::SAVINGS]);
+
+        $flow = $this->read('/api/v1/reports/monthly/flows?month=2026-09');
+        $amounts = [];
+        foreach (self::rows($flow, 'links') as $link) {
+            $amounts[self::text($link['source']).'>'.self::text($link['target'])] = self::text($link['amount']);
+        }
+        self::assertSame('200.00', $amounts['savings>s:'.self::SAVINGS] ?? null);
+        self::assertSame('100.00', $amounts['savings>s:'.self::SECOND_SAVINGS] ?? null);
+    }
+
     public function testTransfersStayNeutralTheAxisFiltersAndPlannedRowsCountOnlyOnDemand(): void
     {
         $this->signIn();

@@ -118,6 +118,23 @@ describe('AccountActionsMenu', () => {
     expect(handlers.onRules).toHaveBeenCalledTimes(1);
   });
 
+  it('freezes the movements and balances of a closed account, which stays editable', () => {
+    setup({ ...balanceAccount, status: 'CLOSED' } as unknown as Account);
+    openMenu();
+
+    for (const name of [/^Nouveau virement/, /^Enregistrer un solde/, /^Rapprocher/]) {
+      const item = screen.getByRole('menuitem', { name }) as HTMLButtonElement;
+      expect(item.disabled).toBe(true);
+      expect(item.getAttribute('aria-label')).toMatch(/compte clôturé/);
+    }
+    for (const name of ['Voir les règles', 'Modifier', 'Archiver']) {
+      expect((screen.getByRole('menuitem', { name }) as HTMLButtonElement).disabled).toBe(false);
+    }
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modifier' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
   it('calls the matching handler and closes on selection', () => {
     const handlers = setup(balanceAccount);
     openMenu();

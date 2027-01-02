@@ -37,14 +37,20 @@ export function transactionEligibility(
 ) {
   const terminal = transaction.state === 'VOIDED' || transaction.state === 'REJECTED';
   const portfolio = account?.valuationMode === 'PORTFOLIO' && transaction.transferId === null;
-  const locked = closed || terminal || portfolio;
+  // A closed account is frozen until its closing date is cleared.
+  const accountClosed = account?.status === 'CLOSED';
+  const locked = closed || accountClosed || terminal || portfolio;
   const settled =
     transaction.refundedAmount !== null &&
     compareDecimals(transaction.refundedAmount.value, transaction.amount.value.replace(/^-/, '')) >=
       0;
   return {
     edit: !locked,
-    duplicate: !portfolio && transaction.transferId === null && transaction.nature !== 'REFUND',
+    duplicate:
+      !portfolio &&
+      !accountClosed &&
+      transaction.transferId === null &&
+      transaction.nature !== 'REFUND',
     void: !locked,
     refund:
       !locked &&
@@ -61,8 +67,10 @@ export function transactionEligibility(
       ? ('closed' as const)
       : portfolio
         ? ('portfolio' as const)
-        : terminal
-          ? ('terminal' as const)
-          : null,
+        : accountClosed
+          ? ('accountClosed' as const)
+          : terminal
+            ? ('terminal' as const)
+            : null,
   };
 }

@@ -16,6 +16,10 @@ oneOf:
     description: >-
       The write would put a current, savings or cash account below zero; the
       extension members name the account, the input and the first negative day.
+  - const: /problems/account-closing-before-movement
+    description: >-
+      The closing date precedes the last booked or pending movement of the
+      account; the extension member names the day of that movement.
   - const: /problems/account-group-archived
     description: >-
       The account group is archived and cannot be changed.

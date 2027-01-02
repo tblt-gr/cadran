@@ -798,6 +798,9 @@ api:
     transfer_forbidden:
       title: 'Transfers unavailable'
       detail: 'This session is not attached to any workspace.'
+    account_closing_before_movement:
+      title: 'Closing date too early'
+      detail: 'This account still holds a movement on %date%. Choose that day or a later one, or void that movement if it will not happen. Nothing was recorded.'
     account_balance_insufficient:
       title: 'Insufficient balance'
       detail: 'This operation would make the account negative on %date%. Nothing was recorded.'

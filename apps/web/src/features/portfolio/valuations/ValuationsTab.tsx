@@ -135,6 +135,7 @@ export function ValuationsTab({
         <IncrementalList items={valuations.data!.items} query={valuations}>
           {(visibleItems) => (
             <ValuationDayList
+              locked={account.status !== 'ACTIVE'}
               valuations={visibleItems}
               onDetail={(item) => setDetailId(item.id)}
               onReplace={(valuation) => setDialog({ kind: 'replace', valuation })}

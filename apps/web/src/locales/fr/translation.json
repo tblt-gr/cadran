@@ -917,6 +917,8 @@
       "conflict": "Un compte actif porte déjà ce libellé. Choisissez-en un autre.",
       "stale": "Ce compte a été modifié ailleurs entre-temps. La liste vient d’être rechargée : rouvrez le compte puis réappliquez votre modification.",
       "archived": "Ce compte est archivé et ne peut plus être modifié.",
+      "closingBeforeMovement": "La date de clôture précède le dernier mouvement de ce compte. Choisissez une date postérieure.",
+      "closingBeforeMovementDated": "Ce compte porte encore un mouvement le {{date}}. Clôturez-le à cette date ou plus tard, ou annulez ce mouvement s’il n’aura pas lieu.",
       "insufficientBalance": "Solde insuffisant : ce montant mettrait le compte en négatif.",
       "invalid": "Le compte est invalide. Vérifiez la nature, le mode de valorisation et les dates.",
       "network": "L’enregistrement a échoué. Réessayez.",
@@ -1059,6 +1061,7 @@
         "conflict": "Un solde actif existe déjà pour cette date. Rechargez la liste puis réappliquez.",
         "stale": "Ce solde a été modifié ailleurs. La liste vient d’être rechargée : rouvrez puis réappliquez.",
         "archived": "Ce compte est archivé et ne peut plus recevoir de solde.",
+        "closingBeforeMovement": "La date de clôture précède le dernier mouvement de ce compte. Choisissez une date postérieure.",
         "insufficientBalance": "Solde insuffisant : ce montant mettrait le compte en négatif.",
         "invalid": "Le solde est invalide. Vérifiez la date, le montant et l’unité.",
         "network": "L’enregistrement a échoué. Réessayez.",
@@ -1192,6 +1195,7 @@
         "invalid": "Vérifiez la règle visée, sa valeur, ses dates d’effet et le motif. Une dérogation ne peut énoncer que ce que le produit ou le modèle suivi par le compte pourrait énoncer lui-même, et un montant est libellé dans la devise du compte.",
         "conflict": "Une dérogation en vigueur couvre déjà ces dates pour cette règle, ou vient d’être retirée par une autre requête. Rechargez les dérogations du compte puis réessayez.",
         "archived": "Ce compte est archivé : il n’accepte plus de dérogation.",
+        "closingBeforeMovement": "La date de clôture précède le dernier mouvement de ce compte. Choisissez une date postérieure.",
         "insufficientBalance": "Solde insuffisant : ce montant mettrait le compte en négatif.",
         "stale": "Le compte a été modifié par une autre requête. Rechargez-le puis réappliquez la modification.",
         "reason": "Le motif est obligatoire et ne dépasse pas 200 caractères.",
@@ -1242,9 +1246,14 @@
       "actions": {
         "addTransaction": "Nouvelle opération",
         "unavailable": {
-          "CLOSED": "Ce compte est clôturé : aucun nouveau mouvement ne peut y être enregistré. Rouvrez-le depuis la liste des comptes pour en ajouter un.",
           "ARCHIVED": "Ce compte est archivé et n’accepte plus de nouveau mouvement."
         }
+      },
+      "closed": {
+        "subtitle": "Compte clôturé le {{date}}",
+        "explain": "Ce que permet un compte clôturé",
+        "title": "Compte clôturé",
+        "text": "Ses opérations et ses soldes sont figés. Il reste consultable et garde sa place dans les budgets, les rapports et le patrimoine jusqu’à sa date de clôture. Pour corriger une opération ou un solde, ouvrez Modifier depuis l’onglet Compte et effacez la date de clôture : le compte est rouvert. Vous pourrez ensuite le clôturer à nouveau."
       },
       "actionsMenu": {
         "open": "Actions du compte {{label}}",
@@ -1317,7 +1326,7 @@
       "emptyTitle": "Aucun solde enregistré",
       "emptyDescription": "Enregistrez le solde du compte à une date pour ancrer son calcul.",
       "errorTitle": "Les soldes sont indisponibles",
-      "recordUnavailable": "Un compte archivé ou clôturé n’accepte plus de nouveau solde.",
+      "recordUnavailable": "Un compte archivé n’accepte plus de nouveau solde.",
       "showWithdrawn": "Afficher les soldes retirés",
       "noActiveTitle": "Aucun solde actif",
       "noActiveDescription": "Tous les soldes de ce compte sont retirés. Utilisez le bouton œil « Afficher les soldes retirés » pour les consulter.",
@@ -4301,6 +4310,7 @@
       "confirmReconcile": "Confirmer le rapprochement",
       "locked": {
         "closed": "Cette période est clôturée.",
+        "accountClosed": "Ce compte est clôturé.",
         "terminal": "Cette transaction ne peut plus être modifiée.",
         "portfolio": "Cette écriture se gère depuis les opérations du portefeuille.",
         "archived": "Ce compte est archivé."
@@ -5005,7 +5015,10 @@
         "FUTURE": "à venir",
         "NULL_VALUE": "non calculable"
       },
-      "tabs": { "settings": "Paramètres", "accounts": "Comptes" },
+      "tabs": {
+        "settings": "Paramètres",
+        "accounts": "Comptes"
+      },
       "tabError": "Erreur à corriger",
       "policyTitle": "Politique du fonds d’urgence",
       "essentialMode": "Dépenses essentielles",

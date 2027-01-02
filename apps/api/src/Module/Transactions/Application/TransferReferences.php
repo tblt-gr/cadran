@@ -58,11 +58,14 @@ final readonly class TransferReferences
 
     /**
      * On edit, neither account changes and neither is written, so a plain
-     * read validates the (possibly changed) booked date without taking a
-     * lock. Unlike creation, an edit does not require the accounts to still
+     * read validates the booked date. Only a date moving later takes the
+     * locks, in the order of a creation, so a concurrent closing cannot slip
+     * under the check. Unlike creation, an edit does not require the accounts to still
      * be active - correcting a label or a fee on a transfer whose account
      * was archived since must keep working, exactly like a plain
      * transaction's own edit path ({@see TransactionReferences::accountForExisting()}).
+     * The date may not move past the closing day of either account
+     * ({@see AccountClosingDay}).
      *
      * @return array{0: Account, 1: Account} source then target
      */
@@ -71,15 +74,19 @@ final readonly class TransferReferences
         string $sourceAccountId,
         string $targetAccountId,
         \DateTimeImmutable $bookedOn,
+        \DateTimeImmutable $currentDay,
         \DateTimeImmutable $today,
     ): array {
         $resolved = [];
-        foreach ([$sourceAccountId, $targetAccountId] as $id) {
-            $account = $this->accounts->find($workspace, $id);
+        foreach (self::ascending($sourceAccountId, $targetAccountId) as $id) {
+            $account = $bookedOn > $currentDay ? $this->accounts->findForUpdate($workspace, $id) : $this->accounts->find($workspace, $id);
             if (null === $account) {
                 throw new TransferNotFound();
             }
             self::assertDated($account, $bookedOn, $today);
+            if (AccountClosingDay::isOverstepped($account, $bookedOn, $currentDay)) {
+                throw new InvalidTransferInput('The booked date is after an account was closed.');
+            }
             $resolved[$id] = $account;
         }
 

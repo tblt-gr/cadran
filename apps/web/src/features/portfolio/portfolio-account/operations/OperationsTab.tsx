@@ -74,7 +74,9 @@ export function OperationsTab({
     filters.from !== '' ||
     filters.to !== '';
 
+  const locked = account.status !== 'ACTIVE';
   const rowActions = {
+    locked,
     onDetail: (item: PortfolioOperation) => setDetailId(item.id),
     onEdit: setEditing,
     onVoid: setVoiding,
@@ -124,7 +126,7 @@ export function OperationsTab({
           {filtered ? null : (
             <button
               className="primary-action"
-              disabled={contractRequired}
+              disabled={contractRequired || locked}
               onClick={onCreate}
               type="button"
             >

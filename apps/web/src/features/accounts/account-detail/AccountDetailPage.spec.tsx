@@ -1066,9 +1066,9 @@ describe('AccountDetailPage', () => {
     expect(api.archiveAccount).toHaveBeenCalledOnce();
   });
 
-  it('disables the writing items of a closed account and explains why', async () => {
+  it('freezes a closed account but keeps it editable', async () => {
     api.readAccount.mockImplementation(() =>
-      success({ ...account, status: 'CLOSED', editable: false }),
+      success({ ...account, status: 'CLOSED', closedOn: '2026-08-31' }),
     );
     renderPage(account.id, '?tab=account');
     await screen.findByRole('heading', { level: 3, name: 'Livret A Banque X' });
@@ -1076,11 +1076,12 @@ describe('AccountDetailPage', () => {
     expect(
       (screen.getByRole('button', { name: 'Nouveau virement' }) as HTMLButtonElement).disabled,
     ).toBe(true);
-    for (const name of [/^Modifier/, /^Archiver/]) {
-      const item = await menuItem(name);
-      expect(item.disabled).toBe(true);
-      expect(item.getAttribute('aria-label')).toMatch(/compte clôturé/);
-      expect(item.textContent).toMatch(/compte clôturé/);
+    for (const name of [/^Enregistrer un solde/, /^Rapprocher/]) {
+      expect((await menuItem(name)).disabled).toBe(true);
+    }
+    expect(screen.queryByText(/Ce compte est clôturé/)).toBeNull();
+    for (const name of ['Modifier', 'Archiver']) {
+      expect((await menuItem(name)).disabled).toBe(false);
     }
     expect((await menuItem('Voir les règles')).disabled).toBe(false);
   });

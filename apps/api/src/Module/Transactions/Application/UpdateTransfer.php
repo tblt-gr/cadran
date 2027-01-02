@@ -89,7 +89,7 @@ final readonly class UpdateTransfer
             $now = $this->clock->now();
             $today = $this->calendar->today();
             [$sourceAccount] = $this->references->readForEdit(
-                $context->workspace, $sourceLeg->accountId, $targetLeg->accountId, $draft->bookedOn, $today,
+                $context->workspace, $sourceLeg->accountId, $targetLeg->accountId, $draft->bookedOn, $sourceLeg->bookedOn, $today,
             );
             $newFee = $this->legFactory->fee($input->fee, $sourceAccount);
 

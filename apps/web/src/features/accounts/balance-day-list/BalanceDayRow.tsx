@@ -14,12 +14,13 @@ interface Props {
   snapshot: AccountBalanceSnapshot | null;
   /** Absent while loading, when no row carries an action. */
   withdrawal?: BalanceWithdrawal;
+  locked?: boolean;
   onEdit?: (snapshot: AccountBalanceSnapshot) => void;
   onOpen?: (snapshot: AccountBalanceSnapshot) => void;
 }
 
 /** One recorded balance: its source, its reconciliation and the amount, withdrawn ones greyed. */
-export function BalanceDayRow({ snapshot, withdrawal, onEdit, onOpen }: Props) {
+export function BalanceDayRow({ snapshot, withdrawal, locked, onEdit, onOpen }: Props) {
   const { i18n, t } = useTranslation();
   const date = snapshot ? formatCalendarNumericDay(snapshot.asOf) : '';
   const amount = snapshot?.amount ?? null;
@@ -30,7 +31,12 @@ export function BalanceDayRow({ snapshot, withdrawal, onEdit, onOpen }: Props) {
       dataAttributes={{ 'data-withdrawn': snapshot ? !snapshot.active : undefined }}
       menu={
         snapshot && withdrawal ? (
-          <BalanceRowActions onEdit={onEdit} snapshot={snapshot} withdrawal={withdrawal} />
+          <BalanceRowActions
+            locked={locked}
+            onEdit={onEdit}
+            snapshot={snapshot}
+            withdrawal={withdrawal}
+          />
         ) : undefined
       }
       menuOnPhone

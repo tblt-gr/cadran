@@ -290,6 +290,70 @@ final class MonthlyProjectionControllerTest extends WebTestCase
         self::assertFalse($this->read('/api/v1/reports/monthly/recap?month=2026-09')['provisional']);
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function accountsThatLeftBeforeTheirLastTransfer(): iterable
+    {
+        yield 'closed before the month' => ['closed_on'];
+        yield 'archived on the first day of the month' => ['archived_at'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('accountsThatLeftBeforeTheirLastTransfer')]
+    public function testTheTransfersOfAnAccountThatLeftKeepTheirMonthCalculable(string $column): void
+    {
+        $this->signIn();
+        $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->account(self::SAVINGS, WorkspaceFixture::OWN_WORKSPACE, 'Épargne B', 'SAVINGS');
+        $this->account(self::OTHER_ACCOUNT, WorkspaceFixture::OTHER_WORKSPACE, 'Secret courant', 'CURRENT');
+        $this->account(self::OTHER_SAVINGS, WorkspaceFixture::OTHER_WORKSPACE, 'Secret épargne', 'SAVINGS');
+        $this->transaction('01', self::ACCOUNT, '1000.00', 'INCOME');
+        $this->transferPair('a', self::SAVINGS, self::ACCOUNT, '300.00');
+        $this->transferPair('d', self::OTHER_ACCOUNT, self::OTHER_SAVINGS, '999999.00', WorkspaceFixture::OTHER_WORKSPACE);
+        $firstDay = $this->month.'-01';
+        $this->connection->update('account_financial_accounts', [
+            $column => 'closed_on' === $column ? $this->previousAsOf->format('Y-m-d') : $firstDay.' 09:00:00+00',
+            'updated_at' => $firstDay.' 09:00:00+00',
+        ], ['id' => self::SAVINGS]);
+
+        $report = $this->read('/api/v1/reports/monthly?month='.$this->month);
+        self::assertSame('300.00', self::metric($report, 'savingsWithdrawals'));
+        self::assertSame('-300.00', self::metric($report, 'netSavingsTransfers'));
+
+        $ledger = $this->read('/api/v1/reports/monthly/ledger?month='.$this->month);
+        $rows = [];
+        self::assertIsArray($ledger['accounts']);
+        foreach ($ledger['accounts'] as $row) {
+            $row = self::fields($row);
+            self::assertIsString($row['label']);
+            $rows[$row['label']] = self::fields($row['total'])['value'];
+        }
+        self::assertSame(['Courant' => '300.00', 'Épargne B' => '-300.00'], $rows);
+        self::assertStringNotContainsString('Secret', (string) $this->client->getResponse()->getContent());
+
+        // Once nothing moves any more, the account leaves the following month.
+        $next = $this->read('/api/v1/reports/monthly/ledger?month='.$this->runningMonth);
+        self::assertIsArray($next['accounts']);
+        self::assertSame(['Courant'], array_column($next['accounts'], 'label'));
+    }
+
+    public function testARunningMonthStaysCalculableWithATransferPlannedLaterOnAnAccountThatLeft(): void
+    {
+        $this->signIn();
+        $this->account(self::ACCOUNT, WorkspaceFixture::OWN_WORKSPACE, 'Courant', 'CURRENT');
+        $this->account(self::SAVINGS, WorkspaceFixture::OWN_WORKSPACE, 'Épargne B', 'SAVINGS');
+        $monthEnd = self::frozenToday()->modify('last day of this month');
+        self::assertGreaterThan(self::frozenToday(), $monthEnd);
+        $this->transferPair('a', self::SAVINGS, self::ACCOUNT, '300.00', state: 'PENDING', bookedOn: $monthEnd->format('Y-m-d'));
+        $this->connection->update('account_financial_accounts', [
+            'closed_on' => $this->previousAsOf->format('Y-m-d'),
+            'updated_at' => $this->month.'-01 09:00:00+00',
+        ], ['id' => self::SAVINGS]);
+
+        $report = $this->read('/api/v1/reports/monthly?month='.$this->runningMonth);
+
+        self::assertStringNotContainsString('MISSING_ACCOUNT_CLASSIFICATION', (string) $this->client->getResponse()->getContent());
+        self::assertSame(['Courant', 'Épargne B'], array_column((array) $report['accounts'], 'label'));
+    }
+
     public function testAnAccountArchivedAfterParisMidnightKeepsItsClosedMonthHistoryOnly(): void
     {
         $this->signIn();
@@ -543,9 +607,11 @@ final class MonthlyProjectionControllerTest extends WebTestCase
         string $targetAccount,
         string $amount,
         string $workspace = WorkspaceFixture::OWN_WORKSPACE,
+        string $state = 'BOOKED',
+        ?string $bookedOn = null,
     ): void {
-        $this->transaction($suffix.'1', $sourceAccount, '-'.$amount, 'TRANSFER', workspace: $workspace);
-        $this->transaction($suffix.'2', $targetAccount, $amount, 'TRANSFER', workspace: $workspace);
+        $this->transaction($suffix.'1', $sourceAccount, '-'.$amount, 'TRANSFER', $state, workspace: $workspace, bookedOn: $bookedOn);
+        $this->transaction($suffix.'2', $targetAccount, $amount, 'TRANSFER', $state, workspace: $workspace, bookedOn: $bookedOn);
         $this->connection->insert('transaction_transfers', [
             'id' => '00000000-0000-7000-8000-0000000004'.$suffix.'3',
             'workspace_id' => $workspace,

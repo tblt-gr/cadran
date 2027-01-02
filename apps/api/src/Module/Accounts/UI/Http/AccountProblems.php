@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Module\Accounts\UI\Http;
 
 use App\Module\Accounts\Application\AccountArchived;
+use App\Module\Accounts\Application\AccountClosedBeforeMovement;
 use App\Module\Accounts\Application\AccountConflict;
 use App\Module\Accounts\Application\AccountNotFound;
 use App\Module\Accounts\Application\AccountRuleOverrideConflict;
@@ -23,8 +24,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Which problem document each exception of the account and rule-override endpoints becomes.
  *
- * The first matching row wins, so a subclass precedes its parent: `AccountArchived` before
- * `InvalidAccountInput`, `StaleAccountVersion` before `AccountConflict`.
+ * The first matching row wins, so a subclass precedes its parent: `AccountArchived` and
+ * `AccountClosedBeforeMovement` before `InvalidAccountInput`, `StaleAccountVersion` before `AccountConflict`.
  */
 final class AccountProblems
 {
@@ -36,6 +37,7 @@ final class AccountProblems
     public const string TYPE_LABEL_TAKEN = '/problems/account-label-taken';
     public const string TYPE_STALE_VERSION = '/problems/stale-version';
     public const string TYPE_ARCHIVED = '/problems/account-archived';
+    public const string TYPE_CLOSING_BEFORE_MOVEMENT = '/problems/account-closing-before-movement';
     public const string TYPE_OVERRIDE_CONFLICT = '/problems/account-rule-override-conflict';
 
     private function __construct()
@@ -83,6 +85,13 @@ final class AccountProblems
     {
         return [
             AccountArchived::class => self::archived(),
+            AccountClosedBeforeMovement::class => static fn (AccountClosedBeforeMovement $exception): ProblemRule => new ProblemRule(
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                'api.problem.account_closing_before_movement',
+                self::TYPE_CLOSING_BEFORE_MOVEMENT,
+                extensions: ['lastMovementOn' => $exception->lastMovementOn->format('Y-m-d')],
+                parameters: ['%date%' => $exception->lastMovementOn->format('Y-m-d')],
+            ),
             InvalidAccountInput::class => self::invalid(),
             MalformedPayload::class => self::invalid(),
             ...($creating ? [] : [

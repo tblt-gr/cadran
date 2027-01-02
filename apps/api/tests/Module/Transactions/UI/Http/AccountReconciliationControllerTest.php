@@ -142,6 +142,22 @@ final class AccountReconciliationControllerTest extends WebTestCase
         self::assertSame(1, (int) $this->scalar("SELECT count(*) FROM audit_events WHERE event_type = 'account.reconciled'"));
     }
 
+    public function testAClosedAccountReconcilesWithoutAnyAdjustmentMovement(): void
+    {
+        $this->connection->update('account_financial_accounts', ['closed_on' => '2026-04-30', 'updated_at' => '2026-05-01 10:00:00+00'], ['id' => self::ACCOUNT]);
+
+        // An adjustment is a new movement, which a closed account refuses: it is not offered at all.
+        self::assertSame(['OVERRIDE'], $this->get(self::ACCOUNT, self::CLOSING)['availableResolutions']);
+        $this->post(self::ACCOUNT, $this->resolution('ADJUST'));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('UNRECONCILED', $this->snapshotStatus(self::CLOSING));
+        self::assertSame('0', $this->scalar("SELECT count(*) FROM transaction_transactions WHERE nature = 'ADJUSTMENT'"));
+
+        $this->post(self::ACCOUNT, $this->resolution('OVERRIDE'));
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('RECONCILED', $this->snapshotStatus(self::CLOSING));
+    }
+
     public function testAnAdjustmentIntoAClosedMonthIsRefusedAndTheSnapshotStaysUnreconciled(): void
     {
         $this->closeMonthInDatabase($this->connection, 2026, 4);

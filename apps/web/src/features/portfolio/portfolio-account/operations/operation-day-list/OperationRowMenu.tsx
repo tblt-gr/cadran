@@ -5,6 +5,8 @@ import { formatCalendarNumericDay } from '@/lib/decimal';
 import { operationTypeLabel } from '@/features/portfolio/portfolio-account/operations/operation-type-label';
 
 export interface OperationRowActions {
+  /** The account is closed or archived: only the detail stays available. */
+  locked?: boolean;
   onDetail: (operation: PortfolioOperation) => void;
   onEdit: (operation: PortfolioOperation) => void;
   onReorder: (operation: PortfolioOperation) => void;
@@ -33,7 +35,7 @@ export function OperationRowMenu({
       <ActionMenu disabled items={[]} label={t('portfolio.account.operations.menu.actions')} />
     );
 
-  const active = operation.state === 'ACTIVE';
+  const active = operation.state === 'ACTIVE' && !actions.locked;
   const day = formatCalendarNumericDay(operation.tradeDate);
   const label = t('portfolio.account.operations.menu.operationLabel', {
     type: operationTypeLabel(t, operation.type),

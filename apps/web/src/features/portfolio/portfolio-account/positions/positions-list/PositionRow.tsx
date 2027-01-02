@@ -22,7 +22,8 @@ interface Props {
   /** Null while loading: the row keeps its final structure and shows blocks for the values. */
   position: PortfolioPosition | null;
   onOpen: (position: PortfolioPosition) => void;
-  onReorder: (position: PortfolioPosition) => void;
+  /** Absent when the account is closed or archived: the warning stays, without its action. */
+  onReorder?: (position: PortfolioPosition) => void;
 }
 
 /** Gain or loss with its sign and an icon: colour never carries it alone. Plain text keeps rows one line high. */
@@ -159,7 +160,8 @@ export function PositionRow({ onOpen, onReorder, position }: Props) {
               {orderDependent ? (
                 <button
                   className={styles.warning}
-                  onClick={() => onReorder(position)}
+                  disabled={!onReorder}
+                  onClick={() => onReorder?.(position)}
                   type="button"
                 >
                   <StatusBadge tone="warning">{t('portfolio.positions.checkOrder')}</StatusBadge>

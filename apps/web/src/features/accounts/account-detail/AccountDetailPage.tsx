@@ -151,9 +151,9 @@ export function AccountDetailPage({ accountId }: AccountDetailPageProps) {
         onToggleWithdrawn={() => setWithdrawnShownFor(showWithdrawn ? null : accountId)}
       />
 
-      {!creatable && current.status !== 'ACTIVE' ? (
+      {current.status === 'ARCHIVED' ? (
         <p className={styles.notice} role="status">
-          {t(`accounts.detail.actions.unavailable.${current.status}`)}
+          {t('accounts.detail.actions.unavailable.ARCHIVED')}
         </p>
       ) : null}
 

@@ -11,7 +11,7 @@ interface HeaderProps {
   title: string;
   /** Receives focus after a navigation, so keyboard and screen reader users land on the new page. */
   titleRef?: Ref<HTMLHeadingElement>;
-  subtitle?: string;
+  subtitle?: ReactNode;
 }
 
 /**
