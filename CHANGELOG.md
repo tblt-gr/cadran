@@ -8,7 +8,7 @@ All notable changes to Cadran Budget are documented in this file. The format fol
 
 ### Fixed
 
-- A closed account can be edited and reopened again, still takes the balances of the days it was open, and cannot be closed before its last movement. Its transfers stay in the budgets, reports and money flows of their month instead of making the savings figures non-calculable.
+- A closed account can be edited and reopened again, still takes the balances of the days it was open, and cannot be closed before its last movement. Its transfers stay in the budgets, reports and money flows of their month instead of making the savings figures non-calculable, and it leaves the accounts and wealth panel the month after an empty closing.
 
 ### Security
 

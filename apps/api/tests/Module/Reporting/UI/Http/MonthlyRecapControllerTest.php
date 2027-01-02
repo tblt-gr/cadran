@@ -661,6 +661,41 @@ final class MonthlyRecapControllerTest extends WebTestCase
         self::assertStringNotContainsString('50000.00', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testAnAccountClosedOnTheLastDayOfAMonthStaysInItAndLeavesTheNextOneOnceEmpty(): void
+    {
+        $this->signIn();
+        $this->seedThreeAccounts();
+        $next = $this->currentAsOf->modify('+1 day')->format('Y-m');
+        $this->close(self::LDDS, $this->currentAsOf);
+
+        $closing = self::index($this->read()['accounts'], 'accountId')[self::LDDS];
+        self::assertSame('2000.00', self::fields($closing['previousValue'])['value']);
+        self::assertSame('2300.00', self::fields($closing['currentValue'])['value']);
+
+        // Closed with money on it: the compared column still counts that money, so the row stays to explain it.
+        $left = self::index($this->read($next)['accounts'], 'accountId')[self::LDDS];
+        self::assertSame('2300.00', self::fields($left['previousValue'])['value']);
+        self::assertNull($left['currentValue']);
+
+        $this->connection->update('account_balance_snapshots', ['amount_value' => '0.00', 'amount_literal' => '0.00'], [
+            'account_id' => self::LDDS, 'as_of' => $this->currentAsOf->format('Y-m-d'),
+        ]);
+        self::assertArrayHasKey(self::LDDS, self::index($this->read()['accounts'], 'accountId'));
+        self::assertArrayNotHasKey(self::LDDS, self::index($this->read($next)['accounts'], 'accountId'));
+    }
+
+    public function testAnEmptyAccountClosedDuringTheMonthStaysInThatMonth(): void
+    {
+        $this->signIn();
+        $this->seedThreeAccounts();
+        $this->connection->update('account_balance_snapshots', ['amount_value' => '0.00', 'amount_literal' => '0.00'], [
+            'account_id' => self::LDDS, 'as_of' => $this->previousAsOf->format('Y-m-d'),
+        ]);
+        $this->close(self::LDDS, $this->previousAsOf->modify('+10 days'));
+
+        self::assertArrayHasKey(self::LDDS, self::index($this->read()['accounts'], 'accountId'));
+    }
+
     public function testEachAccountCarriesItsInstitutionOrNullNeverAnEmptyPlaceholder(): void
     {
         $this->signIn();
@@ -845,6 +880,12 @@ final class MonthlyRecapControllerTest extends WebTestCase
             'updated_at' => $this->previousAsOf->modify('-1 year')->format('Y-m-d').' 12:00:00+00',
             'primary_group_id' => $groupId,
         ], ['include_in_net_worth' => ParameterType::BOOLEAN, 'include_in_emergency_fund' => ParameterType::BOOLEAN]);
+    }
+
+    private function close(string $account, \DateTimeImmutable $day): void
+    {
+        $iso = $day->format('Y-m-d');
+        $this->connection->update('account_financial_accounts', ['closed_on' => $iso, 'updated_at' => $iso.' 12:00:00+00'], ['id' => $account]);
     }
 
     private function snapshot(string $account, string $workspace, \DateTimeImmutable $day, string $amount): void
